@@ -38,8 +38,10 @@ npm run build
 - Mappa più grande: Aversa Nord con il Parco Pozzi, Real Bosco e Reggia di Capodimonte, Villa Floridiana, strade di campagna sterrate, marciapiedi con cordoli, radar e mappa grande ridisegnati.
 
 ## Agenti (cartella `.claude/agents/`)
-- `regista`: pianifica, divide il lavoro e controlla la qualità finale.
-- `gameplay`, `mappa`, `interfaccia`, `performance-mobile`: il team principale.
-- `grafica-motore` e `grafica-arte`: solo grafica, in modo continuo.
-- `cacciatore-bug`: trova e corregge i bug.
-Chi modifica i file prende prima un “lucchetto” (`.claude/lock-napoli-drive`), così due agenti non cambiano lo stesso file nello stesso momento.
+- **Giuann** (`giuann`): il capo di tutti. Controlla il lavoro degli altri e scrive un rapporto con descrizione e voto di ciascuno in `rapporti/`.
+- **Gennaro** (`gennaro-regista`): pianifica, divide il lavoro e controlla la qualità.
+- **Ciro** (`ciro-gameplay`), **Salvatore** (`salvatore-mappa`), **Carmela** (`carmela-interfaccia`), **Pasquale** (`pasquale-performance`): il team principale.
+- **Totonno** (`totonno-grafica-motore`) e **Nunzia** (`nunzia-grafica-arte`): solo grafica, in modo continuo.
+- **Peppe** (`peppe-cacciatore-bug`): trova e corregge i bug.
+
+Chi modifica i file prende prima un “lucchetto” (`.claude/lock-napoli-drive`), così due agenti non cambiano lo stesso file nello stesso momento. Alla fine di ogni lavoro ognuno scrive cosa ha fatto in `rapporti/registro-lavori.md`.
