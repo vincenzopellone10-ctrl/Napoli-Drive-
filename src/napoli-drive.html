@@ -224,6 +224,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .phHead button{min-width:44px;min-height:44px}
 #phX{width:160px;height:44px;background:none;position:relative}#phX::after{content:'';position:absolute;left:15px;right:15px;bottom:12px;height:7px;border-radius:4px;background:#8a8a8a}
 #menu{overflow-y:auto}
+#obj{pointer-events:auto;cursor:pointer;padding:4px 10px;transform-origin:50% 0;transition:transform .35s ease,filter .35s,opacity .35s}
+#obj.mini{transform:translateX(-50%) scale(.72);filter:blur(1px);opacity:.55}
 @media (max-height:430px){#gpsD{top:84px}#mTitle{font-size:clamp(40px,14vh,60px)}#mTag{font-size:15px;margin:4px 0 10px;max-width:520px}#menu .mb{display:grid;grid-template-columns:1fr 1fr;width:min(560px,66vw)}#menu .mb button{padding:10px 14px;font-size:18px}#mCredit{margin-top:8px;font-size:12px}}
 @media (max-width:520px){#notify{top:41%}#zoneName{top:51%}#bubble{top:calc(var(--st) + 246px);max-width:84vw}}
 </style>
@@ -2099,7 +2101,9 @@ function hudObj(){const o=G.ord;let h='';
  if(MIC.st==='captured')h+='<span id="objHint">Michele a bordo: tocca il pulsante giallo per il bombolone</span>';
  const mt=G.known?'Missione: cattura Michele Orabona ('+G.caught+')':'Missione: scopri chi è l’uomo più a lota di Napoli';
  let hint='';if(MIC.st==='bar')hint=G.known?'Voci: Michele sta al Maj Nott (Via Seggio, Aversa)':'Voci: l’uomo più a lota beve al Maj Nott di Aversa';else if(MIC.st==='covo')hint=G.known?'Voci: Michele s’è ’nguattato Fuori Sant’Anna (Aversa)':'Voci: l’uomo più a lota si nasconde ad Aversa';
- $('obj').innerHTML=h+'<span id="objSub">'+mt+'</span>'+(hint?'<span id="objHint">'+hint+'</span>':'')}
+ $('obj').innerHTML=h+'<span id="objSub">'+mt+'</span>'+(hint?'<span id="objHint">'+hint+'</span>':'');const k=h+mt+hint;if(k!==OBJ.k){OBJ.k=k;objBig(2.5)}}
+// obiettivo: grande e nitido quando cambia o quando lo tocchi, poi torna piccolo e sfocato per non coprire la strada
+const OBJ={k:null,t:0};function objBig(s){const e=$('obj');e.classList.remove('mini');clearTimeout(OBJ.t);OBJ.t=setTimeout(()=>e.classList.add('mini'),s*1000)}
 let progLast=-1;
 function hudObjProgress(){const o=G.ord;if(!o||o.stage!=='go')return;let p=Math.round(o.hold/2.4*100);const near=hyp(P.x-o.tx,P.z-o.tz)<14;
  const sub=$('objSub');if(!sub)return;let t=null;if(near&&W.stars>0)t='Semina la polizia prima di consegnare';else if(p>0)t='Consegna in corso '+p+'%';else if(near&&P.veh&&vehSpeed(P.veh)>2.4)t='Fermati vicino al cliente';
@@ -2244,7 +2248,7 @@ function wireInput(){
  hold('bFire','fire');hold('bAux','aux');
  const hb=$('bHorn');hb.addEventListener('pointerdown',e=>{e.preventDefault();AU.resume();if(P.veh){hornStart(P.veh);hb.classList.add('dn')}});['pointerup','pointercancel','pointerleave'].forEach(n=>hb.addEventListener(n,()=>{hornStop();hb.classList.remove('dn')}));
  $('bPhone').addEventListener('click',()=>phoneOpen());$('phX').addEventListener('click',()=>phoneClose());$('bRadio').addEventListener('click',()=>radioCycle());$('radarBox').addEventListener('click',()=>bigMapOpen());$('panX').addEventListener('click',()=>panelClose());$('sisX').addEventListener('click',()=>sisClose());bmWire();
- $('bCar').addEventListener('click',()=>carBtn());$('bCtx').addEventListener('click',()=>{if(CTX.fn)CTX.fn()});
+ $('bCar').addEventListener('click',()=>carBtn());$('bCtx').addEventListener('click',()=>{if(CTX.fn)CTX.fn()});$('obj').addEventListener('pointerdown',e=>{e.stopPropagation();objBig(4)});
  $('bPause').addEventListener('click',()=>pauseGame(1));$('askY').addEventListener('click',()=>reqYes());$('askNo').addEventListener('click',()=>reqNo());$('barX').addEventListener('click',()=>closeBar());$('wpBox').addEventListener('click',()=>cycleWP());
  const cv=$('c');let drag=null;
  cv.addEventListener('pointerdown',e=>{if(G.state!=='play'||drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
@@ -3169,7 +3173,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={news,hudDist,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
+ window.ND={news,hudDist,objBig,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
