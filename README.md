@@ -27,3 +27,19 @@ npm run build
 - Combattimento: 3 colpi e un personaggio muore, 1 solo se alla testa o al cuore; i passanti chiamano polizia e ambulanza.
 - Città: Aversa con le mura e l’Arco dell’Annunziata all’ingresso, Castello Aragonese, Teatro Cimarosa, il paese di Frignano; pizzerie, bar, negozi di vestiti (economici, medi, di lusso), concessionarie e garage; fermate dei bus sempre in ritardo.
 - Radio in macchina con 4 stazioni di musica generata dal gioco; clacson nuovo che suona finché tieni premuto.
+- Carichi su Telegram: ogni fornitore ha regole, varietà e prezzi a soglie (Bud: Skunk Vesuvio da 2000 pezzi a 1,80, da 5000 a 1,30; Smoke Gas: Crumble da 5 a 12,50; Frignano: Dry filtrato 120u da 5 a 12), si può trattare sul prezzo. Sopra i 300 pezzi serve una macchina per ritirare.
+- Deposito (cantina di casa, capannone al porto, garage): la merce lì è al sicuro; se ti arrestano perdi solo soldi e merce che hai addosso.
+- Clienti premium sbloccati con le missioni (Raffaele Sarno, Don Gennaro ’o Notaio, ’A Signora d’ ’a Riviera): propongono grandi ordini su Telegram e pagano 24 ore prima.
+- SISAL: scommesse sul calcio con quote maggiorate, corse dei cavalli virtuali, calcio virtuale e gratta e vinci da grattare col dito.
+- Barbiere: tagli, creste, tinte, barba, pizzetto e baffi.
+- Personaggi nuovi: l’Inturchiato (ubriaco che si addormenta in piedi al Seggio), Hitman sullo scooter (70% truffe), passanti che fumano, fischiettano e sputano, pazzi al volante.
+- Maj Nott di Rosaria: Jack e Cola, cicchetto di sambuca, Vodka Redbull e Demon con sbronze, frasi a caso e vomito.
+- Farmacie: Adrenalina e Ratiopharm (con il rischio di addormentarsi); Cristian Lorazepam ti scrive da Giugliano.
+- Mappa più grande: Aversa Nord con il Parco Pozzi, Real Bosco e Reggia di Capodimonte, Villa Floridiana, strade di campagna sterrate, marciapiedi con cordoli, radar e mappa grande ridisegnati.
+
+## Agenti (cartella `.claude/agents/`)
+- `regista`: pianifica, divide il lavoro e controlla la qualità finale.
+- `gameplay`, `mappa`, `interfaccia`, `performance-mobile`: il team principale.
+- `grafica-motore` e `grafica-arte`: solo grafica, in modo continuo.
+- `cacciatore-bug`: trova e corregge i bug.
+Chi modifica i file prende prima un “lucchetto” (`.claude/lock-napoli-drive`), così due agenti non cambiano lo stesso file nello stesso momento.
