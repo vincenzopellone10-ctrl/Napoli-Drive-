@@ -34,7 +34,7 @@ npm run build
 - Barbiere: tagli, creste, tinte, barba, pizzetto e baffi.
 - Personaggi nuovi: l’Inturchiato (ubriaco che si addormenta in piedi al Seggio), Hitman sullo scooter (70% truffe), passanti che fumano, fischiettano e sputano, pazzi al volante.
 - Maj Nott di Rosaria: Jack e Cola, cicchetto di sambuca, Vodka Redbull e Demon con sbronze, frasi a caso e vomito.
-- Farmacie: Adrenalina e Ratiopharm (con il rischio di addormentarsi); Cristian Lorazepam ti scrive da Giugliano.
+- Farmacie: Adrenalina e Ratiopharm (con il rischio di addormentarsi); Cristian il Cuozzo ti scrive da Giugliano.
 - Mappa più grande: Aversa Nord con il Parco Pozzi, Real Bosco e Reggia di Capodimonte, Villa Floridiana, strade di campagna sterrate, marciapiedi con cordoli, radar e mappa grande ridisegnati.
 
 La visione del progetto e le regole della squadra sono in `VISIONE.md`.

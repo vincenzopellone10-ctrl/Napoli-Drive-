@@ -1683,6 +1683,7 @@ function pedAI(c,dt){
  c.cd-=dt;c.talk-=dt;if(c.yell>0)c.yell-=dt;
  if(c.state==='down'){c.t-=dt;c.spd=0;if(c.t<=0&&c.hp>0){if(c.fight){c.state='walk';return}c.state=c.loop&&c.loop.plaza?'wander':'walk';c.flee=4;if(hyp(c.x-P.x,c.z-P.z)<25&&Math.random()<.6)bubble(c.name||'Passante',pick(LH))}return}
  if(c.fight){fightAI(c,dt);return}
+ if(c.arg>0){c.arg-=dt;c.spd=0;if(c.argW)c.h=Math.atan2(c.argW.x-c.x,c.argW.z-c.z);return}
  if(FG.run&&FG.run.c===c){c.spd=0;c.y=groundY(c.x,c.z);return}
  const dP=hyp(c.x-P.x,c.z-P.z),pv=P.veh,ps=pv?vehSpeed(pv):0;ambTick(c,dt,dP);
  if(pv&&dP<11&&ps>11&&c.flee<=0&&!c.client&&!c.pin){c.flee=2.5;c.fx=c.x-pv.x;c.fz=c.z-pv.z;if(c.cd<=0&&Math.random()<.4){say2(c,pick(LF))}}
@@ -1974,17 +1975,26 @@ function buy(k){const it=SHOP.find(s=>s.k===k);if(!it)return;
 // ================= VOCI (sintesi vocale del dispositivo) =================
 const VOX={ok:false,it:[],un:0};
 try{VOX.ok=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'}catch(e){VOX.ok=false}
-function voxLoad(){if(!VOX.ok)return;try{const v=speechSynthesis.getVoices()||[];VOX.it=v.filter(x=>/^it/i.test(x.lang));if(!VOX.it.length)VOX.it=[]}catch(e){}}
+// Ciro: si sceglie la voce italiana migliore (enhanced/premium/neural/Google prima, compact in fondo) e si separano voci da donna e da uomo
+function voxScore(v){const n=v.name||'';return(/enhanced|premium|neural|natural|siri/i.test(n)?6:0)+(/google/i.test(n)?3:0)+(/it[-_]IT/i.test(v.lang)?1:0)-(/compact|espeak/i.test(n)?4:0)}
+function voxLoad(){if(!VOX.ok)return;try{const v=speechSynthesis.getVoices()||[];VOX.it=v.filter(x=>/^it/i.test(x.lang)).sort((a,b)=>voxScore(b)-voxScore(a));VOX.f=VOX.it.filter(x=>/alice|federica|paola|emma|elsa|isabella|bianca|carla|silvia|giulia|chiara|female|donna/i.test(x.name));VOX.m=VOX.it.filter(x=>/luca|diego|cosimo|giorgio|lorenzo|marco|matteo|rocko|male|uomo/i.test(x.name)&&!/female/i.test(x.name))}catch(e){}}
 if(VOX.ok){voxLoad();try{speechSynthesis.addEventListener('voiceschanged',voxLoad)}catch(e){}}
 function voxUnlock(){if(!VOX.ok||VOX.un)return;VOX.un=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
-const VPROF={tu:{p:1,r:1.08,v:0},npc:{p:.92,r:1.05,v:1},beg:{p:.72,r:.92,v:1},parc:{p:.86,r:1.12,v:1},ag:{p:1.35,r:1.18,v:1},mic:{p:.8,r:1.04,v:0},bar:{p:1.05,r:1.02,v:1},ag2:{p:1.6,r:.95,v:1},scu:{p:.78,r:1.12,v:1},intu:{p:.7,r:.82,v:0},hit:{p:.88,r:1.2,v:0},dj:{p:1.1,r:1.15,v:0}};
-function voxClean(t){return String(t).replace(/[’‘]/g,"'").replace(/[“”«»]/g,'').replace(/€\s?(\d+)[.,](\d\d)/g,'$1 euro e $2').replace(/€\s?(\d+)/g,'$1 euro').replace(/\.\.\.|…/g,', ')}
-function speak(text,who,opt){if(!VOX.ok||!SET.voci||!SET.audio)return null;try{const pr=VPROF[who]||VPROF.npc,u=new SpeechSynthesisUtterance(voxClean(text));u.lang='it-IT';
- if(VOX.it.length)u.voice=VOX.it[Math.min(VOX.it.length-1,pr.v)];const jv=opt&&opt.vp||1;u.pitch=cl(pr.p*(opt&&opt.p||1)*jv*rnd(.97,1.03),.1,2);u.rate=cl(pr.r*(opt&&opt.r||1)*rnd(.96,1.04),.5,1.8);u.volume=1;
- // Ciro: voci di sottofondo rare (una ogni 10-16 s, mai sopra un'altra), volume secondo la distanza, coda corta
- if(opt&&opt.x!=null){const d=hyp(opt.x-P.x,opt.z-P.z);if(d>40)return null;u.volume=cl(1.15-d/32,.25,1)}
+const VPROF={sces:{p:.84,r:1.16,v:1,g:'m'},tu:{p:1,r:1.08,v:0,g:'m'},npc:{p:.92,r:1.05,v:1},beg:{p:.72,r:.92,v:1},parc:{p:.86,r:1.12,v:1},ag:{p:1.35,r:1.18,v:1},mic:{p:.8,r:1.04,v:0,g:'m'},bar:{p:1.05,r:1.02,v:1,g:'f'},ag2:{p:1.6,r:.95,v:1},scu:{p:.78,r:1.12,v:1},intu:{p:.7,r:.82,v:0,g:'m'},hit:{p:.88,r:1.2,v:0,g:'m'},dj:{p:1.1,r:1.15,v:0}};
+// Ciro: testo reso pronunciabile da una voce italiana: apostrofi napoletani tolti ('o -> o, pe' -> pe, d' 'o -> do), niente MAIUSCOLE urlate (verrebbero sillabate), lettere ripetute accorciate
+function voxClean(t){t=String(t).replace(/[’‘]/g,"'").replace(/[“”«»]/g,'').replace(/[\uD800-\uDFFF]/g,'').replace(/€\s?(\d+)[.,](\d\d)/g,'$1 euro e $2').replace(/€\s?(\d+)/g,'$1 euro').replace(/\.\.\.|…/g,', ');
+ const up=(t.match(/[A-ZÀÈÉÌÒÙ]/g)||[]).length,lo=(t.match(/[a-zàèéìòù]/g)||[]).length;if(up>lo){t=t.toLowerCase();t=t.charAt(0).toUpperCase()+t.slice(1)}
+ return t.replace(/([a-zàèéìòù])\1{2,}/gi,'$1').replace(/\b([dDcC])' '([aeio])/g,'$1$2').replace(/''+/g,"' ").replace(/(^|[\s,(])'(?=[a-zàèéìòù])/gi,'$1').replace(/([a-zàèéìòù])'(?=\s|$|[,.!?;:])/gi,'$1').replace(/\s+/g,' ').replace(/\?!|!\?/g,'?').trim()}
+function voxPick(pr){const I=VOX.it;if(!I.length)return null;if(pr.g==='f'&&VOX.f&&VOX.f.length)return VOX.f[0];if(pr.g==='m'&&VOX.m&&VOX.m.length)return VOX.m[0];return I[Math.min(I.length-1,pr.v)]}
+// la frase si divide in pezzi (max 3) a ogni . ! ? : domanda con tono che sale, esclamazione più forte e veloce. Si restituisce l'ultimo pezzo (onend = fine frase)
+function speak(text,who,opt){if(!VOX.ok||!SET.voci||!SET.audio)return null;try{const pr=VPROF[who]||VPROF.npc,cl0=voxClean(text);if(!cl0)return null;
+ let vol=1;if(opt&&opt.x!=null){const d=hyp(opt.x-P.x,opt.z-P.z);if(d>40)return null;vol=cl(1.15-d/32,.25,1)}
  if(opt&&opt.amb){if(G.t<(VOX.ambT||0)||speechSynthesis.speaking||speechSynthesis.pending||Math.random()<.4)return null;VOX.ambT=G.t+rnd(10,16)}
- if(opt&&opt.cancel){speechSynthesis.cancel();VOX.q=0}else if((VOX.q|0)>=3)return null;VOX.q=(VOX.q|0)+1;const dn=()=>{VOX.q=Math.max(0,(VOX.q|0)-1)};u.addEventListener('end',dn);u.addEventListener('error',dn);speechSynthesis.speak(u);return u}catch(e){return null}}
+ if(opt&&opt.cancel){speechSynthesis.cancel();VOX.q=0}else if((VOX.q|0)>=3)return null;
+ let parts=cl0.match(/[^.!?]+[.!?]*/g)||[cl0];parts=parts.map(x=>x.trim()).filter(Boolean);if(parts.length>3)parts=[parts[0],parts[1],parts.slice(2).join(' ')];
+ const vc=voxPick(pr),mfix=pr.g==='m'&&vc&&VOX.m&&VOX.m.indexOf(vc)>=0?1.18:1,jv=opt&&opt.vp||1,bp=pr.p*(opt&&opt.p||1)*jv*mfix*rnd(.97,1.03),br=pr.r*(opt&&opt.r||1)*rnd(.96,1.04);let u=null;
+ VOX.q=(VOX.q|0)+1;parts.forEach((x,i)=>{u=new SpeechSynthesisUtterance(x);u.lang='it-IT';if(vc)u.voice=vc;const q=/\?$/.test(x),e=/!$/.test(x);u.pitch=cl(bp*(q?1.08:e?1.04:1)*(i&&!q&&!e?.98:1),.1,2);u.rate=cl(br*(e?1.05:1),.5,1.8);u.volume=vol;
+  if(i===parts.length-1){const dn=()=>{VOX.q=Math.max(0,(VOX.q|0)-1)};u.addEventListener('end',dn);u.addEventListener('error',dn)}speechSynthesis.speak(u)});return u}catch(e){return null}}
 function voxStop(){if(VOX.ok)try{speechSynthesis.cancel()}catch(e){}}
 // ================= RICHIESTE DEI PASSANTI =================
 const REQ={a:null,cd:6,lastExit:-99,exitX:0,exitZ:0,scratch:null};
@@ -2310,6 +2320,7 @@ function ctxUpdate(){let lab='',fn=null;const slow=!P.veh||vehSpeed(P.veh)<2.4;
   const sh=shopAt(P.x,P.z);if(sh){const K=SHOPK[sh.k];lab=K.gar?(G.gar[sh.id]?'Entra nel tuo garage':'Garage in vendita (€'+fmt(sh.price)+')'):'Entra: '+K.n;fn=()=>shopOpen(sh)}
   if(POI.serra&&hyp(POI.serra.x-P.x,POI.serra.z-P.z)<7){lab='Entra nella serra';fn=serraOpen}
   if(!P.veh){for(const st of STOPS)if(hyp(st.x-P.x,st.z-P.z)<4.5){lab='Fermata del bus';fn=()=>notify(busInfo(st))}}
+  for(const pc of PUSH.list)if(!P.veh&&pc.on&&!pc.dead&&!pc.fight&&pc.state!=='down'&&!(pc.flee>0)&&hyp(pc.x-P.x,pc.z-P.z)<3.4){lab='Senti a '+pc.name;fn=()=>pushTalk(pc)}
   const sc=SCU.c;if(!P.veh&&sc&&sc.on&&!sc.dead&&sc.state!=='down'&&hyp(sc.x-P.x,sc.z-P.z)<3.4){lab='Parla con ’O Chiù Scucciat';fn=scuTalk}}
  if(MIC.st==='captured'&&P.veh){lab=MIC.smokeT>0?'Bombolone acceso… 💨':'Accendi un bombolone per far salire la ruota a Michele';fn=micSmoke}
  CTX.fn=fn;if(lab!==CTX.lab){CTX.lab=lab;const b=$('bCtx');b.textContent=lab;b.style.display=lab?'block':'none'}
@@ -2365,7 +2376,7 @@ function wireMenu(){
  $('pMode').onclick=()=>{G.mode=G.mode==='story'?'free':'story';if(G.mode==='free'){G.ord=null;hideAtmDlg()}else newOrder();hudObj();pauseGame(0);notify(G.mode==='free'?'Esplorazione libera':'Si torna a consegnare')};
  $('pMenu').onclick=()=>{save(1);G.state='menu';G.paused=0;ov('pause',0);ov('menu',1);$('hud').classList.remove('on');$('ctl').classList.remove('on');hideAtmDlg();menuInfo()};
  $('aGo').onclick=goATM;$('aKeep').onclick=keepCash;$('shopX').onclick=closeShop}
-function resetRun(){clearCops();HORN.gNext=0;VOX.ambT=0;VOX.q=0;$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
+function resetRun(){clearCops();HORN.gNext=0;VOX.ambT=0;VOX.q=0;pushOff();SBR.t=rnd(30,60);SBR.q.length=0;$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
  for(const c of CH)if(c.role==='ag'||c.role==='bar'){c.on=0;c.state='off';c.fight=0}AG.t=40;
  for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(!v.parked||v.moved)delVeh(v)}
  for(const c of CH){if(c.role==='civ'||c.role==='decoy'){c.on=0;c.state='off';c.ride=null;c.client=0;c.und=0;c.fight=0;c.req=null;c.pin=0}}P.veh=null;P.lastVeh=null}
@@ -2435,8 +2446,8 @@ function sim(dt){
  for(const c of CH){if(!c.on)continue;if(c.role==='player'||c.role==='mic'||c.role==='decoy'||c.role==='ag'||c.role==='bar')continue;
   if(c.ride){const v=c.ride;c.x=v.x;c.z=v.z;c.y=v.y+.2;c.h=v.h;c.lean=v.lean;c.state='seat';c.spd=0;continue}
   if(c.role==='cop'){if(c.state!=='incar'&&c.state!=='off'){c.lean=0;copFoot(c,dt)}else if(c.state==='incar'&&c.car){c.x=c.car.x;c.z=c.car.z}continue}
-  if(c.gang||c.role==='scu'||c.role==='intu'||c.role==='hit')continue;c.lean=0;pedAI(c,dt)}
- wantedUpdate(dt);gangUpdate(dt);ambUpdate(dt);busUpdate(dt);scuUpdate(dt);intuUpdate(dt);hitUpdate(dt);ratUpdate(dt);misUpdate(dt);pickUpdate();premUpdate();micRuotaUpdate(dt);heliUpdate(dt);micUpdate(dt);missionUpdate(dt);pickupUpdate(dt);reqUpdate(dt);fightUpdate(dt);agUpdate(dt);baristaUpdate(dt);drunkUpdate(dt);
+  if(c.gang||c.role==='scu'||c.role==='intu'||c.role==='hit'||c.role==='push')continue;c.lean=0;pedAI(c,dt)}
+ wantedUpdate(dt);gangUpdate(dt);ambUpdate(dt);busUpdate(dt);scuUpdate(dt);intuUpdate(dt);hitUpdate(dt);pushUpdate(dt);sbrUpdate(dt);ratUpdate(dt);misUpdate(dt);pickUpdate();premUpdate();micRuotaUpdate(dt);heliUpdate(dt);micUpdate(dt);missionUpdate(dt);pickupUpdate(dt);reqUpdate(dt);fightUpdate(dt);agUpdate(dt);baristaUpdate(dt);drunkUpdate(dt);
  if(W.stars===0&&G.hp<70&&!(G.vomSpree>0)){G.hp=Math.min(70,G.hp+dt*1.3)}
  popT-=dt;if(popT<=0){popT=.5;population()}
  ctxT-=dt;if(ctxT<=0){ctxT=.2;ctxUpdate();fbUpdate()}
@@ -2503,8 +2514,8 @@ const PREMC=[
   ins:['Fratm, ma pecché nun me rispunne? Te pavo primma, chi t’’o fa fa’?','Raffaele Sarno n’ata vota: so’ sempe io, tengo sempe bisogno, ’o prezzo è sempe buono!','Uè, te scrivo pure dint’ ’o suonno. Dimme ’e sì!','Guarda ca si nun me rispunne vengo a casa toja cu ’e cornetti.']},
  {id:'notaio',n:'Don Gennaro ’o Notaio',av:'🎩',z:'vomero',need:10,p:'Crumble',q:[20,60],pr:35,step:10,hi:'Buonasera. Don Gennaro. Cliente discreto, paga in anticipo, pretende puntualità.',meet:'Don Gennaro ’o Notaio vuole conoscerti al Vomero. Mettiti la camicia buona.',ins:['Mi permetto di insistere, con garbo.','Il notaio attende risposta. Anche i notai hanno fretta.']},
  {id:'riviera',n:'’A Signora d’ ’a Riviera',av:'💎',z:'mergellina',need:15,p:'Lemon Haze',q:[300,800],pr:9,step:100,hi:'Tesoro, so’ ’a Signora d’ ’a Riviera. Feste ’ncopp’ ’a barca: serve roba profumata.',meet:'’A Signora d’ ’a Riviera ti aspetta a Mergellina, vicino alle barche.',ins:['Tesoro, ’a festa è dimane e tu nun rispunne?','Uffà, ’e ragazzi d’ ’a barca aspettano!']}];
-const CRIST={id:'cristian',n:'Cristian Lorazepam',av:'💊',bio:'Tutto tatuato, ’mpustato e attiggiato. Abita a Giugliano, via Selva Piccola: per ora non si può incontrare (arriva con i prossimi aggiornamenti).',
- lines:['Uè fratm, so’ Cristian Lorazepam. M’hanno ditto ca tiene ’o Ratiopharm. Me ne serve, ’ncopp’ ’a capa ’e mammà.','Fra’, viene a Giugliano, via Selva Piccola. Te faccio vedé ’e tatuaggi nuovi… e tu me puorte ’e pilloline.','Saje chi s’ha pigliato tutto ’o Ratiopharm d’ ’a farmacia? Michele Orabona: pe’ s’addurmì ’o Maj Nott a mezzanotte e scetarse a Pasqua.','Michele è accussì a lota ca ’o Lorazepam ’o piglia pe’ se scetà!','Fra’, nun me fa aspettà, ca sto ’mpustato e attiggiato da stamatina.','Pure si nun me rispunne te scrivo. So’ peggio ’e Raffaele Sarno.','Michele m’ha cercato na pillola… pe’ ’a mettere int’ ’o Demon. Chillo è a lota pure c’ ’e medicine.']};
+const CRIST={id:'cristian',n:'Cristian il Cuozzo',av:'💊',bio:'Tutto tatuato, ’mpustato e attiggiato. Abita a Giugliano, via Selva Piccola: per ora non si può incontrare (arriva con i prossimi aggiornamenti).',
+ lines:['Uè fratm, so’ Cristian il Cuozzo. M’hanno ditto ca tiene ’o Ratiopharm. Me ne serve, ’ncopp’ ’a capa ’e mammà.','Fra’, viene a Giugliano, via Selva Piccola. Te faccio vedé ’e tatuaggi nuovi… e tu me puorte ’e pilloline.','Saje chi s’ha pigliato tutto ’o Ratiopharm d’ ’a farmacia? Michele Orabona: pe’ s’addurmì ’o Maj Nott a mezzanotte e scetarse a Pasqua.','Michele è accussì a lota ca ’o Lorazepam ’o piglia pe’ se scetà!','Fra’, nun me fa aspettà, ca sto ’mpustato e attiggiato da stamatina.','Pure si nun me rispunne te scrivo. So’ peggio ’e Raffaele Sarno.','Michele m’ha cercato na pillola… pe’ ’a mettere int’ ’o Demon. Chillo è a lota pure c’ ’e medicine.']};
 const PRD=[{n:'Amnesia',p:10,min:2},{n:'Cali',p:15,min:1},{n:'Mousse',p:5,min:10},{n:'Dry Dragon Ball',p:30,min:5,st:5},{n:'Frozen',p:18,min:5},{n:'Skunk Vesuvio',p:6,min:5},{n:'Lemon Haze',p:11,min:2},{n:'Gorilla Glue',p:13,min:2},{n:'Gas OG',p:16,min:2},{n:'Frignano Kush',p:9,min:3},{n:'Crumble',p:30,min:1},{n:'Dry filtrato 120u',p:28,min:1},{n:'Erba di casa',p:8,min:3},{n:'Charas',p:20,min:2},{n:'Dry Sift',p:24,min:2},{n:'Ice-o-lator',p:32,min:1}];
 const SMOKABLE=['Skunk Vesuvio','Amnesia','Cali','Lemon Haze','Gorilla Glue','Gas OG','Frignano Kush','Erba di casa','Charas','Dry Sift','Ice-o-lator','Frozen','Mousse','Dry Dragon Ball','Crumble','Dry filtrato 120u'];
 function invN(k){return G.inv[k]|0}
@@ -2565,7 +2576,7 @@ function propAnswer(a){const P2=G.prop;if(!P2)return;const s=contact(P2.id);
  if(a==='tratta'){const np=Math.round(P2.price*1.12*100)/100;msg(s.id,'Fammelo a '+fmt(np)+' l’uno e chiudimmo.',1);if(Math.random()<.5){P2.price=np;P2.pay=Math.round(P2.q*np);msg(s.id,pick(['Va bene, affare fatto a '+fmt(np)+'.','Tiè. Si’ nu squalo, ma me piace.']),0,{prop:1})}else{msg(s.id,pick(['No, ’o prezzo è chisto. O accetti o niente.','Nun esagerà. Resta ’o prezzo ’e primma.']),0,{prop:1})}P2.tr=1;return}
  G.prem={id:s.id,who:s.n,p:P2.p,q:P2.q,pay:P2.pay,due:G.gh+24};const L=zoneLoop(s.z)||zoneLoop('chiaia'),pt=loopPos(L,Math.random()*loopLen(L));G.prem.x=pt[0];G.prem.z=pt[1];G.bank+=P2.pay;G.prop=null;hudMoney();
  msg(s.id,'Ok, accordo fatto. '+P2.q+' pz entro le '+hhmm(G.prem.due)+'.',1);msg(s.id,'Soldi mannati: €'+fmt(P2.pay)+' in banca. Te mando ’a posizione pe’ ’a consegna.');notify('Cliente premium: €'+fmt(P2.pay)+' anticipati!');AU.cash();hudObj();gpsNow();save(1)}
-// ---------- Cristian Lorazepam (Giugliano) ----------
+// ---------- Cristian il Cuozzo (Giugliano) ----------
 function cristCheck(){if(invN(PILLS)>=10&&G.gh>(G.cristNext||0)){const first=!G.msgs[CRIST.id];msg(CRIST.id,first?CRIST.lines[0]:pick(CRIST.lines.slice(1)));G.cristNext=G.gh+ri(3,5)}}
 function hhmm(h){h=((h%24)+24)%24;const H=Math.floor(h),M=Math.floor((h-H)*60);return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')}
 // ================= CONSEGNE: SCAMBIO, PACCO E CONSEGUENZE =================
@@ -2661,11 +2672,18 @@ function gangFoot(c,dt){if(c.state==='down'){c.spd=0;if(c.hp>0){c.t-=dt;if(c.t<=
  else{const dx=P.x-c.x,dz=P.z-c.z,l=hyp(dx,dz)||1;if(l>1.6){c.h=Math.atan2(dx,dz);c.spd=4.6;move(c,dx/l,dz/l,c.spd,dt)}else c.spd=0}c.y=groundY(c.x,c.z)}
 function gangClear(){for(const q of GANG.list){delVeh(q.v);for(const c of q.offs){c.on=0;c.state='off';c.gang=0}}for(const c of GANG.foot){c.on=0;c.state='off';c.gang=0}GANG.list.length=0;GANG.foot.length=0}
 // ================= MICHELE: RUOTA DEGLI SPINELLI, PAZZIE, MORTE E RITORNO =================
-const MRL={puff:['Uèèè… mo’ sì ca se ragiona!','Passa, passa, nun fa’ ’o tirchio!','Chesta è roba ’e Lago Patria? No? Meglio!','Fratm, ’a ruota sta sagliendo…','Ah ah ah… ’o volante se move sulo!'],
+const MRL={
+ // Ciro: Michele dice che ha smesso, gli dà fastidio l'odore... e intanto racconta di quando fumava lui (la ruota sale lo stesso)
+ fast:['Minchia… mi dà un fastidio quest’odore…','Uè, stuta, stuta! Je aggio smesso, ’o saje? Da stammatina.','Abbascia ’o finestrino, ca je so’ pulito ’a tre ore!','Chist’addore me fa venì ’e ricorde… e nu poco ’e famma.','Nun m’ ’o fa’ vedé, ca mo’ so’ nu santo. Quasi.','Je nun fumo cchiù, eh. Respiro sulamente. Forte.'],
+ ane:['Quanno fumavo je, na vota m’addurmette ’ncopp’ ’o pullman e me scetaje a Pozzuoli. Senza scarpe.','Na sera salutaje ’a statua ’e Garibaldi pe’ mez’ora. E chella, giuro, me facette l’uocchie!','Na vota accattaje na pizza a portafoglio e ’a guardaje pe’ tre ore. Nun m’ ’a magnaje: era troppo bella.','A vint’anne me facette ’o bagno a Mergellina ’e dicembre. Dicevo ca era ’a Giamaica.','Quanno fumavo je, parlavo c’ ’e piccione ’e Piazza Plebiscito. Uno me deva pure ’e cunsiglie… tutte sbagliate.','Na vota guardaje ’o Vesuvio doje ore aspettanno ca faceva ’o fuoco. Era nu manifesto d’ ’a Circumvesuviana.','Je e Antonio Green cuntajemo ’e stelle ’ncopp’ ’o lungomare. Arrivajemo a tre e ce scurdajemo ’o riesto.','Na notte jette ’o Maj Nott cu ’e pantofole ’e mammà. Rosaria ancora mo’ m’ ’e ricorda.'],
+ relapse:['Vabbuò… damme sulo nu tiro. Pe’ educazione.','Nu tiro sulo, eh! Pe’ sentì si è bbona…','E va bene, ma nun ’o dicere a nisciuno ca aggio ricaduto!'],
+ puff:['Uèèè… mo’ sì ca se ragiona!','Passa, passa, nun fa’ ’o tirchio!','Chesta è roba ’e Lago Patria? No? Meglio!','Fratm, ’a ruota sta sagliendo…','Ah ah ah… ’o volante se move sulo!'],
  high:['Vedo ’e stelle… e so’ tutte ’e Lago Patria!','Ma ’o Vesuvio è sempe stato blu?','Statte zitto, sto parlanno c’ ’o cruscotto!'],
  crazy:['AAAAH! ’O VOLANTE È MIO!','SO’ ’O CCHIÙ A LOTA ’E NAPULE E MO’ V’’O DIMOSTRO!','TRIC E TRAC PE’ TUTTE QUANTE!','PIGLIATE ’E GUARDIE, IO GUIDO!']};
+function micAne(){const A=MRL.ane;let i=(Math.random()*A.length)|0;if(i===MIC.aneI)i=(i+1)%A.length;MIC.aneI=i;return A[i]}
 function micSmoke(){if(MIC.st!=='captured'||!P.veh)return;if(MIC.smokeT>0){notify('State ancora fumando!');return}const k=smokeTake();if(!k){notify('Non hai niente da fumare nello zaino');return}
- MIC.smokeT=11;MIC.inT+=45;bubble('Tu','Mo’ appiccio nu bombolone ’e '+k+'… pe’ Michele!');setTimeout(()=>{if(MIC.st==='captured'){const l=pick(MIC.ruota>60?MRL.high:MRL.puff);bubble(micName(),l);speak(l,'mic')}},1600);hudRuota();save(1)}
+ MIC.smokeT=11;MIC.inT+=45;bubble('Tu','Mo’ appiccio nu bombolone ’e '+k+'… pe’ Michele!');const T=(ms,fn)=>setTimeout(()=>{if(MIC.st==='captured'&&G.state==='play'&&!G.cut){const l=fn();bubble(micName(),l);speak(l,'mic')}},ms);
+ T(1600,()=>pick(MIC.ruota>60?MRL.high:MRL.fast));T(6200,()=>MIC.ruota>60?pick(MRL.puff):micAne());if(Math.random()<.5)T(11800,()=>pick(MRL.relapse));hudRuota();save(1)}
 function micRuotaUpdate(dt){if(!MIC.c)return;if(MIC.smokeT>0){MIC.smokeT-=dt;MIC.ruota=Math.min(100,MIC.ruota+dt*.68);const v=P.veh;if(v&&Math.random()<dt*9){const fx=Math.sin(v.h),fz=Math.cos(v.h);smoke(v.x-Math.cos(v.h)*v.V.W*.5+fx*.4,v.y+1.3,v.z+Math.sin(v.h)*v.V.W*.5+fz*.4,0,1.4);if(Math.random()<.5)smoke(v.x+Math.cos(v.h)*v.V.W*.5,v.y+1.3,v.z-Math.sin(v.h)*v.V.W*.5,0,1.2)}}
  else if(!MIC.crazy)MIC.ruota=Math.max(0,MIC.ruota-dt*.012);
  const inCar=MIC.st==='captured'&&P.veh;PP.smk+=((MIC.smokeT>0&&inCar?.85:inCar&&MIC.ruota>30?.18:0)-PP.smk)*Math.min(1,dt*.8);
@@ -3103,6 +3121,41 @@ function intuUpdate(dt){const c=INTU.c;if(!c||!POI.bar)return;const dB=hyp(POI.b
  if(INTU.slT<=0){INTU.sl=rnd(4,8);return}
  c.nod=.06;c.lean=Math.sin(G.t*1.6)*.2+Math.sin(G.t*4.1)*.05;pedAI(c,dt);c.base=.45+.25*Math.abs(Math.sin(G.t*.7));
  const d=hyp(c.x-P.x,c.z-P.z);INTU.say-=dt;if(d<10&&INTU.say<=0&&!G.cut&&!DLG.on){INTU.say=rnd(9,15);const l=pick(INTL);bubble(c.name,l);speak(l,'intu');c.talk=2.5}}
+// ================= PUSHER DI ABBASC’ A SCES (Piazza Vittorio Emanuele) =================
+// Ciro: 3 pusher presi dai passanti (nessun personaggio in più), aspetto vario. Roba scadente a metà prezzo, sulo contante:
+// 50% affare vero, 18% metà roba, 17% origano, 15% scappa coi soldi; 18% delle volte attacca briga prima. Zona a rischio: borseggi e pattuglie.
+// POI.sces (di Salvatore): {x,z,r?,pts?:[{x,z}]} oppure un elenco di punti {x,z}.
+const PUSH={on:0,list:[],say:4,rob:60};
+const PUSHN=['’O Tarallo','Scarpetta','’O Professore','Zuccariello','’O Ninja','Bubù','’O Sorcio','Mezzasola'];
+const PUSHL=['Psst! Fra’! Roba bbona, prezzo ’e fabbrica!','Uè capo, che te serve? Ccà tenimmo tutto… quasi.','Fra’, sconto pe’ te ca tiene ’a faccia simpatica!','Abbasc’ a Sces se fanno ’e meglio affare, fidate!','Jamme fra’, nun guardà attuorno, guarda a me!','Garanzia ’e qualità, fra’! ’A garanzia è ca nun ’a tengo.'];
+const PUSHO=[['Skunk Vesuvio',10,3],['Mousse',20,2],['Erba di casa',8,4]];
+FIGHTS.sces=[[['n','Uè, che guarde? Tu tiene ’a faccia ’e chi chiamma ’e guardie!'],['t','Je? Je vulevo sulo accattà, fra’!'],['n','Accattà? Cu chella faccia? Mo’ te faccio na faccia nova!'],['t','Jamme, fatte sotto, ca nun tengo paura!']],
+ [['n','Tu si’ chillo ca l’ata vota se ne jette senza pavà!'],['t','Ma quanno maje? Je è ’a primma vota ca vengo ccà!'],['n','E allora ’a primma vota t’ ’a ricuorde pe’ sempe!'],['t','Mannaggia a me e a quanno so’ sciso Abbasc’ a Sces!']]];
+function scesPts(){const S=POI.sces;if(!S)return null;const a=Array.isArray(S)?S:S.pts&&S.pts.length?S.pts:[S];return a.filter(p=>p&&isFinite(p.x)&&isFinite(p.z))}
+function scesC(){const a=scesPts();if(!a||!a.length)return null;const S=POI.sces;if(!Array.isArray(S)&&isFinite(S.x)&&isFinite(S.z))return S;let x=0,z=0;for(const p of a){x+=p.x;z+=p.z}return{x:x/a.length,z:z/a.length}}
+function pushOff(){for(const c of PUSH.list){c.on=0;c.state='off';c.role='civ';c.res=0;c.fight=0;c.arg=0;c.name=c.oname}PUSH.list=[];PUSH.on=0}
+function pushSpawn(){const pts=scesPts();if(!pts||!pts.length)return;const names=PUSHN.slice();for(const c of CH){if(PUSH.list.length>=3)break;if(c.i<25||c.role!=='civ'||c.res||c.on)continue;
+  const p=pts[PUSH.list.length%pts.length],x=p.x+rnd(-3,3),z=p.z+rnd(-3,3);if(hyp(x-P.x,z-P.z)<60&&onScreen(x,1,z))return;
+  let best=null,bd=1e9;for(const Q of LOOPC){const d=hyp(Q.cx-x,Q.cz-z);if(d<bd){bd=d;best=Q.L}}if(!best)return;
+  c.role='push';c.res=1;c.on=1;c.hp=100;c.dead=0;c.fight=0;c.flee=0;c.panic=0;c.pin=0;c.pose=null;c.req=null;c.client=0;c.gang=0;c.busw=null;c.ride=null;c.arg=0;c.talk=0;c.cd=0;
+  c.oname=c.name;c.name=names.splice((Math.random()*names.length)|0,1)[0];c.vp=rnd(.85,1.15);c.pushCD=0;dressCiv(c,best.d);placeOnLoop(c,best);c.x=x;c.z=z;c.y=groundY(x,z);c.state='stand';c.spd=0;c.h=Math.random()*6.28;PUSH.list.push(c)}
+ PUSH.on=PUSH.list.length?1:0}
+function pushUpdate(dt){const C=scesC();if(!C||G.state!=='play')return;const d=hyp(C.x-P.x,C.z-P.z);
+ if(!PUSH.on){if(d<200)pushSpawn();return}if(d>260){pushOff();return}
+ PUSH.say-=dt;for(const c of PUSH.list){if(!c.on||c.dead)continue;if(c.state==='down'||c.flee>0||c.fight){pedAI(c,dt);continue}
+  const dp=hyp(c.x-P.x,c.z-P.z);c.spd=0;c.talk-=dt;if(dp<12)c.h=Math.atan2(P.x-c.x,P.z-c.z);c.lean=Math.sin(G.t*1.3+c.i)*.05;
+  if(PUSH.say<=0&&dp<9&&!P.veh&&!DLG.on&&!G.cut&&bubbleQ.t<=G.t){PUSH.say=rnd(10,18);const l=pick(PUSHL);bubble(c.name,l);speak(l,'sces',{x:c.x,z:c.z,vp:c.vp});c.talk=2}}
+ if(d<((POI.sces&&POI.sces.r)||45)&&!P.veh){PUSH.rob-=dt;if(PUSH.rob<=0){PUSH.rob=rnd(45,90);if(G.money>30&&Math.random()<.35){const l=Math.min(150,Math.round(G.money*rnd(.08,.15)));G.money-=l;hudMoney();notify('Borseggio! Ti hanno sfilato €'+l+' dalla tasca');bubble('Tu',pick(['Uè! ’O portafoglio! Mariuoli!','Mannaggia, Abbasc’ a Sces te levano pure ’e penziere!']));save(1)}}}}
+function pushTalk(c){if(DLG.on||G.cut||!c.on||c.dead)return;if(c.pushCD>G.t){bubble(c.name,'Fra’, mo’ nun tengo niente. Passa cchiù tarde.');return}
+ if(Math.random()<.18){c.pushCD=G.t+60;fightStart(c,'sces');return}
+ const O=PUSHO.slice().sort(()=>Math.random()-.5).slice(0,2);
+ dlg(c.name,'“Fra’, roba ’e primma scelta… vabbuò, ’e seconda. Sulo contante, niente carte.”',O.map((o,i)=>({t:o[1]+' pz '+o[0]+' a €'+fmt(o[1]*o[2]),cls:i?'':'pri',dis:G.money<o[1]*o[2],fn:()=>pushBuy(c,o[0],o[1],o[1]*o[2])})).concat([{t:'Lassa stà',fn:()=>bubble(c.name,'E vabbuò, ce perde tu, fra’!')}]))}
+function pushBuy(c,n,q,cost){if(G.money<cost){notify('Qui solo contanti: non ne hai abbastanza in tasca');return}G.money-=cost;hudMoney();AU.cash();c.pushCD=G.t+45;const r=Math.random(),scam=()=>{G.stats.scam=(G.stats.scam|0)+1};
+ if(r<.5){invAdd(n,q);notify('+'+q+' '+n+' (qualità scarsa, ma è roba vera)');bubble(c.name,pick(['Affare fatto, fra’! Torna quanno vuò.','Visto? Tutto a posto. Quasi.']))}
+ else if(r<.68){const h=Math.max(1,Math.floor(q/2));invAdd(n,h);scam();notify('TRUFFA! Nella bustina ce ne sono solo '+h+' su '+q);bubble('Tu','Uè! Ccà ce ne sta ’a metà!')}
+ else if(r<.85){invAdd('Origano ’e Sces',q);scam();notify('TRUFFA! È origano: buono per la pizza, non per i clienti');bubble('Tu','Chest’è arécheta! Ce faccio ’a pizza, no ’e sorde!')}
+ else{scam();c.flee=7;if(c.state==='stand')c.state='walk';notify('TRUFFA! '+c.name+' è scappato con i soldi');bubble('Tu','Fermate! Mariuolo!')}
+ if(W.stars===0&&Math.random()<.12){setStars(1);notify('Una pattuglia ha visto lo scambio!')}save(1)}
 // ================= HITMAN (scooter, affari loschi) =================
 const HIT={c:null,v:null,st:'off',t:sr(90,160),done:0,path:[],pathT:0};
 const HITI=['O fra’ teng n’affar pe’ man…','Me a’ murì tu, amma fa’ ’a uerr!','O fra’, ’o tien Scalapay?','Amma truà na cap’ ’e lignamm, fra’…','Psst! Fra’! Viene ccà, ca nun te faccio perdere tiempo…'];
@@ -3132,6 +3185,29 @@ function hitTalk(){if(HIT.st!=='wait'||HIT.done)return;HIT.done=1;const r=Math.r
  const o=pick(S2);deal('truffa',o[0],[{t:'Accetta (€'+o[1]+')',cls:'pri',fn:()=>{if(!pay(o[1])){notify('Non hai abbastanza soldi');return}AU.cash();hudMoney();bubble('Hitman','Affare fatto, fra’! Mo’ scappo ca tengo n’ato appuntamento.');setTimeout(o[2],2500);save(1)}}])}
 function hitScam(t){notify('TRUFFA! '+t);bubble('Tu',pick(['Hitmaaaan! Mannaggia a te!','N’ata vota m’ha fottuto Hitman!','Je ’o sapevo… je ’o sapevo!']));G.stats.scam=(G.stats.scam|0)+1}
 // ================= PASSANTI: FISCHIETTANO, SPUTANO, FUMANO; PAZZI AL VOLANTE =================
+// Ciro: scenette rare (una ogni 45-85 s): litigi tra passanti, voci dal balcone, gente che urla al telefono, automobilisti che sbraitano. Un fumetto alla volta.
+const SBR={t:40,q:[],qt:0};
+const SBRN=['Signora','Signore','Guaglione','Nonno','Zi’ Peppe','Donna Concetta','’O salumiere','Na guagliona'];
+const SBRL=[['Uè, chillo posto ’o tenevo je! Stevo aspettanno ’a mez’ora!','E je ’a stammatina! Vattenne!','Ma tu nun tiene proprio ’a crianza!','’A crianza? T’ ’a prestaje e nun m’ ’a turnaste!'],
+ ['M’he pestato ’o pere! Scarpe nove, ’e Natale!','E tu he miso ’o pere addó cammino je!','Mo’ chiammo a fratemo!','Chiamma pure a nonneta, ca nun tengo paura!'],
+ ['’O Napule ha perso pe’ colpa ’e l’arbitro!','Ma quale arbitro! Chillo ’o centravanti nun pigliava ’a porta manco cu ’e mmane!','Statte zitto, tu si’ juventino dint’ ’o core!','Juventino a me?! Mo’ te ne vaje ’e capa!'],
+ ['Signo’, ’e sorde d’ ’o cafè m’ ’e avita ancora a dà!','Quale cafè? Je pigliaje ’a sfogliatella!','E ’a sfogliatella chi l’ha pavata, ’o Padreterno?','Basta, ca me faje venì ’o sango ’a capa!'],
+ ['Chillo è ’o cane tuojo? Ha fatto ’o servizio ’nnanz’ ’a puteca mia!','Ma quale cane? Chillo è ’o cane d’ ’o quartiere!','E allora ’o quartiere mo’ piglia ’a paletta!','Uè, nun alluccà, ca se sceta ’o criaturo!']];
+const SBRB=['Gennarooo! Saglie ca se fredda ’a pasta!','Ciruzzooo! Piglia ’o ppane e nun te scurdà ’o latte!','Uè, chi ha lassato ’a machina ’nnanz’ ’o purtone?! Mo’ chiammo ’e vigile!','Carmeeela! He visto ’e lenzola mie? S’hanno vulate n’ata vota!','Assunta! Calame ’o panaro, ca te manno ’e friarielle!','Abbascia ’o stereo, guagliò! Ccà ce sta ’o criaturo ca dorme!'],
+ SBRR=['Mo’ saglio, mammà!','Sì, sì, mo’… cinche minute!','Ma nun è ’a mia, signo’!','E calate tu, ca je nun saglio!'],
+ SBRT=['Ma comme nun he pavato ’a bolletta?! Nun t’ ’o dico n’ata vota!','Pronto? PRONTO? Nun te sento, staje dint’ ’a galleria?!','Ha da venì mo’, no dimane! Chi tene tiempo nun aspetta tiempo!','L’aggio ditto a mammeta, e mo’ ’o sape tutto ’o quartiere!','Comme sarebbe ca ’a pizza è fernuta?! Je aggio già pavato!','No, stasera nun pozzo: joca ’o Napule. E nun è na scusa!'],
+ SBRA=['Ma te muove?! È verde da quanno c’era ’o Re!','Uè, ’a freccia è n’optional pe’ te?','Jamme! Ccà tenimmo tutte quante che fà!','Ma chi t’ha dato ’a patente, ’o mago d’ ’a fiera?','Accussì parcheggi? Miettela pure ’ncopp’ ’o balcone!','Signo’, ’a strada nun è ’a cucina vosta!'];
+function sbrSay(L){const c=L.c,x=c?c.x:L.x,z=c?c.z:L.z;bubble(L.n,L.l);speak(L.l,'npc',{x,z,vp:c?(c.vp||(c.vp=rnd(.82,1.2))):L.vp});if(c){c.talk=2.4;c.cd=10}}
+function sbrUpdate(dt){if(G.state!=='play'||G.cut)return;
+ if(SBR.q.length){SBR.qt-=dt;if(SBR.qt>0)return;const L=SBR.q.shift();if(L.c&&(!L.c.on||L.c.dead||L.c.state==='down'||L.c.fight)){SBR.q.length=0;return}if(DLG.on){SBR.q.length=0;return}sbrSay(L);SBR.qt=Math.max(2,L.l.length*.065);return}
+ SBR.t-=dt;if(SBR.t>0)return;SBR.t=rnd(45,85);if(DLG.on||FG.run||REQ.a||bubbleQ.t>G.t)return;
+ const cs=[];for(const c of CH){if(!c.on||c.role!=='civ'||c.dead||c.ride||c.fight||c.client||c.req||c.busw||c.state==='down'||c.flee>0||c.arg>0)continue;const d=hyp(c.x-P.x,c.z-P.z);if(d>6&&d<30)cs.push(c)}
+ const r=Math.random(),nm=()=>pick(SBRN);
+ if(r<.38){for(const a of cs){const b=CH.find(o=>o!==a&&o.on&&o.role==='civ'&&!o.dead&&!o.ride&&!o.fight&&!o.client&&!o.req&&!o.busw&&o.state!=='down'&&hyp(o.x-a.x,o.z-a.z)<10);if(!b)continue;
+   const S=pick(SBRL),na=nm();let nb=nm();if(nb===na)nb='L’ato';a.arg=b.arg=4+S.length*2.4;a.argW=b;b.argW=a;S.forEach((l,i)=>SBR.q.push({c:i%2?b:a,n:i%2?nb:na,l}));SBR.qt=0;return}}
+ if(r<.62&&!P.veh&&pedDens()>.5){const L={n:'Dal balcone',l:pick(SBRB),x:P.x+rnd(-14,14),z:P.z+rnd(-14,14),vp:rnd(1,1.2)};SBR.q.push(L);if(cs.length&&Math.random()<.6)SBR.q.push({c:cs[0],n:'Da sotto',l:pick(SBRR)});SBR.qt=0;return}
+ if(r<.82&&cs.length){const c=pick(cs),a=pick(SBRT);let b=pick(SBRT);if(b===a)b=SBRT[(SBRT.indexOf(a)+1)%SBRT.length];c.arg=9;c.argW=null;SBR.q.push({c,n:'Al telefono',l:a},{c,n:'Al telefono',l:b});SBR.qt=0;return}
+ for(const v of VEH){if(v.state!=='traffic'||v===P.veh||hyp(v.x-P.x,v.z-P.z)>35)continue;honk(v);SBR.q.push({n:'Automobilista',l:pick(SBRA),x:v.x,z:v.z,vp:rnd(.85,1.1)});SBR.qt=.4;return}}
 function ambAssign(c){const r=Math.random();c.amb=r<.16?'smoke':r<.28?'whistle':r<.38?'spit':null;c.ambT=rnd(2,7);c.nod=0;c.spitT=0;if(c.amb==='smoke'&&!c.propL)propSet(c,'L','cig')}
 function ambTick(c,dt,dP){if(c.spitT>0){c.spitT-=dt;c.nod=c.spitT>.2?.38:0}if(!c.amb||dP>30)return;c.ambT-=dt;if(c.ambT>0)return;
  if(c.amb==='smoke'){c.ambT=rnd(2.5,5);smoke(c.hx||c.x,(c.hy||1.5)+.15,c.hz||c.z,0,.6)}
@@ -3209,7 +3285,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={news,hudDist,objBig,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
+ window.ND={news,hudDist,objBig,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
