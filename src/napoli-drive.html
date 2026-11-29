@@ -2093,7 +2093,7 @@ function agUpdate(dt){const c=AG.c;if(!c)return;
  const L=pick(cands);c.on=1;c.hp=100;c.flee=0;c.fight=0;c.talk=0;c.asked=0;c.req='ag';c.pin=0;c.pose=null;c.state='walk';c.dance=0;c.siu=0;c.jy=0;placeOnLoop(c,L);c.base=1.3;AG.price=ri(10,20)*5;dress(c,{shirt:0x1f8a3c,pant:0x1f8a3c,skin:0xd9a47c,hair:0x1b1410,shoe:0xf2f2f2,hat:0xf2f0ea,hairSt:1,beard:1,ws:1.06,hs:1.01,prop:'socks'})}
 // ================= MAJ NOTT: DRINK E SBRONZA =================
 // barista fermo davanti al locale
-function baristaInit(c){c.role='bar';c.name='Rosaria';dress(c,{shirt:0x1c1c1c,pant:0x1c1c1c,skin:0xe0b48c,hair:0x7a1f1f,shoe:0x1b1b1b,hairSt:2,longH:1,skirt:1,beardSt:0,ws:1.02,hs:.97,prop:null})}
+function baristaInit(c){c.role='bar';c.name='Rosaria';dress(c,{shirt:0x1c1c1c,pant:0x1c1c1c,skin:0xe0b48c,hair:0x7a1f1f,shoe:0x1b1b1b,hairSt:2,longH:1,skirt:1,beardSt:0,ws:1.02,hs:.97,prop:null,fem:1,lip:0xb0303a,ear:0xd4af37})}
 function baristaUpdate(dt){const c=CH.find(q=>q.role==='bar');if(!c||!POI.bar)return;const d=hyp(POI.bar.x-P.x,POI.bar.z-P.z);
  if(d<220){if(!c.on){c.on=1;c.hp=100;const b=POI.bar;c.x=b.x+Math.sin(b.h)*.6;c.z=b.z+Math.cos(b.h)*.6;c.y=groundY(c.x,c.z);c.h=b.h;c.state='walk';c.pin=1;c.pinH=b.h;c.spd=0;c.loop=null}
   c.lean=0;if(c.state==='down'){c.t-=dt;if(c.t<=0)c.state='walk'}else{c.spd=0;const dp=hyp(c.x-P.x,c.z-P.z);if(dp<8)c.h+=wrapA(Math.atan2(P.x-c.x,P.z-c.z)-c.h)*Math.min(1,dt*3);else c.h=c.pinH;c.talk-=dt;c.cd-=dt;if(dp<6&&c.cd<=0&&Math.random()<dt){say2(c,pick(['Uè, trasite! Rosaria ve serve buono!','So’ Rosaria: drink a tre, sambuca a doje, Vodka Redbull a cinche!','Michele? Chillo sta sempe ccà… doje birre e nu drink alla vota!']))}}}
