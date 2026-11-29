@@ -163,3 +163,13 @@ Formato:
   - `premUpdate` (Ciro): se fai saltare un carico premium la banca può andare sotto zero (`G.bank-=back`). Forse è voluto (debito): da decidere.
   - Lampioni (Nunzia): `ND.LAMPM` è una funzione (`ND.LAMPM()`), non un oggetto. Il controllo fine delle istanze dopo l'abbattimento l'ho lasciato a `tests/lampioni.cjs` di Nunzia.
 - Problemi o cose rimaste aperte: il lavoro di Totonno (colori, asfalto, ombre), di Ciro (popolazione, salvataggio A/B, audio) e di Nunzia (posti usati) l'ho controllato solo con la prova di fumo e con il giro (0 errori), non con prove mirate o foto. `tests/bug-traffico-fermo.cjs` non l'ho rilanciato dopo i loro cambi. Nel primo lavoro, verso le 15:37, non avevo il lucchetto: il lucchetto cancellato da Nunzia non era il mio.
+
+## 2026-11-29 — Nunzia (nunzia-grafica-arte), quarto lavoro: volti femminili, gambe sotto la gonna, borsa
+- Richiesta: volti femminili riconoscibili senza costi in più; gambe che escono dalla gonna lunga o dal cappotto; borsa a destra o a sinistra a caso senza che il braccio la attraversi.
+- Cosa ho cambiato (file e funzioni), `src/napoli-drive.html`:
+  - buildCharRender: 2 pezzi nuovi con i posti usati, `lash` (ciglia/eyeliner con codina) e `ear` (orecchini oro o argento). Le labbra ora prendono il colore per personaggio (materiale bianco, colore naturale di prima 0xa0524a come predefinito). Cappotto più largo in fondo; borsa più bassa e un po' dietro.
+  - dress: nuovi campi `fem`, `lip` (rossetto), `ear`; `c.bagS` (lato della borsa a caso).
+  - charRender: per le donne testa un po' più stretta (scala 0,94×0,95, con capelli, occhi, bocca e cappello) e sopracciglia più sottili e alzate, più ciglia e orecchini; nuova matrice `mHf`. Passo più corto (fattore `lw`: 0,45 con gonna lunga, 0,6 con cappotto lungo) anche nel piegamento del ginocchio; gonna lunga più ampia davanti e dietro. Borsa ruotata di 180° quando sta a destra; il braccio dal lato della borsa oscilla meno e si scosta (0,33 rad).
+  - dressCiv: le donne hanno `fem`, rossetto nel 55% dei casi, orecchini nel 60%.
+- Come l'ho provato: lucchetto 20:04–20:05. Sintassi ok, build ok (486 KB -> 428 KB). `tests/fumo.cjs` src e index 12/12, `tests/posti.cjs` 5/5, `tests/vestiti.cjs` 2/2, 0 errori. `tests/prestazioni.cjs` qualità 1, media dei 10 punti: 217 -> 216 draw call, 471.969 -> 471.031 triangoli (uguale). Foto ravvicinata prima/dopo nello scratchpad (`nunzia-volti-confronto.png`).
+- Problemi o cose rimaste aperte: nella foto del browser di prova (visti da 2–3 m) ciglia e rossetto si notano poco; le differenze si vedono meglio da vicino e sul telefono. Le gambe nella corsa con gonna lunga possono ancora sfiorare il bordo. Personaggi speciali (Rosaria ecc.) non hanno ancora `fem`: va aggiunto nei loro `dress`.

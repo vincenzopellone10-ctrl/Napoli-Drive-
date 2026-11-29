@@ -270,6 +270,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  <div class="row" id="sA"><button data-a="1">Attivo</button><button data-a="0">Muto</button></div>
  <div class="lbl">Voci dei personaggi</div>
  <div class="row" id="sV"><button data-v="1">Attive</button><button data-v="0">Spente</button></div>
+ <div class="lbl">Contatore fps (per le prove sul telefono)</div>
+ <div class="row" id="sF"><button data-f="1">Acceso</button><button data-f="0">Spento</button></div>
  <div class="lbl">Comandi da tastiera</div>
  <p>WASD o frecce per muoverti, Spazio per sparare, F per salire o scendere, Shift per freno a mano o corsa, Q per cambiare arma, H per il clacson, E per l’azione.</p>
  <div class="mb"><button id="sReset">Azzera salvataggio</button><button class="pri" id="sBack">Fatto</button></div>
@@ -464,7 +466,7 @@ const C=h=>new T.Color(h).convertSRGBToLinear();
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 // ---------- impostazioni e qualità ----------
 const qOK=q=>q===0||q===1||q===2;
-const SET=(()=>{let s=store.get('nd_set');if(!s||typeof s!=='object'||Array.isArray(s))s={};s=Object.assign({q:'auto',audio:1,voci:1,radio:0},s);if(typeof s.q==='string'&&s.q!=='auto')s.q=+s.q;if(s.q!=='auto'&&!qOK(s.q))s.q='auto';s.audio=s.audio?1:0;s.voci=s.voci?1:0;return s})();
+const SET=(()=>{let s=store.get('nd_set');if(!s||typeof s!=='object'||Array.isArray(s))s={};s=Object.assign({q:'auto',audio:1,voci:1,radio:0,fps:0},s);s.fps=s.fps?1:0;if(typeof s.q==='string'&&s.q!=='auto')s.q=+s.q;if(s.q!=='auto'&&!qOK(s.q))s.q='auto';s.audio=s.audio?1:0;s.voci=s.voci?1:0;return s})();
 const QL=[{pr:.8,sh:0,shs:0,peds:36,cars:12,fog:.62,bal:.1},{pr:1.35,sh:1,shs:1024,peds:60,cars:18,fog:.85,bal:.2},{pr:2,sh:1,shs:2048,peds:96,cars:24,fog:1,bal:.28}];
 const DPR=Math.min(window.devicePixelRatio||1,2.5);
 // telefoni e tablet partono da Media (Bassa se deboli); Alta solo su computer chiaramente potenti, oppure la sceglie perf() dopo 10 s sopra 55 fps
@@ -2364,7 +2366,7 @@ addEventListener('pagehide',()=>save(1));document.addEventListener('visibilitych
 let newArm=0,resetArm=0;
 function menuInfo(){const d=loadData();const has=d&&((d.money|0)+(d.bank|0)+(d.delivered|0)+(d.caught|0)>0||d.px!=null);
  $('mContinue').style.display=has?'':'none';$('mSaveInfo').textContent=has?'€'+fmt((+d.money||0)+(+d.bank||0))+(d.caught?', '+d.caught+' catture':''):'';$('mNew').classList.toggle('pri',!has);newArm=0;$('mNew').textContent='Nuova partita'}
-function selQ(){[...$('sQ').children].forEach(b=>b.classList.toggle('sel',b.dataset.q===String(SET.q)));[...$('sA').children].forEach(b=>b.classList.toggle('sel',b.dataset.a===String(SET.audio)));[...$('sV').children].forEach(b=>b.classList.toggle('sel',b.dataset.v===String(SET.voci?1:0)))}
+function selQ(){[...$('sQ').children].forEach(b=>b.classList.toggle('sel',b.dataset.q===String(SET.q)));[...$('sA').children].forEach(b=>b.classList.toggle('sel',b.dataset.a===String(SET.audio)));[...$('sV').children].forEach(b=>b.classList.toggle('sel',b.dataset.v===String(SET.voci?1:0)));[...$('sF').children].forEach(b=>b.classList.toggle('sel',b.dataset.f===String(SET.fps)))}
 function wireMenu(){
  $('mContinue').onclick=()=>{const d=loadData();startGame(d,d&&d.mode==='free'?'free':'story')};
  $('mNew').onclick=()=>{const d=loadData();if(d&&!newArm&&$('mContinue').style.display!=='none'){newArm=1;$('mNew').textContent='Tocca ancora: perdi i progressi salvati';return}saveDel();startGame(null,'story')};
@@ -2372,6 +2374,7 @@ function wireMenu(){
  $('mSet').onclick=()=>{selQ();ov('settings',1)};$('pSet').onclick=()=>{selQ();ov('settings',1)};
  $('sBack').onclick=()=>{ov('settings',0);if(G.state==='play'&&!$('pause').classList.contains('on'))G.paused=0;resetArm=0;$('sReset').textContent='Azzera salvataggio'};
  [...$('sQ').children].forEach(b=>b.onclick=()=>{SET.q=b.dataset.q==='auto'?'auto':+b.dataset.q;store.set('nd_set',SET);QI=SET.q==='auto'?autoQ():+SET.q;if(!qOK(QI))QI=1;applyQuality(true);selQ()});
+ [...$('sF').children].forEach(b=>b.onclick=()=>{SET.fps=+b.dataset.f;store.set('nd_set',SET);fpsShow();selQ()});
  [...$('sA').children].forEach(b=>b.onclick=()=>{SET.audio=+b.dataset.a;store.set('nd_set',SET);AU.vol();selQ()});
  [...$('sV').children].forEach(b=>b.onclick=()=>{SET.voci=+b.dataset.v;store.set('nd_set',SET);voxUnlock();if(SET.voci)speak('Uè! Mo’ se sentono ’e voce!','npc',{cancel:1});else voxStop();selQ()});
  $('pNavB').onclick=()=>{setWpt('bar');pauseGame(0);hudObj()};$('pNavC').onclick=()=>{setWpt('covo');pauseGame(0);hudObj()};
@@ -2406,7 +2409,10 @@ function applyQuality(user){if(!qOK(QI))QI=1;Q=QL[QI];PR=Math.min(DPR,Q.pr);ren.
  sun.castShadow=!!Q.sh;if(Q.sh){sun.shadow.mapSize.set(Q.shs,Q.shs);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  applyLight(G.tod);if(user)notify('Grafica: '+['bassa','media','alta'][QI])}
 const PF={t:0,n:0,cool:3,up:0,down:0};
-function perf(dt){statsFlush();instCull();PF.t+=dt;PF.n++;if(PF.t<2.5)return;const fps=PF.n/PF.t;PF.t=0;PF.n=0;if(SET.q!=='auto'||G.state!=='play')return;if(fps<=55)PF.up=0;PF.cool-=1;if(PF.cool>0)return;
+// contatore fps (Impostazioni): 2 volte al secondo fps medi, fotogramma peggiore, qualità, draw call e triangoli
+const FC={t:0,n:0,w:0,el:null};function fpsShow(){if(!FC.el){const e=document.createElement('div');e.id='fpsC';e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));z-index:60;pointer-events:none;font:600 11px/1.3 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap';document.body.appendChild(e);FC.el=e}FC.el.style.display=SET.fps?'block':'none'}
+function fpsTick(dt){if(!SET.fps)return;if(!FC.el)fpsShow();FC.t+=dt;FC.n++;if(dt>FC.w)FC.w=dt;if(FC.t<.5)return;FC.el.textContent=Math.round(FC.n/FC.t)+' fps · peggiore '+Math.round(FC.w*1000)+' ms · '+['Bassa','Media','Alta'][QI]+(SET.q==='auto'?' (auto)':'')+' · '+RL.calls+' call · '+(RL.tris/1e6).toFixed(2)+'M tri';FC.t=0;FC.n=0;FC.w=0}
+function perf(dt){statsFlush();fpsTick(dt);instCull();PF.t+=dt;PF.n++;if(PF.t<2.5)return;const fps=PF.n/PF.t;PF.t=0;PF.n=0;if(SET.q!=='auto'||G.state!=='play')return;if(fps<=55)PF.up=0;PF.cool-=1;if(PF.cool>0)return;
  if(fps<36&&PR>.75){PR=Math.max(.75,PR-.15);ren.setPixelRatio(PR);resize();PF.cool=1}
  else if(fps<28&&QI>0){QI--;applyQuality();PF.cool=2;PF.down=1}
  else if(fps>55&&QI===1&&!PF.down&&++PF.up>=4){const pr=PR;QI=2;applyQuality();PR=pr;ren.setPixelRatio(PR);resize();PF.up=0;PF.cool=2}
