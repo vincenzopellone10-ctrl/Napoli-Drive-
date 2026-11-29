@@ -62,7 +62,7 @@ Il capo è **l'utente**, il proprietario del progetto. Subito sotto di lui c'è 
 Alla fine di ogni lavoro aggiungi una voce in `rapporti/registro-lavori.md` (prendi il lucchetto anche per questo file), con: data, il tuo nome, cosa ti era stato chiesto, cosa hai cambiato (file e funzioni), come l'hai provato, cosa non è riuscito o resta aperto. Scrivi la verità: Giuann controlla il codice e i test, e un registro incompleto o falso abbassa il voto.
 
 ## La visione
-Prima di lavorare leggi `VISIONE.md`: obiettivi, pilastri e modo di lavorare della squadra. Ogni tua scelta deve avvicinare il gioco a quella visione.
+Prima di lavorare leggi `VISIONE.md` (obiettivi, pilastri e modo di lavorare della squadra) e `REGOLE.md` (le regole di produttività scritte da Marettiell, obbligatorie per tutti). Ogni tua scelta deve avvicinare il gioco a quella visione.
 
 ## Il progetto
 - **Napoli Drive**: gioco 3D open world per telefono, in stile GTA, tra Napoli, Aversa e Frignano. Obiettivo del team: il gioco dell'anno, nell'anno in cui esce GTA 6. Qualità alta, ma sempre fluido su telefono.
@@ -91,7 +91,7 @@ Più agenti possono lavorare insieme sullo stesso file. Prima di modificare QUAL
 
 ## Zone del file `src/napoli-drive.html`
 Il file è diviso da intestazioni `// ================= NOME =================`. Modifica solo le tue zone; se devi toccare quella di un altro, fai la modifica più piccola possibile e segnalala nel rapporto.
-- **Marettiell** (`marettiell`): nessuna zona. Non modifica il codice: controlla Giuann e scrive solo le sue relazioni in `rapporti/`.
+- **Marettiell** (`marettiell`): nessuna zona. Non modifica il codice: controlla Giuann, scrive le sue relazioni in `rapporti/` e le regole di produttività in `REGOLE.md`.
 - **Giuann** (`giuann`): nessuna zona. Non modifica il codice: legge, prova e scrive solo i suoi rapporti in `rapporti/`.
 - **Gennaro** (`gennaro-regista`, regista): nessuna zona fissa. Coordina, integra e approva; modifica solo per collegare il lavoro degli altri.
 - **Ciro** (`ciro-gameplay`, gameplay): le regole e i dati del gioco: STATO DI GIOCO, POLIZIA, MICHELE, CONSEGNE, ECONOMIA (fornitori, carichi, deposito, premium), RICHIESTE DEI PASSANTI, ANTONIO GREEN, SCUCCIAT, INTURCHIATO, HITMAN, PASSANTI E PAZZI AL VOLANTE, COLPI E AMBULANZA, NEGOZI, BARBIERE (dati), FERMATE DEI BUS, CALCIO e SISAL (regole e quote), MAJ NOTT, FARMACIE, AUDIO, SALVATAGGIO, SIMULAZIONE, la logica di guida (vstep, aiDrive) e dei pedoni (pedAI).
