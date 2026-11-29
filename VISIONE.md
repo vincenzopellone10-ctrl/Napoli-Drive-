@@ -20,6 +20,8 @@ Un gioco open world per telefono che, giorno dopo giorno, diventi **il più real
 - **Onesti.** Nei rapporti e nel registro dei lavori si scrive la verità, anche quando qualcosa non è riuscito.
 
 ## Cose da tenere d'occhio per gli store (prima del lancio)
+**Decisione del capo (29/11/2026):** i nomi di aziende, marchi e persone reali restano come sono per ora. Si cambieranno tutti insieme all'ultimo momento, quando si preparerà la versione per gli store. Fino ad allora nessun agente li cambia; si possono solo elencare nei rapporti.
+
 - **Marchi reali** (es. SISAL, Coca-Cola, Red Bull, Scalapay, nomi di squadre e calciatori): vanno sostituiti con nomi di fantasia o servono permessi.
 - **Persone reali** (amici citati nel gioco): serve il loro consenso scritto, oppure si cambiano i nomi.
 - **Droghe, alcol, armi, scommesse e violenza**: comportano una classificazione per adulti (18+/17+) e regole precise degli store; le scommesse devono restare finte, senza soldi veri.
