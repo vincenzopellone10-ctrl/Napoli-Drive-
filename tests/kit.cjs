@@ -14,7 +14,7 @@
  *   })();
  *
  * OPZIONI di open(): file:'src'|'index' (o variabile d'ambiente ND_FILE=index), q:0|1|2 (qualità, default 1),
- *   w,h (default 844x390, telefono orizzontale), audio:0, gl:true (WebGL con SwiftShader), log:true (stampa i passi),
+ *   w,h (default 844x390, telefono orizzontale), audio:0, draw:false (true = il gioco disegna da solo ogni fotogramma), gl:true (WebGL con SwiftShader), log:true (stampa i passi),
  *   init: funzione eseguita nella pagina prima del gioco (es. per mettere un salvataggio in localStorage).
  * ALTRE FUNZIONI: k.render(n) disegna n fotogrammi (serve per ciò che dipende dalla telecamera),
  *   k.errors() elenco errori raccolti, k.clearErrors(), k.step(nome,fn) esegue un passo e segna il tempo,
@@ -45,7 +45,7 @@ const POINTS={
 };
 const NETERR=/Failed to load resource|net::ERR_/;
 async function open(o={}){
- o=Object.assign({file:process.env.ND_FILE||'src',q:1,w:844,h:390,audio:0,gl:true,log:true},o);
+ o=Object.assign({file:process.env.ND_FILE||'src',q:1,w:844,h:390,audio:0,gl:true,log:true,draw:false},o);
  const file=o.file==='index'?path.join(ROOT,'index.html'):o.file==='src'?path.join(ROOT,'src/napoli-drive.html'):path.resolve(o.file);
  if(!fs.existsSync(THREE_JS))throw new Error('Manca '+THREE_JS+': lancia npm install');
  const T0=Date.now(),log=(...a)=>{if(o.log)console.log('['+((Date.now()-T0)/1000).toFixed(1)+'s]',...a)};
@@ -65,7 +65,9 @@ async function open(o={}){
  await page.goto('file://'+file);
  await page.waitForFunction(()=>window.ND&&window.ND.G,null,{timeout:90000});
  // toglie l'intro
- await page.evaluate(()=>{window.__splOn=0;const s=document.getElementById('spl');if(s)s.remove()});
+ // draw:false (default) lascia window.__splOn=1: il ciclo del gioco non disegna da solo (molto più veloce in SwiftShader),
+ // si disegna solo con k.render(n). draw:true = gioco normale che disegna ogni fotogramma.
+ await page.evaluate(d=>{window.__splOn=d?0:1;const s=document.getElementById('spl');if(s)s.remove()},!!o.draw);
  log('pronto: '+path.relative(ROOT,file)+', qualità '+o.q);
  const k={page,browser,POINTS,log,
   errors:()=>errs.slice(),clearErrors:()=>{errs.length=0},
