@@ -11,7 +11,7 @@ const kit=require('./kit.cjs');
  await k.go(c0);await k.sim(2,{offscreen:false});
  const p=await k.eval(()=>{const L=ND.PUSH.list,c=L[0];const o={n:L.length,role:L.every(c=>c.role==='push')};if(!c)return o;
   ND.G.money=1000;c.pushCD=0;ND.pushTalk(c);o.dlg=document.getElementById('dlg').classList.contains('on');o.p1=ND.G.paused;ND.dlgClose();o.p2=ND.G.paused;
-  let got=0;for(let i=0;i<60;i++){c.pushCD=0;const m=ND.G.money;ND.pushBuy(c,'Mousse',20,40);if(ND.G.money!==m-40)got=-99;c.flee=0;c.state='stand'}o.money=got===0;return o});
+  let got=0;for(let i=0;i<60;i++){c.pushCD=0;ND.G.money=1000;const m=ND.G.money;ND.pushBuy(c,'Mousse',20,40);if(ND.G.money!==m-40)got=-99;c.flee=0;c.state='stand'}o.money=got===0;return o});
  k.check((real?'POI.sces vero':'POI.sces finto')+': 3 pusher in piazza',p.n===3&&p.role,p.n);
  k.check('pusher: la trattativa mette in pausa e si chiude togliendo la pausa',p.dlg&&p.p1&&!p.p2,JSON.stringify(p));k.check('pusher: si paga in contanti',p.money);
  await k.go({x:c0.x+2000,z:c0.z});await k.sim(1);k.check('pusher tornano passanti quando ti allontani',await k.eval(()=>ND.PUSH.list.length===0&&!ND.CH.some(c=>c.role==='push')));
