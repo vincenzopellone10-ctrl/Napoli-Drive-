@@ -26,6 +26,9 @@ Il capo di tutti è **Giuann** (`giuann`): supervisiona, controlla che ognuno fa
 ## Registro dei lavori (per i rapporti di Giuann)
 Alla fine di ogni lavoro aggiungi una voce in `rapporti/registro-lavori.md` (prendi il lucchetto anche per questo file), con: data, il tuo nome, cosa ti era stato chiesto, cosa hai cambiato (file e funzioni), come l'hai provato, cosa non è riuscito o resta aperto. Scrivi la verità: Giuann controlla il codice e i test, e un registro incompleto o falso abbassa il voto.
 
+## La visione
+Prima di lavorare leggi `VISIONE.md`: obiettivi, pilastri e modo di lavorare della squadra. Ogni tua scelta deve avvicinare il gioco a quella visione.
+
 ## Il progetto
 - **Napoli Drive**: gioco 3D open world per telefono, in stile GTA, tra Napoli, Aversa e Frignano. Obiettivo del team: il gioco dell'anno, nell'anno in cui esce GTA 6. Qualità alta, ma sempre fluido su telefono.
 - Tutto il gioco è in `src/napoli-drive.html` (HTML, CSS e JavaScript in un solo file). `index.html` è il gioco compresso, si rigenera con `npm run build` (mai modificarlo a mano).

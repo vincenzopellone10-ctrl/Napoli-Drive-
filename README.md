@@ -37,8 +37,10 @@ npm run build
 - Farmacie: Adrenalina e Ratiopharm (con il rischio di addormentarsi); Cristian Lorazepam ti scrive da Giugliano.
 - Mappa più grande: Aversa Nord con il Parco Pozzi, Real Bosco e Reggia di Capodimonte, Villa Floridiana, strade di campagna sterrate, marciapiedi con cordoli, radar e mappa grande ridisegnati.
 
+La visione del progetto e le regole della squadra sono in `VISIONE.md`.
+
 ## Agenti (cartella `.claude/agents/`)
-- **Giuann** (`giuann`): il capo di tutti. Controlla il lavoro degli altri e scrive un rapporto con descrizione e voto di ciascuno in `rapporti/`.
+- **Giuann** (`giuann`): il capo di tutti. Controlla il lavoro degli altri e scrive in `rapporti/` i rapporti con descrizione e voto di ciascuno, e i rapporti di consiglio con i lavori da fare.
 - **Gennaro** (`gennaro-regista`): pianifica, divide il lavoro e controlla la qualità.
 - **Ciro** (`ciro-gameplay`), **Salvatore** (`salvatore-mappa`), **Carmela** (`carmela-interfaccia`), **Pasquale** (`pasquale-performance`): il team principale.
 - **Totonno** (`totonno-grafica-motore`) e **Nunzia** (`nunzia-grafica-arte`): solo grafica, in modo continuo.
