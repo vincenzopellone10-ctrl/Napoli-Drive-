@@ -30,18 +30,18 @@ const path=require('path'),fs=require('fs'),{execSync}=require('child_process');
 function loadPW(){try{return require('playwright')}catch(e){const g=execSync('npm root -g').toString().trim();return require(path.join(g,'playwright'))}}
 const ROOT=path.resolve(__dirname,'..');
 const THREE_JS=path.join(ROOT,'node_modules/three/build/three.min.js');
-// Punti fissi (regola C7): coordinate di mondo x,z su strada. night:1 = da provare di notte (G.gh 22).
+// Punti fissi (regola C7): coordinate di mondo x,z (nodo stradale più vicino al luogo, preso con ND.nearNode). night:1 = alle 22.
 const POINTS={
- quartieri:{n:'Quartieri Spagnoli',x:0,z:0,home:1},
- toledo:{n:'Via Toledo',x:0,z:0},
- plebiscito:{n:'Plebiscito',x:0,z:0},
- castelovo:{n:"Castel dell'Ovo",x:0,z:0},
- vomero:{n:'Vomero',x:0,z:0},
- chiaia:{n:'Chiaia di notte',x:0,z:0,night:1},
- garibaldi:{n:'Garibaldi',x:0,z:0},
- stadio:{n:'Stadio',x:0,z:0},
- aversa:{n:'Ingresso di Aversa',x:0,z:0},
- frignano:{n:'Frignano',x:0,z:0}
+ quartieri:{n:'Quartieri Spagnoli',x:-128,z:-269},
+ toledo:{n:'Via Toledo',x:-2,z:-332},
+ plebiscito:{n:'Plebiscito',x:-59,z:62},
+ castelovo:{n:"Castel dell'Ovo",x:-384,z:274},
+ vomero:{n:'Vomero',x:-586,z:-719},
+ chiaia:{n:'Chiaia di notte',x:-629,z:202,night:1},
+ garibaldi:{n:'Garibaldi',x:1018,z:-629},
+ stadio:{n:'Stadio',x:-2004,z:208},
+ aversa:{n:'Ingresso di Aversa',x:-213,z:-2526},
+ frignano:{n:'Frignano',x:-1077,z:-3417}
 };
 const NETERR=/Failed to load resource|net::ERR_/;
 async function open(o={}){
