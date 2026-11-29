@@ -1512,7 +1512,7 @@ function aiDrive(v,dt){
  if(target<.5&&vf<1.5){thr=0;ai.wait+=dt;ai.hk=(ai.hk||0)+dt;if(ai.hk>3.5&&Math.random()<dt*.6){ai.hk=1;honk(v);if(who===P.ch||who===P.veh)driverYell(v)}if(ai.wait>6&&who&&who.state==='traffic'&&vehFwd(who)<1&&!(ai.go>0)){ai.go=2.5}if(ai.wait>14){ai.wait=0;const B=NODE[ai.a];const nx=pickNext(B,ai.b,v);ai.b=nx.id;ai.lo=laneOff(B,nx)}}else{ai.wait=Math.max(0,ai.wait-dt);ai.hk=0}
  vstep(v,dt,thr,stI,target<.5&&vf<2?1:0)}
 const LY=['Jamme, cammina! Nun tengo tutta ’a jurnata!','Uè, ma che staje facenno? Muovete!','Mannaggia ’a capa toja, scansate!','Ma chi t’ha dato ’a patente, ’o presepe?','Uè, bell’ ’e mamma, ’o semaforo è verde!','Ma che staje aspettanno, ’a Madonna ’e Pompei?'];
-function driverYell(v){if(hyp(v.x-P.x,v.z-P.z)<30)bubble('Automobilista',pick(LY))}
+function driverYell(v){if(hyp(v.x-P.x,v.z-P.z)<30&&G.t>(HORN.yT||0)&&bubFree()){HORN.yT=G.t+rnd(14,24);const l=pick(LY);bubble('Automobilista',l);speak(l,'npc',{x:v.x,z:v.z,vp:.9})}}
 function honk(v){if(!hornGate(v))return;v.horn=.4;hornBlip(v.x,v.z,v.V.two,v.t)}
 // ================= PERSONAGGI (articolati: ginocchia, gomiti, mani, volto) =================
 const NCH=156,CH=[];let CR={},CRS={},CRN={};
@@ -1714,7 +1714,9 @@ function reattach(c){const M=c.next||c.loop;c.next=null;let best=M,bd=1e9;
  if(!M||hyp(M.cx-c.x,M.cz-c.z)>70){for(const Q of LOOPC){const d=hyp(Q.cx-c.x,Q.cz-c.z);if(d<bd){bd=d;best=Q.L}}}
  c.loop=best;if(!best)return;if(best.plaza){c.state='wander';c.tx=c.x;c.tz=c.z}else{c.state='walk';c.s=loopNearest(best,c.x,c.z);c.dir=Math.random()<.5?1:-1}}
 const bubbleQ={t:0};
-function say2(c,line){if(c.cd>0||bubbleQ.t>G.t)return false;bubble(c.name||(c.role==='cop'?'Poliziotto':'Passante'),line);speak(line,'npc',{amb:1,x:c.x,z:c.z,vp:c.vp||(c.vp=rnd(.82,1.2))});c.cd=10;c.talk=2.4;bubbleQ.t=G.t+2.8;return true}
+// Ciro: le chiacchiere di contorno parlano solo se non c'è già un fumetto a schermo né una scenetta in corso
+function bubFree(){return bubbleQ.t<=G.t&&!SBR.q.length&&$('bubble').style.opacity!=='1'}
+function say2(c,line){if(c.cd>0||!bubFree())return false;bubble(c.name||(c.role==='cop'?'Poliziotto':'Passante'),line);speak(line,'npc',{amb:1,x:c.x,z:c.z,vp:c.vp||(c.vp=rnd(.82,1.2))});c.cd=10;c.talk=2.4;bubbleQ.t=G.t+rnd(7,12);return true}
 // ================= STATO DI GIOCO =================
 const G={state:'menu',paused:0,mode:'story',t:0,tod:17.3,drunk:0,drunkT:0,units:0,socks:0,cut:null,money:0,bank:0,delivered:0,caught:0,known:0,hp:100,armor:0,wp:1,own:{pistola:1,mitra:0,pompa:0},ammo:{pistola:60,mitra:0,pompa:0},stats:{esc:0,bust:0,ko:0,earn:0},ord:null,gh:17.3,inv:{},sup:{},msgs:{},unread:0,mis:null,pick:null,prem:null,premOk:0,premNext:0,rep:50,plants:[],lab:[],cars:[],gar:{},ward:[],outfit:{},fb:null,slip:[],bets:[],dep:{},pc:{},prop:null,supMood:{},deal:null,depOwn:0,cristNext:0,dk:{samRow:0,vod:0,dem:0},rat:0,ratR:0,sleep:0,vomQ:0,vomSpree:0,dtalk:null,goodDrive:0};
 const P={ch:null,veh:null,x:0,z:0,h:0,lastVeh:null,fireCD:0,regen:0};
@@ -1897,12 +1899,12 @@ function micUpdate(dt){const m=MIC.c;if(!m)return;MIC.rev-=dt;MIC.helpCD-=dt;
  MIC.areaT-=dt;if(MIC.areaT<=0){MIC.areaT=10;MIC.ax=m.x+rnd(-22,22);MIC.az=m.z+rnd(-22,22)}
  const dP=hyp(m.x-P.x,m.z-P.z);
  switch(MIC.st){
- case'captured':{const v=P.veh;if(!v){micEscape();return}m.x=v.x;m.z=v.z;MIC.inT-=dt;if(MIC.inT<=0&&vehSpeed(v)<2){micEscape();return}if(Math.random()<dt*.12)bubble(micName(),pick(ML.cap));return}
+ case'captured':{const v=P.veh;if(!v){micEscape();return}m.x=v.x;m.z=v.z;MIC.inT-=dt;if(MIC.inT<=0&&vehSpeed(v)<2){micEscape();return}if(Math.random()<dt*.06&&bubFree())bubble(micName(),pick(ML.cap));return}
  case'gone':MIC.t-=dt;if(MIC.t<=0)micPlace(true);return;
  case'dead':MIC.t-=dt;m.spd=0;if(MIC.t<=0){m.dead=0;m.hp=100;m.state='walk';micPlace(true);notify((G.known?'Michele':'L’uomo più a lota')+' è tornato in giro…')}return;
  case'bar':case'covo':{m.spd=0;MIC.t-=dt;if(MIC.st==='bar'){m.x=POI.barSeat.x;m.z=POI.barSeat.z;m.h=POI.barSeat.h;m.y=groundY(m.x,m.z);if(Math.random()<dt*.45)smoke(m.hx||m.x,(m.hy||1.5)+.1,m.hz||m.z,0,.5)}
   if(dP<150)micReveal(1);if(dP<11&&!P.veh||dP<7){micWake(dP);break}if(MIC.t<=0&&dP>220){micPlace(true);return}
-  if(dP<40&&Math.random()<dt*.2)bubble(micName(),pick(MIC.st==='bar'?ML.bar:ML.covo));return}
+  if(dP<40&&Math.random()<dt*.08&&bubFree())bubble(micName(),pick(MIC.st==='bar'?ML.bar:ML.covo));return}
  case'down':MIC.t-=dt;m.spd=0;if(MIC.t<=0){m.state='walk';MIC.st='flee';MIC.t=5;m.fx=m.x-P.x;m.fz=m.z-P.z}break;
  case'lurk':if(m.state==='down'){m.state='walk'}pedAI(m,dt);m.talk=0;if(dP>330){micPlace(true);return}MIC.t-=dt;if(MIC.t<=0)micDeed();break;
  case'lamp':{const l=LAMPS[MIC.li];if(!l||!l.alive){MIC.st='lurk';MIC.t=sr(8,14);reattach(m);break}const dx=l.x-m.x,dz=l.z-m.z,d=hyp(dx,dz);if(d<1.3){knockLamp(MIC.li,Math.atan2(dx,dz));micReveal(9);m.dance=1;MIC.st='brag';MIC.t=2.5;if(dP<60)bubble(micName(),pick(ML.bad));notify(G.known?'Michele ha spaccato un lampione!':'Qualcuno ha spaccato un lampione!')}else{m.h=Math.atan2(dx,dz);m.spd=4.4;move(m,dx/d,dz/d,m.spd,dt)}break}
@@ -2576,7 +2578,9 @@ function depOpen(n){const keys=[...new Set(Object.keys(G.inv).concat(Object.keys
  panel(n||'Deposito','Qui la merce è al sicuro: se ti arrestano ti sequestrano solo quello che hai addosso (e i contanti).',rows)}
 // ---------- clienti premium: proposte su Telegram, soldi 24 ore prima ----------
 function premUpdate(){if(G.mode!=='story')return;const R=G.prem;
- if(R){if(G.gh>R.due){G.prem=null;const back=Math.round(R.pay*1.3);G.bank-=back;G.rep=Math.max(0,G.rep-25);const s=contact(R.id)||{n:R.who};msg(R.id||'iron','Hai fatto saltare ’o carico. Me so’ pigliato €'+fmt(back)+' d’ ’a banca toja. E mo’ ’e guaglioni miei te cercano.');gangSpawn(P.x,P.z,2,1,'Uomini di '+s.n);hudMoney();hudObj()}return}
+ if(R){if(G.gh>R.due){G.prem=null;const back=Math.round(R.pay*1.3),fb=Math.min(Math.max(0,G.bank),back),fc=Math.min(Math.max(0,G.money),back-fb),rest=back-fb-fc;G.bank-=fb;G.money-=fc;G.rep=Math.max(0,G.rep-25);const s=contact(R.id)||{n:R.who};
+  // Ciro: la banca non va mai sotto zero: prima la banca, poi i contanti; quello che manca diventa la caccia della banda (più uomini)
+  msg(R.id||'iron','Hai fatto saltare ’o carico. Me so’ pigliato €'+fmt(fb+fc)+(fc?' tra banca e contante':' d’ ’a banca toja')+'.'+(rest>0?' Me manca ancora €'+fmt(rest)+': mo’ ’e guaglioni miei te veneno a piglià.':' E mo’ ’e guaglioni miei te cercano.'));gangSpawn(P.x,P.z,rest>0?3:2,1,'Uomini di '+s.n);hudMoney();hudObj()}return}
  if(G.prop&&G.gh>G.prop.exp){const s=contact(G.prop.id);G.prop=null;if(s&&s.ins){G.premNext=G.gh+ri(2,4)}}
  if(G.prop||G.gh<(G.premNext||0))return;const C=PREMC.filter(p=>G.pc[p.id]);if(!C.length)return;const s=pick(C);
  const q=Math.round(rnd(s.q[0],s.q[1])/s.step)*s.step,price=s.pr,pay=Math.round(q*price);G.prop={id:s.id,p:s.p,q,price,pay,exp:G.gh+6};
@@ -2781,7 +2785,7 @@ function scuUpdate(dt){const c=SCU.c;if(!c)return;SCU.calm-=dt;
   if(c.state==='down'||c.flee>0||c.fight){pedAI(c,dt);return}
   if(d<40&&d>2.2&&SCU.calm<=0&&!P.veh){const dx=P.x-c.x,dz=P.z-c.z;c.h=Math.atan2(dx,dz);c.spd=1.6;move(c,dx/d,dz/d,c.spd,dt);c.y=groundY(c.x,c.z)}else if(d<=2.2){c.spd=0;c.h=Math.atan2(P.x-c.x,P.z-c.z)}else pedAI(c,dt);
   if(SCU.calm>0){if(Math.random()<dt*.5)smoke(c.hx||c.x,(c.hy||1.6)+.1,c.hz||c.z,0,.5);return}
-  SCU.talkT-=dt;if(d<11&&SCU.talkT<=0&&!G.cut&&!DLG.on){SCU.talkT=rnd(6,9);const k=pick(['joke','riddle','rap','ask','joke','rap']),l=pick(SCUL[k]);bubble(c.name,l);speak(l,'scu');c.talk=3}
+  SCU.talkT-=dt;if(d<11&&SCU.talkT<=0&&!G.cut&&!DLG.on&&bubFree()){SCU.talkT=rnd(15,25);bubbleQ.t=G.t+4;const k=pick(['joke','riddle','rap','ask','joke','rap']),l=pick(SCUL[k]);bubble(c.name,l);speak(l,'scu');c.talk=3}
   return}
  if(G.state!=='play'||G.cut)return;SCU.t-=dt;if(SCU.t>0)return;SCU.t=12;if(P.veh&&vehSpeed(P.veh)>6)return;if(zoneAt(P.x,P.z).indexOf('Campagna')>=0)return;
  const cands=[];for(const L of LOOPC){const d=hyp(L.cx-P.x,L.cz-P.z);if(d>30&&d<75)cands.push(L.L)}if(!cands.length)return;
@@ -3127,10 +3131,10 @@ function intuUpdate(dt){const c=INTU.c;if(!c||!POI.bar)return;const dB=hyp(POI.b
    c.on=1;c.hp=100;c.dead=0;c.flee=0;c.fight=0;c.pin=0;c.pose=null;c.name='L’Inturchiato';placeOnLoop(c,best);c.base=.55;dress(c,{shirt:0x8a7a5a,pant:0x3d3d3d,skin:0xdcae88,hair:0x77736d,shoe:0x3a2a1e,hairSt:2,beardSt:1,beard:1,ws:1.18,hs:.99,prop:'beer'})}return}
  if(dB>360){c.on=0;c.state='off';return}if(c.dead)return;
  if(c.state==='down'||c.flee>0||c.fight){c.nod=0;pedAI(c,dt);return}
- INTU.slT-=dt;if(INTU.sl>0){INTU.sl-=dt;c.spd=0;c.nod=.32+Math.sin(G.t*1.3)*.08;c.lean=Math.sin(G.t*.9)*.12;if(Math.random()<dt*.35&&hyp(c.x-P.x,c.z-P.z)<14)bubble(c.name,pick(['Zzz… zzz…','Zzz… Rosaria… n’ata… zzz','…hic… zzz…']));if(INTU.sl<=0){INTU.slT=rnd(7,14);c.nod=0}return}
+ INTU.slT-=dt;if(INTU.sl>0){INTU.sl-=dt;c.spd=0;c.nod=.32+Math.sin(G.t*1.3)*.08;c.lean=Math.sin(G.t*.9)*.12;if(Math.random()<dt*.12&&hyp(c.x-P.x,c.z-P.z)<14&&bubFree())bubble(c.name,pick(['Zzz… zzz…','Zzz… Rosaria… n’ata… zzz','…hic… zzz…']));if(INTU.sl<=0){INTU.slT=rnd(7,14);c.nod=0}return}
  if(INTU.slT<=0){INTU.sl=rnd(4,8);return}
  c.nod=.06;c.lean=Math.sin(G.t*1.6)*.2+Math.sin(G.t*4.1)*.05;pedAI(c,dt);c.base=.45+.25*Math.abs(Math.sin(G.t*.7));
- const d=hyp(c.x-P.x,c.z-P.z);INTU.say-=dt;if(d<10&&INTU.say<=0&&!G.cut&&!DLG.on){INTU.say=rnd(9,15);const l=pick(INTL);bubble(c.name,l);speak(l,'intu');c.talk=2.5}}
+ const d=hyp(c.x-P.x,c.z-P.z);INTU.say-=dt;if(d<10&&INTU.say<=0&&!G.cut&&!DLG.on&&bubFree()){INTU.say=rnd(15,25);bubbleQ.t=G.t+4;const l=pick(INTL);bubble(c.name,l);speak(l,'intu');c.talk=2.5}}
 // ================= PUSHER DI ABBASC’ A SCES (Piazza Vittorio Emanuele) =================
 // Ciro: 3 pusher presi dai passanti (nessun personaggio in più), aspetto vario. Roba scadente a metà prezzo, sulo contante:
 // 50% affare vero, 18% metà roba, 17% origano, 15% scappa coi soldi; 18% delle volte attacca briga prima. Zona a rischio: borseggi e pattuglie.
@@ -3154,7 +3158,7 @@ function pushUpdate(dt){const C=scesC();if(!C||G.state!=='play')return;const d=h
  if(!PUSH.on){if(d<200)pushSpawn();return}if(d>260){pushOff();return}
  PUSH.say-=dt;for(const c of PUSH.list){if(!c.on||c.dead)continue;if(c.state==='down'||c.flee>0||c.fight){pedAI(c,dt);continue}
   const dp=hyp(c.x-P.x,c.z-P.z);c.spd=0;c.talk-=dt;if(dp<12)c.h=Math.atan2(P.x-c.x,P.z-c.z);c.lean=Math.sin(G.t*1.3+c.i)*.05;
-  if(PUSH.say<=0&&dp<9&&!P.veh&&!DLG.on&&!G.cut&&bubbleQ.t<=G.t){PUSH.say=rnd(10,18);const l=pick(PUSHL);bubble(c.name,l);speak(l,'sces',{x:c.x,z:c.z,vp:c.vp});c.talk=2}}
+  if(PUSH.say<=0&&dp<9&&!P.veh&&!DLG.on&&!G.cut&&bubFree()){PUSH.say=rnd(15,25);bubbleQ.t=G.t+4;const l=pick(PUSHL);bubble(c.name,l);speak(l,'sces',{x:c.x,z:c.z,vp:c.vp});c.talk=2}}
  if(d<((POI.sces&&POI.sces.r)||45)&&!P.veh){PUSH.rob-=dt;if(PUSH.rob<=0){PUSH.rob=rnd(45,90);if(G.money>30&&Math.random()<.35){const l=Math.min(150,Math.round(G.money*rnd(.08,.15)));G.money-=l;hudMoney();notify('Borseggio! Ti hanno sfilato €'+l+' dalla tasca');bubble('Tu',pick(['Uè! ’O portafoglio! Mariuoli!','Mannaggia, Abbasc’ a Sces te levano pure ’e penziere!']));save(1)}}}}
 function pushTalk(c){if(DLG.on||G.cut||!c.on||c.dead)return;if(c.pushCD>G.t){bubble(c.name,'Fra’, mo’ nun tengo niente. Passa cchiù tarde.');return}
  if(Math.random()<.18){c.pushCD=G.t+60;fightStart(c,'sces');return}
@@ -3171,15 +3175,21 @@ const HIT={c:null,v:null,st:'off',t:sr(90,160),done:0,path:[],pathT:0};
 const HITI=['O fra’ teng n’affar pe’ man…','Me a’ murì tu, amma fa’ ’a uerr!','O fra’, ’o tien Scalapay?','Amma truà na cap’ ’e lignamm, fra’…','Psst! Fra’! Viene ccà, ca nun te faccio perdere tiempo…'];
 function hitUpdate(dt){const c=HIT.c;if(!c)return;
  if(HIT.st==='off'){HIT.t-=dt;if(HIT.t>0||G.state!=='play'||G.cut)return;HIT.t=20;if(zoneAt(P.x,P.z).indexOf('Campagna')>=0)return;const CN=nodesNear(P.x,P.z,90,170).filter(n=>!onScreen(n.x,1,n.z));if(!CN.length)return;const n=pick(CN);
-  const v=addVeh('scoot',n.x,n.z,Math.atan2(P.x-n.x,P.z-n.z),'hitv',0x111111);if(!v)return;v.drv='hit';HIT.v=v;HIT.st='come';HIT.tt=0;HIT.done=0;
+  const v=addVeh('scoot',n.x,n.z,Math.atan2(P.x-n.x,P.z-n.z),'hitv',0x111111);if(!v)return;v.drv='hit';HIT.v=v;HIT.st='come';HIT.tt=0;HIT.done=0;HIT.rs=0;HIT.stk=0;HIT.path=[];HIT.pathT=0;HIT.bd=1e9;HIT.bt=0;HIT.lastN=null;
   c.on=1;c.hp=100;c.dead=0;c.name='Hitman';c.moto=1;c.state='seat';dress(c,{shirt:0x111111,pant:0x22252b,skin:0xd9a47c,hair:0x111111,shoe:0xf2f2f2,hairSt:0,beardSt:1,beard:1,glasses:1,chain:1,ws:1.14,hs:1});return}
  const v=HIT.v;if(!v||v.gone||c.dead||!c.on){if(c.dead&&v&&!v.gone){v.state='free';v.drv=null}else if(v&&!v.gone&&HIT.st!=='leave')delVeh(v);if(!c.dead){c.on=0;c.state='off'}HIT.st='off';HIT.v=null;HIT.t=sr(240,420);return}
  if(c.state!=='down'){c.x=v.x;c.z=v.z;c.y=v.y+.2;c.h=v.h;c.lean=v.lean;c.state='seat';c.moto=1}
  const d=hyp(v.x-P.x,v.z-P.z);HIT.tt+=dt;
  if(HIT.st==='come'){if(d<8){HIT.st='wait';HIT.wt=0;const l=pick(HITI);bubble('Hitman',l);speak(l,'hit');return}if(HIT.tt>80||d>320){hitLeave();return}
-  const see=d<60&&los(v.x,v.z,P.x,P.z);let tx=P.x,tz=P.z;if(!see){HIT.pathT-=dt;if(HIT.pathT<=0){HIT.pathT=2.5;HIT.path=astar(nearNode(v.x,v.z),nearNode(P.x,P.z))}while(HIT.path.length&&hyp(HIT.path[0].x-v.x,HIT.path[0].z-v.z)<8)HIT.path.shift();if(HIT.path.length){tx=HIT.path[0].x;tz=HIT.path[0].z}}
-  const diff=wrapA(Math.atan2(tx-v.x,tz-v.z)-v.h);vstep(v,dt,d<20?.35:.75,cl(-diff*2.6,-1,1),0);return}
+  // Ciro: segue sempre il percorso di astar sulle strade, rallenta in curva, e se resta incastrato o si rompe ricompare vicino ma fuori vista (max 4 volte)
+  const see=d<28&&los(v.x,v.z,P.x,P.z);let tx=P.x,tz=P.z;if(!see){HIT.pathT-=dt;if(HIT.pathT<=0||!HIT.path.length){HIT.pathT=2.5;HIT.path=astar(nearNode(v.x,v.z),nearNode(P.x,P.z))||[];if(HIT.path.length>1&&HIT.path[0]===HIT.lastN)HIT.path.shift()}while(HIT.path.length&&hyp(HIT.path[0].x-v.x,HIT.path[0].z-v.z)<9)HIT.lastN=HIT.path.shift();if(HIT.path.length){tx=HIT.path[0].x;tz=HIT.path[0].z}}
+  const diff=wrapA(Math.atan2(tx-v.x,tz-v.z)-v.h),sp=vehSpeed(v),ad=Math.abs(diff);let tg=see?Math.min(9,d*.45):ad>.9?3.5:ad>.45?6.5:13;
+  if(!see&&HIT.path.length>1&&hyp(tx-v.x,tz-v.z)<16){const n2=HIT.path[1];if(Math.abs(wrapA(Math.atan2(n2.x-tx,n2.z-tz)-Math.atan2(tx-v.x,tz-v.z)))>.6)tg=Math.min(tg,6)}
+  const thr=sp<tg-.8?cl((tg-sp)/5,.2,.7):sp>tg+1?-cl((sp-tg)/6,.2,.8):.05;vstep(v,dt,thr,cl(-diff*2.6,-1,1),0);
+  if(sp<1.2&&d>10)HIT.stk=(HIT.stk||0)+dt;else HIT.stk=Math.max(0,(HIT.stk||0)-dt*.5);if(d<(HIT.bd||1e9)-8){HIT.bd=d;HIT.bt=0}else HIT.bt=(HIT.bt||0)+dt;if(HIT.stk>3.5||HIT.bt>9||v.dead||v.hp!=null&&v.hp<15)hitRespawn();return}
  if(HIT.st==='wait'){vstep(v,dt,0,0,1);HIT.wt+=dt;if(HIT.done||HIT.wt>30||d>40)hitLeave();return}}
+function hitRespawn(){const c=HIT.c;HIT.rs=(HIT.rs|0)+1;if(HIT.rs>4||c.dead){hitLeave();return}const CN=nodesNear(P.x,P.z,40,95).filter(n=>!onScreen(n.x,1,n.z)&&!solidAt(n.x,n.z));if(!CN.length){hitLeave();return}
+ const n=pick(CN),old=HIT.v;if(old&&!old.gone)delVeh(old);const v=addVeh('scoot',n.x,n.z,Math.atan2(P.x-n.x,P.z-n.z),'hitv',0x111111);if(!v){HIT.v=null;return}v.drv='hit';HIT.v=v;HIT.path=[];HIT.pathT=0;HIT.stk=0;HIT.bd=1e9;HIT.bt=0;HIT.lastN=null;c.x=v.x;c.z=v.z}
 function hitLeave(){const v=HIT.v;HIT.st='leave';if(!v)return;const nn=nearNode(v.x,v.z),m=nn&&NODE[pick(nn.nb)];if(nn&&m){v.ai={a:nn.id,b:m.id,lo:laneOff(nn,m),cruise:15,wait:0,s:0};v.state='traffic';v.drv='ai';v.hitv=1}
  setTimeout(()=>{if(HIT.st==='leave'){const c=HIT.c;if(HIT.v&&!HIT.v.gone&&hyp(HIT.v.x-P.x,HIT.v.z-P.z)>60)delVeh(HIT.v);if(!c.dead){c.on=0;c.state='off'}HIT.v=null;HIT.st='off';HIT.t=sr(240,420)}},22000)}
 function hitTalk(){if(HIT.st!=='wait'||HIT.done)return;HIT.done=1;const r=Math.random(),c=HIT.c;
@@ -3210,7 +3220,7 @@ const SBRB=['Gennarooo! Saglie ca se fredda ’a pasta!','Ciruzzooo! Piglia ’o
 function sbrSay(L){const c=L.c,x=c?c.x:L.x,z=c?c.z:L.z;bubble(L.n,L.l);speak(L.l,'npc',{x,z,vp:c?(c.vp||(c.vp=rnd(.82,1.2))):L.vp});if(c){c.talk=2.4;c.cd=10}}
 function sbrUpdate(dt){if(G.state!=='play'||G.cut)return;
  if(SBR.q.length){SBR.qt-=dt;if(SBR.qt>0)return;const L=SBR.q.shift();if(L.c&&(!L.c.on||L.c.dead||L.c.state==='down'||L.c.fight)){SBR.q.length=0;return}if(DLG.on){SBR.q.length=0;return}sbrSay(L);SBR.qt=Math.max(2,L.l.length*.065);return}
- SBR.t-=dt;if(SBR.t>0)return;SBR.t=rnd(45,85);if(DLG.on||FG.run||REQ.a||bubbleQ.t>G.t)return;
+ SBR.t-=dt;if(SBR.t>0)return;SBR.t=rnd(45,85);if(DLG.on||FG.run||REQ.a||!bubFree())return;
  const cs=[];for(const c of CH){if(!c.on||c.role!=='civ'||c.dead||c.ride||c.fight||c.client||c.req||c.busw||c.state==='down'||c.flee>0||c.arg>0)continue;const d=hyp(c.x-P.x,c.z-P.z);if(d>6&&d<30)cs.push(c)}
  const r=Math.random(),nm=()=>pick(SBRN);
  if(r<.38){for(const a of cs){const b=CH.find(o=>o!==a&&o.on&&o.role==='civ'&&!o.dead&&!o.ride&&!o.fight&&!o.client&&!o.req&&!o.busw&&o.state!=='down'&&hyp(o.x-a.x,o.z-a.z)<10);if(!b)continue;
@@ -3247,7 +3257,7 @@ function drinkBuy(it){if(!pay(it.p)){notify('Non hai abbastanza soldi');return}A
  G.drunkT=Math.max(G.drunkT,dur);hudMoney();renderBar();const l=it.k==='sambuca'?pick(['Bleah… sape ’e anice e rimpianti.','Chesta ’a beve Datony a colazione!']):pick(BARL);bubble('Rosaria',l);speak(l,'bar',{cancel:1});notify(it.k==='sambuca'?'Cicchetto! Che schifo… n’ato?':'Glu glu… '+it.n+'!')}
 function drunkUpdate(dt){if(G.drunkT>0){G.drunkT-=dt;if(G.drunkT<=0){G.drunkT=0;G.units=0;G.nDr=0;G.dk={samRow:0,vod:0,dem:0};G.dtalk=null;G.goodDrive=0;notify('Ti è passata la sbronza')}}
  const tg=G.drunkT>0?cl(.32+.16*G.units,0,1)*Math.min(1,G.drunkT/6):0;G.drunk+=(tg-G.drunk)*Math.min(1,dt*(tg>G.drunk?.9:.5));if(G.drunk<.003)G.drunk=0;
- if(G.dtalk&&G.drunk>.2){G.dtT=(G.dtT||4)-dt;if(G.dtT<=0){G.dtT=rnd(9,16);const l=pick(DKL[G.dtalk]);bubble('Tu',l);speak(l,'tu',{r:.9,p:.92})}}
+ if(G.dtalk&&G.drunk>.2){G.dtT=(G.dtT||4)-dt;if(G.dtT<=0&&bubFree()){G.dtT=rnd(14,22);const l=pick(DKL[G.dtalk]);bubble('Tu',l);speak(l,'tu',{r:.9,p:.92})}}
  if(G.vomQ>0){G.vomQ-=dt;if(G.vomQ<=0){G.vomQ=0;vomit()}}
  if(G.vomSpree>0){G.vomSpree-=dt;G.vomT=(G.vomT||5)-dt;if(G.vomT<=0){G.vomT=rnd(6,10);vomit(1)}}
  if(P.ch.vomit>0){P.ch.vomit-=dt;const c=P.ch,fx2=Math.sin(c.h),fz2=Math.cos(c.h),v=P.veh;if(Math.random()<dt*22){const ox=v?v.x-Math.cos(v.h)*1.1:c.x+fx2*.2,oz=v?v.z+Math.sin(v.h)*1.1:c.z+fz2*.2;fx(3,ox,v?1.2:1.5,oz,(v?-Math.cos(v.h):fx2)*rnd(1,2.2),rnd(-.5,.6),(v?Math.sin(v.h):fz2)*rnd(1,2.2),rnd(.5,.9),rnd(.12,.22),.62,.66,.22)}c.nod=P.veh?0:.5;if(P.ch.vomit<=0)c.nod=0}}
