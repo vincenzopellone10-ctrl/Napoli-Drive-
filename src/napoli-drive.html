@@ -465,7 +465,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 // ---------- impostazioni e qualità ----------
 const qOK=q=>q===0||q===1||q===2;
 const SET=(()=>{let s=store.get('nd_set');if(!s||typeof s!=='object'||Array.isArray(s))s={};s=Object.assign({q:'auto',audio:1,voci:1,radio:0},s);if(typeof s.q==='string'&&s.q!=='auto')s.q=+s.q;if(s.q!=='auto'&&!qOK(s.q))s.q='auto';s.audio=s.audio?1:0;s.voci=s.voci?1:0;return s})();
-const QL=[{pr:.8,sh:0,shs:0,peds:30,cars:12,fog:.62,bal:.1},{pr:1.35,sh:1,shs:1024,peds:48,cars:18,fog:.85,bal:.2},{pr:2,sh:1,shs:2048,peds:64,cars:24,fog:1,bal:.28}];
+const QL=[{pr:.8,sh:0,shs:0,peds:36,cars:12,fog:.62,bal:.1},{pr:1.35,sh:1,shs:1024,peds:60,cars:18,fog:.85,bal:.2},{pr:2,sh:1,shs:2048,peds:96,cars:24,fog:1,bal:.28}];
 const DPR=Math.min(window.devicePixelRatio||1,2.5);
 // telefoni e tablet partono da Media (Bassa se deboli); Alta solo su computer chiaramente potenti, oppure la sceglie perf() dopo 10 s sopra 55 fps
 function autoQ(){const N=navigator,hc=N.hardwareConcurrency||4,dm=N.deviceMemory,mob=/Mobi|Android|iPhone|iPad/i.test(N.userAgent)||N.maxTouchPoints>1;if(hc<4||dm&&dm<=2)return 0;if(!mob&&hc>=8&&(dm||8)>=8)return 2;return 1}
@@ -1513,7 +1513,7 @@ const LY=['Jamme, cammina! Nun tengo tutta ’a jurnata!','Uè, ma che staje fac
 function driverYell(v){if(hyp(v.x-P.x,v.z-P.z)<30)bubble('Automobilista',pick(LY))}
 function honk(v){if(!hornGate(v))return;v.horn=.4;hornBlip(v.x,v.z,v.V.two,v.t)}
 // ================= PERSONAGGI (articolati: ginocchia, gomiti, mani, volto) =================
-const NCH=126,CH=[];let CR={},CRS={},CRN={};
+const NCH=156,CH=[];let CR={},CRS={},CRN={};
 const SKIN=[0xe8bd98,0xd9a47c,0xc68f66,0xf0cfb0,0xb57e58,0x8d5a3b,0xdcae88,0xc9966e],HAIR=[0x1b1410,0x2b1d14,0x3b2a1e,0x5a4632,0x8a8178,0x101010,0x24180f],HAIRG=[0x9c9a96,0xc9c6c0,0x77736d,0xe2dfd8];
 const SHIRT=[0xf2f0ea,0x2c3e50,0x1c1c1c,0x8a8f96,0x3d5a80,0x6b2e2e,0x556b2f,0xd8cbb0,0x7d8b99,0xffffff,0x4a4f57,0x9b2335,0x2f6f8f,0xc9a36a,0x5aa9e6,0xb8574a,0x324a2a,0xe7d9c2],PANT=[0x2c3e66,0x1c1c1c,0x3d3d3d,0x6b5a45,0x2c4f7c,0xc8b894,0x4a4a4a,0x39424e,0x5b6f8a],SHOE=[0x1b1b1b,0x3a2a1e,0xf2f2f2,0x5a4632,0x22252b,0xe9e9e9,0x7a1f1f];
 const CP1=['torso','hips','skirt','head','eyes','pupil','lips','brows','hair','hairL','beard','hat','propL','propR','glasses','chain','bump','crest','goatee','stache'],CP2=['thigh','shin','shoe','uarm','farm','hand'];
