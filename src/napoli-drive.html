@@ -465,7 +465,8 @@ const qOK=q=>q===0||q===1||q===2;
 const SET=(()=>{let s=store.get('nd_set');if(!s||typeof s!=='object'||Array.isArray(s))s={};s=Object.assign({q:'auto',audio:1,voci:1,radio:0},s);if(typeof s.q==='string'&&s.q!=='auto')s.q=+s.q;if(s.q!=='auto'&&!qOK(s.q))s.q='auto';s.audio=s.audio?1:0;s.voci=s.voci?1:0;return s})();
 const QL=[{pr:.8,sh:0,shs:0,peds:30,cars:12,fog:.62,bal:.1},{pr:1.35,sh:1,shs:1024,peds:48,cars:18,fog:.85,bal:.2},{pr:2,sh:1,shs:2048,peds:64,cars:24,fog:1,bal:.28}];
 const DPR=Math.min(window.devicePixelRatio||1,2.5);
-function autoQ(){const hc=navigator.hardwareConcurrency||4,mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);if(hc>=6&&(DPR>=2||!mob))return 2;if(hc>=4)return 1;return 0}
+// telefoni e tablet partono da Media (Bassa se deboli); Alta solo su computer chiaramente potenti, oppure la sceglie perf() dopo 10 s sopra 55 fps
+function autoQ(){const N=navigator,hc=N.hardwareConcurrency||4,dm=N.deviceMemory,mob=/Mobi|Android|iPhone|iPad/i.test(N.userAgent)||N.maxTouchPoints>1;if(hc<4||dm&&dm<=2)return 0;if(!mob&&hc>=8&&(dm||8)>=8)return 2;return 1}
 let QI=SET.q==='auto'?autoQ():+SET.q;if(!qOK(QI))QI=1;let Q=QL[QI];
 let PR=Math.min(DPR,Q.pr);
 // ---------- renderer ----------
@@ -1217,7 +1218,15 @@ function buildGround(){
  TX.waterN.repeat.set(800,450);const sea=new T.Mesh(new T.PlaneGeometry(16000,9000),MAT.water);sea.rotation.x=-PI/2;sea.position.set(0,-.45,4300);scene.add(sea)}
 function inst(geo,mat,list,fn,shadow){const n=Math.max(1,list.length),m=new T.InstancedMesh(geo,mat,n),o=new T.Object3D();
  for(let i=0;i<list.length;i++){o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);fn(o,list[i],i,m);o.updateMatrix();m.setMatrixAt(i,o.matrix)}
- m.count=list.length;m.frustumCulled=false;m.castShadow=!!shadow;m.receiveShadow=true;scene.add(m);return m}
+ m.count=list.length;m.frustumCulled=false;m.castShadow=!!shadow;m.receiveShadow=true;scene.add(m);instKeep(m,geo,list.length,o);return m}
+// (Pasquale) copia completa delle istanze: instCull ridisegna solo quelle entro la distanza (oggetto piccolo = distanza corta, mai oltre la nebbia). setMatrixAt/setColorAt scrivono nella copia
+function instKeep(m,geo,N,o){if(!geo.boundingSphere)geo.computeBoundingSphere();const gs=geo.boundingSphere,gr=gs.radius+gs.center.length(),u=m.userData,mt=new T.Matrix4(),v=new T.Vector3();
+ u.N=N;u.M=m.instanceMatrix.array.slice(0,N*16);u.C=m.instanceColor?m.instanceColor.array.slice(0,N*3):null;u.P=new Float32Array(N*2);u.F=new Float32Array(N);u.px=1e9;u.pz=1e9;u.ff=0;
+ for(let i=0;i<N;i++){mt.fromArray(u.M,i*16);v.setFromMatrixPosition(mt);u.P[i*2]=v.x;u.P[i*2+1]=v.z;const s=Math.max(Math.hypot(u.M[i*16],u.M[i*16+1],u.M[i*16+2]),Math.hypot(u.M[i*16+4],u.M[i*16+5],u.M[i*16+6]),Math.hypot(u.M[i*16+8],u.M[i*16+9],u.M[i*16+10]));u.F[i]=Math.max(150,gr*s*200)+60}
+ m.setMatrixAt=(i,a)=>{if(i<N){a.toArray(u.M,i*16);u.px=1e9}};m.setColorAt=(i,c)=>{if(u.C&&i<N){c.toArray(u.C,i*3);u.px=1e9}};(MAT.inst||(MAT.inst=[])).push(m)}
+function instPack(m,px,pz,ff){const u=m.userData,A=m.instanceMatrix.array,M=u.M,P=u.P,F=u.F,C=u.C,IC=m.instanceColor&&m.instanceColor.array;let k=0;
+ for(let i=0;i<u.N;i++){const dx=P[i*2]-px,dz=P[i*2+1]-pz,l=F[i]<ff?F[i]:ff;if(dx*dx+dz*dz>l*l)continue;for(let j=0;j<16;j++)A[k*16+j]=M[i*16+j];if(C)for(let j=0;j<3;j++)IC[k*3+j]=C[i*3+j];k++}
+ m.count=k;m.visible=k>0;m.instanceMatrix.needsUpdate=true;if(IC)m.instanceColor.needsUpdate=true;u.px=px;u.pz=pz;u.ff=ff}
 const LAMPM={};
 function buildProps(){
  const pole=new T.CylinderGeometry(.08,.13,7.2,6,1,true);pole.translate(0,3.6,0);const arm=new T.BoxGeometry(.08,.08,1.5);arm.translate(0,7.05,.7);const head=new T.BoxGeometry(.5,.22,.34);head.translate(0,6.9,1.4);const cand=new T.SphereGeometry(.36,8,6);cand.translate(0,4.6,0);
@@ -1407,9 +1416,10 @@ function dmgVeh(v,d){if(v.dead)return;v.hp-=d;if(v.hp<=0){v.hp=0;v.dead=.01;v.co
  if(v.t==='pol'){crimeEvent(1,'pol');G.stats.copcars=(G.stats.copcars||0)+1}
  for(const c of CH){if(c.on&&c.state!=='down'&&c.role!=='player'&&hyp(c.x-v.x,c.z-v.z)<6)hitChar(c,40,v.x,v.z)}
  if(v===P.veh)return}}
-function vehVsVeh(dt){
- for(let a=0;a<VEH.length;a++){const A=VEH[a];if(A.parked&&!A.moved)continue;
-  for(let b=0;b<VEH.length;b++){if(a===b)continue;const B=VEH[b];if(!B.parked||B.moved){if(b<a)continue}
+const VN=[];
+function vehVsVeh(dt){VN.length=0;for(const v of VEH)if(!v.parked||v.moved||Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<500)VN.push(v);
+ for(let a=0;a<VN.length;a++){const A=VN[a];if(A.parked&&!A.moved)continue;
+  for(let b=0;b<VN.length;b++){if(a===b)continue;const B=VN[b];if(!B.parked||B.moved){if(b<a)continue}
    const dx=B.x-A.x,dz=B.z-A.z,R=A.V.r+B.V.r;if(Math.abs(dx)>R||Math.abs(dz)>R)continue;const d2=dx*dx+dz*dz;if(d2>=R*R||d2<1e-6)continue;
    const d=Math.sqrt(d2),nx=dx/d,nz=dz/d,p=R-d,ma=A.V.two?.4:A.t==='van'?1.6:1,mb=B.V.two?.4:B.t==='van'?1.6:1,ta=mb/(ma+mb),tb=ma/(ma+mb);
    A.x-=nx*p*ta;A.z-=nz*p*ta;B.x+=nx*p*tb;B.z+=nz*p*tb;
@@ -1425,13 +1435,13 @@ function vehRender(){
  for(const v of VEH){const V=v.V,R=VR[v.t];
   const stat=v.parked&&!v.moved,far=Math.abs(v.x-cam.position.x)+Math.abs(v.z-cam.position.z)>200;if(stat&&v.drawn&&far)continue;
   eA.set(v.pitch,v.h,v.lean);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,vS);
-  if(!stat||!v.drawn){for(const k of VPARTS)if(R[k])R[k].setMatrixAt(v.slot,mA);v.drawn=1}
+  if(!stat||!v.drawn){for(const k of VPARTS)if(R[k])R[k].setMatrixAt(v.slot,mA);v.drawn=1;R.dz=1}
   if(R.bar)R.bar.setColorAt(v.slot,((v.state==='cop'||v.state==='amb')&&((G.t*6|0)%2))?BLU1:BLU0);
   for(const w of V.wh){const r=w[1],front=w[0]>0,sides=(V.two||w[2])?Z1:LR;
    for(const s of sides){if(wi>=cap)break;mB.makeRotationX(v.spin);if(front)mC.makeRotationY(v.st*(V.two?.6:1));else mC.identity();mD.multiplyMatrices(mC,mB);mD.scale(vA.set(V.two?.12:.24,r,r));mD.setPosition(s*(V.W/2-.13),r,w[0]);mB.multiplyMatrices(mA,mD);VR.wheels.setMatrixAt(wi,mB);VR.hubs.setMatrixAt(wi,mB);wi++}}}
  lightsRender();
  VR.wheels.count=wi;VR.hubs.count=wi;
- for(const k of VTK){const R=VR[k];for(const p of VPARTS)if(R[p])R[p].instanceMatrix.needsUpdate=true;if(R.bar&&R.bar.instanceColor)R.bar.instanceColor.needsUpdate=true}
+ for(const k of VTK){const R=VR[k];if(R.dz){R.dz=0;for(const p of VPARTS)if(R[p])R[p].instanceMatrix.needsUpdate=true}if(R.bar&&R.bar.instanceColor)R.bar.instanceColor.needsUpdate=true}
  VR.wheels.instanceMatrix.needsUpdate=VR.hubs.instanceMatrix.needsUpdate=true}
 function lightsRender(){let a=0,b=0;const fmax=VR.lf.instanceMatrix.count;
  for(const v of VEH){if(v.dead)continue;if(Math.abs(v.x-cam.position.x)+Math.abs(v.z-cam.position.z)>200)continue;const V=v.V;eA.set(v.pitch,v.h,v.lean);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,vS);
@@ -1462,7 +1472,7 @@ function aiDrive(v,dt){
  const hd=Math.atan2(tp.x-v.x,tp.z-v.z),diff=wrapA(hd-v.h);let stI=cl(-diff*2.4,-1,1);
  let target=ai.cruise*(Math.abs(diff)>(ai.crazy?.75:.5)?(ai.crazy?.65:.5):1);if(p.L-s2<14)target=Math.min(target,ai.crazy?17:8.5);
  const fx=Math.sin(v.h),fz=Math.cos(v.h);let block=99,who=null;
- if(ai.go>0)ai.go-=dt;for(const o of VEH){if(o===v||ai.go>0&&o.state==='traffic')continue;const dx=o.x-v.x,dz=o.z-v.z;if(Math.abs(dx)>20||Math.abs(dz)>20)continue;const f=dx*fx+dz*fz;if(f<0||f>18)continue;const l=Math.abs(-dx*fz+dz*fx);if(l<2.4&&f<block){block=f;who=o}}
+ if(ai.go>0)ai.go-=dt;for(const o of VN){if(o===v||ai.go>0&&o.state==='traffic')continue;const dx=o.x-v.x,dz=o.z-v.z;if(Math.abs(dx)>20||Math.abs(dz)>20)continue;const f=dx*fx+dz*fz;if(f<0||f>18)continue;const l=Math.abs(-dx*fz+dz*fx);if(l<2.4&&f<block){block=f;who=o}}
  for(const c of CH){if(!c.on||c.dead||c.state==='incar'||c.ride===v||c.role==='player'&&P.veh)continue;const dx=c.x-v.x,dz=c.z-v.z;if(Math.abs(dx)>13||Math.abs(dz)>13)continue;const f=dx*fx+dz*fz;if(f<0||f>12)continue;if(Math.abs(-dx*fz+dz*fx)<1.6&&f<block){block=f;who=c}}
  if(ai.crazy){crazyTick(v,dt);ai.sw=(ai.sw||0)-dt;if(block<99&&block>5&&ai.sw<=0){ai.sw=1.6;ai.lo=-ai.lo;honk(v)}if(block<5)target=Math.min(target,Math.max(0,(block-v.V.r-1)*2))}
  else if(block<99)target=Math.min(target,Math.max(0,(block-v.V.r-3.2)*1.3));
@@ -1525,9 +1535,9 @@ function dressCiv(c,d){const r=Math.random(),sk=sp(SKIN);
 const mE=new T.Matrix4(),mF=new T.Matrix4(),mG=new T.Matrix4(),mQ=new T.Matrix4(),mL1=new T.Matrix4(),mL2=new T.Matrix4(),mL3=new T.Matrix4(),mTw=new T.Matrix4(),vPc=new T.Vector3(),vSc=new T.Vector3(),qRc=new T.Quaternion(),eRc=new T.Euler(0,0,0,'YXZ');
 function hideChar(i){for(const k of CP1)CR[k].setMatrixAt(i,ZERO);for(const k of CP2){CR[k].setMatrixAt(i*2,ZERO);CR[k].setMatrixAt(i*2+1,ZERO)}}
 function chain(base,px,py,pz,rx,rz,L1,k,L2){mF.makeRotationX(rx);if(rz){mG.makeRotationZ(rz);mF.multiply(mG)}mF.setPosition(px,py,pz);mL1.multiplyMatrices(base,mF);mF.makeRotationX(k);mF.setPosition(0,-L1,0);mL2.multiplyMatrices(mL1,mF);mF.makeTranslation(0,-L2,0);mL3.multiplyMatrices(mL2,mF)}
-function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t;
+function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t;let mx=0;
  for(const c of CH){const i=c.i;
-  if(!c.on||c.state==='incar'||c.state==='off'||(c.role!=='player'&&Math.abs(c.x-cx)+Math.abs(c.z-cz)>170)){if(c.vis){hideChar(i);c.vis=0}continue}c.vis=1;
+  if(!c.on||c.state==='incar'||c.state==='off'||(c.role!=='player'&&Math.abs(c.x-cx)+Math.abs(c.z-cz)>170)){if(c.vis){hideChar(i);c.vis=0}continue}c.vis=1;if(i>mx)mx=i;
   const down=c.state==='down',seat=c.state==='seat',floor=c.pose==='floor',mv=Math.min(1,c.spd/3),run=c.spd>3.6,hs=c.hs||1,ws=c.ws||1;
   const ph=c.ph,sw=seat||down||floor?0:Math.sin(ph)*mv*(run?.85:.5),bob=seat||down||floor?0:Math.abs(Math.cos(ph))*mv*(run?.06:.03);
   let lx=0,lz=c.lean||0;if(run&&!down)lx=.13;if(down)lx=-PI/2;else if(c.nod)lx+=c.nod;
@@ -1571,7 +1581,7 @@ function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t;
   propPut(c,'L');
   chain(mTw,sx,1.415,0,aR,zR,.29,eR,.26);CR.uarm.setMatrixAt(i*2+1,mL1);CR.farm.setMatrixAt(i*2+1,mL2);CR.hand.setMatrixAt(i*2+1,mL3);
   propPut(c,'R')}
- for(const k in CR)CR[k].instanceMatrix.needsUpdate=true}
+ for(const k in CR){const m=CR[k],u=m.userData;if(!u.cap)u.cap=m.count;m.count=Math.min(u.cap,(mx+1)*Math.round(u.cap/NCH));m.instanceMatrix.needsUpdate=true}}
 function propPut(c,side){const k=c['prop'+side],m=CR['prop'+side];if(!k){m.setMatrixAt(c.i,ZERO);return}const d=PROPK[k];mF.makeScale(d[0],d[1],d[2]);mF.setPosition(0,-.07,k==='cig'?.05:.035);mG.multiplyMatrices(mL3,mF);m.setMatrixAt(c.i,mG);
  if(k==='cig'){c.hx=mG.elements[12];c.hy=mG.elements[13];c.hz=mG.elements[14]}}
 // ---------- pedoni sui marciapiedi (percorsi nei quartieri ruotati) ----------
@@ -2310,10 +2320,11 @@ function startGame(d,mode){
 function applyQuality(user){if(!qOK(QI))QI=1;Q=QL[QI];PR=Math.min(DPR,Q.pr);ren.setPixelRatio(PR);resize();
  sun.castShadow=!!Q.sh;if(Q.sh){sun.shadow.mapSize.set(Q.shs,Q.shs);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  applyLight(G.tod);if(user)notify('Grafica: '+['bassa','media','alta'][QI])}
-const PF={t:0,n:0,cool:3};
-function perf(dt){statsFlush();PF.t+=dt;PF.n++;if(PF.t<2.5)return;const fps=PF.n/PF.t;PF.t=0;PF.n=0;if(SET.q!=='auto'||G.state!=='play')return;PF.cool-=1;if(PF.cool>0)return;
+const PF={t:0,n:0,cool:3,up:0,down:0};
+function perf(dt){statsFlush();instCull();PF.t+=dt;PF.n++;if(PF.t<2.5)return;const fps=PF.n/PF.t;PF.t=0;PF.n=0;if(SET.q!=='auto'||G.state!=='play')return;if(fps<=55)PF.up=0;PF.cool-=1;if(PF.cool>0)return;
  if(fps<36&&PR>.75){PR=Math.max(.75,PR-.15);ren.setPixelRatio(PR);resize();PF.cool=1}
- else if(fps<28&&QI>0){QI--;applyQuality();PF.cool=2}
+ else if(fps<28&&QI>0){QI--;applyQuality();PF.cool=2;PF.down=1}
+ else if(fps>55&&QI===1&&!PF.down&&++PF.up>=4){const pr=PR;QI=2;applyQuality();PR=pr;ren.setPixelRatio(PR);resize();PF.up=0;PF.cool=2}
  else if(fps>57&&PR<Math.min(DPR,Q.pr)-.05){PR=Math.min(Math.min(DPR,Q.pr),PR+.1);ren.setPixelRatio(PR);resize();PF.cool=2}}
 // misure per le prove (regola C6): draw call e triangoli di tutto il fotogramma (ombre e post-processing compresi). ND.stats() = ultimo fotogramma, ND.drawFrame(dt) = disegna ora e misura
 const RS={calls:0,tris:0,pts:0,lines:0,n:0,sc:0,st:0},RL=Object.assign({},RS);
@@ -2322,7 +2333,19 @@ function statsFlush(){if(!RS.n)return;Object.assign(RL,RS);for(const k in RS)RS[
 function ndStats(){let vis=0,inst=0,insN=0,tex=0;const seen=new Set(),tx=t=>{if(t&&t.isTexture&&!seen.has(t)){seen.add(t);const im=t.image;if(im&&im.width)tex+=im.width*im.height*4*(t.generateMipmaps!==false&&t.minFilter!==T.LinearFilter&&t.minFilter!==T.NearestFilter?1.33:1)}};
  scene.traverseVisible(o=>{if(!o.isMesh&&!o.isPoints&&!o.isLine)return;vis++;if(o.isInstancedMesh){inst++;insN+=o.count}for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;for(const k in m)tx(m[k]);if(m.uniforms)for(const k in m.uniforms)tx(m.uniforms[k].value)}});
  const M=ren.info.memory;return{calls:RL.calls,tris:RL.tris,points:RL.pts,lines:RL.lines,passes:RL.n,sceneCalls:RL.sc,sceneTris:RL.st,geometries:M.geometries,textures:M.textures,texMB:Math.round(tex/104857.6)/10,objVis:vis,inst,instN:insN,qi:QI,pr:PR,frame:frameN}}
-function drawFrame(dt){statsFlush();render(dt==null?1/60:dt);statsFlush();return ndStats()}
+// precarica sulla scheda grafica geometrie, texture e shader di tutta la mappa durante il caricamento: niente scatti quando si arriva in una zona nuova (disegno con 0 triangoli)
+function warmUp(){const L=[];scene.traverse(o=>{const g=o.geometry&&o.material?o.geometry:null;L.push([o,o.visible,o.frustumCulled,g,g?g.drawRange.count:0]);o.visible=true;if(g){o.frustumCulled=false;g.drawRange.count=0}});
+ try{ren.render(scene,cam)}catch(e){console.error(e)}
+ for(let i=L.length-1;i>=0;i--){const[o,v,f,g,n]=L[i];o.visible=v;if(g){o.frustumCulled=f;g.drawRange.count=n}}statsFlush()}
+// ogni fotogramma ripassa alcuni gruppi di oggetti ripetuti (al massimo ~6000 istanze) se la telecamera si è spostata di 40 m o la nebbia è cambiata; all=1 li ripassa tutti subito
+let instI=0;function instCull(all){const L=MAT.inst;if(!L||!L.length)return;const px=cam.position.x,pz=cam.position.z,ff=scene.fog.far+60;let b=0;
+ for(let n=0;n<L.length&&(all||b<6000);n++){const m=L[instI=(instI+1)%L.length],u=m.userData;if(!all&&Math.abs(u.px-px)+Math.abs(u.pz-pz)<40&&Math.abs(u.ff-ff)<60)continue;instPack(m,px,pz,ff);b+=u.N}
+ for(const e of MAT.solo||[]){const dx=e.cx-px,dz=e.cz-pz,l=ff+e.r,n=dx*dx+dz*dz<l*l?1:0;if(n!==e.n){e.n=n;for(const q of e.ms)q.layers.mask=n?1:2}}}
+// oggetti singoli della mappa (monumenti, insegne, gruppi): oltre la nebbia escono dal livello della telecamera (layers), senza toccare visible che usa il gioco
+function farReg(pre){MAT.solo=[];const bx=new T.Box3(),bs=new T.Sphere(),ex=new Set(MAT.chunks||[]);
+ for(const o of scene.children){if(pre.has(o)||ex.has(o)||o.isLight||o.isInstancedMesh||!o.visible)continue;const ms=[];let ok=1;o.traverse(q=>{if(q.isInstancedMesh||q.isLight)ok=0;if(q.material){if((Array.isArray(q.material)?q.material:[q.material]).some(m=>m.fog===false))ok=0;ms.push(q)}});
+  if(!ok||!ms.length)continue;bx.setFromObject(o);if(bx.isEmpty())continue;bx.getBoundingSphere(bs);if(bs.radius>600)continue;MAT.solo.push({cx:bs.center.x,cz:bs.center.z,r:bs.radius,ms,n:1})}}
+function drawFrame(dt){statsFlush();instCull(1);render(dt==null?1/60:dt);statsFlush();return ndStats()}
 // ================= SIMULAZIONE =================
 const STEP=1/60;let popT=0,ctxT=0,zoneT=0,misT=2;
 function population(){
@@ -3094,8 +3117,8 @@ async function bootAsync(){
  progress(3);await tick();ppInit();HQ=PP.on&&QI>=2?1:0;
  buildTextures();progress(12,'DIPINGO I PALAZZI');await tick();
  buildSky();buildEnv();if(HQ&&ENVMAP)scene.environment=ENVMAP;progress(20,'COSTRUISCO NAPOLI E AVERSA');await tick();
- buildCity();progress(70,'ACCENDO I LAMPIONI');await tick();
- buildEdges();buildDecals();progress(80,'CHIAMO I GUAGLIUNE');await tick();boot()}
+ {const pre=new Set(scene.children);buildCity();farReg(pre)}progress(70,'ACCENDO I LAMPIONI');await tick();
+ buildEdges();buildDecals();progress(80,'CHIAMO I GUAGLIUNE');await tick();boot();warmUp()}
 function boot(){
  for(let i=PARKED.length-1;i>0;i--){const j=Math.floor(srnd()*(i+1));const t=PARKED[i];PARKED[i]=PARKED[j];PARKED[j]=t}PARKED.length=Math.min(PARKED.length,340);
  const caps={panda:16,c500:12,sedan:10,pol:7,taxi:6,van:6,ape:5,moto:16,suv:5,sport:3,bus:3,amb:3,scoot:6,msport:3};for(const p of PARKED)caps[p.t]=(caps[p.t]||0)+1;for(const k in caps)caps[k]+=4;
