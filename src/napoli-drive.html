@@ -1464,7 +1464,7 @@ function aiDrive(v,dt){
  const fx=Math.sin(v.h),fz=Math.cos(v.h);let block=99,who=null;
  if(ai.go>0)ai.go-=dt;for(const o of VEH){if(o===v||ai.go>0&&o.state==='traffic')continue;const dx=o.x-v.x,dz=o.z-v.z;if(Math.abs(dx)>20||Math.abs(dz)>20)continue;const f=dx*fx+dz*fz;if(f<0||f>18)continue;const l=Math.abs(-dx*fz+dz*fx);if(l<2.4&&f<block){block=f;who=o}}
  for(const c of CH){if(!c.on||c.dead||c.state==='incar'||c.ride===v||c.role==='player'&&P.veh)continue;const dx=c.x-v.x,dz=c.z-v.z;if(Math.abs(dx)>13||Math.abs(dz)>13)continue;const f=dx*fx+dz*fz;if(f<0||f>12)continue;if(Math.abs(-dx*fz+dz*fx)<1.6&&f<block){block=f;who=c}}
- if(ai.crazy){crazyTick(v,dt);ai.sw=(ai.sw||0)-dt;if(block<99&&block>5&&ai.sw<=0){ai.sw=1.6;ai.lo=-ai.lo;hornBlip(v.x,v.z,v.V.two)}if(block<5)target=Math.min(target,Math.max(0,(block-v.V.r-1)*2))}
+ if(ai.crazy){crazyTick(v,dt);ai.sw=(ai.sw||0)-dt;if(block<99&&block>5&&ai.sw<=0){ai.sw=1.6;ai.lo=-ai.lo;honk(v)}if(block<5)target=Math.min(target,Math.max(0,(block-v.V.r-1)*2))}
  else if(block<99)target=Math.min(target,Math.max(0,(block-v.V.r-3.2)*1.3));
  if(v.roof)target=0;
  const vf=vehFwd(v);let thr=target>vf+.5?cl((target-vf)/4,.2,1):target<vf-.8?-cl((vf-target)/6,.2,1):0;
@@ -1472,7 +1472,7 @@ function aiDrive(v,dt){
  vstep(v,dt,thr,stI,target<.5&&vf<2?1:0)}
 const LY=['Jamme, cammina! Nun tengo tutta ’a jurnata!','Uè, ma che staje facenno? Muovete!','Mannaggia ’a capa toja, scansate!','Ma chi t’ha dato ’a patente, ’o presepe?','Uè, bell’ ’e mamma, ’o semaforo è verde!','Ma che staje aspettanno, ’a Madonna ’e Pompei?'];
 function driverYell(v){if(hyp(v.x-P.x,v.z-P.z)<30)bubble('Automobilista',pick(LY))}
-function honk(v){v.horn=.4;hornBlip(v.x,v.z,v.V.two)}
+function honk(v){if(!hornGate(v))return;v.horn=.4;hornBlip(v.x,v.z,v.V.two,v.t)}
 // ================= PERSONAGGI (articolati: ginocchia, gomiti, mani, volto) =================
 const NCH=126,CH=[];let CR={};
 const SKIN=[0xe8bd98,0xd9a47c,0xc68f66,0xf0cfb0,0xb57e58,0x8d5a3b,0xdcae88,0xc9966e],HAIR=[0x1b1410,0x2b1d14,0x3b2a1e,0x5a4632,0x8a8178,0x101010,0x24180f],HAIRG=[0x9c9a96,0xc9c6c0,0x77736d,0xe2dfd8];
@@ -1597,8 +1597,8 @@ function spawnPed(c,near){const R=pedCands();if(!R.L.length)return false;const r
   const d=hyp(x-P.x,z-P.z);if(d<r0||d>r1||Math.random()>Math.min(1,35/d)||(d<105&&onScreen(x,1.2,z)))continue;L=M}
  if(!L)return false;c.on=1;c.hp=100;c.dead=0;c.gang=0;c.busw=null;c.dizzy=0;c.bump=0;c.talk=0;c.flee=0;c.panic=0;c.wave=0;c.dance=0;c.aim=0;c.beg=0;c.parc=0;c.req=null;c.pose=null;c.drink=0;c.siu=0;c.fight=0;c.asked=0;c.base=0;
  dressCiv(c,L.d);placeOnLoop(c,L);if(L.plaza){c.x=x;c.z=z;c.tx=x;c.tz=z}else{c.s=s;c.x=x;c.z=z;c.h=h}c.y=groundY(x,z);ambAssign(c);c.und=Math.random()<.035;c.cd=0;reqAssign(c,L);return true}
-const LG=['Uè, bell’ ’e mamma! Comme staje?','Jamm’ bell’, jamm’!','Guagliò, pigliate nu cafè cu’ mme!','’O Vesuvio sta sempe lloco, e pure je!','Statte buono, eh!','Uagliò, ’o Napule stasera vence, ’o saje?','Ma che tiempo ’e lupo, oggi!','Uè, salutame a mammà!'];
-const LF=['Maronna mia! Rallenta!','Ma chi t’ha dato ’a patente?!','Addó curre accussì, ’o pazzo?!','Mannaggia ’a miseria, guarda addó vaje!'];
+const LG=['Uè, guagliò! Tutt’ a posto?','Jamme, ca stasera se magna ’a pizza!','Oi ne’, che bella jurnata, eh?','Statte accorto, ca ’e guardie stanno giranno!','’O cafè ccà abbascio è ’o meglio ’e Napule, fidate!','Ma tu nun si’ ’o nipote d’ ’a signora Assunta?','Uè, saluta a zi’ Gennaro quanno ’o vide!','Uè, bell’ ’e mamma! Comme staje?','Jamm’ bell’, jamm’!','Guagliò, pigliate nu cafè cu’ mme!','’O Vesuvio sta sempe lloco, e pure je!','Statte buono, eh!','Uagliò, ’o Napule stasera vence, ’o saje?','Ma che tiempo ’e lupo, oggi!','Uè, salutame a mammà!'];
+const LF=['Uè uè uè! ’E piere, ’e piere!','Ma tu guide o fai ’e prove p’ ’o rally?','Maronna mia! Rallenta!','Ma chi t’ha dato ’a patente?!','Addó curre accussì, ’o pazzo?!','Mannaggia ’a miseria, guarda addó vaje!'];
 const LP=['Aiuto! Sparano!','Fujite! Fujite!','Maronna d’ ’o Carmine, scappammo!','Chiammate ’e guardie!'];
 const LH=['Ahi! Ma tu si’ asciuto pazzo?!','Mo’ te denuncio, he capito?!','’A capa! Me si’ arrivato ’ncoppa!'];
 function pedAI(c,dt){
@@ -1629,7 +1629,7 @@ function reattach(c){const M=c.next||c.loop;c.next=null;let best=M,bd=1e9;
  if(!M||hyp(M.cx-c.x,M.cz-c.z)>70){for(const Q of LOOPC){const d=hyp(Q.cx-c.x,Q.cz-c.z);if(d<bd){bd=d;best=Q.L}}}
  c.loop=best;if(!best)return;if(best.plaza){c.state='wander';c.tx=c.x;c.tz=c.z}else{c.state='walk';c.s=loopNearest(best,c.x,c.z);c.dir=Math.random()<.5?1:-1}}
 const bubbleQ={t:0};
-function say2(c,line){if(c.cd>0||bubbleQ.t>G.t)return false;bubble(c.name||(c.role==='cop'?'Poliziotto':'Passante'),line);c.cd=10;c.talk=2.4;bubbleQ.t=G.t+2.8;return true}
+function say2(c,line){if(c.cd>0||bubbleQ.t>G.t)return false;bubble(c.name||(c.role==='cop'?'Poliziotto':'Passante'),line);speak(line,'npc',{amb:1,x:c.x,z:c.z,vp:c.vp||(c.vp=rnd(.82,1.2))});c.cd=10;c.talk=2.4;bubbleQ.t=G.t+2.8;return true}
 // ================= STATO DI GIOCO =================
 const G={state:'menu',paused:0,mode:'story',t:0,tod:17.3,drunk:0,drunkT:0,units:0,socks:0,cut:null,money:0,bank:0,delivered:0,caught:0,known:0,hp:100,armor:0,wp:1,own:{pistola:1,mitra:0,pompa:0},ammo:{pistola:60,mitra:0,pompa:0},stats:{esc:0,bust:0,ko:0,earn:0},ord:null,gh:17.3,inv:{},sup:{},msgs:{},unread:0,mis:null,pick:null,prem:null,premOk:0,premNext:0,rep:50,plants:[],lab:[],cars:[],gar:{},ward:[],outfit:{},fb:null,slip:[],bets:[],dep:{},pc:{},prop:null,supMood:{},deal:null,depOwn:0,cristNext:0,dk:{samRow:0,vod:0,dem:0},rat:0,ratR:0,sleep:0,vomQ:0,vomSpree:0,dtalk:null,goodDrive:0};
 const P={ch:null,veh:null,x:0,z:0,h:0,lastVeh:null,fireCD:0,regen:0};
@@ -1902,7 +1902,11 @@ function voxUnlock(){if(!VOX.ok||VOX.un)return;VOX.un=1;try{const u=new SpeechSy
 const VPROF={tu:{p:1,r:1.08,v:0},npc:{p:.92,r:1.05,v:1},beg:{p:.72,r:.92,v:1},parc:{p:.86,r:1.12,v:1},ag:{p:1.35,r:1.18,v:1},mic:{p:.8,r:1.04,v:0},bar:{p:1.05,r:1.02,v:1},ag2:{p:1.6,r:.95,v:1},scu:{p:.78,r:1.12,v:1},intu:{p:.7,r:.82,v:0},hit:{p:.88,r:1.2,v:0},dj:{p:1.1,r:1.15,v:0}};
 function voxClean(t){return String(t).replace(/[’‘]/g,"'").replace(/[“”«»]/g,'').replace(/€\s?(\d+)[.,](\d\d)/g,'$1 euro e $2').replace(/€\s?(\d+)/g,'$1 euro').replace(/\.\.\.|…/g,', ')}
 function speak(text,who,opt){if(!VOX.ok||!SET.voci||!SET.audio)return null;try{const pr=VPROF[who]||VPROF.npc,u=new SpeechSynthesisUtterance(voxClean(text));u.lang='it-IT';
- if(VOX.it.length)u.voice=VOX.it[Math.min(VOX.it.length-1,pr.v)];u.pitch=cl(pr.p*(opt&&opt.p||1),.1,2);u.rate=cl(pr.r*(opt&&opt.r||1),.5,1.8);u.volume=1;if(opt&&opt.cancel)speechSynthesis.cancel();speechSynthesis.speak(u);return u}catch(e){return null}}
+ if(VOX.it.length)u.voice=VOX.it[Math.min(VOX.it.length-1,pr.v)];const jv=opt&&opt.vp||1;u.pitch=cl(pr.p*(opt&&opt.p||1)*jv*rnd(.97,1.03),.1,2);u.rate=cl(pr.r*(opt&&opt.r||1)*rnd(.96,1.04),.5,1.8);u.volume=1;
+ // Ciro: voci di sottofondo rare (una ogni 10-16 s, mai sopra un'altra), volume secondo la distanza, coda corta
+ if(opt&&opt.x!=null){const d=hyp(opt.x-P.x,opt.z-P.z);if(d>40)return null;u.volume=cl(1.15-d/32,.25,1)}
+ if(opt&&opt.amb){if(G.t<(VOX.ambT||0)||speechSynthesis.speaking||speechSynthesis.pending||Math.random()<.4)return null;VOX.ambT=G.t+rnd(10,16)}
+ if(opt&&opt.cancel){speechSynthesis.cancel();VOX.q=0}else if((VOX.q|0)>=3)return null;VOX.q=(VOX.q|0)+1;const dn=()=>{VOX.q=Math.max(0,(VOX.q|0)-1)};u.addEventListener('end',dn);u.addEventListener('error',dn);speechSynthesis.speak(u);return u}catch(e){return null}}
 function voxStop(){if(VOX.ok)try{speechSynthesis.cancel()}catch(e){}}
 // ================= RICHIESTE DEI PASSANTI =================
 const REQ={a:null,cd:6,lastExit:-99,exitX:0,exitZ:0,scratch:null};
@@ -2121,6 +2125,12 @@ function gpsUpdate(dt){GPS.t-=dt;if(GPS.t>0)return;GPS.t=1;if(G.wpt&&hyp(P.x-G.w
  if(path.length&&hyp(tg.x-path[path.length-1].x,tg.z-path[path.length-1].z)>hyp(tg.x-P.x,tg.z-P.z)){GPS.pts=[{x:P.x,z:P.z},{x:tg.x,z:tg.z}];return}
  GPS.pts=[{x:P.x,z:P.z}].concat(path.map(n=>({x:n.x,z:n.z})),[{x:tg.x,z:tg.z}])}
 // ================= AUDIO =================
+// Ciro: giri del motore con le marce (auto), variatore (scooter, Ape) e marce corte (moto sportiva). f = frequenza degli scoppi
+function engRpm(v,sp,thr){const t=v.t,R={two:!!v.V.two,sh:0};
+ if(t==='scoot'||t==='moto'||t==='ape'){R.rpm=1600+Math.min(1,sp/(t==='ape'?9:14))*5200+thr*1400;R.f=R.rpm/(t==='ape'?55:42);return R}
+ const G2=t==='msport'?[0,9,17,26,36,47,99]:t==='sport'?[0,11,21,32,44,99]:t==='van'||t==='bus'?[0,6,12,19,99]:[0,7,14,22,31,99],mx=t==='msport'?10500:t==='sport'?7200:t==='van'||t==='bus'?3800:5600;
+ let gi=1;while(gi<G2.length-1&&sp>G2[gi])gi++;const lo=G2[gi-1],hi=Math.min(G2[gi],lo+14),fr=cl((sp-lo)/(hi-lo),0,1);
+ R.rpm=gi===1&&sp<1.5?850+thr*2200:1300+fr*(mx-1600)+thr*300;if(v.gi!==gi){R.sh=1;v.gi=gi}R.f=R.rpm/(t==='msport'?30:t==='van'||t==='bus'?40:30);return R}
 const AU={ctx:null,m:null,
  init(){if(this.ctx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=this.ctx=new AC();this.m=c.createGain();this.m.gain.value=SET.audio?.55:0;this.m.connect(c.destination);
   const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=nb;
@@ -2148,13 +2158,33 @@ const AU={ctx:null,m:null,
  drum(d){if(!this.ctx||!SET.audio)return;try{const c=this.ctx,t=c.currentTime+(d||0),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.28);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(this.m);o.start(t);o.stop(t+.5)}catch(e){}this.nz(.18,1600,.6,.22)},
  whistle(){if(!this.ctx||!SET.audio)return;try{const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.frequency.setValueAtTime(2300,t);o.frequency.linearRampToValueAtTime(2900,t+.5);l.frequency.value=28;lg.gain.value=90;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.04);g.gain.setValueAtTime(.08,t+.7);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(this.m);o.start(t);l.start(t);o.stop(t+.95);l.stop(t+.95)}catch(e){}},
  update(dt){if(!this.ctx)return;const c=this.ctx,t=c.currentTime,e=this.eng;
-  if(G.state==='play'&&!G.paused&&P.veh&&!P.veh.dead){const v=P.veh,sp=Math.abs(vehFwd(v));let f;if(v.V.two)f=72+sp*7.5;else{const gr=Math.min(4,Math.floor(sp/9));f=36+(sp-gr*9)/9*55+gr*7}
-   e.o1.frequency.setTargetAtTime(f,t,.05);e.o2.frequency.setTargetAtTime(f*.5,t,.05);e.f.frequency.setTargetAtTime(200+f*3.2+Math.abs(IN.jy)*300,t,.1);e.g.gain.setTargetAtTime(.02+Math.abs(IN.jy)*.025,t,.08)}else e.g.gain.setTargetAtTime(0,t,.1);
+  if(G.state==='play'&&!G.paused&&P.veh&&!P.veh.dead){const v=P.veh,sp=Math.abs(vehFwd(v)),thr=Math.abs(IN.jy),R=engRpm(v,sp,thr),f=R.f;
+   e.o1.frequency.setTargetAtTime(f,t,R.sh?.02:.06);e.o2.frequency.setTargetAtTime(f*.5,t,.06);e.f.frequency.setTargetAtTime(R.two?380+R.rpm*.2+thr*900:160+R.rpm*.12+thr*650,t,.08);e.g.gain.setTargetAtTime((R.two?.016:.02)+thr*.028,t,R.sh?.03:.08)}else e.g.gain.setTargetAtTime(0,t,.1);
+  this.trafEng(t);this.ambUpdate(dt,t);
   let d=1e9;if(W.stars>0)for(const C2 of COPS){if(C2.v.dead||C2.leave)continue;d=Math.min(d,hyp(C2.v.x-P.x,C2.v.z-P.z))}
   this.sir.t+=dt;this.sir.o.frequency.setTargetAtTime(((this.sir.t/.62)|0)%2?660:880,t,.01);this.sir.g.gain.setTargetAtTime(G.state==='play'&&!G.paused?.06*cl(1-d/230,0,1):0,t,.1);
   let da=1e9;for(const A of AMB.list)if(A.stop<=0)da=Math.min(da,hyp(A.v.x-P.x,A.v.z-P.z));const a2=this.amb2;a2.t+=dt;a2.o.frequency.setTargetAtTime(((a2.t/.5)|0)%2?770:960,t,.01);a2.g.gain.setTargetAtTime(G.state==='play'&&!G.paused?.05*cl(1-da/220,0,1):0,t,.1);
   radioUpdate()},
  ping(){this.tone([1568,2093],.12,'sine',.1,.08)},
+ // Ciro: rumore dei motori del traffico vicino: 2 voci fisse (oscillatore + filtro) per le 2 auto più vicine entro 45 m
+ trafEng(t){const c=this.ctx;if(!this.te){this.te=[0,1].map(()=>{const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=300;g.gain.value=0;o.connect(f);f.connect(g);g.connect(this.m);o.start();return{o,f,g}})}
+  const on=G.state==='play'&&!G.paused&&!G.cut,b=[null,null],bd=[45,45];if(on)for(const v of VEH){if(v===P.veh||v.dead||v.state!=='traffic'&&v.state!=='cop')continue;const d=hyp(v.x-P.x,v.z-P.z);if(d<bd[0]){bd[1]=bd[0];b[1]=b[0];bd[0]=d;b[0]=v}else if(d<bd[1]){bd[1]=d;b[1]=v}}
+  for(let i=0;i<2;i++){const T=this.te[i],v=b[i];if(!v){T.g.gain.setTargetAtTime(0,t,.25);continue}const R=engRpm(v,Math.abs(vehFwd(v)),.45),k=1-bd[i]/45;T.o.frequency.setTargetAtTime(R.f,t,.1);T.f.frequency.setTargetAtTime(R.two?600+R.rpm*.12:220+R.rpm*.07,t,.15);T.g.gain.setTargetAtTime((R.two?.016:.02)*k*k,t,.2)}},
+ // Ciro: suono ambientale a strati, volumi bassi e cambi lenti (niente fruscio continuo: rombo lontano basso, mare solo sulla costa, eventi brevi)
+ ambUpdate(dt,t){const c=this.ctx,A=this.am||(this.am={t:0,hum:0,sea:0,u:0,crowd:0,park:0,ctry:0,night:0,vt:0,bt:0,kt:0});
+  if(!A.hg){const mk=(fq)=>{const s=c.createBufferSource();s.buffer=this.noise;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=fq;f.Q.value=.3;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(this.m);s.start();return g};A.hg=mk(130);A.sg=mk(460)}
+  const on=G.state==='play'&&!G.paused&&!G.cut;A.t-=dt;
+  if(A.t<=0){A.t=.5;if(on){const u=cl(pedCands().tot/14,0,1),tod=G.tod;A.u=u;A.night=tod>=20.5||tod<5.5?1:0;let w=0;for(let k=0;k<8;k++){const a=k*PI/4;if(!onLand(P.x+Math.sin(a)*70,P.z+Math.cos(a)*70))w++}A.sea=w/8;
+    const zn=zoneAt(P.x,P.z)||'';A.park=/Villa|Parco|Bosco|Lago/.test(zn)?1:0;A.ctry=u<.12?1:0;let n=0;for(const q of CH)if(q.on&&q.role==='civ'&&!q.ride&&Math.abs(q.x-P.x)<30&&Math.abs(q.z-P.z)<30)n++;A.crowd=n}
+   const hv=on?(.02+.045*A.u)*(A.night?.55:1)*(P.veh?.6:1):0,sv=on?A.sea*.075*(.6+.4*Math.sin(G.t*.5)):0;A.hg.gain.setTargetAtTime(hv,t,2);A.sg.gain.setTargetAtTime(sv,t,1.6)}
+  if(!on||!SET.audio)return;const day=G.tod>6.5&&G.tod<19.5;
+  A.vt-=dt;if(A.vt<=0){const r=Math.min(5,A.crowd*.45)*(A.night?.5:1)*(P.veh?.4:1);A.vt=r>.2?rnd(.4,1.6)/r:1;if(r>.2)this.babble()}
+  A.bt-=dt;if(A.bt<=0){const r=day?(A.park?.9:A.ctry?.35:A.u<.4?.12:0):0;A.bt=r?rnd(.5,2)/r:2;if(r)this.chirp()}
+  A.kt-=dt;if(A.kt<=0){const r=A.night&&(A.ctry||A.park)?2.2:0;A.kt=r?rnd(.3,1)/r*2:2;if(r)this.cricket()}},
+ babble(){try{const c=this.ctx,t=c.currentTime,n=1+(Math.random()*3|0),fem=Math.random()<.5,base=fem?rnd(190,250):rnd(105,150),g=c.createGain(),bp=c.createBiquadFilter(),o=c.createOscillator();o.type='sawtooth';bp.type='bandpass';bp.Q.value=4;g.gain.value=0;o.connect(bp);bp.connect(g);g.connect(this.m);
+  let tt=t;const gv=rnd(.008,.016);for(let i=0;i<n;i++){const d=rnd(.08,.2);o.frequency.setValueAtTime(base*rnd(.92,1.12),tt);o.frequency.linearRampToValueAtTime(base*rnd(.85,1.15),tt+d);bp.frequency.setValueAtTime(rnd(550,1900),tt);g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(gv,tt+.025);g.gain.linearRampToValueAtTime(0,tt+d);tt+=d+rnd(.03,.12)}o.start(t);o.stop(tt+.05)}catch(e){}},
+ chirp(){try{const c=this.ctx,t0=c.currentTime,n=2+(Math.random()*4|0),f0=rnd(2400,4600),gv=rnd(.008,.016);let t=t0;for(let i=0;i<n;i++){const o=c.createOscillator(),g=c.createGain(),d=rnd(.05,.11);o.type='sine';o.frequency.setValueAtTime(f0*rnd(.9,1.05),t);o.frequency.exponentialRampToValueAtTime(f0*rnd(1.15,1.45),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gv,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(this.m);o.start(t);o.stop(t+d+.02);t+=d+rnd(.03,.09)}}catch(e){}},
+ cricket(){try{const c=this.ctx,t0=c.currentTime,o=c.createOscillator(),g=c.createGain(),f=rnd(4300,5000);o.type='sine';o.frequency.value=f;g.gain.value=0;o.connect(g);g.connect(this.m);const gv=rnd(.004,.009);let t=t0;for(let i=0;i<3;i++){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gv,t+.008);g.gain.linearRampToValueAtTime(0,t+.028);t+=.045}o.start(t0);o.stop(t+.02)}catch(e){}},
  slap(){this.nz(.12,2400,.6,.9);this.nz(.25,500,.8,.6,'lowpass');this.tone([180,90],.2,'sine',.3,.02)},
  vomit(){this.nz(.5,300,.9,.45,'lowpass');this.nz(.9,700,1.4,.25,'bandpass');this.tone([140,90,70],.3,'sawtooth',.06,.12)},
  spit(x,z){const a=this.att(x,z);this.nz(.07,2600,1.2,.22*a);this.nz(.05,900,1,.12*a,'lowpass')},
@@ -2255,7 +2285,7 @@ function wireMenu(){
  $('pMode').onclick=()=>{G.mode=G.mode==='story'?'free':'story';if(G.mode==='free'){G.ord=null;hideAtmDlg()}else newOrder();hudObj();pauseGame(0);notify(G.mode==='free'?'Esplorazione libera':'Si torna a consegnare')};
  $('pMenu').onclick=()=>{save(1);G.state='menu';G.paused=0;ov('pause',0);ov('menu',1);$('hud').classList.remove('on');$('ctl').classList.remove('on');hideAtmDlg();menuInfo()};
  $('aGo').onclick=goATM;$('aKeep').onclick=keepCash;$('shopX').onclick=closeShop}
-function resetRun(){clearCops();$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
+function resetRun(){clearCops();HORN.gNext=0;VOX.ambT=0;VOX.q=0;$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
  for(const c of CH)if(c.role==='ag'||c.role==='bar'){c.on=0;c.state='off';c.fight=0}AG.t=40;
  for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(!v.parked||v.moved)delVeh(v)}
  for(const c of CH){if(c.role==='civ'||c.role==='decoy'){c.on=0;c.state='off';c.ride=null;c.client=0;c.und=0;c.fight=0;c.req=null;c.pin=0}}P.veh=null;P.lastVeh=null}
@@ -2748,7 +2778,7 @@ function busUpdate(dt){let near=null,nd=1e9;for(const s of STOPS){const d=hyp(s.
    const tx=B.path.length&&dd>30?B.path[0].x:s.rx,tz=B.path.length&&dd>30?B.path[0].z:s.rz,diff=wrapA(Math.atan2(tx-v.x,tz-v.z)-v.h);let st=cl(-diff*2.4,-1,1),thr=dd<30?.4:.75;const vf=vehFwd(v);if(Math.abs(diff)>1.2&&vf>7)thr=-.5;
    if(B.rev>0){B.rev-=dt;thr=-1;st=-st}else if(thr>.35&&Math.abs(vf)<.8){B.stuck+=dt;if(B.stuck>1.8){B.stuck=0;B.rev=1.2}}else B.stuck=0;vstep(v,dt,thr,st,0)}}
  if(near&&nd<120){near.w=near.w.filter(c=>c.on&&!c.dead&&c.busw===near);while(near.w.length<3){const c=freeCiv();if(!c)break;c.on=1;c.hp=100;c.dead=0;dressCiv(c);c.loop=null;c.state='walk';c.pin=1;const k=near.w.length;c.x=near.x+near.fz*(k-1)*1.3+near.fx*1.2;c.z=near.z-near.fx*(k-1)*1.3+near.fz*1.2;c.y=groundY(c.x,c.z);c.h=Math.atan2(near.fx,near.fz);c.pinH=c.h+rnd(-.6,.6);c.busw=near;c.name='Passeggero furioso';c.cd=rnd(0,4);near.w.push(c)}
-  if(nd<10&&!near.bus){for(const c of near.w){if(c.cd<=0&&!G.cut&&Math.random()<dt*.5){const l=pick(BUSL);if(say2(c,l)){speak(l,'npc');break}}}}}}
+  if(nd<10&&!near.bus){for(const c of near.w){if(c.cd<=0&&!G.cut&&Math.random()<dt*.5){const l=pick(BUSL);if(say2(c,l))break}}}}}
 function busInfo(s){const m=Math.max(1,Math.round((s.next-G.gh)*60)),late=ri(20,30);return'Fermata ANM: bus previsto tra '+m+' min (ritardo stimato '+late+'’)'}
 // ================= CALCIO: SERIE A E CHAMPIONS (simulati in tempo reale) E SCOMMESSE =================
 const SA=[['Napoli',86],['Inter',88],['Milan',82],['Juventus',83],['Atalanta',81],['Roma',80],['Lazio',78],['Bologna',78],['Fiorentina',77],['Como',76],['Torino',72],['Udinese',70],['Genoa',70],['Sassuolo',69],['Cagliari',68],['Parma',68],['Hellas Verona',67],['Lecce',66],['Cremonese',65],['Pisa',65]];
@@ -2781,14 +2811,21 @@ function betSettle(){for(const B of G.bets){if(B.s)continue;let all=1,ok=1;for(c
  if(G.bets.length>20)G.bets=G.bets.slice(-20)}
 // ================= AUDIO EXTRA: CLACSON, SIRENA AMBULANZA, RADIO =================
 const HORN={on:0};
-function hornStart(v){if(!AU.ctx||!SET.audio||HORN.on)return;try{const c=AU.ctx,t=c.currentTime,g=c.createGain(),bp=c.createBiquadFilter(),lp=c.createBiquadFilter(),ws=c.createWaveShaper(),cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*2.2)}ws.curve=cv;
- bp.type='bandpass';bp.frequency.value=v&&v.V.two?1900:1500;bp.Q.value=.9;lp.type='lowpass';lp.frequency.value=4200;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.018);
- const fr=v&&v.V.two?[612]:v&&(v.t==='van'||v.t==='bus'||v.t==='suv')?[330,415]:[405,510],os=fr.map(f=>{const o=c.createOscillator();o.type='square';o.frequency.value=f;o.connect(ws);o.start(t);return o});
- ws.connect(bp);bp.connect(lp);lp.connect(g);g.connect(AU.m);HORN.on=1;HORN.os=os;HORN.g=g;if(v)v.horn=9}catch(e){}}
+// Ciro: clacson per tipo di veicolo (utilitaria, auto grande, moto, furgone, Ape) e limite ai clacson degli NPC
+const HK={small:{f:[452,538],bp:1750,q:1.1,g:.13},big:{f:[352,440],bp:1250,q:.9,g:.15},van:{f:[286,358,429],bp:950,q:.8,g:.16},moto:{f:[610],bp:2300,q:1.4,g:.11},ape:{f:[720],bp:2600,q:1.6,g:.1}};
+function hornKind(t){return t==='moto'||t==='scoot'||t==='msport'?'moto':t==='ape'?'ape':t==='panda'||t==='c500'?'small':t==='van'||t==='bus'||t==='amb'?'van':'big'}
+function hornVoice(c,t,k,out,dur){const H=HK[k]||HK.big,ws=c.createWaveShaper(),cv=new Float32Array(256),bp=c.createBiquadFilter(),pk=c.createBiquadFilter(),lp=c.createBiquadFilter();for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*2.6)}ws.curve=cv;
+ bp.type='bandpass';bp.frequency.value=H.bp;bp.Q.value=H.q;pk.type='peaking';pk.frequency.value=H.f[0]*2;pk.gain.value=5;pk.Q.value=2;lp.type='lowpass';lp.frequency.value=k==='moto'||k==='ape'?5200:3800;ws.connect(bp);bp.connect(pk);pk.connect(lp);lp.connect(out);
+ const os=H.f.map((f,i)=>{const o=c.createOscillator();o.type=i===2?'sawtooth':'square';const f0=f*(.995+Math.random()*.01);o.frequency.setValueAtTime(f0*.95,t);o.frequency.exponentialRampToValueAtTime(f0,t+.045);o.detune.value=(i?6:-4);o.connect(ws);o.start(t);if(dur)o.stop(t+dur);return o});return os}
+function hornStart(v){if(!AU.ctx||!SET.audio||HORN.on)return;try{const c=AU.ctx,t=c.currentTime,g=c.createGain(),k=v?hornKind(v.t):'big';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((HK[k]||HK.big).g,t+.02);
+ const os=hornVoice(c,t,k,g,0);g.connect(AU.m);HORN.on=1;HORN.os=os;HORN.g=g;if(v)v.horn=9}catch(e){}}
 function hornStop(){if(!HORN.on)return;HORN.on=0;try{const t=AU.ctx.currentTime;HORN.g.gain.cancelScheduledValues(t);HORN.g.gain.setValueAtTime(HORN.g.gain.value,t);HORN.g.gain.linearRampToValueAtTime(0,t+.07);HORN.os.forEach(o=>o.stop(t+.09))}catch(e){}if(P.veh)P.veh.horn=0;alertHorn()}
 function alertHorn(){for(const c of CH){if(c.on&&c.role==='civ'&&!c.dead&&c.state!=='down'&&hyp(c.x-P.x,c.z-P.z)<9&&c.cd<=0&&Math.random()<.35){say2(c,pick(['Uè! Ma che suone a fa’?!','Statte zitto cu ’stu clacson!','E mo’ basta!']));break}}}
-function hornBlip(x,z,two){if(!AU.ctx||!SET.audio)return;const a=AU.att(x,z);if(a<.05)return;try{const c=AU.ctx,t=c.currentTime,g=c.createGain(),bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=.8;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09*a,t+.02);g.gain.setValueAtTime(.09*a,t+.28);g.gain.linearRampToValueAtTime(0,t+.36);
- (two?[640]:[405,510]).forEach(f=>{const o=c.createOscillator();o.type='square';o.frequency.value=f*(.97+Math.random()*.06);o.connect(bp);o.start(t);o.stop(t+.4)});bp.connect(g);g.connect(AU.m)}catch(e){}}
+function hornBlip(x,z,two,vt){if(!AU.ctx||!SET.audio)return;const a=AU.att(x,z);if(a<.05)return;try{const c=AU.ctx,t=c.currentTime,g=c.createGain(),k=vt?hornKind(vt):two?'moto':'small',gv=(HK[k]||HK.big).g*.7*a,d=Math.random()<.3?.16:rnd(.26,.42);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gv,t+.02);g.gain.setValueAtTime(gv,t+d-.06);g.gain.linearRampToValueAtTime(0,t+d);
+ if(d<.2){g.gain.setValueAtTime(0,t+d+.09);g.gain.linearRampToValueAtTime(gv,t+d+.11);g.gain.setValueAtTime(gv,t+d+.22);g.gain.linearRampToValueAtTime(0,t+d+.27)}
+ hornVoice(c,t,k,g,d+.32);g.connect(AU.m)}catch(e){}}
+// un clacson NPC solo ogni 15-25 s per veicolo e ogni 8-14 s per tutta la città, e solo vicino al giocatore
+function hornGate(v){const t=G.t;if(t<(HORN.gNext||0)||t<(v.hornNext||0)||hyp(v.x-P.x,v.z-P.z)>110)return false;HORN.gNext=t+rnd(8,14);v.hornNext=t+rnd(15,25);return true}
 // ---------- radio: musica generata dal gioco ----------
 const STATIONS=[{n:'Radio Vesuvio',g:'neo',bpm:92,songs:['’Nu bacio a Mergellina','Core ’e Lago Patria','T’aspetto sotto ’o balcone','Lacreme ’e Forcella','Ammore ’e Frignano']},
  {n:'Partenope Trap',g:'trap',bpm:140,songs:['Scooter nero','Sanità Drip','Fuori Sant’Anna','Soldi ’e Aversa','Notte ’o Maj Nott']},
@@ -3009,7 +3046,7 @@ function ambTick(c,dt,dP){if(c.spitT>0){c.spitT-=dt;c.nod=c.spitT>.2?.38:0}if(!c
  else{c.ambT=rnd(9,16);c.spitT=.8;const fx2=Math.sin(c.h),fz2=Math.cos(c.h);setTimeout(()=>{if(!c.on)return;fx(3,c.x+fx2*.25,1.55,c.z+fz2*.25,fx2*2.2,1,fz2*2.2,.7,.14,.88,.9,.82);AU.spit(c.x,c.z);if(dP<8&&Math.random()<.3&&c.cd<=0)say2(c,'Ptuh!')},350)}}
 function crazyTick(v,dt){const ai=v.ai;ai.yT=(ai.yT||0)-dt;const sp=vehSpeed(v),fx2=Math.sin(v.h),fz2=Math.cos(v.h);
  if(sp>8)for(const c of CH){if(!c.on||c.dead||c.state==='incar'||c.state==='seat'||c.role==='player')continue;const dx=c.x-v.x,dz=c.z-v.z;if(Math.abs(dx)>4||Math.abs(dz)>4)continue;const f=dx*fx2+dz*fz2;if(f>0&&f<v.V.L*.6&&Math.abs(-dx*fz2+dz*fx2)<1.3){hitChar(c,sp*2.2,v.x,v.z,false);AU.crash(.3,v.x,v.z)}}
- if(ai.yT<=0&&sp>18&&hyp(v.x-P.x,v.z-P.z)<28){ai.yT=6;hornBlip(v.x,v.z,v.V.two);const w=CH.find(c=>c.on&&c.role==='civ'&&!c.dead&&c.state!=='down'&&hyp(c.x-P.x,c.z-P.z)<25);if(w&&w.cd<=0)say2(w,pick(['Uè! Chisto è pazzo!','Rallenta, scemo! Ccà ce stanno ’e criature!','’O pirata d’ ’a strada! Chiammate ’e guardie!','Ma addó vaje, a fa’ ’a Formula Uno?']))}}
+ if(ai.yT<=0&&sp>18&&hyp(v.x-P.x,v.z-P.z)<28){ai.yT=6;honk(v);const w=CH.find(c=>c.on&&c.role==='civ'&&!c.dead&&c.state!=='down'&&hyp(c.x-P.x,c.z-P.z)<25);if(w&&w.cd<=0)say2(w,pick(['Uè! Chisto è pazzo!','Rallenta, scemo! Ccà ce stanno ’e criature!','’O pirata d’ ’a strada! Chiammate ’e guardie!','Ma addó vaje, a fa’ ’a Formula Uno?']))}}
 // ================= MAJ NOTT DA ROSARIA: DRINK, SBRONZE, VOMITO =================
 const BAR=[{k:'drink',n:'Drink della casa',d:'Il classico del Maj Nott. Gira la testa un pochino.',p:3,u:1},
  {k:'jack',n:'Jack e Cola',d:'Con la Coca-Cola sfiatata di Rosaria. Effetto medio.',p:4,u:1.3},
@@ -3079,7 +3116,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={news,hudDist,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
+ window.ND={news,hudDist,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
