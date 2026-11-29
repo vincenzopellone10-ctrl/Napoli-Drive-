@@ -1516,7 +1516,7 @@ function honk(v){if(!hornGate(v))return;v.horn=.4;hornBlip(v.x,v.z,v.V.two,v.t)}
 const NCH=156,CH=[];let CR={},CRS={},CRN={};
 const SKIN=[0xe8bd98,0xd9a47c,0xc68f66,0xf0cfb0,0xb57e58,0x8d5a3b,0xdcae88,0xc9966e],HAIR=[0x1b1410,0x2b1d14,0x3b2a1e,0x5a4632,0x8a8178,0x101010,0x24180f],HAIRG=[0x9c9a96,0xc9c6c0,0x77736d,0xe2dfd8];
 const SHIRT=[0xf2f0ea,0x2c3e50,0x1c1c1c,0x8a8f96,0x3d5a80,0x6b2e2e,0x556b2f,0xd8cbb0,0x7d8b99,0xffffff,0x4a4f57,0x9b2335,0x2f6f8f,0xc9a36a,0x5aa9e6,0xb8574a,0x324a2a,0xe7d9c2],PANT=[0x2c3e66,0x1c1c1c,0x3d3d3d,0x6b5a45,0x2c4f7c,0xc8b894,0x4a4a4a,0x39424e,0x5b6f8a],SHOE=[0x1b1b1b,0x3a2a1e,0xf2f2f2,0x5a4632,0x22252b,0xe9e9e9,0x7a1f1f];
-const CP1=['torso','hips','skirt','head','eyes','pupil','lips','brows','hair','hairL','beard','hat','propL','propR','glasses','chain','bump','crest','goatee','stache','coat','bag','bun','curly','tail'],CP2=['thigh','shin','shoe','uarm','farm','hand'];
+const CP1=['torso','hips','skirt','head','eyes','pupil','lips','brows','hair','hairL','beard','hat','propL','propR','glasses','chain','bump','crest','goatee','stache','coat','bag','bun','curly','tail','lash','ear'],CP2=['thigh','shin','shoe','uarm','farm','hand'];
 function mergeGeo(list){let n=0;for(const g of list)n+=g.attributes.position.count;const Pp=new Float32Array(n*3),Nn=new Float32Array(n*3),I=[];let o=0;
  for(const g of list){const p=g.attributes.position,nm=g.attributes.normal;Pp.set(p.array,o*3);Nn.set(nm.array,o*3);if(g.index){const ia=g.index.array;for(let k=0;k<ia.length;k++)I.push(ia[k]+o)}else for(let k=0;k<p.count;k++)I.push(k+o);o+=p.count}
  const r=new T.BufferGeometry();r.setAttribute('position',new T.BufferAttribute(Pp,3));r.setAttribute('normal',new T.BufferAttribute(Nn,3));r.setIndex(I);r.computeBoundingSphere();return r}
@@ -1541,25 +1541,27 @@ function buildCharRender(){
  const beard=mergeGeo([new T.SphereGeometry(.112,12,6,0,PI,PI*.52,PI*.36).scale(.98,1.12,1.06).translate(0,1.612,.006),new T.BoxGeometry(.07,.016,.024).translate(0,1.575,.12)]);
  const hat=mergeGeo([new T.CylinderGeometry(.126,.13,.075,14).translate(0,1.712,-.004),new T.BoxGeometry(.2,.014,.12).translate(0,1.688,.13)]);
  const prop=new T.BoxGeometry(1,1,1);
- const cp=[[.2,.62],[.192,.8],[.182,.98],[.178,1.12],[.192,1.22],[.218,1.32],[.23,1.39],[.212,1.445],[.14,1.48],[.062,1.495]].map(q=>new T.Vector2(q[0],q[1]));
+ const cp=[[.238,.62],[.207,.8],[.182,.98],[.178,1.12],[.192,1.22],[.218,1.32],[.23,1.39],[.212,1.445],[.14,1.48],[.062,1.495]].map(q=>new T.Vector2(q[0],q[1]));
  const coatG=mergeGeo([new T.LatheGeometry(cp,14,.3,2*PI-.6).scale(1,1,.66),new T.SphereGeometry(.087,8,6).scale(1,.85,1).translate(-.2,1.415,0),new T.SphereGeometry(.087,8,6).scale(1,.85,1).translate(.2,1.415,0)]);
- const bagG=mergeGeo([new T.BoxGeometry(.065,.19,.25).translate(-.262,.98,-.02),new T.BoxGeometry(.07,.03,.255).translate(-.262,1.085,-.02),new T.BoxGeometry(.014,.4,.02).rotateZ(-.16).translate(-.231,1.295,-.02)]);
+ const bagG=mergeGeo([new T.BoxGeometry(.065,.17,.24).translate(-.255,.975,-.05),new T.BoxGeometry(.07,.028,.245).translate(-.255,1.07,-.05),new T.BoxGeometry(.014,.37,.02).rotateZ(-.2).translate(-.225,1.27,-.03)]);
  const bunG=new T.SphereGeometry(.062,8,6).scale(1,.9,.9).translate(0,1.7,-.1);
  const curlyG=new T.IcosahedronGeometry(.145,1).scale(1.02,.92,1.04).translate(0,1.655,-.025);
+ const lashG=mergeGeo([new T.BoxGeometry(.046,.008,.012).translate(-.04,1.65,.117),new T.BoxGeometry(.046,.008,.012).translate(.04,1.65,.117),new T.BoxGeometry(.014,.006,.01).rotateZ(.5).translate(-.067,1.654,.11),new T.BoxGeometry(.014,.006,.01).rotateZ(-.5).translate(.067,1.654,.11)]);
+ const earG=mergeGeo([new T.SphereGeometry(.013,6,4).translate(-.116,1.572,.005),new T.SphereGeometry(.013,6,4).translate(.116,1.572,.005)]);
  const tailG=mergeGeo([new T.SphereGeometry(.035,6,4).translate(0,1.66,-.13),new T.CylinderGeometry(.038,.016,.26,6).rotateX(.25).translate(0,1.53,-.16)]);
  const thigh=new T.CylinderGeometry(.088,.066,.42,10).translate(0,-.21,0),shin=mergeGeo([new T.CylinderGeometry(.064,.048,.42,10).translate(0,-.21,0),new T.SphereGeometry(.06,8,6).translate(0,0,.01)]),shoe=new T.BoxGeometry(.1,.075,.25).translate(0,-.03,.045);
  const uarm=mergeGeo([new T.CylinderGeometry(.062,.05,.29,10).translate(0,-.145,0),new T.SphereGeometry(.05,8,6).translate(0,-.29,0)]),farm=new T.CylinderGeometry(.05,.038,.26,10).translate(0,-.13,0),hand=mergeGeo([new T.SphereGeometry(.046,8,6).scale(.85,1.15,.7).translate(0,-.035,0),new T.CylinderGeometry(.013,.012,.05,5).rotateZ(.7).translate(.03,-.03,.012)]);
- CR={torso:mk(torso,NCH,1),hips:mk(hips,NCH,1),skirt:mk(skirt,NCH,1),head:mk(head,NCH,1),eyes:mk(eyes,NCH,0,new T.MeshBasicMaterial({color:0xe9e4da})),pupil:mk(pupil,NCH,0,new T.MeshBasicMaterial({color:0x17100b})),lips:mk(lips,NCH,0,LAM({color:C(0xa0524a)})),glasses:mk(glasses,NCH,0,LAM({color:C(0x111111)})),chain:mk(chainG,NCH,0,HQ?new T.MeshStandardMaterial({color:C(0xd4af37),metalness:1,roughness:.25}):LAM({color:C(0xd4af37),emissive:new T.Color(.12,.09,.02)})),bump:mk(bumpG,NCH,1),crest:mk(crestG,NCH,1),goatee:mk(goatG,NCH),stache:mk(stacheG,NCH),brows:mk(brows,NCH),hair:mk(hair,NCH,1),hairL:mk(hairL,NCH,1),beard:mk(beard,NCH),hat:mk(hat,NCH,1),propL:mk(prop,NCH),propR:mk(prop,NCH),
-  thigh:mk(thigh,NCH*2,1),shin:mk(shin,NCH*2,1),shoe:mk(shoe,NCH*2),uarm:mk(uarm,NCH*2,1),farm:mk(farm,NCH*2,1),hand:mk(hand,NCH*2),coat:mk(coatG,NCH,1),bag:mk(bagG,NCH),bun:mk(bunG,NCH),curly:mk(curlyG,NCH,1),tail:mk(tailG,NCH)};
+ CR={torso:mk(torso,NCH,1),hips:mk(hips,NCH,1),skirt:mk(skirt,NCH,1),head:mk(head,NCH,1),eyes:mk(eyes,NCH,0,new T.MeshBasicMaterial({color:0xe9e4da})),pupil:mk(pupil,NCH,0,new T.MeshBasicMaterial({color:0x17100b})),lips:mk(lips,NCH,0,LAM({color:0xffffff})),glasses:mk(glasses,NCH,0,LAM({color:C(0x111111)})),chain:mk(chainG,NCH,0,HQ?new T.MeshStandardMaterial({color:C(0xd4af37),metalness:1,roughness:.25}):LAM({color:C(0xd4af37),emissive:new T.Color(.12,.09,.02)})),bump:mk(bumpG,NCH,1),crest:mk(crestG,NCH,1),goatee:mk(goatG,NCH),stache:mk(stacheG,NCH),brows:mk(brows,NCH),hair:mk(hair,NCH,1),hairL:mk(hairL,NCH,1),beard:mk(beard,NCH),hat:mk(hat,NCH,1),propL:mk(prop,NCH),propR:mk(prop,NCH),
+  thigh:mk(thigh,NCH*2,1),shin:mk(shin,NCH*2,1),shoe:mk(shoe,NCH*2),uarm:mk(uarm,NCH*2,1),farm:mk(farm,NCH*2,1),hand:mk(hand,NCH*2),coat:mk(coatG,NCH,1),bag:mk(bagG,NCH),bun:mk(bunG,NCH),curly:mk(curlyG,NCH,1),tail:mk(tailG,NCH),lash:mk(lashG,NCH,0,new T.MeshBasicMaterial({color:0xffffff})),ear:mk(earG,NCH,0,LAM({color:0xffffff,emissive:new T.Color(.1,.08,.02)}))};
  // colori per posto fisso (c.i) in CRS; ogni fotogramma charRender copia nei posti compatti 0..count-1 solo i pezzi visibili
  CRS={};for(const k in CR){CRS[k]=new Float32Array(CR[k].instanceMatrix.count*3).fill(1);CR[k].count=0;CRN[k]=0}}
 function newChar(role,i){const c={i,role,on:0,x:0,z:0,y:0,h:0,state:'off',spd:0,ph:Math.random()*6,t:0,hp:100,loop:null,s:0,dir:1,talk:0,cd:0,flee:0,tx:0,tz:0,aim:0,fireT:0,yell:0,hs:1,ws:1,hairSt:1};CH[i]=c;return c}
 const PROPK={beer:[.062,.23,.062,0x5a3a10],cig:[.014,.014,.09,0xf2efe6],socks:[.17,.11,.09,0xf4f4f4],rag:[.15,.2,.02,0xb22222],cup:[.085,.1,.085,0xb08d57],phone:[.075,.14,.015,0x111111],drink:[.07,.12,.07,0xe8742a]};
 // o: shirt pant skin hair short shoe hat hairSt(0 calvo,1 corti,2 voluminosi) longH skirt beard prop hs ws
 function dress(c,o){const sk=C(o.skin),sh=C(o.shirt),pa=C(o.pant),ha=C(o.hair),so=C(o.shoe!=null?o.shoe:0x1b1b1b);c.shirt=sh;c.pant=pa;c.skin=sk;c.hairC=ha;
- c.hairSt=o.hairSt==null?1:o.hairSt;c.glassOn=!!o.glasses;c.chainOn=!!o.chain;c.longH=!!o.longH;c.skirtOn=!!o.skirt;c.beardSt=o.beardSt!=null?o.beardSt:(o.beard?1:0);c.beardOn=c.beardSt===1||c.beardSt===4;c.hatOn=o.hat!=null;c.hs=o.hs||1;c.ws=o.ws||1;c.coatOn=o.coat!=null;c.coatS=o.coatS||1;c.bagOn=o.bag!=null;c.hairX=o.hairX||null;c.skirtS=o.skirtS||1;propSet(c,'R',o.prop||null);propSet(c,'L',o.propL||null);
+ c.hairSt=o.hairSt==null?1:o.hairSt;c.glassOn=!!o.glasses;c.chainOn=!!o.chain;c.longH=!!o.longH;c.skirtOn=!!o.skirt;c.beardSt=o.beardSt!=null?o.beardSt:(o.beard?1:0);c.beardOn=c.beardSt===1||c.beardSt===4;c.hatOn=o.hat!=null;c.hs=o.hs||1;c.ws=o.ws||1;c.coatOn=o.coat!=null;c.coatS=o.coatS||1;c.bagOn=o.bag!=null;c.hairX=o.hairX||null;c.skirtS=o.skirtS||1;c.fem=!!o.fem;c.earOn=o.ear!=null;c.bagS=o.bag!=null?(Math.random()<.5?-1:1):0;propSet(c,'R',o.prop||null);propSet(c,'L',o.propL||null);
  const i=c.i,set=(k,j,col)=>col.toArray(CRS[k],j*3);
- set('torso',i,sh);set('hips',i,pa);set('bump',i,tmpC.copy(sk).lerp(tmpC2.setRGB(.85,.25,.25),.3));set('skirt',i,pa);set('head',i,sk);set('brows',i,ha);const bc=o.beardC!=null?C(o.beardC):ha;set('hair',i,ha);set('hairL',i,ha);set('beard',i,bc);set('crest',i,ha);set('goatee',i,bc);set('stache',i,bc);set('hat',i,C(o.hat!=null?o.hat:0x222222));const cc=C(o.coat!=null?o.coat:0x333333),lg=c.skirtOn?(o.tights!=null?C(o.tights):sk):pa;set('coat',i,cc);set('bag',i,C(o.bag!=null?o.bag:0x3a2a1e));set('bun',i,ha);set('curly',i,ha);set('tail',i,ha);
+ set('torso',i,sh);set('hips',i,pa);set('bump',i,tmpC.copy(sk).lerp(tmpC2.setRGB(.85,.25,.25),.3));set('skirt',i,pa);set('head',i,sk);set('brows',i,ha);const bc=o.beardC!=null?C(o.beardC):ha;set('hair',i,ha);set('hairL',i,ha);set('beard',i,bc);set('crest',i,ha);set('goatee',i,bc);set('stache',i,bc);set('hat',i,C(o.hat!=null?o.hat:0x222222));const cc=C(o.coat!=null?o.coat:0x333333),lg=c.skirtOn?(o.tights!=null?C(o.tights):sk):pa;set('coat',i,cc);set('bag',i,C(o.bag!=null?o.bag:0x3a2a1e));set('bun',i,ha);set('curly',i,ha);set('tail',i,ha);set('lips',i,C(o.lip!=null?o.lip:0xa0524a));set('lash',i,C(0x15100c));set('ear',i,C(o.ear!=null?o.ear:0xd4af37));
  for(const s of[i*2,i*2+1]){set('thigh',s,lg);set('shin',s,lg);set('shoe',s,so);set('uarm',s,c.coatOn?cc:sh);set('farm',s,c.coatOn?cc:o.short?sk:sh);set('hand',s,sk)}
  for(const k in CR)if(CR[k].instanceColor)CR[k].instanceColor.needsUpdate=true}
 function propSet(c,side,k){c['prop'+side]=k;if(!k)return;const m=CR['prop'+side];C(PROPK[k][3]).toArray(CRS['prop'+side],c.i*3);if(m.instanceColor)m.instanceColor.needsUpdate=true}
@@ -1567,7 +1569,7 @@ function dressCiv(c,d){const r=Math.random(),sk=sp(SKIN),R=Math.random,P2=a=>a[M
  if(d==='stadio'&&Math.random()<.65){dress(c,{shirt:0x5aa9e6,pant:sp([0x1c1c1c,0x2c3e66,0xf2f0ea]),skin:sk,hair:sp(HAIR),short:1,shoe:sp(SHOE),hat:Math.random()<.3?0x1b4f9c:null,hairSt:ri(0,2),beard:Math.random()<.3,ws:sr(.95,1.25),hs:sr(.95,1.06)});return}
  const HW=HAIR.concat([0x7a4a2a,0xa0703f,0x8a5a2b,0x5a3a22]),SHW=[0xe6c3c3,0xf2e6d2,0x9b2335,0x2f6f8f,0x1c1c1c,0xd8cbb0,0x8e6c8a,0xf4f4f4,0xc96f45,0x4a4f57,0xe8b4c8,0x6fa8a0,0xf1d27a],DARK=[0x1c1c1c,0x2b2b30,0x22346a,0x3a2a1e,0x4a4036],JEANS=[0x2c4f7c,0x3d5a80,0x1c2a44,0x1c1c1c],BAG=[0x1c1c1c,0x7a1f1f,0xc9a36a,0x5a3a22,0xd8cbb0,0xb8574a];
  let o;
- if(r<.52){const s=R();o={skin:sk,hair:P2(HW),hairSt:2,ws:sr(.86,1.04),hs:sr(.9,.99),shoe:P2([0x1b1b1b,0x7a1f1f,0xe9e9e9,0x3a2a1e,0xc9a36a])};
+ if(r<.52){const s=R();o={fem:1,lip:R()<.55?P2([0xb0303a,0xc0505a,0x9a3a4a,0xb86a6a,0x8a2a3a]):0xb06a62,ear:R()<.6?P2([0xd4af37,0xd0d0d0]):null,skin:sk,hair:P2(HW),hairSt:2,ws:sr(.86,1.04),hs:sr(.9,.99),shoe:P2([0x1b1b1b,0x7a1f1f,0xe9e9e9,0x3a2a1e,0xc9a36a])};
   if(s<.15){// ragazza in centro: jeans o minigonna con calze, giubbotto corto, borsa, telefono
    Object.assign(o,{shirt:P2(SHW),pant:P2(JEANS),longH:R()<.75,hairX:R()<.25?'tail':null,coat:R()<.5?P2([0x1c1c1c,0x5a3a22,0x7a1f1f,0xc9b79c]):null,coatS:.6,bag:R()<.6?P2(BAG):null,prop:R()<.35?'phone':null});
    if(R()<.4){o.skirt=1;o.skirtS=.55;o.tights=R()<.6?0x1c1c1c:null;o.pant=P2([0x1c1c1c,0x6b2e2e,0x3d5a80,0xc9a36a])}}
@@ -1597,7 +1599,7 @@ function dressCiv(c,d){const r=Math.random(),sk=sp(SKIN),R=Math.random,P2=a=>a[M
   else{// casual, maniche corte o camicia
    Object.assign(o,{shirt:P2(SHIRT),pant:P2(PANT),short:R()<.45,prop:R()<.15?'phone':null})}}
  dress(c,o)}
-const mE=new T.Matrix4(),mF=new T.Matrix4(),mG=new T.Matrix4(),mQ=new T.Matrix4(),mL1=new T.Matrix4(),mL2=new T.Matrix4(),mL3=new T.Matrix4(),mTw=new T.Matrix4(),vPc=new T.Vector3(),vSc=new T.Vector3(),qRc=new T.Quaternion(),eRc=new T.Euler(0,0,0,'YXZ');
+const mE=new T.Matrix4(),mF=new T.Matrix4(),mG=new T.Matrix4(),mQ=new T.Matrix4(),mL1=new T.Matrix4(),mL2=new T.Matrix4(),mL3=new T.Matrix4(),mTw=new T.Matrix4(),mHf=new T.Matrix4(),vPc=new T.Vector3(),vSc=new T.Vector3(),qRc=new T.Quaternion(),eRc=new T.Euler(0,0,0,'YXZ');
 function hideChar(i){} // i posti non usati non si disegnano piu' (vedi cP)
 function cP(k,s,M){const m=CR[k],d=CRN[k]++;m.setMatrixAt(d,M);const a=m.instanceColor.array,b=CRS[k];a[d*3]=b[s*3];a[d*3+1]=b[s*3+1];a[d*3+2]=b[s*3+2]}
 function chain(base,px,py,pz,rx,rz,L1,k,L2){mF.makeRotationX(rx);if(rz){mG.makeRotationZ(rz);mF.multiply(mG)}mF.setPosition(px,py,pz);mL1.multiplyMatrices(base,mF);mF.makeRotationX(k);mF.setPosition(0,-L1,0);mL2.multiplyMatrices(mL1,mF);mF.makeTranslation(0,-L2,0);mL3.multiplyMatrices(mL2,mF)}
@@ -1605,22 +1607,23 @@ function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t;for(const 
  for(const c of CH){const i=c.i;
   if(!c.on||c.state==='incar'||c.state==='off'||(c.role!=='player'&&Math.abs(c.x-cx)+Math.abs(c.z-cz)>170)){if(c.vis){hideChar(i);c.vis=0}continue}c.vis=1;
   const down=c.state==='down',seat=c.state==='seat',floor=c.pose==='floor',mv=Math.min(1,c.spd/3),run=c.spd>3.6,hs=c.hs||1,ws=c.ws||1;
-  const ph=c.ph,sw=seat||down||floor?0:Math.sin(ph)*mv*(run?.85:.5)*(c.skirtS>1.5?.7:1),bob=seat||down||floor?0:Math.abs(Math.cos(ph))*mv*(run?.06:.03);
+  const lw=c.skirtS>1.5?.45:c.coatOn&&c.coatS>.9?.6:1,ph=c.ph,sw=seat||down||floor?0:Math.sin(ph)*mv*(run?.85:.5)*lw,bob=seat||down||floor?0:Math.abs(Math.cos(ph))*mv*(run?.06:.03);
   let lx=0,lz=c.lean||0;if(run&&!down)lx=.13;if(down)lx=-PI/2;else if(c.nod)lx+=c.nod;
   eRc.set(lx,c.h,lz);qRc.setFromEuler(eRc);vPc.set(c.x,c.y+(down?.12:0)+(c.jy||0)+bob-(floor?.78*hs:c.pose==='chair'?.42*hs:0),c.z);vSc.set(hs,hs,hs);mE.compose(vPc,qRc,vSc);
   if(!down&&!seat&&c.spd<.2&&!c.dance){mF.makeScale(1,1+Math.sin(t*1.6+i)*.006,1);mE.multiply(mF)}
   mF.makeRotationY(seat||down||floor?0:sw*.17);mTw.multiplyMatrices(mE,mF);
   mF.makeScale(ws,1,ws);mG.multiplyMatrices(mTw,mF);cP('torso',i,mG);
   mF.makeScale(Math.min(ws,1.18),1,Math.min(ws,1.18));mG.multiplyMatrices(mE,mF);cP('hips',i,mG);
-  if(c.skirtOn){const q=c.skirtS,k=(q>1.5?1.12:1)*Math.min(ws,1.18);mF.makeScale(k,q,k);mF.setPosition(0,1-q,0);mG.multiplyMatrices(mE,mF);cP('skirt',i,mG)}
+  if(c.skirtOn){const q=c.skirtS,k=(q>1.5?1.12:1)*Math.min(ws,1.18);mF.makeScale(k,q,k*(q>1.5?1.25:1));mF.setPosition(0,1-q,0);mG.multiplyMatrices(mE,mF);cP('skirt',i,mG)}
   if(c.coatOn){const q=c.coatS;mF.makeScale(ws,q,ws);mF.setPosition(0,1.495*(1-q),0);mG.multiplyMatrices(mTw,mF);cP('coat',i,mG)}
-  if(c.bagOn){mF.makeScale(ws,1,ws);mG.multiplyMatrices(mE,mF);cP('bag',i,mG)}if(c.hairX)cP(c.hairX,i,mE);
-  cP('head',i,mE);cP('eyes',i,mE);cP('pupil',i,mE);cP('lips',i,mE);cP('brows',i,mE);if(c.glassOn)cP('glasses',i,mE);if(c.chainOn)cP('chain',i,mE);
+  if(c.bagOn){mF.makeScale(ws,1,ws);if(c.bagS>0){mG.makeRotationY(PI);mF.premultiply(mG)}mG.multiplyMatrices(mE,mF);cP('bag',i,mG)}
+  let mH=mE;if(c.fem){mF.makeScale(.94,1,.95);mHf.multiplyMatrices(mE,mF);mH=mHf}if(c.hairX)cP(c.hairX,i,mH);
+  cP('head',i,mH);cP('eyes',i,mH);cP('pupil',i,mH);cP('lips',i,mH);if(c.fem){mF.makeScale(.92,.6,1);mF.setPosition(0,1.666*.4+.004,0);mG.multiplyMatrices(mH,mF);cP('brows',i,mG);cP('lash',i,mH)}else cP('brows',i,mH);if(c.earOn)cP('ear',i,mH);if(c.glassOn)cP('glasses',i,mH);if(c.chainOn)cP('chain',i,mE);
   if(c.bump>.01){const b=.35+c.bump*.9;mF.makeTranslation(0,1.738,.03);mG.makeScale(b,b*.85,b);mF.multiply(mG);mQ.multiplyMatrices(mE,mF);cP('bump',i,mQ)}
-  const hs2=c.hairSt;if(hs2===2){mF.makeScale(1.07,1.14,1.08);mF.setPosition(0,-.1,0);mG.multiplyMatrices(mE,mF);cP('hair',i,mG)}else if(hs2===4){mF.makeScale(.985,.93,.985);mF.setPosition(0,.1,0);mG.multiplyMatrices(mE,mF);cP('hair',i,mG)}else if(hs2===1)cP('hair',i,mE);if(hs2===3)cP('crest',i,mE);
-  if(c.longH)cP('hairL',i,mE);if(c.beardSt===4){mF.makeScale(1.02,1.22,1.05);mF.setPosition(0,-.36,0);mG.multiplyMatrices(mE,mF);cP('beard',i,mG)}else if(c.beardOn)cP('beard',i,mE);if(c.beardSt===2)cP('goatee',i,mE);if(c.beardSt===2||c.beardSt===3)cP('stache',i,mE);if(c.hatOn)cP('hat',i,mE);
+  const hs2=c.hairSt;if(hs2===2){mF.makeScale(1.07,1.14,1.08);mF.setPosition(0,-.1,0);mG.multiplyMatrices(mH,mF);cP('hair',i,mG)}else if(hs2===4){mF.makeScale(.985,.93,.985);mF.setPosition(0,.1,0);mG.multiplyMatrices(mH,mF);cP('hair',i,mG)}else if(hs2===1)cP('hair',i,mH);if(hs2===3)cP('crest',i,mH);
+  if(c.longH)cP('hairL',i,mH);if(c.beardSt===4){mF.makeScale(1.02,1.22,1.05);mF.setPosition(0,-.36,0);mG.multiplyMatrices(mE,mF);cP('beard',i,mG)}else if(c.beardOn)cP('beard',i,mE);if(c.beardSt===2)cP('goatee',i,mE);if(c.beardSt===2||c.beardSt===3)cP('stache',i,mE);if(c.hatOn)cP('hat',i,mH);
   // gambe
-  let tL=sw,tR=-sw,kL=.08+Math.max(0,-Math.cos(ph))*mv*(run?1.5:.8),kR=.08+Math.max(0,Math.cos(ph))*mv*(run?1.5:.8);
+  let tL=sw,tR=-sw,kL=.08+Math.max(0,-Math.cos(ph))*mv*(run?1.5:.8)*lw,kR=.08+Math.max(0,Math.cos(ph))*mv*(run?1.5:.8)*lw;
   if(seat){tL=tR=c.moto?-1.25:-1.45;kL=kR=c.moto?1.05:1.45}
   if(floor){tL=-1.5;tR=-1.42;kL=.12;kR=.3}
   if(c.jy>.05&&!seat){tL=-.5;tR=-.2;kL=kR=1}
@@ -1630,6 +1633,7 @@ function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t;for(const 
   chain(mE,hx,.88,0,tR,0,.42,kR,.42);if(!seat){mF.makeRotationX(-(tR+kR)*.8);mL3.multiply(mF)}cP('thigh',i*2+1,mL1);cP('shin',i*2+1,mL2);cP('shoe',i*2+1,mL3);
   // braccia
   let aL=-sw*(run?1.1:.8),aR=sw*(run?1.1:.8),eL=-(run?1.35:.25+.25*mv),eR=eL,zL=-.1,zR=.1;
+  if(c.bagS&&c.bagOn&&!seat){if(c.bagS>0){aR*=.3;zR=.33}else{aL*=.3;zL=-.33}}
   if(c.talk>0){const g=Math.sin(t*9+i),g2=Math.sin(t*7.3+i*2);aL=-.55+g2*.15;aR=-.7+g*.2;eL=-1.45+g2*.4;eR=-1.6+g*.45;zL=-.3;zR=.25}
   else if(c.state==='flee'||c.panic){aL=-2.7;aR=-2.6;eL=eR=-.4;zL=-.35;zR=.35}
   else if(seat&&!c.moto){aL=-.7;aR=-.7;eL=eR=-.9}
