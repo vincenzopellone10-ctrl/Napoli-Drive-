@@ -626,18 +626,19 @@ function applyLight(tod){
  const top=tmpC.copy(SC.nT).lerp(SC.dT,w1).lerp(SC.yT,w2),hor=LT.hor.copy(SC.nH).lerp(SC.dH,w1).lerp(SC.yH,w2);
  SKY.top.value.copy(top);SKY.hor.value.copy(hor);SKY.sd.value.copy(LT.sd);
  SKY.sunC.value.setRGB(1,.58,.28).multiplyScalar(w1*(1-w2*.55)*1.1).add(tmpC2.setRGB(1,.96,.86).multiplyScalar(w2*.55));
- LT.horLin.copy(hor).convertSRGBToLinear();scene.fog.color.copy(LT.horLin);
+ LT.horLin.copy(hor).convertSRGBToLinear();scene.fog.color.copy(LT.horLin).lerp(SKY.sunC.value,.12*w1*(1-w2));
  LT.night=1-w1;LT.day=w2;SKY.night.value=LT.night;
  const fq=Q.fog;scene.fog.near=lerp(90,200,w1)*fq;scene.fog.far=lerp(560,1250,w1)*fq;
  if(s>-.04){sun.intensity=cl(s*1.7+.05,0,1)*1.15;sun.color.setRGB(1,.62,.36).lerp(tmpC2.setRGB(1,.97,.92),w2);sun.color.convertSRGBToLinear();LT.ldir=1}
  else{sun.intensity=.24;sun.color.setRGB(.55,.66,.95).convertSRGBToLinear();LT.ldir=-1}
- hemi.intensity=.24+.5*w2+.16*w1;hemi.color.copy(LT.horLin).lerp(tmpC2.setRGB(1,1,1),.45);hemi.groundColor.setRGB(.17,.15,.16);
+ hemi.intensity=.24+.5*w2+.24*w1;hemi.color.copy(LT.horLin).lerp(tmpC2.setRGB(1,1,1),.45);hemi.groundColor.setRGB(.17,.15,.16);
  SKY.stars.material.opacity=cl(LT.night*1.2-.15,0,1);
  ren.toneMappingExposure=1.08+LT.night*.25;
  if(MAT.win){MAT.win.forEach(m=>m.emissiveIntensity=.04+LT.night*1.05)}
  if(MAT.far){const f=MAT.far;f.forEach(o=>{o.m.color.copy(o.base).lerp(LT.horLin,o.k)})}
  if(MAT.water){MAT.water.color.copy(LT.horLin).multiplyScalar(.35).add(tmpC2.setRGB(.012,.07,.13));MAT.water.specular.setRGB(1,.75,.5).multiplyScalar(.35+.65*w1)}
  if(HQ){const ei=.18+.82*w2+.25*w1*(1-w2);for(const m of MSTD)m.envMapIntensity=ei}
+ if(MAT.asphM&&MAT.asphP){const m=QI>=1?MAT.asphP:MAT.asphL;if(MAT.asphM.material!==m)MAT.asphM.material=m;if(m===MAT.asphP){m.specular.setScalar(.035+.08*LT.night);m.shininess=14+26*LT.night}}
  if(MAT.lampHead)MAT.lampHead.color.setRGB(1,.86,.55).multiplyScalar(.25+LT.night*1.2);
 }
 // ---------- materiali condivisi ----------
@@ -662,9 +663,9 @@ const PP_COMP=['uniform sampler2D tS;uniform sampler2D b1;uniform sampler2D b2;u
 ' vec3 c=fxaa(u);if(dr>0.){c=mix(c,S(u+vec2(.014*dr*sin(tm*.9),.005*dr*cos(tm*.7))),.42*dr);}',
 ' if(bl>0.){vec3 b=texture2D(b1,u).rgb*.55+texture2D(b2,u).rgb*.35+texture2D(b3,u).rgb*.4;c+=b*bk;',
 '  if(sunP.z>0.){vec2 dv=(sunP.xy-u)*.075;vec2 p=u;float s=0.;for(int i=0;i<12;i++){p+=dv;s+=dot(texture2D(b2,p).rgb,vec3(.333))*(1.-float(i)*.075);}c+=sunC*s*.05*sunP.z;}}',
-' c*=ex;c=aces(c);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;c=c*gain+lift*(1.-c);',
+' c*=ex;c=srgb(aces(c));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;c=c*gain+lift*(1.-c);',
 ' vec2 q=vUv-.5;c*=1.-dot(q,q)*vig;c=mix(c,vec3(.5,.6,.46)*(.75+.35*l),smk*.42);',
-' c=srgb(clamp(c,0.,1.));c+=(fract(sin(dot(vUv*vec2(12.9898,78.233)+fract(tm),vec2(1.)))*43758.5453)-.5)*gr;gl_FragColor=vec4(c,1.);}'].join('\n');
+' c=clamp(c,0.,1.);c+=(fract(sin(dot(vUv*vec2(12.9898,78.233)+fract(tm),vec2(1.)))*43758.5453)-.5)*gr;gl_FragColor=vec4(c,1.);}'].join('\n');
 function ppMat(fs,u){return new T.ShaderMaterial({uniforms:u,vertexShader:PP_VS,fragmentShader:fs,depthTest:false,depthWrite:false})}
 function ppInit(){try{const gl2=ren.capabilities.isWebGL2,E=ren.extensions;const hf=gl2?(E.get('EXT_color_buffer_float')||E.get('EXT_color_buffer_half_float')):(E.get('OES_texture_half_float')&&E.get('EXT_color_buffer_half_float'));if(!hf)return;
  PP.gl2=gl2;PP.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);PP.scene=new T.Scene();PP.quad=new T.Mesh(new T.PlaneGeometry(2,2));PP.quad.frustumCulled=false;PP.scene.add(PP.quad);
@@ -687,8 +688,8 @@ function ppRender(){if(!PP.on){ren.render(scene,cam);return}ppSize();ren.setRend
    B.tex.value=A.texture;B.dir.value.set(1/A.width,0);ppPass(PP.blur,Bk);B.tex.value=Bk.texture;B.dir.value.set(0,1/A.height);ppPass(PP.blur,A);src=A.texture;sw=A.width;sh=A.height}
   U.b1.value=PP.A[0].texture;U.b2.value=PP.A[1].texture;U.b3.value=PP.A[2].texture}
  U.tS.value=PP.rt.texture;U.ex.value=ren.toneMappingExposure*(1+.3*N);U.tm.value=G.t;U.bk.value=(.3+.75*N)*(G.state==='play'?1:1.15);
- U.sat.value=1.1+.06*LT.day-.04*N;U.con.value=1.05+.03*LT.day;U.lift.value.setRGB(.004*N,.01+.004*N,.026+.022*N);U.gain.value.setRGB(1.045-.02*N,1,.95+.04*N);
- U.dr.value=G.drunk;U.smk.value=PP.smk;U.gr.value=QI>0?.016:0;U.vig.value=.8+N*.25;
+ const GD=(1-N)*(1-LT.day);U.sat.value=1.08+.06*LT.day+.06*GD-.1*N;U.con.value=1.06+.03*LT.day+.04*GD;U.lift.value.setRGB(.004+.006*N,.012+.008*N,.022+.03*N);U.gain.value.setRGB(1.03+.04*GD-.03*N,1+.005*GD,.97-.06*GD+.03*N);
+ U.dr.value=G.drunk;U.smk.value=PP.smk;U.gr.value=QI>0?.016:0;U.vig.value=.42+N*.18;
  vSun.copy(LT.sd).multiplyScalar(3000).add(cam.position).project(cam);const vis=vSun.z<1&&Math.abs(vSun.x)<1.3&&Math.abs(vSun.y)<1.3?LT.day*sm(1.3,.6,Math.max(Math.abs(vSun.x),Math.abs(vSun.y))):0;
  U.sunP.value.set(vSun.x*.5+.5,vSun.y*.5+.5,vis*(QI>0?1:0));U.sunC.value.copy(sun.color);
  ren.setRenderTarget(null);PP.quad.material=PP.comp;ren.render(PP.scene,PP.cam)}
@@ -1207,7 +1208,7 @@ function buildGround(){
  const po=f=>({polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f});
  GEO.grass.mesh([LAM(Object.assign({map:TX.grass,vertexColors:true},po(-1)))],false);
  GEO.field.mesh([LAM(Object.assign({map:TX.field,vertexColors:true},po(-2)))],false);
- const am=LAM(Object.assign({map:TX.asph,vertexColors:true},po(-3)));if(HQ){am.roughness=.58;am.metalness=.05}GEO.asph.mesh([am],false);
+ const am=LAM(Object.assign({map:TX.asph,vertexColors:true},po(-3)));if(HQ){am.roughness=.58;am.metalness=.05}MAT.asphM=GEO.asph.mesh([am],false);if(!HQ&&MAT.asphM){MAT.asphL=am;MAT.asphP=new T.MeshPhongMaterial(Object.assign({map:TX.asph,vertexColors:true,specular:new T.Color(.04,.04,.04),shininess:14},po(-3)))}
  GEO.bas.mesh([LAM(Object.assign({map:TX.bas,vertexColors:true},po(-4)))],false);
  GEO.plat.mesh([LAM({map:TX.walk,vertexColors:true})],false);
  GEO.curb.mesh([LAM(Object.assign({map:TX.curb},po(-2)))],false);GEO.path.mesh([LAM(Object.assign({map:TX.path},po(-5)))],false);GEO.dirt.mesh([LAM(Object.assign({map:TX.dirt},po(-3)))],false);
@@ -2024,9 +2025,12 @@ function camUpdate(dt){
  const f=62+(v?Math.min(17,vehSpeed(v)*.36):0)+(dk>0?Math.sin(G.t*1.1)*6*dk+4*dk:0);if(Math.abs(f-CAM.fov)>.05){CAM.fov+=(f-CAM.fov)*Math.min(1,dt*3);cam.fov=CAM.fov;cam.updateProjectionMatrix();updPtScale()}}
 function menuCam(dt){CAM.menuT+=dt;const t=CAM.menuT*.04;cam.position.set(-300+Math.sin(t)*190,52+Math.sin(t*1.3)*10,590+Math.cos(t*.7)*40);cam.lookAt(-190+Math.sin(t)*110,14,250);CAM.init=0;
  if(cam.fov!==58){cam.fov=58;cam.updateProjectionMatrix();updPtScale()}}
-function sunUpdate(){const fx=G.state==='play'?P.x:cam.position.x+200,fz=G.state==='play'?P.z:cam.position.z-200,sx=Math.round(fx/4)*4,sz=Math.round(fz/4)*4,d=LT.sd;
- let dx=d.x,dy=d.y,dz=d.z;if(LT.ldir<0){dx=-dx;dz=-dz;dy=Math.max(.35,-dy)}
- sun.position.set(sx+dx*220,Math.max(40,dy*220),sz+dz*220);sun.target.position.set(sx,0,sz);sun.target.updateMatrixWorld()}
+const SHD={d:new T.Vector3(0,1,0),r:new T.Vector3(),u:new T.Vector3(),t:new T.Vector3()};
+function sunUpdate(){const fx=G.state==='play'?P.x:cam.position.x+200,fz=G.state==='play'?P.z:cam.position.z-200,d=LT.sd,S=SHD;
+ let dx=d.x,dy=d.y,dz=d.z;if(LT.ldir<0){dx=-dx;dz=-dz;dy=Math.max(.35,-dy)}dy=Math.max(dy,.18);
+ S.t.set(dx,dy,dz).normalize();if(S.t.dot(S.d)<.99996){S.d.copy(S.t);S.r.set(0,1,0).cross(S.d).normalize();S.u.copy(S.d).cross(S.r)}
+ const tx=150/(Q.shs||1024),a=fx*S.r.x+fz*S.r.z,b=fx*S.u.x+fz*S.u.z,da=Math.round(a/tx)*tx-a,db=Math.round(b/tx)*tx-b,sx=fx+S.r.x*da+S.u.x*db,sy=S.r.y*da+S.u.y*db,sz=fz+S.r.z*da+S.u.z*db;
+ sun.position.set(sx+S.d.x*220,sy+S.d.y*220,sz+S.d.z*220);sun.target.position.set(sx,sy,sz);sun.target.updateMatrixWorld()}
 // ================= HUD =================
 let NTt=0,BTt=0,ZTt=0,zoneCur='';
 let NWt=0;function news(t,ico,ti){const e=$('news');if(!e)return notify(t);e.firstChild.textContent=ico||'⚽';e.querySelector('b').textContent=ti||'Risultati';e.querySelector('span').textContent=t;e.classList.add('on');clearTimeout(NWt);NWt=setTimeout(()=>e.classList.remove('on'),4200)}
