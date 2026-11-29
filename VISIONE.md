@@ -19,6 +19,9 @@ Un gioco open world per telefono che, giorno dopo giorno, diventi **il più real
 - **Uniti.** Ognuno ha la sua parte, ma l'obiettivo è uno solo. Chi trova un problema nella parte di un altro lo segnala subito.
 - **Onesti.** Nei rapporti e nel registro dei lavori si scrive la verità, anche quando qualcosa non è riuscito.
 
+## Glossario napoletano del gioco (da rispettare)
+- **“M’ può regalà nu surris”** (mendicante): è una battuta, vuol dire **10 euro**, non un sorriso gratis.
+
 ## Cose da tenere d'occhio per gli store (prima del lancio)
 **Decisione del capo (29/11/2026):** i nomi di aziende, marchi e persone reali restano come sono per ora. Si cambieranno tutti insieme all'ultimo momento, quando si preparerà la versione per gli store. Fino ad allora nessun agente li cambia; si possono solo elencare nei rapporti.
 

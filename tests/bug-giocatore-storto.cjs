@@ -16,5 +16,21 @@ const kit=require('./kit.cjs');
  const b=await k.eval(()=>{ND.vomit();ND.sim(1/60);const durante=ND.P.ch.nod;ND.startGame(null,'story');for(let i=0;i<60;i++)ND.sim(1/60);return{durante,dopo:ND.P.ch.nod||0}});
  k.check('testa china mentre vomita',b.durante>0,'nod '+b.durante);
  k.check('nuova partita: testa dritta (nod 0)',Math.abs(b.dopo)<1e-6,'nod '+b.dopo);
+ // caduta dal motorino per uno schianto (ejectPlayer dentro vstep): nel fotogramma della caduta playerDrive
+ // ricopiava sul giocatore posizione, direzione e piega della moto (P.ch.lean=v.lean) dopo exitVeh
+ const c2=await k.eval(()=>{const c=ND.P.ch;const res=[];
+  for(let t=0;t<12&&res.length<3;t++){if(ND.P.veh)ND.exitVeh(true);c.x=-2;c.z=-332;c.y=ND.groundY(-2,-332);ND.G.hp=100;
+   const v=ND.addVeh(t%2?'scoot':'moto',c.x+2,c.z,t*.9,'free');if(!v)continue;ND.enterVeh(v);
+   for(let i=0;i<600;i++){ND.IN.jy=1;ND.IN.jx=(t%3-1)*.5;ND.sim(1/60);if(!ND.P.veh){res.push({lean:c.lean||0,st:c.state,suMoto:Math.hypot(c.x-v.x,c.z-v.z)<.01});break}}}
+  ND.IN.jy=0;ND.IN.jx=0;return res});
+ k.check('schianto in moto: almeno una caduta provata',c2.length>0,c2.length+' cadute');
+ k.check('schianto in moto: appena caduto è dritto e non sta sopra la moto',c2.every(r=>Math.abs(r.lean)<1e-6&&!r.suMoto),JSON.stringify(c2));
+ // K.O. nello schianto (veicolo distrutto con poca vita): respawn all'ospedale dentro vstep; playerDrive poi
+ // riportava il giocatore sopra la moto rotta, lontano dall'ospedale
+ const c3=await k.eval(()=>{const c=ND.P.ch;if(ND.P.veh)ND.exitVeh(true);c.x=-2;c.z=-332;c.y=ND.groundY(-2,-332);for(let i=0;i<120;i++)ND.sim(1/60);
+  let r=null;for(let t=0;t<8&&!r;t++){if(ND.P.veh)ND.exitVeh(true);c.x=-2;c.z=-332;c.y=ND.groundY(-2,-332);const v=ND.addVeh('moto',c.x+2,c.z,t*.9,'free');if(!v)continue;ND.enterVeh(v);v.hp=1;ND.G.hp=5;ND.G.armor=0;
+   for(let i=0;i<600;i++){ND.IN.jy=1;ND.sim(1/60);if(!ND.P.veh){r={ko:ND.G.stats.ko,dH:Math.round(Math.hypot(c.x-ND.POI.hosp.x,c.z-ND.POI.hosp.z)),lean:c.lean||0};break}}}
+  ND.IN.jy=0;return r});
+ k.check('K.O. in moto: ti risvegli all\'ospedale',c3&&c3.dH<15&&Math.abs(c3.lean)<1e-6,JSON.stringify(c3));
  await k.close();
 })().catch(e=>{console.error(e);process.exit(1)});
