@@ -12,7 +12,7 @@ const kit=require('./kit.cjs');
  await k.eval(()=>{
   const OVS=['phone','sis','pan','shop','barDlg','dlg','bigmap','atmDlg','num','ask','big','cap'];
   window.__open=()=>OVS.filter(id=>{const e=document.getElementById(id);return e&&e.classList.contains('on')});
-  window.__closeAll=()=>{for(let i=0;i<3;i++){if(window.__open().includes('sis'))ND.sisClose();if(window.__open().includes('phone'))ND.phoneClose();if(window.__open().includes('pan'))ND.panelClose();if(window.__open().includes('shop'))ND.closeShop();if(window.__open().includes('barDlg'))ND.closeBar();if(window.__open().includes('dlg'))ND.dlgClose();if(window.__open().includes('bigmap'))ND.bigMapClose();}};
+  window.__closeAll=()=>{for(let i=0;i<3;i++){if(window.__open().includes('sis'))ND.sisClose();if(window.__open().includes('phone'))ND.phoneClose();if(window.__open().includes('pan'))ND.panelClose();if(window.__open().includes('shop'))ND.closeShop();if(window.__open().includes('barDlg'))ND.closeBar();if(window.__open().includes('dlg'))ND.dlgClose();if(window.__open().includes('bigmap'))ND.bigMapClose();if(window.__open().includes('num')){const b=document.getElementById('numNo');if(b)b.click()}}};
   const vis=b=>b.offsetParent!==null&&!b.disabled;
   // apre con open(), clicca (uno alla volta, riaprendo) fino a max pulsanti visibili dentro root, escludendo le X
   window.__clickAll=(open,root,max)=>{let n=0;for(let i=0;i<(max||14);i++){open();const R=document.querySelector(root);if(!R)break;const B=[...R.querySelectorAll('button')].filter(b=>vis(b)&&!/X$|Close|Chiudi/.test(b.id)&&!/^(✕|×|Chiudi|Indietro)$/.test(b.textContent.trim()));if(i>=B.length)break;B[i].click();n++;for(let j=0;j<5;j++)ND.sim(1/60)}return n};
@@ -41,16 +41,16 @@ const kit=require('./kit.cjs');
  await k.step('bar e drink',async()=>{const r=await k.eval(()=>{const u0=ND.G.units||0;window.__clickAll(()=>{if(!window.__open().includes('barDlg'))ND.openBar()},'#barDlg',6);return{u0,u:ND.G.units}});
   k.check('i drink fanno effetto',r.u>r.u0,JSON.stringify(r));await k.sim(20)});
  await after('bar');
- await k.step('Hitman',async()=>{const r=await k.eval(()=>{const H=ND.HIT;H.t=.01;let f=0;const pv=window.__offscreen;window.__offscreen=1;
-   try{for(;f<60*150&&H.st!=='wait';f++){ND.sim(1/60);if(H.c&&H.st!=='wait'&&f%60===0){/* resta fermo: viene lui */}}}finally{window.__offscreen=pv}
-   const st=H.st;if(st==='wait'){ND.P.ch.x=H.c.x+1;ND.P.ch.z=H.c.z+1;ND.hitTalk();for(let i=0;i<60*6;i++)ND.sim(1/60)}return{st,sec:(f/60)|0,dopo:H.st}});
+ await k.step('Hitman',async()=>{const r=await k.eval(()=>{const H=ND.HIT;H.t=.01;let f=0,cut=0;const pv=window.__offscreen;window.__offscreen=1;
+   try{for(;f<60*150&&H.st!=='wait';f++){ND.sim(1/60);if(ND.G.cut)cut++}}finally{window.__offscreen=pv}
+   const st=H.st;if(st==='wait'){ND.P.ch.x=H.c.x+1;ND.P.ch.z=H.c.z+1;ND.hitTalk();for(let i=0;i<60*6;i++)ND.sim(1/60)}return{st,sec:(f/60)|0,dopo:H.st,cut}});
   k.log('Hitman: '+JSON.stringify(r));k.check('Hitman arriva e si può parlare',r.st==='wait',JSON.stringify(r))});
  await after('Hitman');
  await k.step('guida',async()=>{const r=await k.eval(()=>{let v=ND.nearestVeh&&ND.nearestVeh();if(!v||Math.hypot(v.x-ND.P.x,v.z-ND.P.z)>8)v=ND.addVeh('panda',ND.P.ch.x+3,ND.P.ch.z,ND.P.ch.h,'free');ND.enterVeh(v);let mx=0;
    for(let i=0;i<600;i++){ND.IN.jy=1;ND.IN.jx=i>300?.4:0;ND.sim(1/60);mx=Math.max(mx,Math.hypot(v.vx,v.vz))}ND.IN.jy=0;ND.IN.jx=0;for(let i=0;i<240;i++)ND.sim(1/60);const inV=ND.P.veh===v;ND.exitVeh(true);for(let i=0;i<30;i++)ND.sim(1/60);return{mx,inV,foot:ND.P.veh==null}});
   k.check('si guida (oltre 20 km/h)',r.mx*3.6>20,(r.mx*3.6).toFixed(0)+' km/h');k.check('si scende dal veicolo',r.foot)});
  await after('guida');
- await k.step('lampioni',async()=>{const r=await k.eval(()=>{const L=ND.LAMPS,M=ND.LAMPM,m=new (window.THREE.Matrix4)();
+ await k.step('lampioni',async()=>{const r=await k.eval(()=>{const L=ND.LAMPS,M=ND.LAMPM(),m=new (window.THREE.Matrix4)();
    const isZ=(mesh,i)=>{mesh.getMatrixAt(i,m);return m.elements.every(x=>x===0)};const cnt=mesh=>{let n=0;for(let i=0;i<mesh.count;i++)if(!isZ(mesh,i))n++;return n};
    const iN=L.findIndex(l=>l.alive&&!l.cand),iC=L.findIndex(l=>l.alive&&l.cand);const b={arm:cnt(M.arm),head:cnt(M.head),cand:cnt(M.cand)};
    ND.knockLamp(iN,0);if(iC>=0)ND.knockLamp(iC,0);const a={arm:cnt(M.arm),head:cnt(M.head),cand:cnt(M.cand)};
