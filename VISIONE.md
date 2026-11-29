@@ -1,6 +1,6 @@
 # La visione di Napoli Drive
 
-Questo file è la bussola di tutta la squadra (Giuann, Gennaro, Ciro, Salvatore, Carmela, Pasquale, Totonno, Nunzia, Peppe). Ogni agente lo legge prima di lavorare e ogni scelta va confrontata con questi obiettivi.
+Questo file è la bussola di tutta la squadra. Gerarchia: il capo (l'utente) → Marettiell (socio con una piccola quota, controlla Giuann e riferisce al capo) → Giuann (il preposto) → Gennaro e il resto della squadra ( Gennaro, Ciro, Salvatore, Carmela, Pasquale, Totonno, Nunzia, Peppe). Ogni agente lo legge prima di lavorare e ogni scelta va confrontata con questi obiettivi.
 
 ## L'obiettivo
 Un gioco open world per telefono che, giorno dopo giorno, diventi **il più realistico possibile**, con qualità e giocabilità **da top di gamma**. Deve ricordare GTA 6 per ambizione, libertà e cura, ma **distinguersi e restare unico**: Napoli, Aversa e dintorni, la loro gente, la loro ironia.

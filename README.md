@@ -40,7 +40,8 @@ npm run build
 La visione del progetto e le regole della squadra sono in `VISIONE.md`.
 
 ## Agenti (cartella `.claude/agents/`)
-- **Giuann** (`giuann`): il capo di tutti. Controlla il lavoro degli altri e scrive in `rapporti/` i rapporti con descrizione e voto di ciascuno, e i rapporti di consiglio con i lavori da fare.
+- **Marettiell** (`marettiell`): socio del progetto, sotto solo al capo. Controlla in modo maniacale il lavoro di Giuann, fa controlli a sorpresa e scrive relazioni sincere al capo.
+- **Giuann** (`giuann`): il preposto. Controlla il lavoro degli altri e scrive in `rapporti/` i rapporti con descrizione e voto di ciascuno, e i rapporti di consiglio con i lavori da fare.
 - **Gennaro** (`gennaro-regista`): pianifica, divide il lavoro e controlla la qualità.
 - **Ciro** (`ciro-gameplay`), **Salvatore** (`salvatore-mappa`), **Carmela** (`carmela-interfaccia`), **Pasquale** (`pasquale-performance`): il team principale.
 - **Totonno** (`totonno-grafica-motore`) e **Nunzia** (`nunzia-grafica-arte`): solo grafica, in modo continuo.
