@@ -11,6 +11,11 @@ const VS=[[390,844,'v'],[844,390,'o']];
 for(const [w,h,t] of [[844,390,'o'],[740,360,'o2'],[390,844,'v']]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(200);
  const tt=await k.eval(()=>document.getElementById('mTitle').getBoundingClientRect().top);k.check('menu '+w+'x'+h+': titolo intero',tt>=0,'top '+Math.round(tt));await shot(t+'_menu')}
 await k.start('story');await k.sim(1);
+// radar: lo sfondo è in cache e si ridisegna poche volte anche correndo; tempi nel log (SwiftShader, non sono i tempi del telefono)
+{const r=await k.eval(()=>{const RG=document.getElementById('radar').getContext('2d'),P=ND.P,x0=P.x,n0=ND.RBG.n;let t=performance.now(),mx=0;
+ for(let i=0;i<600;i++){P.x=x0+i*.6;const a=performance.now();ND.radarDraw();RG.getImageData(0,0,1,1);mx=Math.max(mx,performance.now()-a)}
+ const ms=(performance.now()-t)/600,rb=ND.RBG.n-n0;P.x=x0;ND.radarDraw();return {ms:+ms.toFixed(2),max:+mx.toFixed(1),rb}});
+ k.check('radar: sfondo in cache (pochi ridisegni correndo per 360 m)',r.rb>=1&&r.rb<=8,JSON.stringify(r))}
 for(const [w,h,t] of VS){await p.setViewportSize({width:w,height:h});
  // a piedi, nessun veicolo vicino
  await k.eval(()=>{ND.G.paused=0;for(const v of ND.VEH)if(Math.hypot(v.x-ND.P.x,v.z-ND.P.z)<8)v.x+=40;for(let i=0;i<20;i++)ND.sim(1/60);document.getElementById('bubble').style.opacity=0});
@@ -33,7 +38,7 @@ for(const [w,h,t] of VS){await p.setViewportSize({width:w,height:h});
  await k.eval(()=>{ND.G.wpt=null;ND.G.ord=null;ND.G.pick=null;ND.G.mis=null;ND.G.prem=null;for(let i=0;i<20;i++)ND.sim(1/60)});
  k.check(t+': niente distanza senza meta',await k.eval(()=>getComputedStyle(document.getElementById('gpsD')).display==='none'));
  // obiettivo in alto: grande quando cambia, poi piccolo e sfocato; toccandolo torna grande; non copre joystick e telecamera
- const ob=await k.eval(async()=>{const e=document.getElementById('obj');ND.G.mode='story';ND.G.ord=null;ND.newOrder();const big=!e.classList.contains('mini');
+ const ob=await k.eval(async()=>{const e=document.getElementById('obj');ND.G.mode='story';const t0=e.textContent;for(let i=0;i<4&&e.textContent===t0;i++){ND.G.ord=null;ND.newOrder()}const big=!e.classList.contains('mini');
   await new Promise(r=>setTimeout(r,3000));const mini=e.classList.contains('mini')&&/blur/.test(getComputedStyle(e).filter);const q=e.getBoundingClientRect(),hit=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
   const tap=e.contains(hit);(hit||e).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const again=!e.classList.contains('mini');
   const j=document.getElementById('joyZone').getBoundingClientRect(),jh=document.elementFromPoint(j.left+j.width/2,j.bottom-60),c=document.getElementById('c'),ch=document.elementFromPoint(innerWidth/2,innerHeight*.62);

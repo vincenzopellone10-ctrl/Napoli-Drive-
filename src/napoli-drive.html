@@ -854,10 +854,22 @@ function district(D){
   if(D.cell){const res=D.cell(i,j,r,F,D);if(res===false)continue}
   if(claimedF(F,r))continue;
   if(D.vic){vicCell(F,r,S,y0,D,i);continue}
-  platF(F,r[0],r[1],r[2],r[3],y0);const b=[r[0]+side,r[1]-side,r[2]+side,r[3]-side];genBlock(F,b[0],b[1],b[2],b[3],S,y0+.15);
+  cellStd(F,r,D,S,y0,side,j)}
+ marksDistrict(D)}
+function cellStd(F,r,D,S,y0,side,j){platF(F,r[0],r[1],r[2],r[3],y0);const b=[r[0]+side,r[1]-side,r[2]+side,r[3]-side];genBlock(F,b[0],b[1],b[2],b[3],S,y0+.15);
   BLOCKS.push({F,r,b,d:D.id,y0});loopF(F,b[0]-1.4,b[1]+1.4,b[2]-1.4,b[3]+1.4,{d:D.id});
   lampsF(F,r,y0,D.lampStep||27);if(D.trees)treesF(F,r,y0,D.trees);parkF(F,r,D,j)}
- marksDistrict(D)}
+// Salvatore: fotografia e annullamento di ciò che costruisce un isolato. Serve per sostituire un isolato con un luogo speciale
+// senza cambiare le chiamate a srnd: si costruisce l'isolato normale (consuma srnd come prima), poi lo si toglie (BLOCKS resta, per poiSelect).
+const SNAPA=()=>({OB,OC,PLAT,LOOPS,LAMPS,TREES,BAL,ROOFX,PARKED,PARK});
+function gbLen(B){return[B.P.length,B.N.length,B.U.length,B.Cc.length,B.I.map(a=>a.length),B.v]}
+function gbCut(B,l){B.P.length=l[0];B.N.length=l[1];B.U.length=l[2];B.Cc.length=l[3];B.I.forEach((a,i)=>a.length=l[4][i]);B.v=l[5]}
+function snapW(){const A=SNAPA(),s={a:{},c:new Map(),g:{}};for(const k in A)s.a[k]=A[k].length;CHUNKS.forEach((B,k)=>s.c.set(k,gbLen(B)));for(const k in GEO)s.g[k]=gbLen(GEO[k]);return s}
+function unhash(H,L,n){for(let k=L.length-1;k>=n;k--){const o=L[k],x0=o.x0!=null?o.x0:o.x-o.r,x1=o.x1!=null?o.x1:o.x+o.r,z0=o.z0!=null?o.z0:o.z-o.r,z1=o.z1!=null?o.z1:o.z+o.r;
+ const i0=Math.max(0,Math.floor((x0-HX0)/HC)),i1=Math.min(HNX-1,Math.floor((x1-HX0)/HC)),j0=Math.max(0,Math.floor((z0-HZ0)/HC)),j1=Math.min(HNZ-1,Math.floor((z1-HZ0)/HC));
+ for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const c=H[i*HNZ+j];if(c)for(let q=c.length-1;q>=0;q--)if(c[q]>=n)c.splice(q,1)}}}
+function undoW(s){unhash(HOB,OB,s.a.OB);unhash(HOC,OC,s.a.OC);unhash(HPL,PLAT,s.a.PLAT);const A=SNAPA();for(const k in A)A[k].length=s.a[k];
+ CHUNKS.forEach((B,k)=>{const l=s.c.get(k);if(l)gbCut(B,l);else CHUNKS.delete(k)});for(const k in GEO)gbCut(GEO[k],s.g[k])}
 function lampsF(F,r,y0,step){const add=(lx,lz,dx,dz)=>{const p=F.w(lx,lz),n=F.d(dx,dz);addLamp(p[0],p[1],Math.atan2(n[0],n[1]),{y:y0+.15})};
  for(let x=r[0]+6;x<r[1]-4;x+=step){add(x,r[2]+.7,0,-1);add(x+step/2,r[3]-.7,0,1)}for(let z=r[2]+10;z<r[3]-4;z+=step){add(r[0]+.7,z,-1,0);add(r[1]-.7,z+step/2,1,0)}}
 function treesF(F,r,y0,step){for(let x=r[0]+14;x<r[1]-6;x+=step){if(srnd()<.7){const p=F.w(x,r[2]+1.4);addTree(p[0],p[1],sr(.8,1.1),{y:y0+.15})}if(srnd()<.7){const p=F.w(x+5,r[3]-1.4);addTree(p[0],p[1],sr(.8,1.1),{y:y0+.15})}}}
@@ -956,10 +968,10 @@ function buildCity(){
  district({id:'fuori',name:'Fuorigrotta',o:[-2460,-400],a:0,xl:steps(0,760,76),wx:wset(11,10,{0:12,10:14,5:16}),zl:steps(0,760,76),wz:wset(11,10,{0:12,5:18,10:12}),st:'fuori',side:3,trees:22,asph:1,
   cell:(i,j,r,F)=>{if((i===6||i===7)&&(j===7||j===8)){if(i===6&&j===7)stadium(F,[462,602,538,678]);return false}}});
  district({id:'aversa',name:'Aversa',o:[-480,-2980],a:.03,xl:steps(0,560,70),wx:wset(9,9,{0:10,4:12,8:10}),zl:steps(0,420,70),wz:wset(7,9,{0:10,3:10,6:12}),st:'aversa',side:2.6,asph:1,trees:28,
-  cell:(i,j,r,F)=>{if(i===3&&j===3){platF(F,r[0],r[1],r[2],r[3],0);loopF(F,r[0]+1,r[1]-1,r[2]+1,r[3]-1,{plaza:1,d:'aversa',busy:1});const c=F.w((r[0]+r[1])/2,(r[2]+r[3])/2);fontana(c[0],c[1],.15);ZSPEC.push({n:'Piazza Municipio di Aversa',F,r});return false}
+  cell:(i,j,r,F,D)=>{if(i===3&&j===3){platF(F,r[0],r[1],r[2],r[3],0);loopF(F,r[0]+1,r[1]-1,r[2]+1,r[3]-1,{plaza:1,d:'aversa',busy:1});const c=F.w((r[0]+r[1])/2,(r[2]+r[3])/2);fontana(c[0],c[1],.15);ZSPEC.push({n:'Piazza Municipio di Aversa',F,r});return false}
    if(i===2&&j===4){platF(F,r[0],r[1],r[2],r[3],0);duomo(F,r);return false}
    if(i===4&&j===2){platF(F,r[0],r[1],r[2],r[3],0);majNott(F,r);return false}
-   if(i===7&&(j===4||j===5)){if(j===4){platF(F,r[0],r[1],r[2],r[3],0);santAnna(F,r)}else fuoriSantAnna(F,r);return false}
+   if(i===7&&j===2){if(!claimedF(F,r)){const s=snapW();cellStd(F,r,D,STY[D.st],D.y0||0,D.side==null?3:D.side,j);undoW(s);abbascSces(F,r)}return false}if(i===7&&(j===4||j===5)){if(j===4){platF(F,r[0],r[1],r[2],r[3],0);santAnna(F,r)}else fuoriSantAnna(F,r);return false}
    if(i===1&&j===1){castelloAversa(F,r);return false}if(i===5&&j===4){teatroCimarosa(F,r);return false}if(i===3&&j===5){annunziataChiesa(F,r);return false}}});
  aversaWalls(FA);frignanoTown();
  ZSPEC.push({n:'Via Seggio',F:FA,r:[0,560,204,216]},{n:'Via Toledo',F:FT,r:[-8,8,-528,0]},{n:'Spaccanapoli',F:FD,r:[0,660,145,155]},{n:'Via dei Tribunali',F:FD,r:[0,660,70,80]},{n:'Corso Umberto I',F:FU,r:[0,640,-9,9]},{n:'Riviera di Chiaia',F:FK,r:[0,704,-7,7]});
@@ -1090,6 +1102,48 @@ function duomo(F,r){const g=grp(F),cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,st=lam(0xe8
 function santAnna(F,r){const g=grp(F),cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2;
  addTo(g,new T.BoxGeometry(16,12,26),lam(0xf0e2c8),cx,6,cz);addTo(g,new T.BoxGeometry(5,20,5),lam(0xe6d3b0),cx+9,10,cz+10);addTo(g,new T.ConeGeometry(3.6,4,4),lam(0x9b5d3a),cx+9,22,cz+10);obF(F,cx-8,cx+12,cz-13,cz+13,22);
  const q=F.w(cx,cz+13.2);ENTS.push({k:'sign',x:q[0],z:q[1],ry:-F.a,y:9,t:'CHIESA DI SANT’ANNA',bg:'#f3ead8',fg:'#5a3a22',w:9})}
+// Salvatore: “Abbasc’ a sces” (Piazza Vittorio Emanuele, zona della stazione di Aversa; posizione reale da verificare). Piazza degradata:
+// stazione, case scrostate, scritte sui muri, panchine rotte, rifiuti, materassi, motorini, luci che sfarfallano. Niente srnd (seme della città intatto).
+function hbNR(F,lx0,lx1,lz0,lz1,fl,col,y0){const c=F.w((lx0+lx1)/2,(lz0+lz1)/2),B=chunkB(c[0],c[1]),p=rectPts(F,lx0,lx1,lz0,lz1),H=4.5+fl*3.4+1.2,sc=col.clone().lerp(WHITE,.4);
+ for(const e of[[p[0],p[1],lx1-lx0],[p[2],p[3],lx1-lx0],[p[1],p[2],lz1-lz0],[p[3],p[0],lz1-lz0]]){vq(B,1,e[0],e[1],y0,y0+4.5,.5,.5+e[2]/40,0,1,sc);vq(B,0,e[0],e[1],y0+4.5,y0+H,.25,.25+e[2]/14.4,0,(H-4.5)/13.6,col)}
+ tq(B,2,p,y0+H,C(0x8f8a83),8);return H}
+function mergeCol(list){const P=[],N=[],Cl=[],m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),cc=new T.Color();
+ for(const [g0,x,y,z,rx,ry,rz,col] of list){const g=g0.index?g0.toNonIndexed():g0;m.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(rx,ry,rz)),new T.Vector3(1,1,1));g.applyMatrix4(m);cc.set(col);
+  const pa=g.attributes.position.array,na=g.attributes.normal.array;for(let k=0;k<pa.length;k++){P.push(pa[k]);N.push(na[k])}for(let k=0;k<pa.length/3;k++)Cl.push(cc.r,cc.g,cc.b)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(Cl,3));g.computeBoundingSphere();return g}
+function abbascSces(F,r){const x0=r[0],x1=r[1],z0=r[2],z1=r[3],y=.15,cx=(x0+x1)/2;platF(F,x0,x1,z0,z1,0);ZSPEC.unshift({n:'Abbasc’ a sces',F,r:[x0-5,x1+5,z0-5,z1+5]});
+ // stazione (lato nord) e case scrostate (lato est)
+ hbNR(F,x0+3,x1-3,z0+3,z0+15,1,C(0xbfa985),y);obF(F,x0+3,x1-3,z0+3,z0+15,10);
+ hbNR(F,x1-14,x1-3,z0+18,z0+38,3,C(0xc9a27a),y);hbNR(F,x1-14,x1-3,z0+38,z1-3,4,C(0xb9ae9a),y);obF(F,x1-14,x1-3,z0+18,z1-3,24);
+ let q=F.w(cx,z0+15.14);ENTS.push({k:'sign',x:q[0],z:q[1],ry:-F.a,y:6.4,t:'STAZIONE DI AVERSA',bg:'#1b3d6d',fg:'#ffffff',w:13});
+ // scritte sui muri: una texture sola, tre pannelli uniti in un'unica mesh
+ let sd=91;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647,[cv,g]=cvs(1024,256);g.lineJoin='round';
+ const TAG=['SCES CREW','AMMORE','NUN CE STA NIENTE','FORZA NAPOLI','TONY ♥ CARMEN','ZONA ROSSA','A.S.','PACE','JAMME','TRENO ’E NOTTE'];
+ for(let k=0;k<14;k++){const t=TAG[k%TAG.length],fs=26+rr()*46;g.save();g.translate(30+rr()*900,40+rr()*190);g.rotate((rr()-.5)*.35);g.font='bold '+fs+'px Impact,Arial Black,sans-serif';
+  g.lineWidth=fs*.14;g.strokeStyle='rgba(15,15,15,.85)';g.strokeText(t,0,0);g.fillStyle=['#e5383b','#3aa0ff','#f2c14e','#56d364','#e06cdf','#ffffff','#ff8a3d'][k%7];g.globalAlpha=.75+rr()*.25;g.fillText(t,0,0);g.restore()}
+ for(let k=0;k<26;k++){g.strokeStyle=['#222','#e5383b','#3aa0ff','#111'][k%4];g.lineWidth=3+rr()*5;g.globalAlpha=.7;g.beginPath();let px=rr()*1024,pz=rr()*256;g.moveTo(px,pz);for(let s=0;s<5;s++){px+=(rr()-.5)*90;pz+=(rr()-.5)*50;g.lineTo(px,pz)}g.stroke()}
+ const GBg=new GB(),gr=(a,b,u0,u1)=>vq(GBg,0,a,b,y+.4,y+3.6,u0,u1,0,1,WHITE);
+ gr(F.w(x0+6,z0+15.06),F.w(x0+24,z0+15.06),0,.5);gr(F.w(x0+30,z0+15.06),F.w(x0+50,z0+15.06),.5,1);gr(F.w(x1-14.06,z1-6),F.w(x1-14.06,z0+21),.1,.75);
+ GBg.mesh([LAM({map:tex(cv),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:T.DoubleSide})],false);
+ // panchine rotte, cassonetti rovesciati, sacchetti, materassi e cartoni (una mesh, colori per vertice)
+ const L=[],bx=(w,hh,d)=>new T.BoxGeometry(w,hh,d),wood=0x6b4a2e,met=0x2b2b30,add=(lx,lz,o)=>{const p=F.w(lx,lz);for(const e of o)L.push([e[0],p[0]+e[1],y+e[2],p[1]+e[3],e[4]||0,(e[5]||0)-F.a,e[6]||0,e[7]])};
+ add(cx-14,z0+30,[[bx(1.8,.08,.45),0,.36,0,0,0,.22,wood],[bx(.08,.45,.4),-.8,.22,0,0,0,0,met],[bx(1.8,.08,.3),.3,.06,.6,0,.4,0,wood]]);oc(...F.w(cx-14,z0+30),1);
+ add(cx-2,z0+30,[[bx(1.1,.08,.45),-.35,.48,0,0,0,0,wood],[bx(.08,.48,.4),-.8,.24,0,0,0,0,met],[bx(.08,.48,.4),.8,.24,0,0,0,0,met],[bx(.7,.08,.45),.6,.12,.15,0,.7,.5,wood]]);oc(...F.w(cx-2,z0+30),1);
+ add(cx-8,z1-14,[[bx(1.8,.08,.45),0,.2,0,.5,.3,0,wood],[bx(.08,.45,.4),.8,.22,0,0,.3,0,met]]);oc(...F.w(cx-8,z1-14),1);
+ for(const [lx,lz,a] of[[x0+5,z0+19,0],[cx+8,z1-6,1.2],[x0+18,z1-5,2.4]]){add(lx,lz,[[new T.CylinderGeometry(.42,.36,1,8),0,.42,0,PI/2,a,0,0x2f5d3a]]);const p=F.w(lx,lz);oc(p[0],p[1],.6)}
+ for(const [lx,lz,n] of[[x0+6,z0+21.5,5],[cx+10,z1-8,4],[cx-15,z0+32,3],[x0+20,z1-7,4]]){const o=[];for(let k=0;k<n;k++)o.push([new T.IcosahedronGeometry(.3+.08*(k%3),0),Math.cos(k*2.1)*.7,.25,Math.sin(k*2.1)*.6,0,k,0,k%3?0x161616:0x3b3b3b]);add(lx,lz,o);const p=F.w(lx,lz);oc(p[0],p[1],.8)}
+ add(x0+8,z1-12,[[bx(1.9,.18,.9),0,.09,0,0,.2,0,0xc8bfa8],[bx(.6,.4,.5),1.4,.2,.3,0,.6,0,0x9c7a4c],[bx(.9,.05,.7),-1.5,.03,.4,0,1,0,0x8a6a40]]);
+ add(x1-17.5,z0+24,[[bx(1.9,.16,.9),0,.08,0,0,PI/2,0,0xb8ae98],[bx(.5,.35,.5),.2,.17,1.5,0,.3,0,0x9c7a4c]]);
+ const jm=new T.Mesh(mergeCol(L),LAM({color:0xffffff,vertexColors:true}));jm.castShadow=jm.receiveShadow=true;scene.add(jm);
+ BENCH.push({x:F.w(cx+4,z0+19)[0],z:F.w(cx+4,z0+19)[1],y,ry:-F.a});
+ // luci: lampioni agli angoli, due sfarfallano e uno lampeggia
+ const LP=[[x0+2.5,z0+18,PI/2,'flick'],[x1-16.5,z0+18,-PI/2,'blink'],[x0+2.5,z1-2.5,PI/2,0],[x1-16.5,z1-2.5,-PI/2,'flick']];
+ for(const [lx,lz,a,k] of LP){const p=F.w(lx,lz),ry=a-F.a;addLamp(p[0],p[1],ry,{y});if(k)GLOWS.push({x:p[0]+Math.sin(ry)*1.4,y:y+6.7,z:p[1]+Math.cos(ry)*1.4,r:1,g:.78,b:.45,s:3.2,[k]:1})}
+ // motorini parcheggiati alla rinfusa
+ for(const [lx,lz,a,t] of[[x1-17,z0+28,.3,'moto'],[x1-17.5,z0+31,-.2,'scoot'],[x1-17,z0+46,.15,'moto'],[x0+12,z0+18.5,1.5,'moto'],[x0+15,z0+18.8,1.7,'moto'],[cx+12,z1-11,.9,'scoot']]){const p=F.w(lx,lz);PARKED.push({x:p[0],z:p[1],h:a-F.a,t,keep:1})}
+ // gente che bivacca (anello affollato) e punti dei pusher per Ciro (POI.sces)
+ loopF(F,x0+4,x1-18,z0+19,z1-4,{plaza:1,d:'aversa',busy:1});
+ const pts=[[cx-12,z0+28],[x1-18,z0+20],[x0+6,z1-9],[cx+6,z1-4.5]].map(([lx,lz])=>{const p=F.w(lx,lz);return{x:p[0],z:p[1]}});const c=F.w(cx-6,(z0+z1)/2+8);POI.sces={x:c[0],z:c[1],r:28,pts}}
 function fuoriSantAnna(F,r){platF(F,r[0],r[1],r[2],r[3],0);ZSPEC.unshift({n:'Fuori Sant’Anna',F,r:[r[0]-6,r[1]+60,r[2]-76,r[3]+30]});const g=grp(F),cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2;
  addTo(g,new T.BoxGeometry(8,4,6),lam(0xb9a58a),cx+14,2.15,cz+10);addTo(g,new T.BoxGeometry(8.6,.4,6.6),lam(0x6b4a2e),cx+14,4.3,cz+10);obF(F,cx+10,cx+18,cz+7,cz+13,4);
  addTo(g,new T.BoxGeometry(2.4,.42,.9),lam(0x7a2e2e),cx+8,.36,cz+6);addTo(g,new T.BoxGeometry(2.4,.8,.25),lam(0x6a2626),cx+8,.85,cz+5.5);addTo(g,new T.BoxGeometry(.25,.6,.9),lam(0x6a2626),cx+6.7,.45,cz+6);addTo(g,new T.BoxGeometry(.25,.6,.9),lam(0x6a2626),cx+9.3,.45,cz+6);
@@ -2173,6 +2227,21 @@ function zoneCheck(){const z=zoneAt(P.x,P.z);if(z!==zoneCur){zoneCur=z;const e=$
 const RG=$('radar').getContext('2d');let radF=0,EDGES=[];
 function buildEdges(){EDGES=[];for(const n of GRAPHN)for(const id of n.nb){if(id<n.id)continue;const m=NODE[id];if(!m.main)continue;EDGES.push([n.x,n.z,m.x,m.z,edgeW(n,m),Math.min(n.x,m.x),Math.max(n.x,m.x),Math.min(n.z,m.z),Math.max(n.z,m.z)])}}
 function obPath(g,b){const ax=b.c*b.hx,az=b.s*b.hx,bx=-b.s*b.hz,bz=b.c*b.hz;g.moveTo(b.cx-ax-bx,b.cz-az-bz);g.lineTo(b.cx+ax-bx,b.cz+az-bz);g.lineTo(b.cx+ax+bx,b.cz+az+bz);g.lineTo(b.cx-ax+bx,b.cz-az+bz);g.closePath()}
+// sfondo del radar (terra, parchi, palazzi, strade) disegnato una volta su un canvas grande intorno al giocatore e riusato a ogni fotogramma:
+// si ridisegna solo quando il giocatore si avvicina al bordo, spostato in avanti nella direzione di marcia (circa ogni 5 s a tutta velocità)
+const RBN=1024,RBK=1.4,RBH=RBN/RBK/2,RBZ=1.2,RBG={c:null,x:0,z:0,k:'',n:0};
+function radarBg(vr){let cx=P.x,cz=P.z;if(RBG.c){const dx=P.x-RBG.x,dz=P.z-RBG.z,d=hyp(dx,dz),sh=Math.max(0,RBH-(vr||120)-20)*.7;if(d>1&&d<RBH*2){cx+=dx/d*sh;cz+=dz/d*sh}}else{RBG.c=document.createElement('canvas');RBG.c.width=RBG.c.height=RBN}
+ const g=RBG.c.getContext('2d'),X0=cx-RBH,X1=cx+RBH,Z0=cz-RBH,Z1=cz+RBH;RBG.x=cx;RBG.z=cz;RBG.k=EDGES.length+'/'+OB.length;RBG.n++;
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,RBN,RBN);g.setTransform(RBK,0,0,RBK,-X0*RBK,-Z0*RBK);
+ g.fillStyle='#2b2f2c';g.beginPath();g.moveTo(WB.x0-900,WB.z0-900);g.lineTo(WB.x1+900,WB.z0-900);g.lineTo(WB.x1+900,COAST[COAST.length-1][1]);for(let i=COAST.length-1;i>=0;i--)g.lineTo(COAST[i][0],COAST[i][1]);g.lineTo(WB.x0-900,COAST[0][1]);g.closePath();g.fill();
+ g.beginPath();ISLE.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.fillRect(BRIDGE[0],BRIDGE[2],BRIDGE[1]-BRIDGE[0],BRIDGE[3]-BRIDGE[2]);for(const p of PIERS)g.fillRect(p[0],p[2],p[1]-p[0],p[3]-p[2]);
+ g.fillStyle='#174a6e';g.beginPath();g.ellipse(-1610,-2700,70,130,0,0,7);g.fill();
+ g.fillStyle='#2f6236';g.beginPath();for(const p of PARK){const F=p.F,q=[F.w(p.r[0],p.r[2]),F.w(p.r[1],p.r[2]),F.w(p.r[1],p.r[3]),F.w(p.r[0],p.r[3])];if(Math.max(q[0][0],q[2][0])<X0-300||Math.min(q[0][0],q[2][0])>X1+300||Math.max(q[0][1],q[2][1])<Z0-300||Math.min(q[0][1],q[2][1])>Z1+300)continue;g.moveTo(q[0][0],q[0][1]);for(let k=1;k<4;k++)g.lineTo(q[k][0],q[k][1]);g.closePath()}g.fill();
+ g.fillStyle='#3e5236';g.beginPath();for(const b of OB){if(b.kind!=='hill')continue;if(b.x1<X0||b.x0>X1||b.z1<Z0||b.z0>Z1)continue;g.rect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0)}g.fill();
+ g.fillStyle='#4c525e';g.strokeStyle='#646b78';g.lineWidth=1.2/RBZ;g.beginPath();for(const b of OB){if(b.h<3||b.kind==='hill'||b.kind==='lake')continue;if(b.x1<X0||b.x0>X1||b.z1<Z0||b.z0>Z1)continue;obPath(g,b)}g.fill();g.stroke();
+ g.lineCap='round';g.lineJoin='round';
+ for(const pass of[0,1])for(const W of[8,11,14,18]){g.strokeStyle=pass?'#aeb4be':'#16191e';g.lineWidth=pass?W:W+4/RBZ;g.beginPath();let any=0;for(const e of EDGES){const w=e[4]<9.5?8:e[4]<12.5?11:e[4]<15.5?14:18;if(w!==W)continue;if(e[6]<X0||e[5]>X1||e[8]<Z0||e[7]>Z1)continue;g.moveTo(e[0],e[1]);g.lineTo(e[2],e[3]);any=1}if(any)g.stroke()}
+}
 function radarDraw(){
  const g=RG,S=264,R=132,v=P.veh,zoom=v?lerp(1.2,.55,cl(vehSpeed(v)/36,0,1)):1.55,rot=-PI/2-Math.atan2(Math.cos(CAM.yaw),Math.sin(CAM.yaw)),co=Math.cos(rot),si=Math.sin(rot);
  const w2s=(x,z)=>{const dx=(x-P.x)*zoom,dz=(z-P.z)*zoom;return[R+dx*co-dz*si,R+dx*si+dz*co]};
@@ -2180,14 +2249,7 @@ function radarDraw(){
  const wg=g.createRadialGradient(R,R,10,R,R,R);wg.addColorStop(0,'#1a5a82');wg.addColorStop(1,'#0f3550');g.fillStyle=wg;g.fillRect(0,0,S,S);
  g.translate(R,R);g.rotate(rot);g.scale(zoom,zoom);g.translate(-P.x,-P.z);
  const vr=R/zoom+12,X0=P.x-vr,X1=P.x+vr,Z0=P.z-vr,Z1=P.z+vr;
- g.fillStyle='#2b2f2c';g.beginPath();g.moveTo(WB.x0-900,WB.z0-900);g.lineTo(WB.x1+900,WB.z0-900);g.lineTo(WB.x1+900,COAST[COAST.length-1][1]);for(let i=COAST.length-1;i>=0;i--)g.lineTo(COAST[i][0],COAST[i][1]);g.lineTo(WB.x0-900,COAST[0][1]);g.closePath();g.fill();
- g.beginPath();ISLE.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.fillRect(BRIDGE[0],BRIDGE[2],BRIDGE[1]-BRIDGE[0],BRIDGE[3]-BRIDGE[2]);for(const p of PIERS)g.fillRect(p[0],p[2],p[1]-p[0],p[3]-p[2]);
- g.fillStyle='#174a6e';g.beginPath();g.ellipse(-1610,-2700,70,130,0,0,7);g.fill();
- g.fillStyle='#2f6236';g.beginPath();for(const p of PARK){const F=p.F,q=[F.w(p.r[0],p.r[2]),F.w(p.r[1],p.r[2]),F.w(p.r[1],p.r[3]),F.w(p.r[0],p.r[3])];if(Math.max(q[0][0],q[2][0])<X0-300||Math.min(q[0][0],q[2][0])>X1+300||Math.max(q[0][1],q[2][1])<Z0-300||Math.min(q[0][1],q[2][1])>Z1+300)continue;g.moveTo(q[0][0],q[0][1]);for(let k=1;k<4;k++)g.lineTo(q[k][0],q[k][1]);g.closePath()}g.fill();
- g.fillStyle='#3e5236';g.beginPath();for(const b of OB){if(b.kind!=='hill')continue;if(b.x1<X0||b.x0>X1||b.z1<Z0||b.z0>Z1)continue;g.rect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0)}g.fill();
- g.fillStyle='#4c525e';g.strokeStyle='#646b78';g.lineWidth=1.2/zoom;g.beginPath();for(const b of OB){if(b.h<3||b.kind==='hill'||b.kind==='lake')continue;if(b.x1<X0||b.x0>X1||b.z1<Z0||b.z0>Z1)continue;obPath(g,b)}g.fill();g.stroke();
- g.lineCap='round';g.lineJoin='round';
- for(const pass of[0,1])for(const W of[8,11,14,18]){g.strokeStyle=pass?'#aeb4be':'#16191e';g.lineWidth=pass?W:W+4/zoom;g.beginPath();let any=0;for(const e of EDGES){const w=e[4]<9.5?8:e[4]<12.5?11:e[4]<15.5?14:18;if(w!==W)continue;if(e[6]<X0||e[5]>X1||e[8]<Z0||e[7]>Z1)continue;g.moveTo(e[0],e[1]);g.lineTo(e[2],e[3]);any=1}if(any)g.stroke()}
+ if(!RBG.c||RBG.k!==EDGES.length+'/'+OB.length||Math.max(Math.abs(P.x-RBG.x),Math.abs(P.z-RBG.z))>RBH-vr-4)radarBg(vr);g.drawImage(RBG.c,RBG.x-RBH,RBG.z-RBH,RBH*2,RBH*2);
  if(W.stars>0&&W.flash){g.fillStyle='rgba(255,70,70,.2)';g.beginPath();g.arc(W.lx,W.lz,searchR(),0,7);g.fill()}
  if(GPS.pts.length>1){g.beginPath();g.moveTo(GPS.pts[0].x,GPS.pts[0].z);for(let i=1;i<GPS.pts.length;i++)g.lineTo(GPS.pts[i].x,GPS.pts[i].z);g.strokeStyle='rgba(185,119,255,.3)';g.lineWidth=Math.max(14,16/zoom);g.stroke();g.strokeStyle='#c99bff';g.lineWidth=Math.max(5,6/zoom);g.stroke()}
  const m=MIC.c;if(m&&m.on&&MIC.st!=='captured'&&MIC.st!=='gone'&&MIC.rev<=0&&MIC.st!=='bar'&&MIC.st!=='covo'){g.strokeStyle='rgba(255,79,160,.95)';g.lineWidth=2.5/zoom;g.setLineDash([7/zoom,5/zoom]);g.beginPath();g.arc(MIC.ax,MIC.az,40,0,7);g.stroke();g.setLineDash([])}
@@ -3286,7 +3348,7 @@ async function bootAsync(){
  {const pre=new Set(scene.children);buildCity();farReg(pre)}progress(70,'ACCENDO I LAMPIONI');await tick();
  buildEdges();buildDecals();progress(80,'CHIAMO I GUAGLIUNE');await tick();boot();warmUp()}
 function boot(){
- for(let i=PARKED.length-1;i>0;i--){const j=Math.floor(srnd()*(i+1));const t=PARKED[i];PARKED[i]=PARKED[j];PARKED[j]=t}PARKED.length=Math.min(PARKED.length,340);
+ for(let i=PARKED.length-1;i>0;i--){const j=Math.floor(srnd()*(i+1));const t=PARKED[i];PARKED[i]=PARKED[j];PARKED[j]=t}PARKED.sort((a,b)=>(b.keep|0)-(a.keep|0));PARKED.length=Math.min(PARKED.length,340);
  const caps={panda:16,c500:12,sedan:10,pol:7,taxi:6,van:6,ape:5,moto:16,suv:5,sport:3,bus:3,amb:3,scoot:6,msport:3};for(const p of PARKED)caps[p.t]=(caps[p.t]||0)+1;for(const k in caps)caps[k]+=4;
  buildVehicleRender(caps);buildCharRender();buildHeli();buildTracers();
  glowPts=new Pts(1600,1,TX.glow);smokePts=new Pts(500,0,TX.smoke);
@@ -3305,7 +3367,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={news,hudDist,objBig,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
+ window.ND={news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
