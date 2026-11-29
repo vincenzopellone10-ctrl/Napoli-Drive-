@@ -1770,7 +1770,7 @@ function reattach(c){const M=c.next||c.loop;c.next=null;let best=M,bd=1e9;
 const bubbleQ={t:0};
 // Ciro: le chiacchiere di contorno parlano solo se non c'è già un fumetto a schermo né una scenetta in corso
 function bubFree(){return bubbleQ.t<=G.t&&!SBR.q.length&&$('bubble').style.opacity!=='1'}
-function say2(c,line){if(c.cd>0||!bubFree())return false;bubble(c.name||(c.role==='cop'?'Poliziotto':'Passante'),line);speak(line,'npc',{amb:1,x:c.x,z:c.z,vp:c.vp||(c.vp=rnd(.82,1.2))});c.cd=10;c.talk=2.4;bubbleQ.t=G.t+rnd(7,12);return true}
+function say2(c,line){if(c.cd>0||!bubFree())return false;bubble(c.name||(c.role==='cop'?'Poliziotto':'Passante'),line);speak(line,'npc',{amb:1,x:c.x,z:c.z,vp:c.vp||(c.vp=rnd(.82,1.2)),vr:c.vr||(c.vr=rnd(.9,1.12))});c.cd=10;c.talk=2.4;bubbleQ.t=G.t+rnd(7,12);return true}
 // ================= STATO DI GIOCO =================
 const G={state:'menu',paused:0,mode:'story',t:0,tod:17.3,drunk:0,drunkT:0,units:0,socks:0,cut:null,money:0,bank:0,delivered:0,caught:0,known:0,hp:100,armor:0,wp:1,own:{pistola:1,mitra:0,pompa:0},ammo:{pistola:60,mitra:0,pompa:0},stats:{esc:0,bust:0,ko:0,earn:0},ord:null,gh:17.3,inv:{},sup:{},msgs:{},unread:0,mis:null,pick:null,prem:null,premOk:0,premNext:0,rep:50,plants:[],lab:[],cars:[],gar:{},ward:[],outfit:{},fb:null,slip:[],bets:[],dep:{},pc:{},prop:null,supMood:{},deal:null,depOwn:0,cristNext:0,dk:{samRow:0,vod:0,dem:0},rat:0,ratR:0,sleep:0,vomQ:0,vomSpree:0,dtalk:null,goodDrive:0};
 const P={ch:null,veh:null,x:0,z:0,h:0,lastVeh:null,fireCD:0,regen:0};
@@ -2043,21 +2043,35 @@ function voxLoad(){if(!VOX.ok)return;try{const v=speechSynthesis.getVoices()||[]
 if(VOX.ok){voxLoad();try{speechSynthesis.addEventListener('voiceschanged',voxLoad)}catch(e){}}
 function voxUnlock(){if(!VOX.ok||VOX.un)return;VOX.un=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 const VPROF={sces:{p:.84,r:1.16,v:1,g:'m'},tu:{p:1,r:1.08,v:0,g:'m'},npc:{p:.92,r:1.05,v:1},beg:{p:.72,r:.92,v:1},parc:{p:.86,r:1.12,v:1},ag:{p:1.35,r:1.18,v:1},mic:{p:.8,r:1.04,v:0,g:'m'},bar:{p:1.05,r:1.02,v:1,g:'f'},ag2:{p:1.6,r:.95,v:1},scu:{p:.78,r:1.12,v:1},intu:{p:.7,r:.82,v:0,g:'m'},hit:{p:.88,r:1.2,v:0,g:'m'},dj:{p:1.1,r:1.15,v:0}};
-// Ciro: testo reso pronunciabile da una voce italiana: apostrofi napoletani tolti ('o -> o, pe' -> pe, d' 'o -> do), niente MAIUSCOLE urlate (verrebbero sillabate), lettere ripetute accorciate
-function voxClean(t){t=String(t).replace(/[’‘]/g,"'").replace(/[“”«»]/g,'').replace(/[\uD800-\uDFFF]/g,'').replace(/€\s?(\d+)[.,](\d\d)/g,'$1 euro e $2').replace(/€\s?(\d+)/g,'$1 euro').replace(/\.\.\.|…/g,', ');
- const up=(t.match(/[A-ZÀÈÉÌÒÙ]/g)||[]).length,lo=(t.match(/[a-zàèéìòù]/g)||[]).length;if(up>lo){t=t.toLowerCase();t=t.charAt(0).toUpperCase()+t.slice(1)}
- return t.replace(/([a-zàèéìòù])\1{2,}/gi,'$1').replace(/\b([dDcC])' '([aeio])/g,'$1$2').replace(/''+/g,"' ").replace(/(^|[\s,(])'(?=[a-zàèéìòù])/gi,'$1').replace(/([a-zàèéìòù])'(?=\s|$|[,.!?;:])/gi,'$1').replace(/\s+/g,' ').replace(/\?!|!\?/g,'?').trim()}
+// Ciro: testo reso pronunciabile da una voce italiana: apostrofi napoletani tolti ('o -> o, pe' -> pe, d' 'o -> do), 'ncopp -> incopp, niente MAIUSCOLE urlate (verrebbero sillabate),
+// lettere ripetute accorciate, sigle e unità lette per esteso, piccola pausa dopo uè/jamme/mannaggia...
+function voxClean(t){t=String(t).replace(/[’‘]/g,"'").replace(/[“”«»]/g,'').replace(/[\uD800-\uDFFF☀-➿️]/g,'').replace(/€\s?(\d+)[.,](\d\d)/g,'$1 euro e $2').replace(/€\s?(\d+)/g,'$1 euro').replace(/\.\.\.|…/g,', ').replace(/\s[—–-]\s/g,', ');
+ const up=(t.match(/[A-ZÀÈÉÌÒÙ]/g)||[]).length,lo=(t.match(/[a-zàèéìòù]/g)||[]).length;if(up>lo){t=t.toLowerCase();t=t.charAt(0).toUpperCase()+t.slice(1)}t=t.replace(/[A-ZÀ-ÖØ-Þ]{3,}/g,w=>/^(ANM|SISAL|ATM)$/.test(w)?w:w.toLowerCase());
+ t=t.replace(/\bZz+\b/gi,'').replace(/\bCR7\b/gi,'Cristiano Ronaldo').replace(/(\d+)\s?pz\b/g,'$1 pezzi').replace(/(\d+)\s?km\/h/g,'$1 chilometri all\'ora').replace(/(\d+)u\b/g,'$1 micron').replace(/\bx(\d)\b/g,'per $1').replace(/(\d+)\s?%/g,'$1 per cento');
+ return t.replace(/([a-zàèéìòù])\1{2,}/gi,'$1').replace(/\b([dDcC])' '([aeio])/g,'$1$2').replace(/''+/g,"' ").replace(/(^|[\s,(])'(?=[a-zàèéìòù])/gi,'$1').replace(/([a-zàèéìòù])'(?=\s|$|[,.!?;:])/gi,'$1')
+  .replace(/(^|[\s,])n(?=[cdfgqstvz][a-zàèéìòù])/g,'$1in').replace(/(^|[\s,])m(?=[bp][a-zàèéìòù])/g,'$1im').replace(/(^|[.!?]\s*)(Uè|Ué|Jamme|Jamm|Oi|Guagliò|Uagliò|Fra|Fratm|Dottò|Capo|Signo)(?=\s+[a-zàèéìòù])/g,'$1$2,')
+  .replace(/\s+/g,' ').replace(/\?!|!\?/g,'?').replace(/^[,\s]+/,'').trim()}
 function voxPick(pr){const I=VOX.it;if(!I.length)return null;if(pr.g==='f'&&VOX.f&&VOX.f.length)return VOX.f[0];if(pr.g==='m'&&VOX.m&&VOX.m.length)return VOX.m[0];return I[Math.min(I.length-1,pr.v)]}
-// la frase si divide in pezzi (max 3) a ogni . ! ? : domanda con tono che sale, esclamazione più forte e veloce. Si restituisce l'ultimo pezzo (onend = fine frase)
-function speak(text,who,opt){if(!VOX.ok||!SET.voci||!SET.audio)return null;try{const pr=VPROF[who]||VPROF.npc,cl0=voxClean(text);if(!cl0)return null;
- let vol=1;if(opt&&opt.x!=null){const d=hyp(opt.x-P.x,opt.z-P.z);if(d>40)return null;vol=cl(1.15-d/32,.25,1)}
- if(opt&&opt.amb){if(G.t<(VOX.ambT||0)||speechSynthesis.speaking||speechSynthesis.pending||Math.random()<.4)return null;VOX.ambT=G.t+rnd(10,16)}
- if(opt&&opt.cancel){speechSynthesis.cancel();VOX.q=0}else if((VOX.q|0)>=3)return null;
- let parts=cl0.match(/[^.!?]+[.!?]*/g)||[cl0];parts=parts.map(x=>x.trim()).filter(Boolean);if(parts.length>3)parts=[parts[0],parts[1],parts.slice(2).join(' ')];
- const vc=voxPick(pr),mfix=pr.g==='m'&&vc&&VOX.m&&VOX.m.indexOf(vc)>=0?1.18:1,jv=opt&&opt.vp||1,bp=pr.p*(opt&&opt.p||1)*jv*mfix*rnd(.97,1.03),br=pr.r*(opt&&opt.r||1)*rnd(.96,1.04);let u=null;
- VOX.q=(VOX.q|0)+1;parts.forEach((x,i)=>{u=new SpeechSynthesisUtterance(x);u.lang='it-IT';if(vc)u.voice=vc;const q=/\?$/.test(x),e=/!$/.test(x);u.pitch=cl(bp*(q?1.08:e?1.04:1)*(i&&!q&&!e?.98:1),.1,2);u.rate=cl(br*(e?1.05:1),.5,1.8);u.volume=vol;
+// ---------- frasi registrate: se in audio/voci/indice.json c'è l'id della frase, si suona audio/voci/ID.mp3, altrimenti voce sintetica ----------
+// id = 'v' + hash della frase scritta (vedi rapporti/battute-da-registrare.md e vrecId)
+const VREC={dir:'audio/voci/',set:null,cur:null};
+function vrecId(t){let h=5381;t=String(t);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'v'+(h>>>0).toString(36)}
+try{if(location.protocol!=='file:'&&window.fetch)fetch(VREC.dir+'indice.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{const L=Array.isArray(a)?a:Object.keys(a||{});if(L.length)VREC.set=new Set(L)}).catch(()=>{})}catch(e){}
+function vrecStop(){const a=VREC.cur;VREC.cur=null;if(a)try{a.pause()}catch(e){}}
+function voxBusy(){return!!VREC.cur||VOX.ok&&(speechSynthesis.speaking||speechSynthesis.pending)}
+// controlli comuni: distanza (oltre 40 m non si sente), voci di sottofondo rare, coda corta. Restituisce il volume o -1
+function voxGate(opt){let vol=1;if(opt&&opt.x!=null){const d=hyp(opt.x-P.x,opt.z-P.z);if(d>40)return -1;vol=cl(1.15-d/32,.25,1)}
+ if(opt&&opt.amb){if(G.t<(VOX.ambT||0)||voxBusy()||Math.random()<.4)return -1;VOX.ambT=G.t+rnd(10,16)}
+ if(opt&&opt.cancel){voxStop()}else if((VOX.q|0)>=3)return -1;return vol}
+function vrecPlay(text,opt,vol){if(!VREC.set)return null;const id=vrecId(text);if(!VREC.set.has(id))return null;try{const a=new Audio(VREC.dir+id+'.mp3'),h={onend:null};a.volume=vol;VOX.q=(VOX.q|0)+1;
+ const end=()=>{if(VREC.cur===a)VREC.cur=null;VOX.q=Math.max(0,(VOX.q|0)-1);if(h.onend)try{h.onend()}catch(e){}h.onend=null};a.onended=end;a.onerror=end;VREC.cur=a;const p=a.play();if(p&&p.catch)p.catch(end);return h}catch(e){return null}}
+// la frase si divide in pezzi (max 3) a ogni . ! ? : domanda con tono che sale, esclamazione più forte e veloce, tono che varia un poco a ogni pezzo. Si restituisce l'ultimo pezzo (onend = fine frase)
+function speak(text,who,opt){if(!SET.voci||!SET.audio)return null;try{const vol=voxGate(opt);if(vol<0)return null;const rec=vrecPlay(text,opt,vol);if(rec)return rec;if(!VOX.ok)return null;
+ const pr=VPROF[who]||VPROF.npc,cl0=voxClean(text);if(!cl0)return null;let parts=cl0.match(/[^.!?]+[.!?]*/g)||[cl0];parts=parts.map(x=>x.trim()).filter(x=>/[a-zàèéìòù0-9]/i.test(x));if(!parts.length)return null;if(parts.length>3)parts=[parts[0],parts[1],parts.slice(2).join(' ')];
+ const vc=voxPick(pr),mfix=pr.g==='m'&&vc&&VOX.m&&VOX.m.indexOf(vc)>=0?1.18:1,jv=opt&&opt.vp||1,bp=pr.p*(opt&&opt.p||1)*jv*mfix*rnd(.97,1.03),br=pr.r*(opt&&opt.r||1)*(opt&&opt.vr||1)*rnd(.96,1.04);let u=null;
+ VOX.q=(VOX.q|0)+1;parts.forEach((x,i)=>{u=new SpeechSynthesisUtterance(x);u.lang='it-IT';if(vc)u.voice=vc;const q=/\?$/.test(x),e=/!$/.test(x);u.pitch=cl(bp*(q?1.08:e?1.04:1)*(i?rnd(.95,1.03):1),.1,2);u.rate=cl(br*(e?1.05:1)*(i?rnd(.97,1.04):1),.5,1.8);u.volume=vol;
   if(i===parts.length-1){const dn=()=>{VOX.q=Math.max(0,(VOX.q|0)-1)};u.addEventListener('end',dn);u.addEventListener('error',dn)}speechSynthesis.speak(u)});return u}catch(e){return null}}
-function voxStop(){if(VOX.ok)try{speechSynthesis.cancel()}catch(e){}}
+function voxStop(){vrecStop();VOX.q=0;if(VOX.ok)try{speechSynthesis.cancel()}catch(e){}}
 // ================= RICHIESTE DEI PASSANTI =================
 const REQ={a:null,cd:6,lastExit:-99,exitX:0,exitZ:0,scratch:null};
 const RQL={
@@ -2292,13 +2306,17 @@ function engRpm(v,sp,thr){const t=v.t,R={two:!!v.V.two,sh:0};
  let gi=1;while(gi<G2.length-1&&sp>G2[gi])gi++;const lo=G2[gi-1],hi=Math.min(G2[gi],lo+14),fr=cl((sp-lo)/(hi-lo),0,1);
  R.rpm=gi===1&&sp<1.5?850+thr*2200:1300+fr*(mx-1600)+thr*300;if(v.gi!==gi){R.sh=1;v.gi=gi}R.f=R.rpm/(t==='msport'?30:t==='van'||t==='bus'?40:30);return R}
 const AU={ctx:null,m:null,
- init(){if(this.ctx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=this.ctx=new AC();this.m=c.createGain();this.m.gain.value=SET.audio?.55:0;this.m.connect(c.destination);
+ init(){if(this.ctx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=this.ctx=new AC();try{c.onstatechange=()=>{if(c.state!=='running'&&!document.hidden&&G.state==='play')setTimeout(()=>AU.wake(),250)}}catch(e){}this.m=c.createGain();this.m.gain.value=SET.audio?.55:0;this.m.connect(c.destination);
   const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=nb;
   const o1=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),g2=c.createGain();o1.type='sawtooth';o2.type='sine';f.type='lowpass';f.frequency.value=380;f.Q.value=.4;g.gain.value=0;g2.gain.value=.55;o1.connect(f);o2.connect(g2);g2.connect(g);f.connect(g);g.connect(this.m);o1.start();o2.start();this.eng={o1,o2,f,g};
   const s=c.createOscillator(),sf=c.createBiquadFilter(),sg=c.createGain();s.type='triangle';sf.type='bandpass';sf.frequency.value=900;sf.Q.value=.6;sg.gain.value=0;s.connect(sf);sf.connect(sg);sg.connect(this.m);s.start();this.sir={o:s,g:sg,t:0};
   const a2=c.createOscillator(),a2f=c.createBiquadFilter(),a2g=c.createGain();a2.type='square';a2f.type='bandpass';a2f.frequency.value=1100;a2f.Q.value=.7;a2g.gain.value=0;a2.connect(a2f);a2f.connect(a2g);a2g.connect(this.m);a2.start();this.amb2={o:a2,g:a2g,t:0}}catch(e){this.ctx=null}},
  resume(){try{if(this.ctx&&this.ctx.state!=='running')this.ctx.resume()}catch(e){}},
  vol(){if(this.m)this.m.gain.value=SET.audio?.55:0},
+ // Ciro: dopo una telefonata o un'uscita dall'app il contesto resta 'suspended' (Android) o 'interrupted' (iOS): si fa ripartire alla ripresa e al primo tocco
+ wake(){const c=this.ctx;if(c){try{if(c.state!=='running'&&c.state!=='closed'){const p=c.resume();if(p&&p.catch)p.catch(()=>{})}}catch(e){}this.vol()}
+  if(VOX.ok)try{if(speechSynthesis.paused)speechSynthesis.resume();if(VOX.hidT&&(speechSynthesis.speaking||speechSynthesis.pending)){speechSynthesis.cancel();VOX.q=0}}catch(e){}VOX.hidT=0},
+ sleep(){const c=this.ctx;VOX.hidT=1;vrecStop();if(c&&c.state==='running')try{c.suspend()}catch(e){}if(VOX.ok)try{speechSynthesis.cancel();VOX.q=0}catch(e){}},
  att(x,z){if(x==null)return 1;return cl(1-hyp(x-P.x,z-P.z)/150,0,1)},
  nz(dur,freq,q,gain,type){if(!this.ctx||!SET.audio||gain<.003)return;try{const c=this.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;s.buffer=this.noise;f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(this.m);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}catch(e){}},
  tone(fr,dur,type,gain,step){if(!this.ctx||!SET.audio||gain<.003)return;try{const c=this.ctx,t0=c.currentTime;fr.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=t0+i*step;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(this.m);o.start(t);o.stop(t+dur+.05)})}catch(e){}},
@@ -2425,7 +2443,8 @@ function loadData(){let d=saveGet();if(!d){const o=store.get('napoliDrive1');if(
 function initCloud(){(async()=>{try{if(!window.claude||!window.claude.use)return;const db=await window.claude.use('db'),u=await window.claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
  const ref=db.doc('data/users/'+id+'/save');const s=await ref.get();cloud=ref;if(s.exists){const d=s.data(),l=saveGet();if(saveOk(d)&&d.t&&(!l||!l.t||d.t>l.t)){saveWrite(JSON.parse(JSON.stringify(d)));if(saveWarn)saveWarn='Il salvataggio sul telefono era rovinato: ho ripreso quello nel cloud.';if(G.state==='menu')menuInfo()}}else if(saveGet()){cloudDirty=1;cloudPush()}}catch(e){cloud=null}})()}
 setInterval(()=>{if(G.state==='play'&&!G.paused)save()},10000);setInterval(cloudPush,20000);
-addEventListener('pagehide',()=>save(1));document.addEventListener('visibilitychange',()=>{if(document.hidden)save(1)});
+addEventListener('pagehide',()=>save(1));document.addEventListener('visibilitychange',()=>{if(document.hidden){save(1);AU.sleep()}else AU.wake()});
+addEventListener('pageshow',()=>AU.wake());addEventListener('focus',()=>AU.wake());['pointerdown','touchend','keydown'].forEach(n=>addEventListener(n,()=>{if(AU.ctx&&AU.ctx.state!=='running')AU.wake()},{capture:true,passive:true}));
 // ================= MENU =================
 let newArm=0,resetArm=0;
 function menuInfo(){const d=loadData();const has=d&&((d.money|0)+(d.bank|0)+(d.delivered|0)+(d.caught|0)>0||d.px!=null);
@@ -3367,7 +3386,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
+ window.ND={news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();

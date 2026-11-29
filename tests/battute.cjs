@@ -1,0 +1,16 @@
+/* Genera rapporti/battute-da-registrare.md: tutte le battute fisse dette a voce, con l'id del file da registrare
+ * (audio/voci/ID.mp3) calcolato come vrecId nel gioco. Uso: node tests/battute.cjs  (rilanciarlo quando cambiano le battute) */
+'use strict';
+const fs=require('fs'),path=require('path'),ROOT=path.resolve(__dirname,'..');
+const src=fs.readFileSync(path.join(ROOT,'src/napoli-drive.html'),'utf8');
+function vrecId(t){let h=5381;t=String(t);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'v'+(h>>>0).toString(36)}
+function lit(at){let i=at,d=0,q=null;for(;i<src.length;i++){const c=src[i];if(q){if(c==='\\'){i++;continue}if(c===q)q=null;continue}if(c==='/'&&src[i+1]==='/'){i=src.indexOf('\n',i);continue}if(c==="'"||c==='"'||c==='`'){q=c;continue}if(c==='['||c==='{'||c==='(')d++;else if(c===']'||c==='}'||c===')'){d--;if(!d)return src.slice(at,i+1)}}return null}
+const LISTS=[['MRL','Michele'],['ML','Michele'],['INTL','L’Inturchiato'],['HITI','Hitman'],['LG','Passante (saluti)'],['LF','Passante (spaventato)'],['LP','Passante (panico)'],['LH','Passante (colpito)'],['LY','Automobilista'],['BUSL','Alla fermata del bus'],['PUSHL','Pusher di Abbasc’ a Sces'],['SBRL','Litigi tra passanti'],['SBRB','Dal balcone'],['SBRR','Da sotto il balcone'],['SBRT','Al telefono'],['SBRA','Automobilista che sbraita'],['SCUL','’O Chiù Scucciat'],['RQL','Richieste dei passanti'],['FIGHTS','Liti (n = l’altro, t = tu)'],['FIGHTS.sces','Lite con il pusher'],['FIGHT_CROWD','Folla durante le risse'],['BARL','Rosaria (Maj Nott)'],['DKL','Tu, da ubriaco'],['DJL','DJ della radio'],['CRIST','Cristian il Cuozzo']];
+const out=['# Battute da registrare','','Generato da `tests/battute.cjs` (rilancialo quando cambiano le battute). Per ogni battuta registrata:','','1. salva il file come `audio/voci/ID.mp3` (mono, 64–96 kbps, 1–6 secondi, senza silenzio iniziale);','2. aggiungi l’ID all’elenco in `audio/voci/indice.json`, per esempio `["v1abc2d","v9xyz0"]`.','','Il gioco suona il file se l’ID è nell’indice, altrimenti usa la voce sintetica del telefono. Le battute con numeri o nomi che cambiano (prezzi, quantità) non sono in elenco: restano alla voce sintetica.','Va scritta la frase esatta: se si cambia anche una virgola nel gioco, cambia l’ID.',''];
+const seen=new Set();let n=0;
+for(const [name,who] of LISTS){const re=new RegExp((name.includes('.')?'':'(?:const |,\\s*)')+name.replace('.','\\.')+'=','g');let mm,v;while((mm=re.exec(src))){const st=src.indexOf('=',mm.index+(name.includes('.')?0:1))+1,L=lit(st);try{const x=Function('return '+L)();if(JSON.stringify(x).match(/[a-z]{4}/i)&&!/^\[\[x0/.test(L)){v=x;break}}catch(e){}}
+ if(!v){out.push('## '+who+' ('+name+'): non trovato','');continue}
+ const lines=[];(function walk(x){if(typeof x==='string'){if(x.length>3&&/[a-zà-ù]/i.test(x)&&!/[{}]/.test(x)&&!seen.has(x)){seen.add(x);lines.push(x)}}else if(Array.isArray(x))x.forEach(walk);else if(x&&typeof x==='object')for(const k in x){if(k==='id'||k==='av'||k==='bio'||k==='n')continue;walk(x[k])}})(v);
+ if(!lines.length)continue;out.push('## '+who+' ('+name+', '+lines.length+')','');for(const l of lines){out.push('- `'+vrecId(l)+'` — '+l);n++}out.push('')}
+out.splice(10,0,'Totale: '+n+' battute.','');
+fs.writeFileSync(path.join(ROOT,'rapporti/battute-da-registrare.md'),out.join('\n'));console.log('battute:',n);
