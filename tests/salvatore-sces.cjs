@@ -20,6 +20,6 @@ const kit=require('./kit.cjs');
  k.check('almeno 3 punti dei pusher, liberi, dentro la zona e collegati al grafo',r.pts.length>=3&&r.pts.every(p=>!p.solid&&p.path&&p.zone==='Abbasc’ a sces'&&p.d<r.S.r),JSON.stringify(r.pts));
  k.check('nessun bancomat/farmacia/armeria dentro la piazza',r.poi.length===0,r.poi.join(','));
  k.check('motorini parcheggiati nella piazza',r.motos>=3,r.motos);
- if(shot){await k.eval(()=>{const S=ND.POI.sces;ND.P.x=S.x-6;ND.P.z=S.z+22;ND.P.h=Math.PI;ND.P.ch&&(ND.P.ch.x=ND.P.x,ND.P.ch.z=ND.P.z)});await k.render(30);await k.shot(shot)}
+ if(shot){await k.go({n:'Abbasc’ a sces',x:r.S.x+4,z:r.S.z+26});await k.eval(()=>{ND.CAM.yaw=Math.PI;ND.P.ch.h=Math.PI;ND.sim(1/60)});await k.render(30);await k.shot(shot)}
  await k.close();
 })().catch(e=>{console.error(e);process.exit(1)});
