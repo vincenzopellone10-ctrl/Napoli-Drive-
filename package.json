@@ -1,0 +1,12 @@
+{
+  "name": "napoli-drive",
+  "private": true,
+  "type": "module",
+  "description": "Napoli Drive: gioco 3D open world per telefono tra Napoli e Aversa",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "terser": "5.36.0"
+  }
+}
