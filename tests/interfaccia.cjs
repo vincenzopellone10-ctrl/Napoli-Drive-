@@ -1,5 +1,6 @@
 /* Prova dell'interfaccia (Carmela): menu, HUD, notizie, tasto Entra, distanza GPS e finestre
- * su telefono verticale 390x844 e orizzontale 844x390 (più 740x360 per il menu). Un solo browser (regola C2).
+ * su telefono verticale 390x844 e orizzontale 844x390 (più 740x360 per il menu); HUD senza sovrapposizioni
+ * in 844x390, 740x360, 1024x768 e 390x844 (30/11). Un solo browser (regola C2).
  * uso: node tests/interfaccia.cjs [file.html] [cartella-foto] [prefisso]  (default: src, cartella temporanea, "ui") */
 const kit=require('./kit.cjs');
 (async()=>{const file=process.argv[2]||'src',dir=process.argv[3],pre=process.argv[4]||'ui';
@@ -26,7 +27,7 @@ for(const [w,h,t] of VS){await p.setViewportSize({width:w,height:h});
  await k.render(1);await k.eval(()=>ND.news('Napoli 2-0 Lazio — FORZA NAPOLI!','⚽','Finale'));await p.waitForTimeout(900);
  const nb=await k.eval(()=>{const e=document.getElementById('news'),r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom),Math.round(r.left),Math.round(r.right),e.className,getComputedStyle(e).transform]});
  await shot(t+'_risultato');
- k.check(t+': risultato in alto e dentro lo schermo',nb[0]>=0&&nb[1]<h*.2&&nb[2]>=0&&nb[3]<=w,nb.join(','));
+ k.check(t+': risultato in alto e dentro lo schermo (in verticale sotto la fila di radar e tasti)',nb[0]>=0&&nb[1]<h*(t==='v'?.3:.2)&&nb[2]>=0&&nb[3]<=w,nb.join(','));
  await k.render(2);await shot(t+'_piedi');
  // vicino a un'auto: compare "Entra"
  const b2=await k.eval(()=>{const v=ND.VEH.find(v=>!v.dead&&v.state!=='drive')||ND.VEH[0];v.x=ND.P.x+2.5;v.z=ND.P.z;for(let i=0;i<20;i++)ND.sim(1/60);const b=document.getElementById('bCar');return getComputedStyle(b).visibility+'|'+b.textContent});
@@ -54,4 +55,21 @@ for(const [w,h,t] of VS){await p.setViewportSize({width:w,height:h});
   if(n==='mappa')await k.render(1);await shot(t+'_'+n);
   await k.eval(()=>{for(const f of [ND.phoneClose,ND.sisClose,ND.panelClose,ND.closeShop,ND.bigMapClose,()=>document.getElementById('pResume').click()])try{f()}catch(e){}})}
 }
+// distanza (pelo 8 di Marettiell): da 995 a 999 m si scrive in km; sotto i 10 m i metri veri
+{const hd=await k.eval(()=>{const G=ND.G,P=ND.P;G.ord=null;G.pick=null;G.mis=null;G.prem=null;const r=[];for(const d of [997,2,14]){G.wpt={x:P.x+d,z:P.z,n:'Prova'};ND.GPS.pts=[];ND.hudDist();r.push(document.getElementById('gpsD').textContent)}G.wpt=null;ND.hudDist();return r});
+ k.check('distanza: 997 m = 1,0 km, 2 m = 2 m, 14 m = 10 m',hd.join('|')==='1,0 km|2 m|10 m',hd.join('|'))}
+// Carmela 30/11: niente sovrapposizioni nell'HUD nei 4 formati fissi (regola C7), con tutto acceso insieme:
+// notifica del gol, obiettivo lungo e grande, fumetto, nome del quartiere, pulsante d'azione, tasti, radar, soldi e arma
+const HUD=['news','obj','bubble','zoneName','bCtx','bPause','bPhone','radarBox','topR','bFire','bCar','bAux'];
+for(const [w,h,t] of [[844,390,'o'],[740,360,'o2'],[1024,768,'tab'],[390,844,'v']]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(250);
+ const r=await k.eval(async ids=>{const G=ND.G;G.paused=0;G.mode='story';if(!G.ord||G.ord.stage!=='go'){G.ord=null;ND.newOrder()}G.prem={who:'Totonno ’o Barbiere',q:5,p:'Cali',due:G.gh+3,id:'sarno'};
+  const v=ND.VEH.find(v=>!v.dead&&v.state!=='drive');v.x=ND.P.x+2.5;v.z=ND.P.z;for(let i=0;i<15;i++)ND.sim(1/60);
+  ND.hudObj();ND.objBig(5);const z=document.getElementById('zoneName');z.textContent='Quartieri Spagnoli';z.style.opacity=1;const b=document.getElementById('bCtx');b.textContent='Cantina di casa (deposito)';b.style.display='block';
+  ND.bubble('Consiglio','Muoviti col joystick a sinistra. Vicino a un veicolo tocca Entra.');ND.news('Napoli 1-0 Pisa','⚽','Gol del Napoli!');await new Promise(r=>setTimeout(r,800));
+  const o={};for(const id of ids){const e=document.getElementById(id),q=e.getBoundingClientRect(),cs=getComputedStyle(e);if(!q.width||!q.height||cs.display==='none'||cs.visibility==='hidden')continue;o[id]=[q.left,q.top,q.right,q.bottom].map(Math.round)}return o},HUD);
+ const ids=Object.keys(r),ov=[],out=[];for(let i=0;i<ids.length;i++){const a=r[ids[i]];if(a[0]<0||a[1]<0||a[2]>w||a[3]>h)out.push(ids[i]+' '+a.join(','));for(let j=i+1;j<ids.length;j++){const b=r[ids[j]];if(Math.min(a[2],b[2])-Math.max(a[0],b[0])>1&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>1)ov.push(ids[i]+'/'+ids[j])}}
+ k.check(t+' '+w+'x'+h+': HUD senza sovrapposizioni ('+ids.length+' elementi)',!ov.length&&ids.length>=11,ov.join(', ')||ids.join(' '));
+ k.check(t+' '+w+'x'+h+': HUD tutto dentro lo schermo',!out.length,out.join('; '));
+ await k.render(1);await shot(t+'_hud_insieme');
+ await k.eval(()=>{document.getElementById('news').classList.remove('on');ND.hudStack()})}
 await k.close()})();
