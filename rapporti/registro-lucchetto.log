@@ -18,3 +18,18 @@
 2026-11-30 15:58:41 rilascio nunzia (presa 15:57, 1 min 36 s; esegui, esito 0)
 2026-11-30 15:59:28 presa rafele (esegui: tools/lucchetto.sh applica rafele /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad)
 2026-11-30 16:00:32 rilascio rafele (presa 15:59, 1 min 4 s; esegui, esito 0)
+2026-11-30 16:03:18 presa carmela (esegui: /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/carmela/stage/applica.sh 1 interf)
+2026-11-30 16:04:14 rilascio carmela (presa 16:03, 0 min 56 s; esegui, esito 0)
+2026-11-30 16:04:22 presa nunzia (esegui: tools/lucchetto.sh applica nunzia /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad)
+2026-11-30 16:05:26 rilascio nunzia (presa 16:04, 1 min 4 s; esegui, esito 0)
+2026-11-30 16:06:56 presa carmela (esegui: python3 -c "
+import sys
+p='rapporti/registro-lavori.md';s=open(p).read()
+a='- Controllo prima di lasciare il lucchetto ()
+2026-11-30 16:08:56 rilascio carmela (presa 16:06, 2 min 0 s; esegui, esito 1)
+2026-11-30 16:09:10 presa carmela (esegui: python3 /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/carmela/stage/fixreg1.py)
+2026-11-30 16:09:10 rilascio carmela (presa 16:09, 0 min 0 s; esegui, esito 0)
+2026-11-30 16:10:42 presa nunzia (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/nunzia/innesto/voce.md >> rap)
+2026-11-30 16:10:42 rilascio nunzia (presa 16:10, 0 min 0 s; esegui, esito 0)
+2026-11-30 16:12:00 presa ciro (esegui: cp src/napoli-drive.html /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/ciro/bak)
+2026-11-30 16:14:27 rilascio ciro (presa 16:12, 2 min 27 s; esegui, esito 0)
