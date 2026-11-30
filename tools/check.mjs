@@ -23,6 +23,9 @@ try{
   while((m=re.exec(h))){i++;try{new Function(m[1])}catch(e){err.push('script '+i+': '+e.message)}}
   segna('sintassi '+f+' ('+i+' script)',!err.length,err.join('; '));
  }
+ // 1b) passo 1 della 0001: il sorgente diviso in fette e rimesso insieme deve tornare identico al byte
+ const fp=spawnSync(process.execPath,[join(ROOT,'tools/fette.cjs'),'prova'],{encoding:'utf8'});
+ segna('fette: divisione senza perdite (passo 1 della 0001)',fp.status===0,fp.status===0?'':((fp.stdout||'')+(fp.stderr||'')).trim().split('\n').slice(-2).join(' | '));
  // 2) build di prova in una copia leggera (regola F3) e confronto al byte con index.html (regola B4)
  const t=Date.now(),cp=join(tmp,'build');mkdirSync(cp);
  cpSync(join(ROOT,'src'),join(cp,'src'),{recursive:true});

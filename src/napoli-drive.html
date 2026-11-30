@@ -500,6 +500,25 @@ let seed=20250623;const srnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/21
 const sr=(a,b)=>a+srnd()*(b-a),sp=a=>a[Math.floor(srnd()*a.length)];
 const C=h=>new T.Color(h).convertSRGBToLinear();
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// ---------- nomi propri: tabella unica (decisione 0003 punto 11, piano in docs/decisioni/0004) ----------
+// Chiave = nome stabile nel codice (non cambia mai). Valore = come lo vede e lo sente il giocatore: per la versione
+// degli store si cambia SOLO qui. Oggi i nomi restano quelli di sempre (decisione del capo).
+// Testi nuovi: NOMI.chiave oppure conNomi('… {chiave} …'). Le squadre sono in SA e CLT (zona CALCIO), la merce
+// (varietà e oggetti, che stanno anche nei salvataggi) entra qui con Ciro (passo N3 della 0004).
+const NOMI={
+ // persone vere o ispirate a persone vere
+ michele:'Michele',micheleOrabona:'Michele Orabona',micheleOralota:'Michele Oralota',rosaria:'Rosaria',antonioGreen:'Antonio Green',
+ raffaeleSarno:'Raffaele Sarno',cristian:'Cristian il Cuozzo',datony:'Datony',vincenzoPellone:'Vincenzo Pellone',
+ // marchi
+ sisal:'SISAL',grattaVinci:'Gratta e Vinci',telegram:'Telegram',whatsapp:'WhatsApp',instagram:'Instagram',scalapay:'Scalapay',
+ redbull:'Redbull',demon:'Demon',jackCola:'Jack e Cola',cocaCola:'Coca-Cola',dadoStar:'Dado Star',rolex:'Rolex',ferrari:'Ferrari',
+ dragonBall:'Dragon Ball',anm:'ANM',circumvesuviana:'Circumvesuviana',ratiopharm:'Ratiopharm',lorazepam:'Lorazepam',
+ // veicoli
+ fiat500:'Fiat 500',fiatPanda:'Fiat Panda',alfaGiulia:'Alfa Giulia',apePiaggio:'Ape Piaggio',autobusAnm:'Autobus ANM',volantePolizia:'Volante Polizia',
+ // calcio
+ serieA:'Serie A',champions:'Champions League',maradona:'Maradona',diegoMaradona:'Diego Armando Maradona',stadioMaradona:'Stadio Maradona',
+ cristianoRonaldo:'Cristiano Ronaldo',cr7:'CR7',bellingham:'Bellingham',realMadrid:'Real Madrid'};
+const conNomi=s=>typeof s==='string'&&s.indexOf('{')>=0?s.replace(/\{([a-zA-Z]\w*)\}/g,(a,k)=>typeof NOMI[k]==='string'?NOMI[k]:a):s;
 // ---------- impostazioni e qualità ----------
 const qOK=q=>q===0||q===1||q===2;
 const SET=(()=>{let s=store.get('nd_set');if(!s||typeof s!=='object'||Array.isArray(s))s={};s=Object.assign({q:'auto',audio:1,voci:1,radio:0,fps:0},s);s.fps=s.fps?1:0;if(typeof s.q==='string'&&s.q!=='auto')s.q=+s.q;if(s.q!=='auto'&&!qOK(s.q))s.q='auto';s.audio=s.audio?1:0;s.voci=s.voci?1:0;return s})();
@@ -3441,7 +3460,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={fbLive,betSettle,betOk,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
+ window.ND={NOMI,conNomi,fbLive,betSettle,betOk,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();

@@ -42,3 +42,8 @@ Lo script si prova da solo con `bash tests/lucchetto-prova.sh` (36 controlli, ci
 - **Peppe:** `tests/stabili.txt` è tuo (regola C9): ci entrano le prove con 5 passaggi verdi di fila.
 - **Totonno, Nunzia:** se cambiate la grafica apposta, `node tests/rete-sicurezza.cjs --riferimento` (e `index`) e nel registro i colori prima e dopo (li stampa la prova).
 - **Chi toglie o rinomina una funzione di `window.ND`:** la rete di sicurezza fallisce se una prova la usa ancora.
+
+## Novità (Rafele, 30/11 pomeriggio): tabella dei nomi propri (decisione 0004)
+- In `src/napoli-drive.html` (preludio) c'è `NOMI`: persone, marchi (compresi WhatsApp e Instagram), veicoli, calcio. **Nei testi nuovi non scrivete a mano un nome proprio:** usate `NOMI.michele`, `NOMI.whatsapp`… oppure `conNomi('… {michele} …')`. Le chiavi sono in `docs/decisioni/0004-nomi-propri.md`.
+- **Ciro** (chat e missioni), **Carmela** (WhatsApp, Instagram), **Nunzia** (Instagram): vale per voi da subito. Manca un nome? Aggiungetelo alla tabella (una riga) e scrivetelo nella vostra voce del registro.
+- `node tools/nomi.mjs` conta i nomi ancora scritti a mano fuori dalla tabella (oggi 172): il numero non deve salire.
