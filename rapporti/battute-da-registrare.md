@@ -158,7 +158,7 @@ Totale: 303 battute.
 - `v1qt5qko` — Psst! Fra’! Roba bbona, prezzo ’e fabbrica!
 - `vbvdwl0` — Uè capo, che te serve? Ccà tenimmo tutto… quasi.
 - `vctqwva` — Fra’, sconto pe’ te ca tiene ’a faccia simpatica!
-- `v1ldcnnx` — Abbasc’ a Sces se fanno ’e meglio affare, fidate!
+- `v3psb1p` — Abbasc’ a sces se fanno ’e meglio affare, fidate!
 - `v1ogfezl` — Jamme fra’, nun guardà attuorno, guarda a me!
 - `v1browq0` — Garanzia ’e qualità, fra’! ’A garanzia è ca nun ’a tengo.
 
@@ -335,7 +335,7 @@ Totale: 303 battute.
 - `v1rez26f` — Tu si’ chillo ca l’ata vota se ne jette senza pavà!
 - `vlmnerg` — Ma quanno maje? Je è ’a primma vota ca vengo ccà!
 - `vmkhdos` — E allora ’a primma vota t’ ’a ricuorde pe’ sempe!
-- `vhn4mz8` — Mannaggia a me e a quanno so’ sciso Abbasc’ a Sces!
+- `vi9q0z8` — Mannaggia a me e a quanno so’ sciso Abbasc’ a sces!
 
 ## Folla durante le risse (FIGHT_CROWD, 4)
 

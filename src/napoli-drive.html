@@ -1549,6 +1549,8 @@ function knockLamp(i,dirH){const l=LAMPS[i];if(!l||!l.alive)return;l.alive=0;con
  const o=new T.Object3D(),fd=dirH==null?l.ry:dirH;o.position.set(l.x+Math.sin(fd)*.2,(l.y||0)+.2,l.z+Math.cos(fd)*.2);o.rotation.set(0,fd+PI/2,0);o.rotateZ(PI/2);o.updateMatrix();
  poolOff(i);LAMPM.pole.setMatrixAt(i,o.matrix);const j=LAMPM.slot[i];for(const k of l.cand?['cand']:['arm','head'])LAMPM[k].setMatrixAt(j,ZERO);for(const k of['pole','arm','head','cand'])LAMPM[k].instanceMatrix.needsUpdate=true;
  burst(l.x,5,l.z,14,1,.85,.5,4,.5,.6);AU.crash(.2,l.x,l.z)}
+// Ciro 30/11, richiesta del capo: "gira leggermente di più". STEER.k moltiplica lo sterzo (V.steer, conta sotto i ~6 m/s) e il limite di curva in velocità (ymax) del veicolo del giocatore, tutti i tipi. Il traffico resta com'è.
+const STEER={k:1.1};
 function vstep(v,dt,thr,st,hb){
  const V=v.V;let fx=Math.sin(v.h),fz=Math.cos(v.h);let vf=v.vx*fx+v.vz*fz,vr=-v.vx*fz+v.vz*fx;
  if(v.dead){thr=0;st=0;hb=1}
@@ -1558,8 +1560,8 @@ function vstep(v,dt,thr,st,hb){
  if(hb){const r=Math.min(Math.abs(vf),(v.dead?14:7)*dt);vf-=Math.sign(vf)*r}
  vf-=vf*.035*dt;
  vr*=Math.exp(-(hb&&!v.dead?1.5:V.grip*(v.gb||1))*dt);
- const sp=Math.abs(vf);let tw=-st*V.steer*cl(sp/6,0,1)*Math.sign(vf||1)*(hb?1.35:1);
- const ymax=V.grip*(V.two?1.95:1.8)/Math.max(sp,3.5)*(hb?1.7:1);if(sp>3.5)tw=cl(tw,-ymax,ymax);
+ const sp=Math.abs(vf),sk=v===P.veh?STEER.k:1;let tw=-st*V.steer*sk*cl(sp/6,0,1)*Math.sign(vf||1)*(hb?1.35:1);
+ const ymax=V.grip*(V.two?1.95:1.8)*sk/Math.max(sp,3.5)*(hb?1.7:1);if(sp>3.5)tw=cl(tw,-ymax,ymax);
  v.w+=(tw-v.w)*(1-Math.exp(-(st?8.5:12)*dt));v.h=wrapA(v.h+v.w*dt);
  fx=Math.sin(v.h);fz=Math.cos(v.h);v.vx=fx*vf-fz*vr;v.vz=fz*vf+fx*vr;
  v.x+=v.vx*dt;v.z+=v.vz*dt;
@@ -1806,10 +1808,10 @@ const CROWD={toledo:2.6,qs:1.7,centro:2.2,gesu:2,orientale:1.6,garibaldi:2.2,cor
 function pedCands(){if(G.t-PCR.t<.45&&hyp(P.x-PCR.x,P.z-PCR.z)<8)return PCR;PCR.t=G.t;PCR.x=P.x;PCR.z=P.z;PCR.L.length=0;PCR.cum.length=0;let s=0;
  for(const Q of LOOPC){const M=Q.L;if(hyp(Q.cx-P.x,Q.cz-P.z)-((M.x1-M.x0)+(M.z1-M.z0))*.5>115)continue;s+=(M.busy?3:1)*(CROWD[M.d]||1);PCR.L.push(M);PCR.cum.push(s)}PCR.tot=s;return PCR}
 function pedDens(){return cl(pedCands().tot/14,.2,1)}
-function spawnPed(c,near){const R=pedCands();if(!R.L.length)return false;const r0=near?20:22,r1=near?90:110;let L=null,x=0,z=0,s=0,h=0;
+function spawnPed(c,near){const R=pedCands();if(!R.L.length)return false;const r0=near?20:22,r1=near?80:90;let L=null,x=0,z=0,s=0,h=0;
  for(let t=0;t<10&&!L;t++){const u=Math.random()*R.tot;let i=0;while(i<R.cum.length-1&&R.cum[i]<u)i++;const M=R.L[i];
   if(M.plaza){const q=loopRand(M);x=q[0];z=q[1]}else{s=Math.random()*loopLen(M);const p=loopPos(M,s);x=p[0];z=p[1];h=p[2]}
-  const d=hyp(x-P.x,z-P.z);if(d<r0||d>r1||Math.random()>Math.min(1,35/d)||(d<105&&onScreen(x,1.2,z)))continue;L=M}
+  const d=hyp(x-P.x,z-P.z);if(d<r0||d>r1||Math.random()>Math.min(1,784/(d*d))||onScreen(x,1.2,z))continue;L=M}
  if(!L)return false;c.on=1;c.hp=100;c.dead=0;c.gang=0;c.busw=null;c.dizzy=0;c.bump=0;c.talk=0;c.flee=0;c.panic=0;c.wave=0;c.dance=0;c.aim=0;c.beg=0;c.parc=0;c.req=null;c.pose=null;c.drink=0;c.siu=0;c.fight=0;c.asked=0;c.base=0;
  dressCiv(c,L.d);placeOnLoop(c,L);if(L.plaza){c.x=x;c.z=z;c.tx=x;c.tz=z}else{c.s=s;c.x=x;c.z=z;c.h=h}c.y=groundY(x,z);ambAssign(c);c.und=Math.random()<.035;c.cd=0;reqAssign(c,L);return true}
 const LG=['Uè, guagliò! Tutt’ a posto?','Jamme, ca stasera se magna ’a pizza!','Oi ne’, che bella jurnata, eh?','Statte accorto, ca ’e guardie stanno giranno!','’O cafè ccà abbascio è ’o meglio ’e Napule, fidate!','Ma tu nun si’ ’o nipote d’ ’a signora Assunta?','Uè, saluta a zi’ Gennaro quanno ’o vide!','Uè, bell’ ’e mamma! Comme staje?','Jamm’ bell’, jamm’!','Guagliò, pigliate nu cafè cu’ mme!','’O Vesuvio sta sempe lloco, e pure je!','Statte buono, eh!','Uagliò, ’o Napule stasera vence, ’o saje?','Ma che tiempo ’e lupo, oggi!','Uè, salutame a mammà!'];
@@ -2513,18 +2515,28 @@ const SKB=SK+'b';let saveWarn='';
 function saveOk(d){return!!d&&typeof d==='object'&&!Array.isArray(d)&&typeof d.v==='number'&&isFinite(d.money)&&isFinite(d.bank)}
 function rawGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function rawOk(r){if(!r)return null;try{const d=JSON.parse(r);return saveOk(d)?d:null}catch(e){return null}}
-function saveWrite(d){const prev=rawGet(SK);try{if(prev&&rawOk(prev))localStorage.setItem(SKB,prev);localStorage.setItem(SK,JSON.stringify(d));return 1}catch(e){return 0}}
+function saveWrite(d){const prev=rawGet(SK),s=JSON.stringify(d);try{if(prev&&rawOk(prev))localStorage.setItem(SKB,prev);localStorage.setItem(SK,s);return 1}catch(e){
+ // Ciro: memoria piena. Se la principale è buona, la riserva (uguale o più vecchia) si toglie per fare spazio e si riprova; se la principale è rotta la riserva non si tocca
+ try{if(prev&&rawOk(prev))localStorage.removeItem(SKB);localStorage.setItem(SK,s);return 2}catch(e2){return 0}}}
 function saveDel(){store.del(SK);store.del(SKB);saveWarn=''}
 function saveGet(){const r=rawGet(SK),d=rawOk(r);if(d)return d;const b=rawOk(rawGet(SKB));if(r&&!b&&!rawGet(SK+'x'))try{localStorage.setItem(SK+'x',r)}catch(e){}
  if(b){if(r&&!saveWarn){saveWarn='Il salvataggio principale era rovinato: ho ripreso la copia di riserva.';try{localStorage.setItem(SK+'x',r)}catch(e){}}return b}
  if(r)saveWarn='Il salvataggio era rovinato e non si è potuto recuperare.';return null}
-function save(force){if(G.state!=='play')return;saveWrite(serialize());cloudDirty=1;if(force)cloudPush()}
+let saveFailT=0;
+function save(force){if(G.state!=='play')return;const ok=saveWrite(serialize());if(!ok){const n=Date.now();if(n-saveFailT>60000){saveFailT=n;news('Memoria del telefono piena: libera spazio, i progressi non sono salvati.','⚠️','Salvataggio non riuscito')}}else saveFailT=0;cloudDirty=1;if(force)cloudPush();return ok}
 function cloudPush(){if(!cloud||cloudBusy||!cloudDirty)return;const d=rawOk(rawGet(SK));if(!d)return;cloudBusy=1;cloudDirty=0;let p;try{p=cloud.set(d)}catch(e){cloudBusy=0;return}Promise.resolve(p).catch(()=>{cloudDirty=1}).then(()=>{cloudBusy=0})}
 function loadData(){let d=saveGet();if(!d){const o=store.get('napoliDrive1');if(o)d={v:2,t:0,money:o.money|0,bank:o.bank|0,delivered:o.delivered|0,caught:o.caught|0,known:(o.caught|0)>0?1:0}}return d}
 function initCloud(){(async()=>{try{if(!window.claude||!window.claude.use)return;const db=await window.claude.use('db'),u=await window.claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
  const ref=db.doc('data/users/'+id+'/save');const s=await ref.get();cloud=ref;if(s.exists){const d=s.data(),l=saveGet();if(saveOk(d)&&d.t&&(!l||!l.t||d.t>l.t)){saveWrite(JSON.parse(JSON.stringify(d)));if(saveWarn)saveWarn='Il salvataggio sul telefono era rovinato: ho ripreso quello nel cloud.';if(G.state==='menu')menuInfo()}}else if(saveGet()){cloudDirty=1;cloudPush()}}catch(e){cloud=null}})()}
 setInterval(()=>{if(G.state==='play'&&!G.paused)save()},10000);setInterval(cloudPush,20000);
-addEventListener('pagehide',()=>save(1));document.addEventListener('visibilitychange',()=>{if(document.hidden){save(1);AU.sleep()}else AU.wake()});
+addEventListener('pagehide',()=>save(1));document.addEventListener('visibilitychange',()=>{if(document.hidden){save(1);AU.sleep();if(G.state==='play'&&!G.paused)pauseGame(1)}else AU.wake()});
+// Ciro: tasto indietro (Android, anche dentro Capacitor, e browser): chiude la finestra aperta o torna indietro nel telefono; senza finestre mette in pausa o la toglie. Al menu esce.
+function backBtn(){if(G.state!=='play')return 0;const on=id=>$(id).classList.contains('on');
+ if(on('settings')){$('sBack').onclick();return 1}if(on('phone')){if(PH.sub){PH.sub=null;phoneDraw()}else if(PH.app){PH.app=null;phoneDraw()}else phoneClose();return 1}
+ if(on('bigmap')){bigMapClose();return 1}if(on('sis')){sisClose();return 1}if(on('shop')){closeShop();return 1}if(on('barDlg')){closeBar();return 1}if(on('pan')){panelClose();return 1}if(on('num')){$('numNo').onclick();return 1}
+ if(on('dlg')||G.cut)return 1;pauseGame(on('pause')?0:1);return 1}
+let histOn=0;function histArm(){if(histOn)return;try{history.pushState({nd:1},'');histOn=1}catch(e){}}
+addEventListener('popstate',()=>{histOn=0;if(backBtn())histArm()});
 addEventListener('pageshow',()=>AU.wake());addEventListener('focus',()=>AU.wake());['pointerdown','touchend','keydown'].forEach(n=>addEventListener(n,()=>{if(AU.ctx&&AU.ctx.state!=='running')AU.wake()},{capture:true,passive:true}));
 // ================= MENU =================
 let newArm=0,resetArm=0;
@@ -2547,7 +2559,7 @@ function wireMenu(){
  $('pMode').onclick=()=>{G.mode=G.mode==='story'?'free':'story';if(G.mode==='free'){G.ord=null;hideAtmDlg()}else newOrder();hudObj();pauseGame(0);notify(G.mode==='free'?'Esplorazione libera':'Si torna a consegnare')};
  $('pMenu').onclick=()=>{save(1);G.state='menu';G.paused=0;ov('pause',0);ov('menu',1);$('hud').classList.remove('on');$('ctl').classList.remove('on');hideAtmDlg();menuInfo()};
  $('aGo').onclick=goATM;$('aKeep').onclick=keepCash;$('shopX').onclick=closeShop}
-function resetRun(){clearCops();HORN.gNext=0;VOX.ambT=0;VOX.q=0;pushOff();SBR.t=rnd(30,60);SBR.q.length=0;$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
+function resetRun(){clearCops();HORN.gNext=0;VOX.ambT=0;VOX.q=0;pushOff();SBR.t=rnd(30,60);SBR.q.length=0;$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;LATER.length=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
  for(const c of CH)if(c.role==='ag'||c.role==='bar'){c.on=0;c.state='off';c.fight=0}AG.t=40;
  for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(!v.parked||v.moved)delVeh(v)}
  for(const c of CH){if(c.role==='civ'||c.role==='decoy'){c.on=0;c.state='off';c.ride=null;c.client=0;c.und=0;c.fight=0;c.req=null;c.pin=0}}P.veh=null;P.lastVeh=null}
@@ -2563,10 +2575,11 @@ function startGame(d,mode){
  G.mode=mode;c.x=sp.x;c.z=sp.z;c.h=h;c.y=groundY(c.x,c.z);c.on=1;c.state='foot';c.spd=0;plPos();
  if(vt){const v=addVeh(vt,c.x,c.z,h,'free');if(v)enterVeh(v)}else{const v=addVeh('moto',c.x+2.5,c.z+1.5,h+PI/2,'free',0xd6362b);if(v){v.parked=1}const v2=addVeh('panda',c.x-4,c.z+3,h,'free');if(v2)v2.parked=1}
  CAM.yaw=h;CAM.init=0;G.state='play';G.t=0;ov('menu',0);ov('settings',0);$('hud').classList.add('on');$('ctl').classList.add('on');joyReset();
- micInit();zoneCur='';hudAll();ensureWP();
- if(mode==='story')setTimeout(()=>{if(G.state==='play'&&!G.ord&&G.mode==='story')newOrder()},1800);
- notify(mode==='story'?'Benvenuto a Napoli':'Esplorazione libera');if(saveWarn){const w=saveWarn;saveWarn='';setTimeout(()=>{if(G.state==='play')bubble('Salvataggio',w)},1200)}
- if(!d){setTimeout(()=>{if(G.state==='play')bubble('Consiglio','Muoviti col joystick a sinistra. Vicino a un veicolo tocca Entra.')},2600);setTimeout(()=>{if(G.state==='play')bubble('Consiglio','Il telefono 📱 in alto: Telegram per la merce, risultati, scommesse e mappa. Tocca il radar per la mappa grande.')},17000);setTimeout(()=>{if(G.state==='play')bubble('Consiglio','Segui la linea viola sulla mappa e fermati vicino al cliente. Occhio alle volanti!')},10000);setTimeout(()=>{if(G.state==='play')bubble('Voci di strada','L’uomo più a lota passa le serate al Maj Nott, in Via Seggio ad Aversa. Dalla pausa puoi attivare il navigatore.')},24000)}
+ micInit();zoneCur='';hudAll();ensureWP();histArm();
+ if(mode==='story')later(1.8,()=>{if(!G.ord&&G.mode==='story')newOrder()});
+ notify(mode==='story'?'Benvenuto a Napoli':'Esplorazione libera');if(saveWarn){const w=saveWarn;saveWarn='';later(1.2,()=>bubble('Salvataggio',w))}
+ // Ciro: consigli col tempo di gioco (in pausa non escono)
+ if(!d){later(2.6,()=>bubble('Consiglio','Muoviti col joystick a sinistra. Vicino a un veicolo tocca Entra.'));later(17,()=>bubble('Consiglio','Il telefono 📱 in alto: Telegram per la merce, risultati, scommesse e mappa. Tocca il radar per la mappa grande.'));later(10,()=>bubble('Consiglio','Segui la linea viola sulla mappa e fermati vicino al cliente. Occhio alle volanti!'));later(24,()=>bubble('Voci di strada','L’uomo più a lota passa le serate al Maj Nott, in Via Seggio ad Aversa. Dalla pausa puoi attivare il navigatore.'))}
  save(1)}
 // ================= QUALITÀ =================
 function applyQuality(user){if(!qOK(QI))QI=1;Q=QL[QI];PR=Math.min(DPR,Q.pr);ren.setPixelRatio(PR);resize();
@@ -2602,9 +2615,12 @@ function farReg(pre){MAT.solo=[];const bx=new T.Box3(),bs=new T.Sphere(),ex=new 
   if(!ok||!ms.length)continue;bx.setFromObject(o);if(bx.isEmpty())continue;bx.getBoundingSphere(bs);if(bs.radius>600)continue;MAT.solo.push({cx:bs.center.x,cz:bs.center.z,r:bs.radius,ms,n:1})}}
 function drawFrame(dt){statsFlush();instCull(1);render(dt==null?1/60:dt);statsFlush();return ndStats()}
 // ================= SIMULAZIONE =================
+// Ciro: later(s,fn) = fn tra s secondi di GIOCO (in pausa il tempo si ferma: niente voci né fumetti a gioco fermo). Si svuota in resetRun.
+const LATER=[];function later(s,fn){LATER.push([G.t+s,fn])}
+function laterRun(){for(let i=0;i<LATER.length;i++){if(G.t>=LATER[i][0]){const f=LATER[i][1];LATER.splice(i--,1);try{f()}catch(e){console.error(e)}}}}
 const STEP=1/60;let popT=0,ctxT=0,zoneT=0,misT=2;
 function population(){
- let on=0;for(const c of CH){if(c.role!=='civ'||c.res)continue;if(c.on){if(c.gang||c.busw)continue;if(c.ride){if(c.ride.gone||c.ride.drv!=='ai'){c.on=0;c.state='off';c.ride=null;continue}on++;continue}const d=hyp(c.x-P.x,c.z-P.z);if(!c.client&&(d>190||d>120&&!onScreen(c.x,1,c.z))){c.on=0;c.state='off';continue}on++}}
+ let on=0;for(const c of CH){if(c.role!=='civ'||c.res)continue;if(c.on){if(c.gang||c.busw)continue;if(c.ride){if(c.ride.gone||c.ride.drv!=='ai'){c.on=0;c.state='off';c.ride=null;continue}on++;continue}const d=hyp(c.x-P.x,c.z-P.z);if(!c.client&&(d>180||d>100&&!onScreen(c.x,1,c.z))){c.on=0;c.state='off';continue}on++}}
  const dens=pedDens(),pT=Math.round(Q.peds*dens),cT=Math.round(Q.cars*(.55+.45*dens));
  let k=0;for(const c of CH){if(on>=pT||k>=(on<pT-10?6:4))break;if(c.role==='civ'&&!c.res&&!c.on){if(spawnPed(c)){on++;k++}}}
  let tr=0;for(let i=VEH.length-1;i>=0;i--){const v=VEH[i],d=hyp(v.x-P.x,v.z-P.z);if(v.state==='traffic'){if(d>420||d>(v.vx*(P.x-v.x)+v.vz*(P.z-v.z)<0?135:185)&&!onScreen(v.x,1,v.z)){const r=CH.find(q=>q.ride===v);if(r){r.on=0;r.ride=null;r.state='off'}delVeh(v);continue}tr++}else if(v.state==='free'&&v!==P.lastVeh&&!v.parked&&d>320)delVeh(v)}
@@ -2627,7 +2643,7 @@ function sim(dt){
  ctxT-=dt;if(ctxT<=0){ctxT=.2;ctxUpdate();fbUpdate()}
  misT-=dt;if(misT<=0){misT=2;misCheck();hudRadio();cristCheck()}
  zoneT-=dt;if(zoneT<=0){zoneT=.5;zoneCheck()}
- gpsUpdate(dt);if(P.hurt>0)P.hurt-=dt}
+ gpsUpdate(dt);if(P.hurt>0)P.hurt-=dt;if(LATER.length)laterRun()}
 // ================= RENDER =================
 let OBJM,HL,lightT=0,frameN=0,hpShown=-1,vigShown=-1,drShown=-1;
 function glowUpdate(dt){const gp=glowPts,N=LT.night,cx=cam.position.x,cz=cam.position.z;gp.begin();smokePts.begin();
@@ -2715,7 +2731,7 @@ function misUpdate(dt){const M=G.mis;if(!M)return;const s=misInfo(M.id),c=CH[21]
  if(M.st==='go'){if(d<70&&!c.on){c.on=1;c.hp=100;c.dead=0;c.x=M.x;c.z=M.z;c.y=groundY(c.x,c.z);c.state='walk';c.pin=1;c.loop=null;c.name=s.n;c.role='sup';c.h=Math.atan2(P.x-c.x,P.z-c.z);c.pinH=c.h;
    dress(c,prem?{shirt:sp([0xf2f0ea,0x1c1c1c,0x22346a]),pant:0x1c1c1c,skin:sp(SKIN),hair:sp(HAIR),shoe:0x3a2a1e,hairSt:1,glasses:1,chain:1,ws:1.1}:{shirt:s.id==='iron'?0x1c1c1c:s.id==='farmer'?0x6b8e23:s.id==='bud'?0x2e7d32:s.id==='smoke'?0x5b5f69:0x8a6a3a,pant:0x1c1c1c,skin:sp(SKIN),hair:0x141414,shoe:0xf2f2f2,hairSt:ri(0,2),beard:1,hat:s.id==='farmer'?0xc9a36a:null,glasses:s.id==='iron'||s.id==='smoke',chain:s.id==='iron',ws:s.id==='iron'?1.3:1.05})}
   if(c.on&&d<4&&(!P.veh||vehSpeed(P.veh)<2)){M.st='talk';M.t=0;const L=s.id==='iron'?['Tu si’ chillo ca fa ’e consegne? Vedimmo si si’ serio.','Iron nun regala niente. Mo’ arrivano ’e cumpagne mie: si ’e regge, simme sozi.']:prem?[s.id==='sarno'?'Uè! Finalmente! So’ Raffaele Sarno. Tengo bisogno ’e roba, assaje, sempe.':'Piacere. M’hanno parlato bene di te.',s.id==='sarno'?'Mo’ te scrivo ’ncopp’ a Telegram. Te scrivo assaje. Preparate.':'Ti scriverò per gli ordini. Pagamento anticipato, consegna puntuale.']:['Uè, finalmente. M’hanno parlato bbuono ’e te.',pick(['Da mo’ ’nnanze ce accurdammo ’ncopp’ a Telegram.','’A roba mia è ’a meglio d’ ’a zona. Statte accorto.','Pagamento anticipato, ritiro ’o punto segnato. Semplice.'])];
-   bubble(s.n,L[0]);speak(L[0],'npc');setTimeout(()=>{if(G.mis===M){bubble(s.n,L[1]);speak(L[1],'npc')}},3200)}}
+   bubble(s.n,L[0]);speak(L[0],'npc');later(3.2,()=>{if(G.mis===M){bubble(s.n,L[1]);speak(L[1],'npc')}})}}
  else if(M.st==='talk'){M.t+=dt;if(M.t>6.5){if(s.id==='iron'&&!M.amb){M.amb=1;M.st='fight';gangSpawn(M.x,M.z,2,1,'Scagnozzi di Iron');notify('È un agguato di prova! Resisti!')}else misDone(M.id)}}
  else if(M.st==='fight'){if(!GANG.list.length&&!GANG.foot.some(c=>c.on&&!c.dead))misDone(M.id)}}
 function misDone(id){const s=misInfo(id),prem=id.startsWith('p:');if(prem){G.pc[s.id]=1;G.premNext=Math.min(G.premNext||1e9,G.gh+1)}else G.sup[s.id]=1;G.mis=null;const c=CH[21];if(c){c.pin=0;c.on=0;c.state='off'}
@@ -2858,7 +2874,7 @@ const MRL={
  crazy:['AAAAH! ’O VOLANTE È MIO!','SO’ ’O CCHIÙ A LOTA ’E NAPULE E MO’ V’’O DIMOSTRO!','TRIC E TRAC PE’ TUTTE QUANTE!','PIGLIATE ’E GUARDIE, IO GUIDO!']};
 function micAne(){const A=MRL.ane;let i=(Math.random()*A.length)|0;if(i===MIC.aneI)i=(i+1)%A.length;MIC.aneI=i;return A[i]}
 function micSmoke(){if(MIC.st!=='captured'||!P.veh)return;if(MIC.smokeT>0){notify('State ancora fumando!');return}const k=smokeTake();if(!k){notify('Non hai niente da fumare nello zaino');return}
- MIC.smokeT=11;MIC.inT+=45;bubble('Tu','Mo’ appiccio nu bombolone ’e '+k+'… pe’ Michele!');const T=(ms,fn)=>setTimeout(()=>{if(MIC.st==='captured'&&G.state==='play'&&!G.cut){const l=fn();bubble(micName(),l);speak(l,'mic')}},ms);
+ MIC.smokeT=11;MIC.inT+=45;bubble('Tu','Mo’ appiccio nu bombolone ’e '+k+'… pe’ Michele!');const T=(ms,fn)=>later(ms/1000,()=>{if(MIC.st==='captured'&&G.state==='play'&&!G.cut){const l=fn();bubble(micName(),l);speak(l,'mic')}});
  T(1600,()=>pick(MIC.ruota>60?MRL.high:MRL.fast));T(6200,()=>MIC.ruota>60?pick(MRL.puff):micAne());if(Math.random()<.5)T(11800,()=>pick(MRL.relapse));hudRuota();save(1)}
 function micRuotaUpdate(dt){if(!MIC.c)return;if(MIC.smokeT>0){MIC.smokeT-=dt;MIC.ruota=Math.min(100,MIC.ruota+dt*.68);const v=P.veh;if(v&&Math.random()<dt*9){const fx=Math.sin(v.h),fz=Math.cos(v.h);smoke(v.x-Math.cos(v.h)*v.V.W*.5+fx*.4,v.y+1.3,v.z+Math.sin(v.h)*v.V.W*.5+fz*.4,0,1.4);if(Math.random()<.5)smoke(v.x+Math.cos(v.h)*v.V.W*.5,v.y+1.3,v.z-Math.sin(v.h)*v.V.W*.5,0,1.2)}}
  else if(!MIC.crazy)MIC.ruota=Math.max(0,MIC.ruota-dt*.012);
@@ -2904,7 +2920,7 @@ function cutEnd(){const C=G.cut,c=CUT.c,S=C.S;G.cut=null;voxStop();AU.crowd(0);o
  c.dance=0;c.siu=0;c.jy=0;c.wide=0;c.handUp=0;c.kick=0;c.slap=0;c.pin=0;c.asked=1;if(c.state==='down')c.state='walk';c.state='walk';P.ch.slap=0;P.ch.state='foot';hudAll();if(S.end)S.end(c);save(1)}
 // ---------- copioni di Antonio Green ----------
 const AGAN=['Na vota Michele m’ha accattato nu calzino sulo… e m’ha chiesto pure ’o scuntrino!','N’ata vota m’ha pavato cu ’e figurine Panini: doje doppie ’e Lobotka e na figurina ’e nonno suojo!','S’è accattato ’e calzini ’e Maradona… e s’’e mettette ’ncopp’ ’e mane, pe’ nun se sporcà ’e sigarette!','M’ha cercato ’o sconto ’ncopp’ a nu calzino ’e cinche euro: m’ha offerto doje birre d’ ’o Maj Nott… già vacante!','M’ha ditto: “Antò, chisti so’ originali?”. E io: “Comme ’a capa toja, Michè!”. È rimasto cuntento!','Na sera s’ha pruvato ’e calzini int’ ’o Maj Nott… e se n’è gghiuto cu ’e mie, ancora caude!','Ha voluto ’o calzino d’ ’o Napoli… ma l’ha mise a Lago Patria pe’ ce mettere ’e sigarette ’a dinto!'];
-const AGTH=['’A teoria mia? Michele è ’o cchiù a lota pecché…','…è nato a Lago Patria ’nu juorno ’e Ferragosto, e ’o sole l’ha cotto ’a capa comme a na pizza fritta!','…da criaturo s’ha mangiato nu calzino mio, pensanno ch’era na mozzarella. E l’ha pure accattato!','…isso nun dorme maje: fa ’o turno ’e notte ’o Maj Nott pe’ cuntrullà ca ’e birre nun scappano!','E pe’ chesto, fratm, ’a lota soja è scientifica: l’hanno studiata pure all’università!'];
+const AGTH=['’A teoria mia? Michele è ’o cchiù a lota pecché…','…è nato a Lago Patria nu juorno ’e Ferragosto, e ’o sole l’ha cotto ’a capa comme a na pizza fritta!','…da criaturo s’ha mangiato nu calzino mio, pensanno ch’era na mozzarella. E l’ha pure accattato!','…isso nun dorme maje: fa ’o turno ’e notte ’o Maj Nott pe’ cuntrullà ca ’e birre nun scappano!','E pe’ chesto, fratm, ’a lota soja è scientifica: l’hanno studiata pure all’università!'];
 function agMot(fn){return(c,t,dt)=>{fn(c,t,dt)}}
 const lookP=(c,dt)=>{c.h+=wrapA(Math.atan2(P.x-c.x,P.z-c.z)-c.h)*Math.min(1,dt*4)};
 function agScript(amt){const N='ANTONIO GREEN',SB='Venditore ufficiale di calzini di campioni';
@@ -3056,7 +3072,7 @@ function serraOpen(){panel('Serra abbandonata di Frignano','Nessuno fa domande. 
 // ================= FERMATE DEI BUS (sempre in ritardo) =================
 const STOPS=[];
 const BUSL=['Mannaggia ’a Maronna! Vinticinche minute ’e ritardo, e chisto nun vene!','Ma l’ANM ’o sape ca esistimmo?! Mezz’ora ccà sotto!','M’aggio perso ’a bolletta pe’ colpa d’ ’o Giugliano… e mo’ pure ’o pullman nun vene!','Avevo jucato l’over 1,5 ’e l’Inter: rigore sbagliato ’o novantesimo! Duecientocinquanta euro! E ’o pullman pure in ritardo!','Sto senza na lira, nun tengo manco ’e sorde p’ ’o biglietto… e ’o pullman nun vene manco!','O fra’, tenisse na cartin’ e nu filtr?','Mannaggia ’e sante d’ ’o calendario! N’ata vota in ritardo!','Chillo ’e ll’orario ha da essere nu pazzo: ’o pullman d’ ’e otto passa ’e nove e mezza!','Je aspetto ’o pullman ’a quanno ce steva Maradona!','Porca miseria ladra! Arrivo tarde a fatica n’ata vota!','Trenta minuti! Trenta! Me pareva ’e stà ’a Posta!'];
-function busUpdate(dt){let near=null,nd=1e9;for(const s of STOPS){const d=hyp(s.x-P.x,s.z-P.z);if(d<nd){nd=d;near=s}
+function busUpdate(dt){let near=null,nd=1e9;for(const s of STOPS){const d=hyp(s.x-P.x,s.z-P.z);if(d<nd){nd=d;near=s}if(d>200&&s.w.length&&!s.bus){for(const c of s.w)if(c.busw===s){c.on=0;c.state='off';c.busw=null}s.w=[]}
   if(d<260&&G.gh>=s.next&&!s.bus){const CN=nodesNear(s.x,s.z,110,200).filter(n=>!onScreen(n.x,1,n.z));if(CN.length){const n=pick(CN),v=addVeh('bus',n.x,n.z,Math.atan2(s.x-n.x,s.z-n.z),'bus',sp([0xe67e22,0xf4f4f2]));if(v){v.drv='bus';s.bus={v,path:[],pathT:0,stop:0,stuck:0,rev:0,t:0}}}if(!s.bus)s.next=G.gh+.5}
   if(s.bus){const B=s.bus,v=B.v;B.t+=dt;if(v.gone||v.dead||B.t>110){if(!v.gone&&!v.dead)delVeh(v);s.bus=null;s.next=G.gh+(30+ri(20,30))/60;continue}
    const dd=hyp(s.x-v.x,s.z-v.z);if(B.stop>0){B.stop-=dt;vstep(v,dt,0,0,1);if(B.stop<=0){for(const c of s.w){if(c.on&&!c.dead&&c.busw===s){c.on=0;c.state='off';c.busw=null}}s.w=[];const nn=nearNode(v.x,v.z),m=nn&&NODE[pick(nn.nb)];if(nn&&m){v.ai={a:nn.id,b:m.id,lo:laneOff(nn,m),cruise:10,wait:0,s:0};v.state='traffic';v.drv='ai'}s.bus=null;s.next=G.gh+(30+ri(20,30))/60}continue}
@@ -3064,7 +3080,7 @@ function busUpdate(dt){let near=null,nd=1e9;for(const s of STOPS){const d=hyp(s.
    B.pathT-=dt;if(B.pathT<=0){B.pathT=2.5;B.path=astar(nearNode(v.x,v.z),nearNode(s.x,s.z))}while(B.path.length&&hyp(B.path[0].x-v.x,B.path[0].z-v.z)<10)B.path.shift();
    const tx=B.path.length&&dd>30?B.path[0].x:s.rx,tz=B.path.length&&dd>30?B.path[0].z:s.rz,diff=wrapA(Math.atan2(tx-v.x,tz-v.z)-v.h);let st=cl(-diff*2.4,-1,1),thr=dd<30?.4:.75;const vf=vehFwd(v);if(Math.abs(diff)>1.2&&vf>7)thr=-.5;
    if(B.rev>0){B.rev-=dt;thr=-1;st=-st}else if(thr>.35&&Math.abs(vf)<.8){B.stuck+=dt;if(B.stuck>1.8){B.stuck=0;B.rev=1.2}}else B.stuck=0;vstep(v,dt,thr,st,0)}}
- if(near&&nd<120){near.w=near.w.filter(c=>c.on&&!c.dead&&c.busw===near);while(near.w.length<3){const c=freeCiv();if(!c)break;c.on=1;c.hp=100;c.dead=0;dressCiv(c);c.loop=null;c.state='walk';c.pin=1;const k=near.w.length;c.x=near.x+near.fz*(k-1)*1.3+near.fx*1.2;c.z=near.z-near.fx*(k-1)*1.3+near.fz*1.2;c.y=groundY(c.x,c.z);c.h=Math.atan2(near.fx,near.fz);c.pinH=c.h+rnd(-.6,.6);c.busw=near;c.name='Passeggero furioso';c.cd=rnd(0,4);near.w.push(c)}
+ if(near&&nd<150){near.w=near.w.filter(c=>c.on&&!c.dead&&c.busw===near);while(near.w.length<3&&(nd>135||!onScreen(near.x,1.2,near.z))){const c=freeCiv();if(!c)break;c.on=1;c.hp=100;c.dead=0;dressCiv(c);c.loop=null;c.state='walk';c.pin=1;const k=near.w.length;c.x=near.x+near.fz*(k-1)*1.3+near.fx*1.2;c.z=near.z-near.fx*(k-1)*1.3+near.fz*1.2;c.y=groundY(c.x,c.z);c.h=Math.atan2(near.fx,near.fz);c.pinH=c.h+rnd(-.6,.6);c.busw=near;c.name='Passeggero furioso';c.cd=rnd(0,4);near.w.push(c)}
   if(nd<10&&!near.bus){for(const c of near.w){if(c.cd<=0&&!G.cut&&Math.random()<dt*.5){const l=pick(BUSL);if(say2(c,l))break}}}}}
 function busInfo(s){const m=Math.max(1,Math.round((s.next-G.gh)*60)),late=ri(20,30);return'Fermata ANM: bus previsto tra '+m+' min (ritardo stimato '+late+'’)'}
 // ================= CALCIO: SERIE A E CHAMPIONS (simulati in tempo reale) E SCOMMESSE =================
@@ -3796,10 +3812,10 @@ function intuUpdate(dt){const c=INTU.c;if(!c||!POI.bar)return;const dB=hyp(POI.b
 // POI.sces (di Salvatore): {x,z,r?,pts?:[{x,z}]} oppure un elenco di punti {x,z}.
 const PUSH={on:0,list:[],say:4,rob:60};
 const PUSHN=['’O Tarallo','Scarpetta','’O Professore','Zuccariello','’O Ninja','Bubù','’O Sorcio','Mezzasola'];
-const PUSHL=['Psst! Fra’! Roba bbona, prezzo ’e fabbrica!','Uè capo, che te serve? Ccà tenimmo tutto… quasi.','Fra’, sconto pe’ te ca tiene ’a faccia simpatica!','Abbasc’ a Sces se fanno ’e meglio affare, fidate!','Jamme fra’, nun guardà attuorno, guarda a me!','Garanzia ’e qualità, fra’! ’A garanzia è ca nun ’a tengo.'];
+const PUSHL=['Psst! Fra’! Roba bbona, prezzo ’e fabbrica!','Uè capo, che te serve? Ccà tenimmo tutto… quasi.','Fra’, sconto pe’ te ca tiene ’a faccia simpatica!','Abbasc’ a sces se fanno ’e meglio affare, fidate!','Jamme fra’, nun guardà attuorno, guarda a me!','Garanzia ’e qualità, fra’! ’A garanzia è ca nun ’a tengo.'];
 const PUSHO=[['Skunk Vesuvio',10,3],['Mousse',20,2],['Erba di casa',8,4]];
 FIGHTS.sces=[[['n','Uè, che guarde? Tu tiene ’a faccia ’e chi chiamma ’e guardie!'],['t','Je? Je vulevo sulo accattà, fra’!'],['n','Accattà? Cu chella faccia? Mo’ te faccio na faccia nova!'],['t','Jamme, fatte sotto, ca nun tengo paura!']],
- [['n','Tu si’ chillo ca l’ata vota se ne jette senza pavà!'],['t','Ma quanno maje? Je è ’a primma vota ca vengo ccà!'],['n','E allora ’a primma vota t’ ’a ricuorde pe’ sempe!'],['t','Mannaggia a me e a quanno so’ sciso Abbasc’ a Sces!']]];
+ [['n','Tu si’ chillo ca l’ata vota se ne jette senza pavà!'],['t','Ma quanno maje? Je è ’a primma vota ca vengo ccà!'],['n','E allora ’a primma vota t’ ’a ricuorde pe’ sempe!'],['t','Mannaggia a me e a quanno so’ sciso Abbasc’ a sces!']]];
 function scesPts(){const S=POI.sces;if(!S)return null;const a=Array.isArray(S)?S:S.pts&&S.pts.length?S.pts:[S];return a.filter(p=>p&&isFinite(p.x)&&isFinite(p.z))}
 function scesC(){const a=scesPts();if(!a||!a.length)return null;const S=POI.sces;if(!Array.isArray(S)&&isFinite(S.x)&&isFinite(S.z))return S;let x=0,z=0;for(const p of a){x+=p.x;z+=p.z}return{x:x/a.length,z:z/a.length}}
 function pushOff(){for(const c of PUSH.list){c.on=0;c.state='off';c.role='civ';c.res=0;c.fight=0;c.arg=0;c.name=c.oname}PUSH.list=[];PUSH.on=0}
@@ -3814,7 +3830,7 @@ function pushUpdate(dt){const C=scesC();if(!C||G.state!=='play')return;const d=h
  PUSH.say-=dt;for(const c of PUSH.list){if(!c.on||c.dead)continue;if(c.state==='down'||c.flee>0||c.fight){pedAI(c,dt);continue}
   const dp=hyp(c.x-P.x,c.z-P.z);c.spd=0;c.talk-=dt;if(dp<12)c.h=Math.atan2(P.x-c.x,P.z-c.z);c.lean=Math.sin(G.t*1.3+c.i)*.05;
   if(PUSH.say<=0&&dp<9&&!P.veh&&!DLG.on&&!G.cut&&bubFree()){PUSH.say=rnd(15,25);bubbleQ.t=G.t+4;const l=pick(PUSHL);bubble(c.name,l);speak(l,'sces',{x:c.x,z:c.z,vp:c.vp});c.talk=2}}
- if(d<((POI.sces&&POI.sces.r)||45)&&!P.veh){PUSH.rob-=dt;if(PUSH.rob<=0){PUSH.rob=rnd(45,90);if(G.money>30&&Math.random()<.35){const l=Math.min(150,Math.round(G.money*rnd(.08,.15)));G.money-=l;hudMoney();notify('Borseggio! Ti hanno sfilato €'+l+' dalla tasca');bubble('Tu',pick(['Uè! ’O portafoglio! Mariuoli!','Mannaggia, Abbasc’ a Sces te levano pure ’e penziere!']));save(1)}}}}
+ if(d<((POI.sces&&POI.sces.r)||45)&&!P.veh){PUSH.rob-=dt;if(PUSH.rob<=0){PUSH.rob=rnd(45,90);if(G.money>30&&Math.random()<.35){const l=Math.min(150,Math.round(G.money*rnd(.08,.15)));G.money-=l;hudMoney();notify('Borseggio! Ti hanno sfilato €'+l+' dalla tasca');bubble('Tu',pick(['Uè! ’O portafoglio! Mariuoli!','Mannaggia, Abbasc’ a sces te levano pure ’e penziere!']));save(1)}}}}
 function pushTalk(c){if(DLG.on||G.cut||!c.on||c.dead)return;if(c.pushCD>G.t){bubble(c.name,'Fra’, mo’ nun tengo niente. Passa cchiù tarde.');return}
  if(Math.random()<.18){c.pushCD=G.t+60;fightStart(c,'sces');return}
  const O=PUSHO.slice().sort(()=>Math.random()-.5).slice(0,2);
@@ -3960,7 +3976,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={NOMI,conNomi,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,IGU,IGM,IGR,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
+ window.ND={NOMI,conNomi,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,IGU,IGM,IGR,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
