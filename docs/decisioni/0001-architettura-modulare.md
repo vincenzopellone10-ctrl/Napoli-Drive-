@@ -1,6 +1,6 @@
 # 0001 — Architettura modulare: dal file unico ai moduli, con Three.js e font nel pacchetto
 - Data: 2026-11-30
-- Stato: **proposta** (serve l'approvazione del capo, vedi "Decisioni per il capo")
+- Stato: **accettata** il 30/11/2026 con le risposte A, B, A, B (vedi 0003)
 - Autore: Rafele (rafele-architetto)
 - Partito da: `b39955c`; misure ripetute su `6df1712` (commit di Carmela arrivato durante l'analisi)
 - Collegata a: `docs/decisioni/0002-pacchetto-nativo.md` (Assuntina), `docs/store/requisiti.md`, `docs/store/stato-attuale.md`

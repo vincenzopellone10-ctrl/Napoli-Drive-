@@ -1,6 +1,6 @@
 # 0002 — Pacchetto nativo per App Store e Google Play
 - Data: 30/11/2026
-- Stato: proposta
+- Stato: accettata il 30/11/2026 con le risposte A, A, A per ora, B, B, sì (vedi 0003)
 - Autore: Assuntina (assuntina-store), pilastro Distribuzione
 - Collegata a: `docs/decisioni/0001-architettura-modulare.md` (Rafele), `docs/store/requisiti.md`, `docs/store/stato-attuale.md`
 
