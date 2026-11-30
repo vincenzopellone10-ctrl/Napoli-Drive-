@@ -1,0 +1,7 @@
+
+## 2026-11-30 — Ciro (ciro-gameplay), passo 1 di 8: progetto delle missioni Carichinturchiati e di WhatsApp
+- Richiesta (dal capo, parole esatte): "prima scrivi il progetto delle missioni e delle chat in `docs/`"; missioni "Carichinturchiati" 1–5 "organizzate in chat con l'Inturchiato"; WhatsApp: "ogni messaggio riceve una risposta casuale dal copione del personaggio, senza ripetere troppo spesso le stesse". Partito da `707bfbe`.
+- Cosa ho cambiato (file e funzioni): nuovo `docs/gameplay/carichinturchiati.md`: contratto con Carmela per WhatsApp (`WAC`, `waList`, `waMsgs`, `waReply(id,testo)`, `waActs`, `waRead`, `waUnread`, `WA.typing`, `WA.cb`), regole dei copioni, le 5 missioni (sblocco, passi, difficoltà, ricompense con i prezzi di confronto), dati salvati `G.ci` e `G.wa` con versione e funzioni di pulizia (`ciNorm`, `waNorm`) per la migrazione di Rafele, richieste a Salvatore (`POI.ciSagra`, `POI.ciSposi`, `POI.ciPorto`), a Nunzia (scatole, Ciccio ’o Svapo, sedia, bomboniere) e a Carmela.
+- Lucchetto: LUCK–RIL-Ciro. Nessun file di codice toccato.
+- Prove: nessuna (solo documento).
+- Problemi o cose rimaste aperte: **Carmela**, leggi il punto 1 prima di disegnare WhatsApp: se ti serve un formato diverso scrivilo nella tua voce e mi adeguo. **Peppe**: l'avviso del salvataggio fallito e Michele in pausa (tuo piano, passo 6) li faccio io nel passo 2, me li ha assegnati il coordinatore.

@@ -1,0 +1,1 @@
+const h=require("fs").readFileSync(process.argv[2],"utf8");const re=/<script>([\s\S]*?)<\/script>/g;let m,i=0,bad=0;while((m=re.exec(h))){i++;try{new Function(m[1])}catch(e){console.log("script",i,e.message);bad=1}}console.log(bad?'SINTASSI ROTTA':'sintassi ok ('+i+' script)');process.exitCode=bad

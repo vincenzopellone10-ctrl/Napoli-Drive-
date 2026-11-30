@@ -1,0 +1,16 @@
+
+## 2026-11-30 — Ciro (ciro-gameplay), passo 2 di 8: pausa al ritorno, tasto indietro, salvataggio che avvisa, Michele zitto in pausa, grafie
+- Richiesta (dal capo, parole esatte): "pausa automatica quando torni nel gioco e tasto indietro di Android"; "avviso quando il salvataggio fallisce (memoria piena)"; "Michele che parla durante la pausa"; "\"Abbasc' a sces\" scritto in due modi diversi"; "\"'nu juorno\" con l'apostrofo". Partito da `707bfbe` (file del gioco uguale a `8fbe764`).
+- Cosa ho cambiato (file e funzioni): `src/napoli-drive.html`:
+  - SIMULAZIONE: `later(s,fn)` e `laterRun()` (chiamata in fondo a `sim`): cose da fare tra s secondi **di gioco**; in pausa `sim` non gira, quindi niente voci né fumetti a gioco fermo. `LATER` si svuota in `resetRun`.
+  - `micSmoke` (MICHELE): le 3 battute del bombolone passano da `setTimeout` a `later` (era la causa del bug di Marettiell). Uguale per la seconda battuta di `misUpdate` e, in `startGame`, per i consigli iniziali, l'avviso del salvataggio rovinato e il primo ordine (la prova ha trovato anche i consigli che uscivano in pausa).
+  - SALVATAGGIO: `saveWrite` con memoria piena toglie la copia di riserva (solo se la principale è buona) e riprova: restituisce 1 (normale), 2 (salvato senza riserva) o 0 (fallito). `save` con 0 mostra la notifica "Salvataggio non riuscito — Memoria del telefono piena: libera spazio, i progressi non sono salvati." (al massimo una volta al minuto) e restituisce l'esito.
+  - `visibilitychange`: quando il gioco va in background, oltre a salvare apre la pausa (`pauseGame(1)`); al ritorno resta in pausa.
+  - Tasto indietro: `backBtn()` + `histArm()` (una voce nella cronologia a ogni `startGame`) + `popstate`. Chiude impostazioni, mappa grande, SISAL, negozio, bar, pannelli, finestra dei numeri; nel telefono torna indietro di una schermata; senza finestre mette o toglie la pausa; durante dialoghi e scene non fa niente; al menu esce. Funziona anche dentro Capacitor (indietro = cronologia della pagina).
+  - "Abbasc’ a Sces" → "Abbasc’ a sces" (3 battute dei pusher, come la zona di Salvatore e come l'ha scritto il capo); "’nu juorno" → "nu juorno" (`AGTH`). `rapporti/battute-da-registrare.md` rigenerato con `node tests/battute.cjs`.
+  - AVVIO: `window.ND` espone anche `save`, `later`, `backBtn`.
+  - Nuova prova `tests/ciro-bug.cjs` (17 controlli, regola C8).
+  - Zone di altri toccate (minimo): nessuna (`startGame`, `visibilitychange`, `save` sono mie).
+- Lucchetto: PRESA-ciro–RIL-ciro
+- Prove: `tests/ciro-bug.cjs` 5/5 su una copia (regola C9), poi 1/1 su src e 1/1 su index qui; `fumo` e `ciro-salvataggio` verdi sulla copia; `npm run check -- --veloce` verde.
+- Problemi o cose rimaste aperte: `ciro-scene` resta instabile ma **non** per questa modifica: sul file originale ho contato 8, 16, 0, 1, 3, 0 "scenette" in 6 giri (3 fuori dai limiti 1–8). La prova conta le battute in coda, non le scenette: **Peppe**, te lo segnalo per il seme fisso. Ci sono ancora fumetti con `setTimeout` (richieste dei passanti, ambulanza): solo testo, senza voce; li passo a `later` quando tocco quelle parti. **Peppe**: questi due punti del tuo passo 6 (avviso salvataggio, Michele in pausa) sono fatti qui.
