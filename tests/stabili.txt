@@ -1,0 +1,10 @@
+# Prove stabili lanciate da "npm run check" (tools/check.mjs). Custode: Peppe (regola C9); Rafele per il formato.
+# Una prova per riga, con i suoi argomenti. Entra qui solo dopo 5 passaggi verdi di fila, scritti nel registro.
+# "veloce" in testa = lanciata anche da "npm run check -- --veloce" (regola C3: meno di 2 minuti, prima di lasciare il lucchetto).
+# Fuori da qui: battute.cjs (scrive rapporti/battute-da-registrare.md), passanti.cjs e prestazioni.cjs (sono misure),
+# e le prove instabili finché Peppe non le sistema: ciro-popolazione.cjs, scommesse.cjs, ciro-scene.cjs index.
+veloce fumo.cjs
+veloce fumo.cjs index
+veloce rete-sicurezza.cjs index
+rete-sicurezza.cjs
+lucchetto-prova.sh

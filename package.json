@@ -5,7 +5,8 @@
   "description": "Napoli Drive: gioco 3D open world per telefono tra Napoli e Aversa",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/fumo.cjs && node tests/fumo.cjs index"
+    "test": "node tests/fumo.cjs && node tests/fumo.cjs index",
+    "check": "node tools/check.mjs"
   },
   "devDependencies": {
     "terser": "5.36.0",

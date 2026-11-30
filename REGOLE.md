@@ -47,14 +47,13 @@ Controllo: Giuann e Marettiell nei rapporti.
 **B4. `index.html` si tocca solo con `npm run build`, e si rigenera sempre.** Chi modifica `src/napoli-drive.html` lancia il build prima di rilasciare il lucchetto.
 Controllo: Giuann rifà il build in una copia leggera (regola F3) e confronta i due file al byte.
 
-**B5. Il lucchetto si usa solo così.** Tutti. Appena esiste `tools/lucchetto.sh` (priorità di Rafele) si usa **solo** quello. Fino ad allora, sostituendo NOME:
-- **prendi:** `mkdir .claude/lock-napoli-drive 2>/dev/null && echo "NOME $(date +%s)" > .claude/lock-napoli-drive/owner`
-- tutto ciò che modifica file sta **dopo `&&`** oppure dentro `if mkdir …; then …; fi`: mai dopo un `;` o in un comando che parte anche se `mkdir` è fallito;
-- nella voce del registro si scrive `Lucchetto: 20:12–RIL-NOME` (l'ora di presa vera, il rilascio come segnaposto);
-- **lascia**, con un solo comando che scrive l'ora vera e toglie **solo il proprio** lucchetto:
-  `sed -i "s/RIL-NOME/$(date +%H:%M)/" rapporti/registro-lavori.md && grep -q "^NOME " .claude/lock-napoli-drive/owner && rm -rf .claude/lock-napoli-drive`
-- il lucchetto di un altro si toglie solo se ha più di 30 minuti, e nella propria voce si scrive di chi era, da quanti minuti e perché.
-Controllo: Giuann confronta l'ora di rilascio con l'ora del commit che contiene la voce: il rilascio non può essere dopo il commit. Ogni lucchetto toccato senza permesso va dichiarato dall'autore; se lo scopre un altro, il voto scende.
+**B5. Il lucchetto si usa solo con `tools/lucchetto.sh`.** Tutti, con il proprio nome corto al posto di NOME. Guida in testa allo script e in `rapporti/AVVISO-lucchetto.md`.
+- **modo consigliato:** `tools/lucchetto.sh esegui NOME 'comandi'`: prende, esegue e lascia **sempre**, anche se un comando fallisce o viene interrotto; se il lucchetto è di un altro non esegue niente;
+- **a mano**, solo se servono più comandi separati: `tools/lucchetto.sh prendi NOME && …` e alla fine `tools/lucchetto.sh lascia NOME`, che toglie solo il proprio lucchetto; ciò che modifica file sta sempre dopo `&&`;
+- **patch:** `tools/lucchetto.sh diff` crea la patch dalla propria copia; `tools/lucchetto.sh applica NOME` la rifiuta se le righe sono cambiate e, se tocca il gioco, fa sintassi e build e la toglie se falliscono;
+- nella voce del registro si scrive `Lucchetto: PRESA-NOME–RIL-NOME`: al rilascio lo script mette le ore vere; ogni presa, rilascio e liberazione va da sola in `rapporti/registro-lucchetto.log`;
+- il lucchetto di un altro si toglie solo con `tools/lucchetto.sh libera NOME 'motivo'`: rifiuta prima dei 30 minuti e se il comando del proprietario è ancora in corso; la frase che stampa va copiata nella propria voce.
+Controllo: Giuann confronta l'ora di rilascio (voce e `rapporti/registro-lucchetto.log`) con l'ora del commit che contiene la voce: il rilascio non può essere dopo il commit. Ogni lucchetto toccato senza permesso va dichiarato dall'autore; se lo scopre un altro, il voto scende.
 *(29/11: tre lucchetti rotti: alle 15:37 un `rm` dopo un `;`; alle 19:55 un build e una cancellazione con il lucchetto di Carmela; alle 20:16 il lucchetto di Ciro tolto e ricreato, e l'autore non l'ha scritto. Tre ore di rilascio scritte prima del rilascio vero: Peppe "20:06" in un commit delle 20:04:55, Totonno "15:29" in uno delle 15:27:50, Salvatore "20:20" in uno delle 20:17:13.)*
 
 ---
@@ -168,3 +167,4 @@ Controllo: Giuann apre 3 commit a caso con `git show --stat` e li confronta con 
   - **riscritte:** A2 (anche `git status`), A3 (le nuove priorità: le vecchie sono fatte), B1 (applicare in un solo comando), C1 (il kit esiste; foto con `ND_SHOTS`, non in `/tmp`), C3 (`npm test` o `npm run check`), C7 (formati di schermo fissi, compreso il tablet), D1 (firmare e scrivere solo nella propria voce), D2 (limite di 15.000 byte e tabelle strette), D3 (una testimonianza vale una volta), F1 (cartella per agente e limite di 20 MB);
   - **tolte:** l'intestazione C1 su come costruire il kit (fatto) e gli episodi del 29/11 non più utili;
   - **da 8 a 12 agenti**, con la sessione principale per i commit.
+- **30/11/2026**: B5 aggiornata da Rafele per `tools/lucchetto.sh` (decisione 0003, 3A), su richiesta della sessione principale: comandi dello script al posto di `mkdir`/`sed`/`rm` a mano; controllo anche su `rapporti/registro-lucchetto.log`. Episodi e controllo invariati. Da rivedere da Marettiell.
