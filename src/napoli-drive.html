@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000">
 <!-- Napoli Drive - da un idea sballata di Vincenzo Pellone -->
@@ -18,6 +18,8 @@
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--ui);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+/* Peppe 30/11: i pannelli che scorrono (telefono, SISAL, menu, negozi) tornavano a touch-action:auto e Safari li ingrandiva col doppio tap. manipulation (il valore che Safari supporta bene) toglie il doppio tap e lascia scorrere; le due dita le blocca lo script; dove serve none resta none */
+*{touch-action:manipulation}
 button{font-family:var(--ui);color:var(--ink);cursor:pointer}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -361,6 +363,17 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&r.code)return;show(r&&r.message||r)});
  document.getElementById('errX').onclick=()=>{box.style.display='none'};
  window.__showErr=show})();
+// Peppe 30/11 (bug del capo: "con il doppio tap si zoomma"). Safari su iPhone ignora user-scalable=no e maximum-scale:
+// niente zoom con doppio tap o due dita fuori dai campi di testo; se la pagina resta ingrandita torna da sola a scala 1.
+(()=>{const txt=e=>{const t=e.target;return t&&t.closest&&t.closest('input,textarea,select,[contenteditable]')},no=e=>{if(e.cancelable&&!txt(e))e.preventDefault()};
+ ['gesturestart','gesturechange','gestureend','dblclick'].forEach(n=>document.addEventListener(n,no,{passive:false}));
+ let lt=0,lx=0,ly=0;document.addEventListener('touchend',e=>{const t=e.changedTouches&&e.changedTouches[0];if(!t||e.touches.length)return;const now=Date.now(),dbl=now-lt<350&&Math.abs(t.clientX-lx)<40&&Math.abs(t.clientY-ly)<40;lt=dbl?0:now;lx=t.clientX;ly=t.clientY;
+  if(dbl&&e.cancelable&&!txt(e)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:t.clientX,clientY:t.clientY}))}},{passive:false});
+ document.addEventListener('touchmove',e=>{const t=e.target;if(e.touches.length>1&&e.cancelable&&!(t&&t.closest&&t.closest('#joyZone,#c,#bmC,.gvBox')))e.preventDefault()},{passive:false});
+ const m=document.querySelector('meta[name=viewport]'),vv=window.visualViewport,C='width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no';let ft=0;
+ const fit=()=>{if(!m||!vv||vv.scale<1.01)return;m.content=C.replace('maximum-scale=1','maximum-scale=5');setTimeout(()=>{m.content=C+',minimum-scale=1'},60)};
+ if(vv)vv.addEventListener('resize',()=>{clearTimeout(ft);ft=setTimeout(fit,400)});
+ addEventListener('orientationchange',()=>setTimeout(fit,300));addEventListener('pageshow',()=>setTimeout(fit,100));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fit,200)})})();
 </script>
 <script>
 /* Intro di 15 s: caos in strada, sparo, macchia di sangue che diventa lo sfondo del titolo */

@@ -402,3 +402,12 @@ Formato:
 - Lucchetto: 16:17–16:18
 - Prove: `tests/ciro-sterzo.cjs` 5/5 su una copia (27 controlli), qui 1/1 su src e 1/1 su index; `npm run check -- --veloce` verde.
 - Problemi o cose rimaste aperte: non provato col dito su un telefono vero: se al capo sembra ancora poco, basta cambiare `STEER.k` (1,15 o 1,2) e rilanciare la prova.
+
+## 2026-11-30 — Peppe (peppe-cacciatore-bug): zoom col doppio tap su iPhone, e kit delle prove
+- Richiesta del capo, parole esatte: "C'è anche un altro bug, essendo avviato nel browser con il doppio tap si zoomma ed è difficile rimpicciolire poi." Il capo usa un iPhone con Safari.
+- Correzione preparata da Peppe su una copia del gioco e applicata dalla sessione principale con le patch `z/zoom.patch` e `z/kit.patch`, perché Peppe si è fermato per il limite di utilizzo.
+  - CSS: `touch-action: manipulation`.
+  - JS: blocco di `gesturestart`/`gesturechange`, `dblclick`, secondo `touchend` e `touchmove` con due dita; se la pagina è già ingrandita, torna da sola alla misura normale.
+  - Kit delle prove: seme, dispositivo, foto, info.
+- Prova nuova `tests/bug-zoom.cjs`: 29/29 su src e index. `npm run check -- --veloce` 8/8.
+- Restano da fare: le 5 ripetizioni di fila e il passo nella ricetta di prova sul telefono.
