@@ -1,6 +1,6 @@
 # Napoli Drive: stato attuale rispetto agli store
 
-- Autrice: Assuntina (assuntina-store). Controllo del 30/11/2026, partito da `b39955c` più le modifiche non salvate della squadra.
+- Autrice: Assuntina (assuntina-store). Controllo del 30/11/2026, partito da `b39955c` più le modifiche non salvate della squadra. **Aggiornato il 30/11/2026** (secondo lavoro, da `707bfbe`) con le scelte del capo della decisione 0003: righe B2, B4, B7, C4, E1, E5, H2, I3, I6, I8.
 - Come ho controllato: lettura di `src/napoli-drive.html` (ricerche mirate), prova nel browser di prova con il kit (`tests/assuntina-store.cjs`: avvio, 30 s di `ND.sim`, rete, salvataggio, memoria, pausa e ripresa, schermo verticale, avvio senza internet). Il browser di prova non ha scheda grafica: i tempi non sono quelli di un telefono.
 - I requisiti con le fonti sono in `docs/store/requisiti.md`; la scelta del pacchetto è in `docs/decisioni/0002-pacchetto-nativo.md`.
 - I numeri di riga cambiano a ogni modifica: conta il nome della funzione o della zona (regola B3).
@@ -25,17 +25,19 @@ Gravità: **bloccante** = lo store rifiuta o l'app non funziona; **alta** = risc
 | # | Punto | Stato | Gravità | Dove e prova | Chi |
 |---|---|---|---|---|---|
 | B1 | Salvataggio solo in `localStorage` (due copie A/B, chiavi `napoliDrive2` e `napoliDrive2b`) | Parziale | Alta | SALVATAGGIO: `saveWrite`, `saveGet`; impostazioni in `nd_set` (`store`, zona utilità). Salvataggio dopo 30 s: 842 byte (provato). La documentazione di Capacitor avverte che il sistema operativo può cancellare `localStorage`: in app serve un salvataggio nativo (Preferences o file), con `localStorage` come riserva nel browser. | Ciro e Peppe (salvataggio), con lo strato "piattaforma" di Rafele |
-| B2 | Salvataggio cloud con `window.claude` (`initCloud`, `cloudPush`) | **Non pronto** | Alta | SALVATAGGIO. Fuori da claude.ai `window.claude` non esiste (provato: `undefined`, nessun errore). In app è codice morto; se si tenesse un cloud, andrebbe dichiarato ("dati collegati all'utente") e scritto nell'informativa. Da togliere o sostituire (decisione del capo). | Ciro, dopo la decisione |
+| B2 | Salvataggio cloud con `window.claude` (`initCloud`, `cloudPush`) | **Non pronto** | Alta | SALVATAGGIO. Fuori da claude.ai `window.claude` non esiste (provato: `undefined`, nessun errore). **Deciso (0003, punto 7): salvataggi solo sul telefono** → va tolto dalla versione per gli store, altrimenti l'informativa ("nessun dato raccolto") non è vera. | Ciro, con lo strato piattaforma di Rafele |
 | B3 | Dati personali raccolti | **Pronto** | — | Nessuna analisi, nessuna pubblicità, nessun identificativo, nessun login. Tolti i CDN, si può dichiarare "Nessun dato raccolto" su entrambi gli store. | — |
-| B4 | Informativa privacy (pagina pubblica e link nel gioco) | **Non pronto** | **Bloccante** | Non esiste. Obbligatoria su entrambi gli store, anche senza dati raccolti. | Assuntina (testo), Carmela (link nel menu) |
+| B4 | Informativa privacy (pagina pubblica e link nel gioco) | **Bozza pronta** | **Bloccante** finché non è pubblicata | Testo in `privacy/index.html` (IT e EN, nessuna risorsa esterna) e `docs/store/privacy.md`. Mancano: nome ed email del capo, la pubblicazione su GitHub Pages (indirizzo da controllare dal telefono), il collegamento nel menu e nelle Impostazioni. | Capo (dati), Carmela (link), Rafele (copia nel pacchetto) |
 | B5 | Permessi del telefono | **Pronto** | — | Nessun uso di posizione, fotocamera, microfono, contatti, notifiche, vibrazione (ricerca nel codice: 0). L'app Android avrà solo il permesso Internet di base (che potremmo anche togliere). | — |
 | B6 | Account e cancellazione dell'account | **Pronto** | — | Nessun account: l'obbligo non si applica. | — |
+| B7 | "Azzera salvataggio" non cancella tutto | Non pronto | Bassa | Il tasto dice "Tocca ancora per cancellare tutto", ma `saveDel` (SALVATAGGIO) e il gestore di `sReset` cancellano `napoliDrive2`, `napoliDrive2b` e `napoliDrive1`, non `napoliDrive2x` (copia rovinata) né `nd_set` (impostazioni). L'informativa per ora dice che "tutto" si cancella disinstallando. | Ciro |
 
 ## C. Audio e voce
 | # | Punto | Stato | Gravità | Dove e prova | Chi |
 |---|---|---|---|---|---|
 | C1 | Voci con `speechSynthesis` (sintesi vocale del browser) | **Non pronto su Android** | Alta | VOCI: `VOX.ok`, `speak`, `voxLoad`. Nella WebView di Android `speechSynthesis` di solito **non esiste** (fonti di terzi, da provare): il gioco non si rompe (`VOX.ok` falso) ma resta muto di voci. Su iPhone funziona, con voci diverse da telefono a telefono. Soluzione: frasi registrate (il sistema `VREC` c'è già, 303 battute in `rapporti/battute-da-registrare.md`) più un plugin nativo di sintesi vocale come riserva. | Ciro (audio), Assuntina (plugin) |
 | C2 | Audio dopo telefonate e uscite dall'app | Parziale | Media | AUDIO: `AU.wake`, `AU.sleep`; `tests/ciro-audio.cjs` 8/8. Lo stato "interrupted" di iOS non è provabile qui: da provare su un iPhone vero con TestFlight. | Ciro |
+| C4 | Voci online nel browser del computer | Da sistemare | Bassa | `voxScore` (VOCI) premia le voci con "Google", "Natural", "Neural": su Chrome ed Edge per computer sono voci **online**, e il testo delle battute va ai server di Google o Microsoft con l'indirizzo IP. Scritto nell'informativa; meglio preferire le voci locali (`localService`). | Ciro |
 | C3 | Interruttore silenzioso dell'iPhone | Da decidere | Bassa | Le linee guida Apple per i giochi vogliono che gli effetti rispettino l'interruttore silenzioso; la musica e le voci si possono far sentire comunque, impostandolo dal codice nativo. [NV] | Assuntina |
 
 ## D. Ciclo di vita dell'app (pausa e ripresa)
@@ -51,11 +53,11 @@ Gravità: **bloccante** = lo store rifiuta o l'app non funziona; **alta** = risc
 ## E. Schermo, orientamento, notch
 | # | Punto | Stato | Gravità | Dove e prova | Chi |
 |---|---|---|---|---|---|
-| E1 | Orientamento | Da decidere | Media | Il gioco gira sia in orizzontale sia in verticale, senza blocco. In verticale (390×844, foto `assuntina-verticale.png` nello scratchpad) l'HUD è stretto: il nome della zona e il pulsante "Cantina di casa" stanno sopra il joystick. Per un gioco di guida consiglio **solo orizzontale** (decisione del capo). Con Android 16 il blocco vale sui tablet solo dichiarando `appCategory="game"`. | Capo, poi Carmela |
+| E1 | Orientamento | **Deciso: orizzontale e verticale, a scelta** (0003, punto 8) | Media | Carmela rende l'orientamento un'opzione delle Impostazioni. Per gli store: avviso "gira il telefono" nel browser (Safari e WebView Android non bloccano la rotazione), plugin nativo nell'app, margini del notch su tutti i lati, `appCategory="game"` su Android. Tutto in `docs/store/orientamento.md`. | Carmela, Assuntina (pacchetto) |
 | E2 | Notch e bordi sicuri | Parziale | Media | `viewport-fit=cover` e variabili `--st/--sb/--sl/--sr` con `env(safe-area-inset-*)` nel CSS. Mai provato su un notch vero; su Android il "bordo a bordo" è obbligatorio con target 35+ e la WebView deve ricevere i margini giusti. | Carmela, Assuntina |
 | E3 | Schermo intero (barra di stato e barra di navigazione nascoste) | Non pronto | Bassa | Si imposta nel pacchetto nativo (modalità immersiva su Android, barra di stato nascosta su iOS). | Assuntina |
 | E4 | Zoom, menu del tocco lungo, rimbalzo | **Pronto** | — | `user-scalable=no`, `touch-action:none`, `overscroll-behavior:none`, `contextmenu` bloccato. | — |
-| E5 | iPad e tablet | Da decidere | Bassa | Se si supporta iPad servono schermate iPad e prove. Consiglio: all'inizio solo iPhone e telefoni Android. | Capo |
+| E5 | iPad e tablet | Proposta: solo iPhone e telefoni | Media | Niente schermate iPad all'inizio, ma Apple chiede che le app iPhone girino anche su iPad (2.4.1): il formato 1024×768 (C7) va provato, e oggi `#news` lì copre l'obiettivo (Marettiell, 30/11). | Carmela |
 
 ## F. Prestazioni e memoria
 | # | Punto | Stato | Gravità | Dove e prova | Chi |
@@ -85,7 +87,7 @@ Per decisione del capo (29/11/2026) **marchi e persone reali non si cambiano ade
 | # | Punto | Stato | Gravità | Dettaglio | Chi |
 |---|---|---|---|---|---|
 | H1 | Licenze compatibili | **Pronto** | — | Three.js MIT, font OFL 1.1 (Anton, Bangers, Barlow Condensed) e Apache 2.0 (Special Elite). Nessun dato OpenStreetMap usato. | — |
-| H2 | Pagina "Crediti e licenze" nel gioco | **Non pronto** | Media | Non esiste. La licenza MIT e quelle dei font chiedono di distribuire il testo della licenza. | Carmela (pagina), Assuntina (testi) |
+| H2 | Pagina "Crediti e licenze" nel gioco | **Testi pronti** | Media | `crediti/index.html` con i testi completi di MIT, OFL 1.1 e Apache 2.0 (`docs/store/crediti-e-licenze.md`). Manca il collegamento dal gioco e la copia nel pacchetto. | Carmela (link), Rafele (pacchetto) |
 | H3 | Voci registrate di persone reali | Da preparare | Media | Prima di registrare le 303 battute: liberatoria scritta di chi presta la voce. | Capo |
 
 ## I. Scheda dello store, strumenti e prove
@@ -93,8 +95,9 @@ Per decisione del capo (29/11/2026) **marchi e persone reali non si cambiano ade
 |---|---|---|---|---|---|
 | I1 | Account Apple e Google | **Non pronto** | **Bloccante** | Vedi requisiti, sezione 1. | Capo |
 | I2 | Mac con Xcode 26 per l'app iPhone | **Non pronto** | **Bloccante (solo iOS)** | Serve un Mac o un servizio cloud. | Capo |
-| I3 | Icona, immagine in evidenza, schermate, descrizioni IT/EN | Non pronto | Alta | Le schermate non devono mostrare droga, marchi o persone reali. | Nunzia, Carmela, Assuntina |
+| I3 | Icona, immagine in evidenza, schermate, descrizioni IT/EN | Parziale | Alta | Elenco di lavoro con misure e 8 scene in `docs/store/grafica-store.md`; testi IT/EN e nota per il revisore in `docs/store/descrizioni.md`. Le immagini si fanno solo con la versione con i nomi di fantasia. | Nunzia, Carmela, Assuntina |
 | I4 | Nome dell'app e identificativo del pacchetto (es. `it.napolidrive.app`) | Da decidere | Media | Controllare che "Napoli Drive" sia libero sugli store e come marchio [NV]. L'identificativo non si cambia più dopo la prima pubblicazione. | Capo |
 | I5 | Numero di versione unico | Non pronto | Bassa | Oggi non c'è. Serve una versione (in `package.json`) usata dall'app, dal salvataggio e dai crediti. | Rafele |
-| I6 | Prove su telefoni veri | Non pronto | Alta | TestFlight per iPhone; su Google Play test interno e, con account personale, test chiuso con 12 tester per 14 giorni. Almeno: un Android economico (3–4 GB di RAM), un iPhone non recente. | Peppe, Pasquale, capo |
+| I6 | Prove su telefoni veri | Non pronto | Alta | TestFlight per iPhone; su Google Play test interno e, con account personale, test chiuso con 12 tester per 14 giorni. Almeno: un Android economico (3–4 GB di RAM), un iPhone non recente. Prima prova del capo questa settimana nel browser del telefono: ricetta in `docs/store/prova-telefono.md`. | Peppe, Pasquale, capo |
 | I7 | Prova automatica per gli store | **Pronto** | — | `tests/assuntina-store.cjs` (nuovo): rete, salvataggio, memoria, pausa e ripresa, verticale, avvio senza internet. Con `ND_STORE_STRICT=1` i punti non ancora pronti (A1, D2) diventano controlli falliti. | Assuntina |
+| I8 | Modello economico B (a pagamento o con acquisti) | Da preparare | Alta all'invio | Nel codice non c'è niente e per ora non serve. Prima della prima vendita: stato di trader UE con indirizzo, telefono ed email pubblici, contratti e banca, commercialista, e (se si sceglie l'acquisto "Gioco completo") plugin acquisti con ripristino. Consiglio e domande al capo in `docs/store/modello-economico.md`. | Capo, Assuntina |

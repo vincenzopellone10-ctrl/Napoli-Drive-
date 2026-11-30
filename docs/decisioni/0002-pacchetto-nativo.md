@@ -95,3 +95,11 @@ Configurazione di partenza proposta (da fare dopo il via libera del capo):
 3. Salvataggio su cloud: **A)** solo sul telefono per il lancio (più semplice, "nessun dato raccolto") **B)** cloud con iCloud e Google Play Games (più lavoro e dichiarazioni sulla privacy).
 4. Orientamento: **A)** solo orizzontale (consigliato per un gioco di guida) **B)** orizzontale e verticale.
 5. Guadagni: **A)** gioco gratuito senza pubblicità né acquisti al lancio (su Apple UE probabilmente non serve pubblicare indirizzo e telefono) **B)** a pagamento o con acquisti in-app (serve lo stato di "trader" con indirizzo e telefono pubblici nell'UE, e gli acquisti solo tramite Apple e Google).
+
+## Aggiornamento dopo le risposte del capo (30/11/2026, Assuntina)
+Le risposte sono nella decisione 0003. Cosa cambia rispetto alla configurazione proposta sopra:
+- **Orientamento B** (orizzontale e verticale a scelta): su iOS si permettono verticale e orizzontale (non "solo orizzontale"); nell'app la scelta del giocatore si applica con il plugin `@capacitor/screen-orientation`, che diventa **necessario**; su Android resta `android:appCategory="game"`. Dettagli: `docs/store/orientamento.md`.
+- **iPad:** resta "solo iPhone all'inizio", ma il gioco va provato su 1024×768, perché Apple chiede che le app iPhone girino anche su iPad (linee guida 2.4.1).
+- **Salvataggi A** (solo sul telefono): nessun plugin cloud; `initCloud` e `window.claude` fuori dalla versione per gli store; informativa in `privacy/index.html` con "nessun dato raccolto".
+- **Account A** (persona fisica): su Google Play test chiuso con 12 tester per 14 giorni; sull'App Store compare il nome del capo.
+- **Modello economico B:** serve lo stato di trader UE e, se si sceglie l'acquisto "Gioco completo", un plugin acquisti senza servizi di terzi. Consiglio e domande in `docs/store/modello-economico.md`.

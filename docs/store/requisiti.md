@@ -1,13 +1,14 @@
 # Requisiti per pubblicare Napoli Drive su App Store e Google Play
 
 - Autrice: Assuntina (assuntina-store), pilastro Distribuzione
-- Prima versione: 30/11/2026. Da riverificare prima di ogni invio agli store: le regole cambiano spesso.
+- Prima versione: 30/11/2026. Aggiornata il 30/11/2026 (secondo lavoro) dopo le scelte del capo (`docs/decisioni/0003-scelte-del-capo-2026-11-30.md`). Da riverificare prima di ogni invio agli store: le regole cambiano spesso.
 - Legenda delle fonti: **[V]** verificato sulla pagina ufficiale il 30/11/2026; **[R]** verificato solo con risultati di ricerca o fonti di terzi, perché la pagina ufficiale non era raggiungibile da qui (`support.google.com` e `capacitorjs.com` sono bloccati dalla rete di questa sessione); **[NV]** non verificato, da controllare.
 
 ## In breve
 - Servono due account: Apple **99 USD l'anno** (prezzo in euro mostrato all'iscrizione) e Google Play **25 USD una volta sola**. Per costruire l'app iPhone serve un **Mac** (o un Mac in affitto nel cloud).
 - Il gioco va chiuso in un'app vera (consigliato Capacitor, vedi `docs/decisioni/0002-pacchetto-nativo.md`) con **tutto dentro**: motore Three.js, font e voci, senza scaricare niente da internet.
 - Per i contenuti (droga come attività principale, scommesse simulate frequenti, armi, alcol) la classificazione attesa è **18+ su App Store** e **PEGI 18 su Google Play**. Servono informativa privacy, icone, schermate e descrizioni, e i test su telefoni veri (TestFlight; su Google Play, con un account personale, 12 tester per 14 giorni).
+- **Scelte del capo (0003):** Capacitor, account a suo nome, salvataggi solo sul telefono, schermo orizzontale e verticale, gioco a pagamento o con acquisti. Documenti collegati in questa cartella: `modello-economico.md` (soldi, trader, tasse, rimborsi, minori), `privacy.md` (con la pagina `privacy/index.html`), `crediti-e-licenze.md` (con `crediti/index.html`), `grafica-store.md` (icone e schermate), `descrizioni.md` (testi IT/EN), `orientamento.md` (rotazione, notch, iPad), `prova-telefono.md` (ricetta per il telefono vero).
 
 ---
 
@@ -19,7 +20,7 @@
 | Costo | 99 USD l'anno, in valuta locale dove disponibile (in Italia storicamente 99 €/anno: **[NV]** per il 2026). Si rinnova ogni anno; se scade, l'app sparisce dallo store. | [V] https://developer.apple.com/support/enrollment/ |
 | Persona fisica | Come venditore compare il **nome legale** del titolare (niente soprannomi o nomi di fantasia). Carta di credito intestata a sé, altrimenti chiedono un documento. | [V] stessa pagina |
 | Organizzazione (società) | Serve un'entità legale, il **numero D-U-N-S** (gratuito nella maggior parte dei paesi), email con il dominio della società e un sito pubblico funzionante. Al posto del nome della persona compare il nome della società. | [V] stessa pagina |
-| UE: stato di "trader" (Digital Services Act) | Va dichiarato se si è "trader" (attività commerciale). Se sì, sull'App Store UE compaiono **indirizzo, telefono ed email**. Dal 17/02/2025 le app senza questa dichiarazione sono tolte dall'App Store UE. Per una persona fisica con app gratuita e senza pubblicità, secondo la stampa, si può non essere trader **[R]**. | [V] https://developer.apple.com/news/upcoming-requirements/ ; [R] https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements e 9to5mac.com (15/08/2024) |
+| UE: stato di "trader" (Digital Services Act) | Va dichiarato se si è "trader" (attività commerciale). Se sì, sull'App Store UE compaiono **indirizzo (o casella postale, con un documento che lo provi), telefono ed email**, verificati. Dal 17/02/2025 le app senza questa dichiarazione sono tolte dall'App Store UE. Con il modello B scelto dal capo (a pagamento o con acquisti) **si è trader**: dettagli in `modello-economico.md`, 2.2. | [V] https://developer.apple.com/news/upcoming-requirements/ ; [V] https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements (riletta il 30/11/2026) |
 
 ### Google Play (Play Console)
 | Requisito | Dettaglio | Fonte |
@@ -43,7 +44,8 @@
 | Manifesto della privacy | Obbligatorio dal 01/05/2024 dichiarare i motivi d'uso di certe API (per esempio UserDefaults, usato dal salvataggio Preferences di Capacitor). | — | [V] https://developer.apple.com/news/upcoming-requirements/ |
 | Pagine di memoria da 16 KB | — | Le app con target Android 15+ devono supportare pagine da 16 KB; dal **01/02/2027** gli aggiornamenti che non le supportano sono bloccati. Riguarda solo il codice nativo (.so): Capacitor puro non ne ha, ma ogni plugin nativo va controllato. | [V] https://developer.android.com/guide/practices/page-sizes |
 | Schermo intero e bordi | — | Con target Android 16 non si può più disattivare il "bordo a bordo" (edge-to-edge): il gioco deve rispettare notch e barre di sistema. | [V] https://developer.android.com/about/versions/16/behavior-changes-16 |
-| Orientamento su tablet | Se l'app supporta iPad servono schermate iPad e deve funzionare bene su iPad. | Con target Android 16, sugli schermi grandi (≥ 600 dp) il blocco dell'orientamento viene **ignorato**, **tranne per i giochi** che dichiarano `android:appCategory="game"`. | [V] pagina Android 16 sopra; Apple: [V] pagina delle schermate (sez. 4) |
+| Orientamento a scelta del giocatore (0003, punto 8) | Nel browser e nella WebView di Android `screen.orientation.lock()` non esiste: nell'app il blocco si fa con un plugin nativo, nel browser con un avviso "gira il telefono". Dettagli e prove: `orientamento.md`. | Idem. | [V] dati di compatibilità di MDN (`mdn/browser-compat-data`), 30/11/2026 |
+| Orientamento su tablet | Se l'app supporta iPad servono schermate iPad e deve funzionare bene su iPad. Anche un'app solo iPhone deve girare su iPad *"whenever possible"* (2.4.1). | Con target Android 16, sugli schermi grandi (≥ 600 dp) il blocco dell'orientamento viene **ignorato**, **tranne per i giochi** che dichiarano `android:appCategory="game"`. | [V] pagina Android 16 sopra; Apple: [V] pagina delle schermate (sez. 4) |
 | Tasto "indietro" | — | Con target Android 16 è attiva l'animazione "indietro predittiva" e `onBackPressed` non viene più chiamato: il gioco deve gestire il tasto indietro (per esempio aprire la pausa) con le API nuove. | [V] pagina Android 16 sopra |
 | Crittografia (export) | Dichiarazione di conformità all'esportazione: un gioco che usa solo HTTPS di sistema di norma è esente (`ITSAppUsesNonExemptEncryption = NO`). | — | [NV] |
 
@@ -69,7 +71,7 @@ Regole di revisione Apple da rispettare [V] https://developer.apple.com/app-stor
 - **1.1.2**: vietate rappresentazioni realistiche di persone uccise, mutilate o torturate.
 - **5.3.3 e 5.3.4**: niente soldi veri. Le scommesse devono restare **finte**, senza acquisti per comprare crediti di gioco d'azzardo.
 - **5.2.1**: niente marchi, opere protette o nomi di terzi senza permesso (vedi `stato-attuale.md`, sezione G).
-- **3.1.1**: se un giorno si vende qualcosa dentro il gioco (valuta, livelli, contenuti premium), si usa solo l'acquisto in-app di Apple.
+- **3.1.1**: se un giorno si vende qualcosa dentro il gioco (valuta, livelli, contenuti premium), si usa solo l'acquisto in-app di Apple. Con il modello B: un solo acquisto "Gioco completo", mai valuta né acquisti casuali (`modello-economico.md`).
 
 ### Google Play (questionario IARC, che dà PEGI in Europa e USK in Germania)
 | Requisito | Dettaglio | Fonte |
@@ -100,7 +102,7 @@ Regole di revisione Apple da rispettare [V] https://developer.apple.com/app-stor
 | Schermate | Fino a 8 per tipo di dispositivo; il minimo varia secondo le fonti (2 o 4): **[NV]**. | [R] stessa pagina |
 | Testi | Nome (max 30 caratteri), descrizione breve (max 80), descrizione completa (max 4000). | [NV] |
 
-Attenzione per entrambi: le schermate e l'icona **non devono mostrare droga consumata**, marchi reali o persone reali. Scegliere guida, città, inseguimenti, personaggi comici.
+Attenzione per entrambi: le schermate e l'icona **non devono mostrare droga consumata**, marchi reali o persone reali. Scegliere guida, città, inseguimenti, personaggi comici. Apple chiede metadati adatti a tutti (4+) anche per un gioco 18+ [V: linee guida 2.3.8]. Elenco di lavoro: `grafica-store.md`; testi: `descrizioni.md`.
 
 ---
 
@@ -112,6 +114,7 @@ Attenzione per entrambi: le schermate e l'icona **non devono mostrare droga cons
 | Condivisione con terzi | Va dichiarato e chiesto il consenso per ogni dato mandato a terzi, **anche a servizi di intelligenza artificiale** (5.1.2). | Idem nel modulo. | [V] linee guida 5.1.2 |
 | Accesso con account | Se un giorno si aggiunge un login con Google o Facebook, va offerto anche un accesso equivalente che rispetti la privacy (4.8), e la cancellazione dell'account dall'app. | — | [V] linee guida 4.8; cancellazione account: [NV] |
 | GDPR (UE) | I font di Google caricati da internet mandano l'indirizzo IP a Google: da evitare includendo i font nel pacchetto. | idem | [NV] (indicazione basata sulla giurisprudenza tedesca del 2022) |
+| Testo pronto | Bozza dell'informativa per un gioco che salva solo sul telefono: `privacy.md` e la pagina pubblica `privacy/index.html` (mancano nome ed email del capo). | idem | — |
 
 ---
 
@@ -125,6 +128,7 @@ Attenzione per entrambi: le schermate e l'icona **non devono mostrare droga cons
 | terser | BSD | Solo strumento di sviluppo, non finisce nell'app: nessun obbligo nell'app. | [NV] |
 | Dati di OpenStreetMap | ODbL | Oggi **non usati** (nessuna traccia nel codice). Se si useranno: "© OpenStreetMap contributors" nei crediti. | VISIONE.md |
 | Voci registrate (`audio/voci/`) | — | Per ogni voce di persona reale serve una **liberatoria scritta** (consenso all'uso della voce in un prodotto commerciale). | [NV] |
+| Pagina pronta | — | `crediti/index.html` con i testi completi di MIT, OFL 1.1 e Apache 2.0; dettagli in `crediti-e-licenze.md`. | [V] testi presi dagli originali il 30/11/2026 |
 
 ---
 
