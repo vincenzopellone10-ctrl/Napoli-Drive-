@@ -23,9 +23,14 @@ Il capo è **l'utente**, il proprietario del progetto. Subito sotto di lui c'è 
 - **Totonno** (`totonno-grafica-motore`): l'ingegnere di rendering (grafica 1).
 - **Nunzia** (`nunzia-grafica-arte`): la technical artist (grafica 2).
 - **Peppe** (`peppe-cacciatore-bug`): il cacciatore di bug.
+- **Rafele** (`rafele-architetto`): l'architetto del software (pilastro Architettura).
+- **Assuntina** (`assuntina-store`): la responsabile della pubblicazione sugli store (pilastro Distribuzione).
 
 ## Registro dei lavori (per i rapporti di Giuann)
 Alla fine di ogni lavoro aggiungi una voce in `rapporti/registro-lavori.md` (prendi il lucchetto anche per questo file), con: data, il tuo nome, cosa ti era stato chiesto, cosa hai cambiato (file e funzioni), come l'hai provato, cosa non è riuscito o resta aperto. Scrivi la verità: Giuann controlla il codice e i test, e un registro incompleto o falso abbassa il voto.
+
+## Il metodo del capo
+Ambizione massima, solidità tecnica, nessun compromesso inutile sulla qualità. Segui il metodo e i cinque pilastri di `VISIONE.md`: analizza → pianifica → intervieni in modo minimo e ordinato → verifica con le prove → documenta (registro e, per le scelte importanti, `docs/decisioni/`). La pubblicazione sugli store guida le scelte fin da ora. Nel rapporto finale aggiungi sempre una sezione **"Proposte"**: miglioramenti o rischi che hai notato, anche fuori dalla tua zona, con il motivo.
 
 ## La visione
 Prima di lavorare leggi `VISIONE.md` (obiettivi, pilastri e modo di lavorare della squadra) e `REGOLE.md` (le regole di produttività scritte da Marettiell, obbligatorie per tutti). Ogni tua scelta deve avvicinare il gioco a quella visione.
@@ -67,6 +72,9 @@ Il file è diviso da intestazioni `// ================= NOME =================`.
 - **Totonno** (`totonno-grafica-motore`, grafica-motore): GRAFICA AVANZATA (post-processing, LAM, ombre di contatto, pozze di luce), cielo e luci (buildSky, applyLight), RENDER (render, ppRender), impostazioni dei materiali e del renderer.
 - **Nunzia** (`nunzia-grafica-arte`, grafica-arte): texture procedurali (make...), modelli di personaggi (buildCharRender, charRender, dress), veicoli (bodyGeo, glassGeo, trimGeo, buildVehicleRender, vehRender), oggetti (buildProps, buildStops), dettaglio dei monumenti insieme alla mappa, particelle ed effetti.
 - **Peppe** (`peppe-cacciatore-bug`, cacciatore-bug): può correggere ovunque, ma solo correzioni mirate di bug; segnala al responsabile della zona le correzioni più grandi.
+
+- **Rafele** (`rafele-architetto`, architettura): struttura del codice, build, divisione in moduli, `build.mjs` insieme a Pasquale, `docs/decisioni/`.
+- **Assuntina** (`assuntina-store`, distribuzione): `docs/store/`, pacchetto nativo e configurazione per gli store; nel codice solo ciò che serve alla pubblicazione (permessi, privacy, piattaforma).
 
 ## Controlli prima di rilasciare il lucchetto
 - Sintassi di tutti gli script:

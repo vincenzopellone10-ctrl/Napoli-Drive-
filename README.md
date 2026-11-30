@@ -37,7 +37,7 @@ npm run build
 - Farmacie: Adrenalina e Ratiopharm (con il rischio di addormentarsi); Cristian il Cuozzo ti scrive da Giugliano.
 - Mappa più grande: Aversa Nord con il Parco Pozzi, Real Bosco e Reggia di Capodimonte, Villa Floridiana, strade di campagna sterrate, marciapiedi con cordoli, radar e mappa grande ridisegnati.
 
-La visione del progetto e le regole della squadra sono in `VISIONE.md`.
+La visione del progetto, i cinque pilastri e il metodo di lavoro sono in `VISIONE.md`; le regole di produttività in `REGOLE.md`; le decisioni tecniche in `docs/decisioni/`.
 
 ## Agenti (cartella `.claude/agents/`)
 - **Marettiell** (`marettiell`): socio del progetto, sotto solo al capo. Controlla in modo maniacale il lavoro di Giuann, fa controlli a sorpresa e scrive relazioni sincere al capo.
@@ -46,5 +46,7 @@ La visione del progetto e le regole della squadra sono in `VISIONE.md`.
 - **Ciro** (`ciro-gameplay`), **Salvatore** (`salvatore-mappa`), **Carmela** (`carmela-interfaccia`), **Pasquale** (`pasquale-performance`): il team principale.
 - **Totonno** (`totonno-grafica-motore`) e **Nunzia** (`nunzia-grafica-arte`): solo grafica, in modo continuo.
 - **Peppe** (`peppe-cacciatore-bug`): trova e corregge i bug.
+- **Rafele** (`rafele-architetto`): architetto del software, struttura del codice e decisioni tecniche.
+- **Assuntina** (`assuntina-store`): pubblicazione su App Store e Google Play.
 
 Chi modifica i file prende prima un “lucchetto” (`.claude/lock-napoli-drive`), così due agenti non cambiano lo stesso file nello stesso momento. Alla fine di ogni lavoro ognuno scrive cosa ha fatto in `rapporti/registro-lavori.md`.

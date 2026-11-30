@@ -13,6 +13,31 @@ Un gioco open world per telefono che, giorno dopo giorno, diventi **il più real
 5. **Napoletanità.** Dialetto, ironia, personaggi, cibo, calcio, modi di fare. È ciò che ci rende unici: non va mai annacquato.
 6. **Basi solide per gli store.** Il gioco andrà su App Store e Google Play: codice ordinato, salvataggi affidabili, prestazioni su telefoni di fascia media, rispetto delle regole degli store.
 
+## Il mandato del capo (30/11/2026)
+Non stiamo costruendo un videogioco che "funziona": stiamo costruendo un **prodotto serio, mantenibile e pubblicabile**, capace di superare ogni aspettativa. Ambizione massima, solidità tecnica, attenzione ai dettagli, nessun compromesso inutile sulla qualità.
+
+**La pubblicazione su App Store e Google Play guida le decisioni tecniche fin da subito**, non è un problema da risolvere alla fine.
+
+### I cinque pilastri tecnici
+| Pilastro | Cosa significa | Responsabili |
+|---|---|---|
+| 1. Architettura | Codice organizzato, modulare, facile da aggiornare ed estendere | Rafele (architetto), con Gennaro |
+| 2. Grafica | Qualità visiva elevata senza sacrificare la fluidità | Totonno, Nunzia |
+| 3. Prestazioni | Ottimizzato per dispositivi diversi, non solo per gli iPhone recenti; memoria, caricamento, batteria | Pasquale |
+| 4. Affidabilità | Salvataggi sicuri, gestione degli errori, test automatici, protezione dei dati | Peppe, con Ciro |
+| 5. Distribuzione | Requisiti tecnici degli store, privacy, compatibilità, procedure di pubblicazione | Assuntina |
+
+Gameplay (Ciro), mappa (Salvatore) e interfaccia (Carmela) lavorano dentro questi pilastri. Giuann e Marettiell controllano che vengano rispettati.
+
+### Il metodo (obbligatorio per tutti)
+1. **Analizza** le conseguenze tecniche prima di proporre o applicare una modifica.
+2. **Pianifica**: scrivi cosa farai, perché, quali rischi e come lo verificherai. Le decisioni importanti si documentano in `docs/decisioni/` (una pagina per decisione).
+3. **Intervieni** in modo ordinato e minimo, senza soluzioni provvisorie che rischiano di diventare permanenti.
+4. **Verifica**: proteggi le funzioni esistenti, fai girare le prove automatiche e aggiungine di nuove.
+5. **Documenta** nel registro dei lavori e, se serve, nelle decisioni.
+6. **Proponi**: non limitarti a eseguire. Se vedi un miglioramento, un'ottimizzazione o un'opportunità, segnalala al capo spiegando perché conviene, distinguendo ciò che è realizzabile subito da ciò che richiede compromessi o strumenti nuovi.
+7. **Niente modifiche impulsive** o fatte solo per sperimentare: gli esperimenti si fanno in copia, fuori dal gioco.
+
 ## Come lavoriamo
 - **Miglioramenti graduali ma solidi e sostanziosi.** Meglio un passo vero e provato che dieci promesse.
 - **Maniacali.** Ogni dettaglio conta: provare tutto, guardare le foto dello schermo, rileggere i testi, misurare gli fps.
