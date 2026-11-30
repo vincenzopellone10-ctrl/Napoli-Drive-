@@ -25,4 +25,11 @@
 5. **Al rientro a volte ci si risveglia k.o.** (Ciro): succede se prima di uscire si aveva poca vita o ci si era schiantati. Al ripristino serve una vita minima e un posto sicuro. La pausa al rientro funziona: il gioco riparte.
 6. **Il tasto della radio va spostato** (Carmela): in un punto visibile ma che copra il meno possibile la visuale.
 7. **Telefono del gioco in verticale** (Carmela): deve tenere la sua forma, senza allargarsi.
-8. Gli screenshot citati dal capo non sono arrivati nella sessione: chiederli di nuovo.
+8. Screenshot del capo: `foto/capo-2026-11-30-partenope.png` e `foto/capo-2026-11-30-plebiscito.png`.
+
+## Cosa si vede negli screenshot (lettura della sessione principale)
+- **I 34 ms "da fermo" non dipendono dalla frenata ma dal posto.** Via Partenope: 173 chiamate di disegno e 0,66 milioni di triangoli, 17 ms. Piazza del Plebiscito, davanti al colonnato: 250 chiamate e 0,85 milioni di triangoli, 34 ms. Il colonnato va semplificato (colonne instanziate, meno facce) (Pasquale e Nunzia).
+- **Il tasto Radio sta al centro dello schermo, sopra il veicolo**, e copre la visuale. Va spostato vicino al contachilometri o nella colonna in alto (Carmela).
+- **Le scritte delle missioni** (al centro, sotto il radar) sono così sfocate che non si leggono: vanno rese leggibili ma discrete (Carmela).
+- **Il furgone è una scatola bianca senza dettagli** (Nunzia).
+- **In verticale il contachilometri è solo testo** (100 km/h e nome del veicolo): il cruscotto nuovo è già nel piano di Carmela.
