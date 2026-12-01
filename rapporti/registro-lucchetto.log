@@ -41,3 +41,7 @@ a='- Controllo prima di lasciare il lucchetto ()
 2026-11-30 20:55:22 rilascio sessione (presa 20:54, 1 min 18 s)
 2026-12-01 14:58:44 presa sessione
 2026-12-01 14:59:28 rilascio sessione (presa 14:58, 0 min 44 s)
+2026-12-01 22:05:40 presa pasquale (esegui: tools/lucchetto.sh applica pasquale /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchp)
+2026-12-01 22:06:23 rilascio pasquale (presa 22:05, 0 min 43 s; esegui, esito 0)
+2026-12-01 22:06:32 presa pasquale (esegui: true)
+2026-12-01 22:06:32 rilascio pasquale (presa 22:06, 0 min 0 s; esegui, esito 0)

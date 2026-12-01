@@ -557,7 +557,7 @@ const conNomi=s=>typeof s==='string'&&s.indexOf('{')>=0?s.replace(/\{([a-zA-Z]\w
 // ---------- impostazioni e qualità ----------
 const qOK=q=>q===0||q===1||q===2;
 const SET=(()=>{let s=store.get('nd_set');if(!s||typeof s!=='object'||Array.isArray(s))s={};s=Object.assign({q:'auto',audio:1,voci:1,radio:0,fps:0},s);s.fps=s.fps?1:0;if(typeof s.q==='string'&&s.q!=='auto')s.q=+s.q;if(s.q!=='auto'&&!qOK(s.q))s.q='auto';s.audio=s.audio?1:0;s.voci=s.voci?1:0;return s})();
-const QL=[{pr:.8,sh:0,shs:0,peds:36,cars:12,fog:.62,bal:.1},{pr:1.35,sh:1,shs:1024,peds:60,cars:18,fog:.85,bal:.2},{pr:2,sh:1,shs:2048,peds:96,cars:24,fog:1,bal:.28}];
+const QL=[{pr:.8,sh:0,shs:0,peds:36,cars:12,fog:.62,bal:.1},{pr:1.35,sh:1,shs:1024,peds:60,cars:18,fog:.85,bal:.2},{pr:1.7,sh:1,shs:2048,peds:96,cars:24,fog:1,bal:.28}];
 const DPR=Math.min(window.devicePixelRatio||1,2.5);
 // telefoni e tablet partono da Media (Bassa se deboli); Alta solo su computer chiaramente potenti, oppure la sceglie perf() dopo 10 s sopra 55 fps
 function autoQ(){const N=navigator,hc=N.hardwareConcurrency||4,dm=N.deviceMemory,mob=/Mobi|Android|iPhone|iPad/i.test(N.userAgent)||N.maxTouchPoints>1;if(hc<4||dm&&dm<=2)return 0;if(!mob&&hc>=8&&(dm||8)>=8)return 2;return 1}
@@ -1113,23 +1113,30 @@ function addTo(g,geo,mat,x,y,z,shadow){const m=new T.Mesh(geo,mat);m.position.se
 function grp(F,y){const g=new T.Group();g.position.set(F.ox,y||0,F.oz);g.rotation.y=-F.a;scene.add(g);return g}
 function addMesh(geo,mat,x,y,z,shadow){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=shadow!==false;m.receiveShadow=true;scene.add(m);return m}
 function plebiscito(F){
- const g=grp(F),cz=93,stone=lam(0xefe7d2),lead=lam(0x8e959a);ZSPEC.push({n:'Piazza del Plebiscito',F,r:[-104,22,4,182]});
+ const g=grp(F),cz=93,stone=lam(0xefe7d2),lead=lam(0x8e959a);
+ // pezzi fissi (rotonda, frontone, basi, cavalli) fusi in 3 mesh: stesso aspetto, ~24 draw call in meno (x2 con le ombre)
+ const SL=[],LL=[],BL=[],ad=(a,geo,x,y,z)=>{const m=new T.Mesh(geo,stone);m.position.set(x,y,z);m.updateMatrixWorld();a.push(m);return m};
+ const mg=(a,mat)=>{const P=[],N=[],U=[];for(const m of a){const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(m.matrixWorld);P.push(q.attributes.position.array);N.push(q.attributes.normal.array);U.push(q.attributes.uv.array)}
+  const cat=(L,n)=>{const o=new Float32Array(L.reduce((s,x)=>s+x.length,0));let i=0;for(const x of L){o.set(x,i);i+=x.length}return new T.BufferAttribute(o,n)},G2=new T.BufferGeometry();G2.setAttribute('position',cat(P,3));G2.setAttribute('normal',cat(N,3));G2.setAttribute('uv',cat(U,2));G2.computeBoundingSphere();
+  const m=new T.Mesh(G2,mat);m.castShadow=m.receiveShadow=true;g.add(m)};
+ ZSPEC.push({n:'Piazza del Plebiscito',F,r:[-104,22,4,182]});
  tq(GEO.bas,0,rectPts(F,-110,70,0,190),.012,WHITE,7);nbF(F,-104,66,2,186);loopF(F,-50,16,10,176,{plaza:1,d:'pleb',busy:1});
- addTo(g,new T.CylinderGeometry(10,10,16,32),stone,-85,8,cz);addTo(g,new T.CylinderGeometry(7.5,8,4,28),stone,-85,18,cz);addTo(g,new T.SphereGeometry(8,28,14,0,2*PI,0,PI/2),lead,-85,20,cz);
- addTo(g,new T.CylinderGeometry(1.2,1.4,3,10),stone,-85,29.4,cz);addTo(g,new T.SphereGeometry(1.4,10,8,0,2*PI,0,PI/2),lead,-85,30.9,cz);
- for(const s of[-1,1]){addTo(g,new T.CylinderGeometry(4,4,12,18),stone,-85,6,cz+s*14);addTo(g,new T.SphereGeometry(4.3,16,8,0,2*PI,0,PI/2),lead,-85,12,cz+s*14)}
+ ad(SL,new T.CylinderGeometry(10,10,16,32),-85,8,cz);ad(SL,new T.CylinderGeometry(7.5,8,4,28),-85,18,cz);ad(LL,new T.SphereGeometry(8,28,14,0,2*PI,0,PI/2),-85,20,cz);
+ ad(SL,new T.CylinderGeometry(1.2,1.4,3,10),-85,29.4,cz);ad(LL,new T.SphereGeometry(1.4,10,8,0,2*PI,0,PI/2),-85,30.9,cz);
+ for(const s of[-1,1]){ad(SL,new T.CylinderGeometry(4,4,12,18),-85,6,cz+s*14);ad(LL,new T.SphereGeometry(4.3,16,8,0,2*PI,0,PI/2),-85,12,cz+s*14)}
  obF(F,-95,-75,cz-18,cz+18,20);
- const sh=new T.Shape();sh.moveTo(-7,0);sh.lineTo(7,0);sh.lineTo(0,4.2);sh.lineTo(-7,0);const pg=new T.ExtrudeGeometry(sh,{depth:5,bevelEnabled:false});pg.rotateY(PI/2);addTo(g,pg,stone,-76,14,cz);addTo(g,new T.BoxGeometry(5,2,14),stone,-73.5,13,cz);obF(F,-76,-71,cz-7,cz+7,14);
+ const sh=new T.Shape();sh.moveTo(-7,0);sh.lineTo(7,0);sh.lineTo(0,4.2);sh.lineTo(-7,0);const pg=new T.ExtrudeGeometry(sh,{depth:5,bevelEnabled:false});pg.rotateY(PI/2);ad(SL,pg,-76,14,cz);ad(SL,new T.BoxGeometry(5,2,14),-73.5,13,cz);obF(F,-76,-71,cz-7,cz+7,14);
  for(let k=0;k<6;k++){const p=F.w(-73,cz-5.5+k*2.2);COLS.push({x:p[0],z:p[1]})}
  const ang=[];for(let a=100;a<=165;a+=5)ang.push(a);for(let a=195;a<=260;a+=5)ang.push(a);const ccx=-43;
  for(const a of ang){const t=a*PI/180;for(const R of[30,27.4]){const p=F.w(ccx+R*Math.cos(t),cz+R*Math.sin(t));COLS.push({x:p[0],z:p[1]});oc(p[0],p[1],.8)}}
  for(let q=0;q<ang.length-1;q++){if(q===ang.length/2-1)continue;const a0=ang[q]*PI/180,a1=ang[q+1]*PI/180,t=(a0+a1)/2,R=28.7,p=F.w(ccx+R*Math.cos(t),cz+R*Math.sin(t));ENTS.push({k:'ent',x:p[0],z:p[1],ry:Math.atan2(-Math.cos(t),-Math.sin(t))-F.a,len:R*(a1-a0)+.6})}
  lots(F,10,176,24,64,'z',{fl:[4,4],lw:[166,166],pal:[0xa9473a],st:'palace'},8,0);obF(F,24,64,10,176);
- const br=lam(0x3b3630);for(const z of[cz-18,cz+18]){addTo(g,new T.BoxGeometry(3.2,4.6,6.4),stone,-15,2.3,z);const h=new T.Group();
+ const br=lam(0x3b3630);for(const z of[cz-18,cz+18]){ad(SL,new T.BoxGeometry(3.2,4.6,6.4),-15,2.3,z);const h=new T.Group();
   const body=new T.Mesh(new T.BoxGeometry(1.3,1.5,3.4),br);body.position.y=6;h.add(body);const nk=new T.Mesh(new T.BoxGeometry(.8,1.6,.8),br);nk.position.set(0,7.2,1.6);nk.rotation.x=-.5;h.add(nk);
   for(const[a,b]of[[-.45,1.2],[.45,1.2],[-.45,-1.2],[.45,-1.2]]){const l=new T.Mesh(new T.BoxGeometry(.3,1.6,.3),br);l.position.set(a,4.9,b);h.add(l)}
   const rd=new T.Mesh(new T.BoxGeometry(.7,1.5,.6),br);rd.position.set(0,7.4,-.2);h.add(rd);const hd=new T.Mesh(new T.SphereGeometry(.32,8,6),br);hd.position.set(0,8.4,-.2);h.add(hd);
-  h.position.set(-15,0,z);h.rotation.y=PI/2;h.traverse(o=>{o.castShadow=true});g.add(h);obF(F,-16.6,-13.4,z-3.2,z+3.2,6)}
+  h.position.set(-15,0,z);h.rotation.y=PI/2;h.updateMatrixWorld(true);h.children.forEach(c=>BL.push(c));obF(F,-16.6,-13.4,z-3.2,z+3.2,6)}
+ mg(SL,stone);mg(LL,lead);mg(BL,br);
  for(let k=0;k<5;k++)for(const x of[-60,6]){const p=F.w(x,20+k*36);addLamp(p[0],p[1],0,{cand:1,y:0})}}
 function galleria(F,r){const S={fl:[5,5],lw:[14,20],pal:[0xefe2c8,0xe6d2b0]},s=2.4,b=[r[0]+s,r[1]-s,r[2]+s,r[3]-s];genBlock(F,b[0],b[1],b[2],b[3],S,.15);BLOCKS.push({F,r,b,d:'toledo',y0:0,gal:1});
  ZSPEC.push({n:'Galleria Umberto I',F,r});const g=grp(F),cx=(b[0]+b[1])/2,cz=(b[2]+b[3])/2,H=4.5+5*3.4+1.35,gm=LAM({map:TX.gglass,transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false});TX.gglass.repeat.set(6,2);
@@ -2596,7 +2603,8 @@ function startGame(d,mode){
  save(1)}
 // ================= QUALITÀ =================
 function applyQuality(user){if(!qOK(QI))QI=1;Q=QL[QI];PR=Math.min(DPR,Q.pr);ren.setPixelRatio(PR);resize();
- sun.castShadow=!!Q.sh;if(Q.sh){sun.shadow.mapSize.set(Q.shs,Q.shs);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+ // Bassa: la luce resta con castShadow (stessi shader di Media: cambiare castShadow ricompilava ~18 programmi a metà partita = scatto di centinaia di ms su iPhone); la mappa è 4x4 bianca (niente ombre) e non si ridisegna
+ {const sh=sun.shadow,cm=sh.camera;sun.castShadow=true;sh.mapSize.set(Q.sh?Q.shs:4,Q.sh?Q.shs:4);if(sh.map){sh.map.dispose();sh.map=null}cm.near=Q.sh?10:1;cm.far=Q.sh?420:2;cm.updateProjectionMatrix();sh.autoUpdate=!!Q.sh;sh.needsUpdate=true}
  applyLight(G.tod);if(user)notify('Grafica: '+['bassa','media','alta'][QI])}
 const PF={t:0,n:0,cool:3,up:0,down:0};
 // contatore fps (Impostazioni): 2 volte al secondo fps medi, fotogramma peggiore, qualità, draw call e triangoli

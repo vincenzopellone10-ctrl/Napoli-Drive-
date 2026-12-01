@@ -421,3 +421,12 @@ Formato:
   - al rientro nella pagina la vita torna ad almeno 40;
   - dopo il caricamento o il rientro, 4 secondi di protezione dai danni (`G.safeT` in `dmgPlayer`).
 - Prove: `npm run check -- --veloce` 8/8; interfaccia 55/55 (2 volte su src, 1 su index).
+
+## 2026-12-01 — Pasquale: qualità Bassa lenta, colonnato del Plebiscito, Alta a 24 fps
+- Richiesta: i tre punti della prova del capo su iPhone (Bassa 20 fps/96 ms, Plebiscito 250 call/34 ms, Alta 24 fps).
+- **Bassa (`applyQuality`):** `sun.castShadow` passava a false: Three ricompilava ~18 programmi di shader a metà partita (con il cambio automatico dopo ~20 s: lo scatto cade nella finestra di misura). Ora la luce resta con castShadow, mappa 4x4 bianca, camera ombre con near/far 1-2 e `autoUpdate=false` (nessuna ombra, nessun passaggio ombre, stessi shader di Media). Misura in Chromium (copia con `__sq`): primo fotogramma dopo Media->Bassa 384 ms -> 12 ms; programmi 68->86 prima, 68->68 dopo; draw call e luminosità della foto uguali. Non riprodotto in locale il caso "20 fps costanti" (senza GPU vera): è un'ipotesi, da riprovare sul telefono.
+- **Colonnato (`plebiscito`):** le colonne erano già instanziate (`COLS`, `inst`). Il peso era nei pezzi sciolti: rotonda, frontone, basi, 2 cavalli (27 mesh). Fusi in 3 mesh (pietra, piombo, bronzo) con `ad`/`mg`: stesso aspetto e triangoli, draw call -26/-45 nelle 4 direzioni al Plebiscito (188/326/316/255 -> 162/281/285/229, seme 7).
+- **Alta (`QL[2].pr`):** 2 -> 1,7 (-28% pixel, MSAA incluso). Ritocco a basso rischio; da misurare sul telefono.
+- Prova: `tools/lucchetto.sh applica` (sintassi+build ok), `npm run check -- --veloce` 8/8. Script di misura nello scratchpad (nessun file nuovo nel progetto). Fps/ms in Chromium senza GPU: non valgono come misure del telefono.
+- Aperto: causa dei 20 fps costanti in Bassa non provata; triangoli del Plebiscito (0,85 M) non toccati; i 13 s di caricamento (Three/font da CDN) non affrontati.
+- Lucchetto: 22:06–22:06
