@@ -513,3 +513,10 @@ Formato:
 - Fatto: `vh` in `hills()` tiene un ripiano piatto di 14 m oltre il bordo (H-.4) e poi scende con lo stesso smoothstep. Nessuna chiamata `srnd` in piu o in meno.
 - Prova: foto prima/dopo da (-895,-455) nello scratchpad (`salvatore/base3-2.png`, `salvatore/dopo-0.png`); `npm run check -- --veloce` 8/8 verdi. Lucchetto: vedi registro-lucchetto.log.
 - Aperto: non ho ritrovato esattamente l'inquadratura del capo; il colore chiaro del ripiano resta (da rivedere con Nunzia).
+
+## 01/12/2026 - Peppe - gol a raffica e aloni dei fari (bug del capo, iPhone)
+- Chiesto: (1) molte notifiche di gol di fila; (2) aloni dei fari/stop esagerati.
+- Causa 1: `fbUpdate` al rientro recupera i minuti persi e `fbGoal` chiamava `news` per ogni gol. Ora i minuti recuperati (>3) sono silenziosi con un solo riepilogo (`fbNews`), e tra due notifiche di gol passano almeno 8 s (`FBQ`, `FBT`).
+- Fari: in `glowUpdate` gli sprite anteriori 3.4 -> 1.5 (alfa .9 -> .6), gli stop 1.9 -> .8 (alfa .85 -> .6); faro del giocatore `HL.intensity` 2.4 -> 1.7. Non provato a occhio (niente GPU): da guardare sul telefono.
+- Prova: `tests/peppe-gol-rientro.cjs` (rientri a fine e a metà partita): prima della correzione fallisce, dopo verde 3 volte; `npm run check -- --veloce` 8/8.
+- Lucchetto: 23:03–23:03
