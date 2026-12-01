@@ -1397,7 +1397,7 @@ function rampNear(x,z,m){for(const R of RAMPS){if(x<R.bb[0]-m||x>R.bb[1]+m||z<R.
 function hills(){
  const VB=[-1200,-120,-1300,-230],H=VOM.H;
  for(let x=VB[0];x<VB[1];x+=16)for(let z=VB[2];z<VB[3];z+=16){const d=distRect(VOM.F,VOM.r,x+8,z+8);if(d<=0||d>150)continue;if(rampNear(x+8,z+8,6))continue;if(nearCity(x+8,z+8,1)||!onLand(x+8,z+8))continue;addOB(x+8,z+8,8,8,0,40,'hill')}
- const vh=(x,z)=>{const d=distRect(VOM.F,VOM.r,x,z);if(d<=0)return H-.4;let h=H*(1-sm(0,150,d));const rn=rampNear(x,z,9);if(rn){const k=sm(0,1,(rn[0]-rn[2].w/2)/9);h=lerp(rn[1]-.45,Math.max(h,rn[1]-.45),k)}else if(nearCity(x,z,4))h=0;return h<=.05?-.3:h};
+ const vh=(x,z)=>{const d0=distRect(VOM.F,VOM.r,x,z);if(d0<=14)return H-.4;const d=d0-14;let h=H*(1-sm(0,150,d));const rn=rampNear(x,z,9);if(rn){const k=sm(0,1,(rn[0]-rn[2].w/2)/9);h=lerp(rn[1]-.45,Math.max(h,rn[1]-.45),k)}else if(nearCity(x,z,4))h=0;return h<=.05?-.3:h};
  hillMesh(VB,10,vh,0x5d7a45,0xcfc3ad);
  for(let k=0;k<300;k++){const x=sr(VB[0],VB[1]),z=sr(VB[2],VB[3]),d=distRect(VOM.F,VOM.r,x,z);if(d<20||d>130||rampNear(x,z,10)||nearCity(x,z,8))continue;HB.push({x,z,y:vh(x,z)-2,w:sr(9,16),d:sr(9,14),h:sr(9,20)})}
  const PB=[-1760,-1120,-320,700],inT=(x,z)=>Math.abs(z-176)<16&&x>-1730&&x<-1100;
@@ -2811,7 +2811,7 @@ function glowUpdate(dt){const gp=glowPts,N=LT.night,cx=cam.position.x,cz=cam.pos
  if(N>.05){const a=N*.92;for(const l of LAMPS){if(!l.alive)continue;const dx=l.x-cx,dz=l.z-cz;if(dx*dx+dz*dz>72900)continue;const ly=l.y||0;if(l.cand)gp.add(l.x,ly+4.6,l.z,1,.84,.55,6.5,a);else gp.add(l.x+Math.sin(l.ry)*1.4,ly+(l.wall?3.85:6.85),l.z+Math.cos(l.ry)*1.4,1,.8,.48,7.5,a)}}
  for(const g of GLOWS){let a=1;if(g.night)a=N;if(g.flick)a=N*(.7+.3*Math.sin(G.t*13+g.x));if(g.blink)a=((G.t*1.1|0)%2)?1:.08;if(g.cross)a=.65+.35*Math.sin(G.t*3);if(a<.02)continue;gp.add(g.x,g.y,g.z,g.r,g.g,g.b,g.s,a)}
  for(const v of VEH){if(v.dead)continue;const dx=v.x-cx,dz=v.z-cz;if(dx*dx+dz*dz>90000)continue;const V=v.V,fx=Math.sin(v.h),fz=Math.cos(v.h),rx=-fz,rz=fx;
-  if(N>.25&&!v.parked){const s=V.lf[2];for(const k of(s?[-s,s]:[0]))gp.add(v.x+fx*V.lf[0]+rx*k,v.y+V.lf[1],v.z+fz*V.lf[0]+rz*k,1,.95,.8,3.4,N*.9);const r=V.lr[2];for(const k of(r?[-r,r]:[0]))gp.add(v.x+fx*V.lr[0]+rx*k,v.y+V.lr[1],v.z+fz*V.lr[0]+rz*k,1,.08,.04,1.9,N*.85)}
+  if(N>.25&&!v.parked){const s=V.lf[2];for(const k of(s?[-s,s]:[0]))gp.add(v.x+fx*V.lf[0]+rx*k,v.y+V.lf[1],v.z+fz*V.lf[0]+rz*k,1,.95,.8,1.5,N*.6);const r=V.lr[2];for(const k of(r?[-r,r]:[0]))gp.add(v.x+fx*V.lr[0]+rx*k,v.y+V.lr[1],v.z+fz*V.lr[0]+rz*k,1,.08,.04,.8,N*.6)}
   if(v.state==='cop'||v.state==='amb'){const on=(G.t*6|0)%2,o=on?.42:-.42,am=v.state==='amb';gp.add(v.x+rx*o+fx*(am?1:-.3),v.y+(am?2.5:1.62),v.z+rz*o+fz*(am?1:-.3),.15,.35,1,on?7:4,.95)}}
  for(const c of CH){if(c.dizzy&&c.vis){for(let k=0;k<5;k++){const a=G.t*4+k*1.2566;gp.add(c.x+Math.cos(a)*.32,c.y+(c.state==='down'?.45:1.98),c.z+Math.sin(a)*.32,1,.88,.25,1.3,1)}}}
  for(const c of CH){if(c.vis&&c!==MIC.c&&(c.propL==='cig'||c.propR==='cig')&&c.hx!=null){const pu=.5+.5*Math.max(0,Math.sin(G.t*1.1+c.i));gp.add(c.hx,c.hy,c.hz,1,.42,.08,.45+.4*pu,.85)}}
@@ -2831,7 +2831,7 @@ function render(dt){frameN++;
  const tg=G.state==='play'&&!G.cut?gpsTarget():null;if(tg){OBJM.visible=true;OBJM.position.set(tg.x,35+groundY(tg.x,tg.z),tg.z);OBJM.material.color.setHex(G.ord&&G.ord.stage==='atm'?0x3cb4ff:G.ord?0xffc24a:G.pick?0x2ecc71:G.mis?0xff8a00:G.prem?0x00e5ff:0xb977ff)}else OBJM.visible=false;
  if(frameN%12===0&&MAT.chunks){const lim=scene.fog.far+420,px=cam.position.x,pz=cam.position.z;for(const ch of MAT.chunks){const d=Math.hypot(ch.userData.cx-px,ch.userData.cz-pz);ch.visible=d<lim}}
  const dk=Math.round(G.drunk*20)/20;if(dk!==drShown){drShown=dk;$('c').style.filter=PP.on?'none':dk>0?'blur('+(dk*1.5).toFixed(2)+'px) saturate('+(1+dk*.45).toFixed(2)+') contrast('+(1+dk*.08).toFixed(2)+')':'none';$('drk').style.opacity=dk}
- if(G.state==='play'&&P.veh&&LT.night>.3){const v=P.veh,fx=Math.sin(v.h),fz=Math.cos(v.h);HL.position.set(v.x+fx*2,v.y+1.1,v.z+fz*2);HL.target.position.set(v.x+fx*24,0,v.z+fz*24);HL.target.updateMatrixWorld();HL.intensity=LT.night*2.4}else HL.intensity=0;
+ if(G.state==='play'&&P.veh&&LT.night>.3){const v=P.veh,fx=Math.sin(v.h),fz=Math.cos(v.h);HL.position.set(v.x+fx*2,v.y+1.1,v.z+fz*2);HL.target.position.set(v.x+fx*24,0,v.z+fz*24);HL.target.updateMatrixWorld();HL.intensity=LT.night*1.7}else HL.intensity=0;
  if(G.state==='play'){
   if(frameN%2===0)radarDraw();
   const hr=Math.floor(G.tod),mi=Math.floor((G.tod-hr)*60),ck=String(hr).padStart(2,'0')+':'+String(mi).padStart(2,'0');if($('clock').textContent!==ck)$('clock').textContent=ck;
@@ -3261,10 +3261,11 @@ function odds(h,a){const[lh,la]=lam2(h,a);let p1=0,px=0,p2=0,o15=0,o25=0,gg=0;fo
 function fbKO(c){const day=Math.floor(G.gh/24);return c==='sa'?day*24+20.75:(Math.floor(day/2)*2+1)*24+18.75}
 function fbLive(c){const F=G.fb[c],X=fbFix()[c];if(F.r>=X.length)return null;if(!F.live||F.live.r!==F.r){F.live={r:F.r,ko:fbKO(c),res:X[F.r].map(()=>[0,0]),min:-1,done:0}}return F.live}
 function fbUpdate(){if(!G.fb)return;for(const c of['sa','cl']){const L=fbLive(c);if(!L)continue;const X=fbFix()[c][L.r],m=Math.floor((G.gh-L.ko)*60);if(m<0)continue;
-  const mm=m<45?m:m<60?45:Math.min(90,m-15);while(L.min<mm){L.min++;X.forEach((p,i)=>{const[lh,la]=lam2(p[0],p[1]);if(Math.random()<lh/90){L.res[i][0]++;fbGoal(c,p,L.res[i],p[0])}if(Math.random()<la/90){L.res[i][1]++;fbGoal(c,p,L.res[i],p[1])}})}
+  const mm=m<45?m:m<60?45:Math.min(90,m-15);const rec=mm-L.min>3,g0=L.res.map(r=>r[0]+r[1]).join();FBQ=rec;while(L.min<mm){L.min++;X.forEach((p,i)=>{const[lh,la]=lam2(p[0],p[1]);if(Math.random()<lh/90){L.res[i][0]++;fbGoal(c,p,L.res[i],p[0])}if(Math.random()<la/90){L.res[i][1]++;fbGoal(c,p,L.res[i],p[1])}})}FBQ=0;if(rec&&m<110&&G.state==='play'&&L.res.map(r=>r[0]+r[1]).join()!==g0){const k=X.findIndex(p=>p[0]==='Napoli'||p[1]==='Napoli');if(k>=0)fbNews(X[k][0]+' '+L.res[k][0]+'-'+L.res[k][1]+' '+X[k][1],'Aggiornamento gol')}
   if(m>=110&&!L.done){L.done=1;X.forEach((p,i)=>fbTab(G.fb[c].tab,p,L.res[i]));const F=G.fb[c];F.hist=F.hist||{};F.hist[L.r]=L.res;delete F.hist[L.r-4];F.res=L.res;F.resR=L.r;G.fb[c].r++;G.fb[c].live=null;betSettle();
    const k=X.findIndex(p=>p[0]==='Napoli'||p[1]==='Napoli');if(k>=0){const p=X[k],r=L.res[k],w=(p[0]==='Napoli'?r[0]-r[1]:r[1]-r[0]);news(p[0]+' '+r[0]+'-'+r[1]+' '+p[1]+(w>0?' — FORZA NAPOLI!':w<0?' — che delusione…':''),'⚽','Finale')}}}}
-function fbGoal(c,p,r,who){if(G.state!=='play')return;if(p[0]==='Napoli'||p[1]==='Napoli'){news(p[0]+' '+r[0]+'-'+r[1]+' '+p[1],'⚽',who==='Napoli'?'Gol del Napoli!':'Gol del '+who);if(who==='Napoli'){AU.chime();for(const ch of CH)if(ch.on&&ch.role==='civ'&&!ch.dead&&hyp(ch.x-P.x,ch.z-P.z)<30&&Math.random()<.3){ch.dance=1;setTimeout(()=>ch.dance=0,3000)}}}}
+let FBQ=0,FBT=-1e9;function fbNews(t,ti){const n=performance.now();if(n-FBT<8000)return;FBT=n;news(t,'⚽',ti)}
+function fbGoal(c,p,r,who){if(G.state!=='play'||FBQ)return;if(p[0]==='Napoli'||p[1]==='Napoli'){fbNews(p[0]+' '+r[0]+'-'+r[1]+' '+p[1],who==='Napoli'?'Gol del Napoli!':'Gol del '+who);if(who==='Napoli'){AU.chime();for(const ch of CH)if(ch.on&&ch.role==='civ'&&!ch.dead&&hyp(ch.x-P.x,ch.z-P.z)<30&&Math.random()<.3){ch.dance=1;setTimeout(()=>ch.dance=0,3000)}}}}
 function fbTab(T2,p,r){for(const t of p)if(!T2[t])T2[t]=[0,0,0,0,0,0];const a=T2[p[0]],b=T2[p[1]];a[4]+=r[0];a[5]+=r[1];b[4]+=r[1];b[5]+=r[0];if(r[0]>r[1]){a[0]+=3;a[1]++;b[3]++}else if(r[0]<r[1]){b[0]+=3;b[1]++;a[3]++}else{a[0]++;b[0]++;a[2]++;b[2]++}}
 function fbTable(c){const T2=G.fb[c].tab,L=(c==='sa'?SA:CLT).map(t=>[t[0]].concat(T2[t[0]]||[0,0,0,0,0,0]));return L.sort((a,b)=>b[1]-a[1]||(b[5]-b[6])-(a[5]-a[6])||b[5]-a[5])}
 // ---------- bollette ----------

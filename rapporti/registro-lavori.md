@@ -506,3 +506,10 @@ Formato:
 - Controllo (C3) `npm run check -- --veloce`: 
 - Ritocco al passo 3: l'apertura del telefono sale senza rimpicciolirsi (solo spostamento, 0,22 s): con la scala i pulsanti misuravano 41 px per un istante e la prova di interfaccia a volte falliva. Lucchetto: 22:44–22:44
 - Controllo (C3) `npm run check -- --veloce`: 
+
+## 2026-12-01 — Salvatore (mappa): Collina del Vomero, palazzi sospesi
+- Chiesto: palazzi sospesi e collina a lastra staccata (foto del capo su iPhone).
+- Causa: in `hills()` il terreno `vh` scendeva subito oltre il bordo del piano (VOM.r, 34 m), ma le file di palazzi stanno a 6 m dal bordo e i palazzi decorativi `HB` partono da 20 m: basi a quota 34 sopra un pendio gia in discesa.
+- Fatto: `vh` in `hills()` tiene un ripiano piatto di 14 m oltre il bordo (H-.4) e poi scende con lo stesso smoothstep. Nessuna chiamata `srnd` in piu o in meno.
+- Prova: foto prima/dopo da (-895,-455) nello scratchpad (`salvatore/base3-2.png`, `salvatore/dopo-0.png`); `npm run check -- --veloce` 8/8 verdi. Lucchetto: vedi registro-lucchetto.log.
+- Aperto: non ho ritrovato esattamente l'inquadratura del capo; il colore chiaro del ripiano resta (da rivedere con Nunzia).
