@@ -195,7 +195,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 #bmBar button{pointer-events:auto;border:1px solid var(--line);background:var(--hud2);border-radius:10px;padding:9px 12px;font-size:16px;font-weight:800}
 #bmLeg{position:absolute;left:10px;bottom:calc(var(--sb) + 10px);background:var(--hud2);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;max-width:70vw;pointer-events:none}
 @media (max-height:500px){.phWall{font-size:30px;margin-top:2px}.phDate{margin-bottom:0;font-size:12px}.apps{grid-template-columns:repeat(4,1fr);gap:10px 6px;padding:8px 0}.app i{width:50px;height:50px;font-size:25px}.ph{width:min(520px,94vw)}}
-@media (max-width:520px){#bPhone{right:auto;left:calc(var(--sl) + 200px)}#ruota{top:calc(var(--st) + 166px)}#bRadio{right:auto;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 300px)}}
+@media (max-width:520px){#bPhone{right:auto;left:calc(var(--sl) + 200px)}#ruota{top:calc(var(--st) + 166px)}#bRadio{right:auto;left:calc(var(--sl) + 248px);bottom:auto;top:calc(var(--st) + 10px);height:44px;min-width:44px;padding:0 10px;font-size:15px}}
 
 #radar{border:3px solid #0a0812;box-shadow:0 0 0 2px rgba(255,194,74,.4),0 6px 16px rgba(0,0,0,.6),inset 0 0 18px rgba(0,0,0,.6)}
 #bCtx{animation:ctxp 1.6s ease-in-out infinite;background:linear-gradient(180deg,#ffd36b,#ffb52e)}
@@ -227,7 +227,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 #phX{width:160px;height:44px;background:none;position:relative}#phX::after{content:'';position:absolute;left:15px;right:15px;bottom:12px;height:7px;border-radius:4px;background:#8a8a8a}
 #menu{overflow-y:auto}
 #obj{pointer-events:auto;cursor:pointer;padding:4px 10px;transform-origin:50% 0;transition:transform .35s ease,filter .35s,opacity .35s}
-#obj.mini{transform:translateX(-50%) scale(.72);filter:blur(1px);opacity:.55}
+#obj.mini{transform:translateX(-50%) scale(.8);opacity:.8}
 @media (max-height:430px){#gpsD{top:84px}#mTitle{font-size:clamp(40px,14vh,60px)}#mTag{font-size:15px;margin:4px 0 10px;max-width:520px}#menu .mb{display:grid;grid-template-columns:1fr 1fr;width:min(560px,66vw)}#menu .mb button{padding:10px 14px;font-size:18px}#mCredit{margin-top:8px;font-size:12px}}
 @media (max-width:520px){#notify{top:41%}#zoneName{top:51%}#bubble{top:calc(var(--st) + 246px);max-width:84vw}}
 /* Carmela 29/11: scommesse (app BetNapoli e ricevitoria SISAL), schedina e bollette stampate */
@@ -270,7 +270,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
    stanno uno sotto l'altro (hudStack); il nome del quartiere sta sotto il radar; il pulsante d'azione sopra i tasti, mai sopra soldi e arma */
 #obj,#bubble,#news{left:calc(var(--sl) + 156px);right:calc(var(--sr) + 290px);margin-left:auto;margin-right:auto;width:-webkit-fit-content;width:fit-content}
 #obj{max-width:none;transform:none;transition:transform .35s ease,filter .35s,opacity .35s,margin-top .3s ease}
-#obj.mini{transform:scale(.72)}
+#obj.mini{transform:scale(.8)}
 #bubble{transform:none;max-width:460px;transition:opacity .25s,margin-top .3s ease}
 #news{width:auto;max-width:380px;transform:translateY(-140%)}
 #news.on{transform:none}
@@ -1937,7 +1937,7 @@ function playerFire(){
 function shotsFired(){if(copSees(P.x,P.z,70))crimeEvent(2,'shoot');else witness(P.x,P.z,1);
  for(const c of CH){if(c.on&&c.role==='civ'&&c.state!=='down'&&hyp(c.x-P.x,c.z-P.z)<35){c.flee=sr(4,7);c.panic=1;c.fx=c.x-P.x;c.fz=c.z-P.z;if(Math.random()<.08)say2(c,pick(LP))}}}
 // ---------- salute ----------
-function dmgPlayer(d){if(G.state!=='play')return;if(G.armor>0){const a=Math.min(G.armor,d*.72);G.armor-=a;d-=a}G.hp-=d;P.hurt=.35;if(d>3)shake(Math.min(.4,d*.02));hudHP();if(G.hp<=0)wasted()}
+function dmgPlayer(d){if(G.state!=='play'||G.safeT>0)return;if(G.armor>0){const a=Math.min(G.armor,d*.72);G.armor-=a;d-=a}G.hp-=d;P.hurt=.35;if(d>3)shake(Math.min(.4,d*.02));hudHP();if(G.hp<=0)wasted()}
 // ================= POLIZIA E RICERCATO =================
 const COPS=[];
 function freeCop(){return CH.find(c=>c.role==='cop'&&!c.on)}
@@ -2542,7 +2542,7 @@ function loadData(){let d=saveGet();if(!d){const o=store.get('napoliDrive1');if(
 function initCloud(){(async()=>{try{if(!window.claude||!window.claude.use)return;const db=await window.claude.use('db'),u=await window.claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
  const ref=db.doc('data/users/'+id+'/save');const s=await ref.get();cloud=ref;if(s.exists){const d=s.data(),l=saveGet();if(saveOk(d)&&d.t&&(!l||!l.t||d.t>l.t)){saveWrite(JSON.parse(JSON.stringify(d)));if(saveWarn)saveWarn='Il salvataggio sul telefono era rovinato: ho ripreso quello nel cloud.';if(G.state==='menu')menuInfo()}}else if(saveGet()){cloudDirty=1;cloudPush()}}catch(e){cloud=null}})()}
 setInterval(()=>{if(G.state==='play'&&!G.paused)save()},10000);setInterval(cloudPush,20000);
-addEventListener('pagehide',()=>save(1));document.addEventListener('visibilitychange',()=>{if(document.hidden){save(1);AU.sleep();if(G.state==='play'&&!G.paused)pauseGame(1)}else AU.wake()});
+addEventListener('pagehide',()=>save(1));document.addEventListener('visibilitychange',()=>{if(document.hidden){save(1);AU.sleep();if(G.state==='play'&&!G.paused)pauseGame(1)}else{AU.wake();if(G.state==='play'){G.hp=Math.max(G.hp,40);G.safeT=4}}});
 // Ciro: tasto indietro (Android, anche dentro Capacitor, e browser): chiude la finestra aperta o torna indietro nel telefono; senza finestre mette in pausa o la toglie. Al menu esce.
 function backBtn(){if(G.state!=='play')return 0;const on=id=>$(id).classList.contains('on');
  if(on('settings')){$('sBack').onclick();return 1}if(on('phone')){if(PH.sub){PH.sub=null;phoneDraw()}else if(PH.app){PH.app=null;phoneDraw()}else phoneClose();return 1}
@@ -2581,7 +2581,7 @@ function startGame(d,mode){
  G.money=0;G.bank=0;G.delivered=0;G.caught=0;G.known=0;G.hp=100;G.armor=0;G.wp=1;G.own={pistola:1,mitra:0,pompa:0};G.ammo={pistola:60,mitra:0,pompa:0};G.stats={esc:0,bust:0,ko:0,earn:0};G.tod=17.3;
  const c=P.ch;let sp=POI.home,h=0,vt=null;
  G.gh=17.3;G.inv={Amnesia:8,Mousse:15};G.sup={};G.msgs={};G.unread=0;G.mis=null;G.pick=null;G.prem=null;G.premOk=0;G.premNext=0;G.rep=50;G.plants=[];G.lab=[];G.cars=[];G.gar={};G.ward=[];G.outfit={};G.fb=null;G.slip=[];G.bets=[];G.betWin=[];G.betWS=null;G.betN=0;G.dep={};G.pc={};G.prop=null;G.supMood={};G.deal=null;G.depOwn=0;G.cristNext=0;G.dk={samRow:0,vod:0,dem:0};G.rat=0;G.ratR=0;G.sleep=0;G.vomQ=0;G.vomSpree=0;G.dtalk=null;G.goodDrive=0;G.drunkT=0;MIC.ruota=0;SCU.bump=0;FBX=null;
- G.socks=0;if(d){const ob=(v,f)=>v&&typeof v==='object'&&!Array.isArray(v)?v:f,ar=v=>Array.isArray(v)?v:[];if(d.gh!=null&&isFinite(d.gh))G.gh=+d.gh;else if(d.tod!=null)G.gh=+d.tod||17.3;if(d.inv)G.inv=ob(d.inv,{});G.sup=ob(d.sup,{});G.msgs=ob(d.msgs,{});G.mis=d.mis||null;G.pick=d.pick||null;G.prem=d.prem||null;G.premOk=d.premOk?1:(G.sup.iron?1:0);G.premNext=+d.premNext||0;G.rep=isFinite(d.rep)?+d.rep:50;G.plants=ar(d.plants);G.lab=ar(d.lab);G.cars=ar(d.cars).filter(c=>c&&VT[c.t]);G.gar=ob(d.gar,{});G.ward=ar(d.ward);G.outfit=ob(d.outfit,{});G.fb=d.fb&&d.fb.sa?d.fb:null;G.bets=ar(d.bets);G.betWin=ar(d.betWin);G.betWS=d.betWS&&typeof d.betWS==='object'?d.betWS:null;G.betWS=betWS();G.betWin=G.betWin.slice(-BWMAX);G.betN=d.betN|0;G.dep=ob(d.dep,{});G.pc=ob(d.pc,{});G.prop=d.prop||null;G.supMood=ob(d.supMood,{});G.depOwn=d.depOwn?1:0;G.cristNext=+d.cristNext||0;for(const B of[G.inv,G.dep])if(B.Skunk){B['Skunk Vesuvio']=(B['Skunk Vesuvio']|0)+B.Skunk;delete B.Skunk}if(G.prem&&!G.prem.id)G.prem.id='sarno';MIC.ruota=cl(+d.ruota||0,0,99);SCU.bump=cl(+d.scuB||0,0,1);G.money=Math.max(0,+d.money||0);G.bank=Math.max(0,+d.bank||0);G.socks=d.socks|0;G.delivered=d.delivered|0;G.caught=d.caught|0;G.known=d.known?1:0;G.hp=cl(d.hp||100,30,100);G.armor=cl(d.armor|0,0,100);
+ G.socks=0;if(d){const ob=(v,f)=>v&&typeof v==='object'&&!Array.isArray(v)?v:f,ar=v=>Array.isArray(v)?v:[];if(d.gh!=null&&isFinite(d.gh))G.gh=+d.gh;else if(d.tod!=null)G.gh=+d.tod||17.3;if(d.inv)G.inv=ob(d.inv,{});G.sup=ob(d.sup,{});G.msgs=ob(d.msgs,{});G.mis=d.mis||null;G.pick=d.pick||null;G.prem=d.prem||null;G.premOk=d.premOk?1:(G.sup.iron?1:0);G.premNext=+d.premNext||0;G.rep=isFinite(d.rep)?+d.rep:50;G.plants=ar(d.plants);G.lab=ar(d.lab);G.cars=ar(d.cars).filter(c=>c&&VT[c.t]);G.gar=ob(d.gar,{});G.ward=ar(d.ward);G.outfit=ob(d.outfit,{});G.fb=d.fb&&d.fb.sa?d.fb:null;G.bets=ar(d.bets);G.betWin=ar(d.betWin);G.betWS=d.betWS&&typeof d.betWS==='object'?d.betWS:null;G.betWS=betWS();G.betWin=G.betWin.slice(-BWMAX);G.betN=d.betN|0;G.dep=ob(d.dep,{});G.pc=ob(d.pc,{});G.prop=d.prop||null;G.supMood=ob(d.supMood,{});G.depOwn=d.depOwn?1:0;G.cristNext=+d.cristNext||0;for(const B of[G.inv,G.dep])if(B.Skunk){B['Skunk Vesuvio']=(B['Skunk Vesuvio']|0)+B.Skunk;delete B.Skunk}if(G.prem&&!G.prem.id)G.prem.id='sarno';MIC.ruota=cl(+d.ruota||0,0,99);SCU.bump=cl(+d.scuB||0,0,1);G.money=Math.max(0,+d.money||0);G.bank=Math.max(0,+d.bank||0);G.socks=d.socks|0;G.delivered=d.delivered|0;G.caught=d.caught|0;G.known=d.known?1:0;G.hp=cl(d.hp||100,40,100);G.safeT=4;G.armor=cl(d.armor|0,0,100);
   if(d.own)Object.assign(G.own,d.own);if(d.ammo)Object.assign(G.ammo,d.ammo);if(d.stats)Object.assign(G.stats,d.stats);G.wp=cl(d.wp|0,0,3);
   if(d.v>=3&&d.px!=null&&isFinite(d.px)&&isFinite(d.pz)&&d.px>WB.x0+30&&d.px<WB.x1-30&&d.pz>WB.z0+30&&onLand(d.px,d.pz)&&!hitList(HOB,OB,d.px,d.pz)){const nn=nearNode(d.px,d.pz);if(nn&&hyp(nn.x-d.px,nn.z-d.pz)<80){sp={x:+d.px,z:+d.pz};h=+d.ph||0;vt=VT[d.veh]?d.veh:null}}}
  G.tod=G.gh%24;if(!G.fb)G.fb=fbNew();if(!G.msgs.quartiere)msg('quartiere','Uè guagliò, so’ ’o fornitore d’ ’o quartiere. Quanno te serve roba scrivime ccà ’ncopp’ a Telegram (tocca 📱).');G.unread=0;outfitApply();hudPhone();
@@ -2696,7 +2696,7 @@ function render(dt){frameN++;
  ppRender()}
 function heliRender(){}
 let last=performance.now(),acc=0,errN=0;
-function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;if(!(dt>0))dt=0;if(dt>.1)dt=.1;
+function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;if(!(dt>0))dt=0;if(dt>.1)dt=.1;if(G.safeT>0&&!G.paused)G.safeT-=dt;
  try{if(G.cut){cutUpdate(dt);render(dt)}else{if(G.state==='play'&&!G.paused){acc+=dt;let n=0;while(acc>=STEP&&n<5){sim(STEP);acc-=STEP;n++}if(n>=5)acc=0}if(!window.__splOn||frameN<3)render(dt);else frameN++}
   if(frameN===2&&window.__splReady)window.__splReady()}
  catch(e){errN++;if(errN<4&&window.__showErr)window.__showErr(e&&e.message||e);console.error(e)}

@@ -411,3 +411,13 @@ Formato:
   - Kit delle prove: seme, dispositivo, foto, info.
 - Prova nuova `tests/bug-zoom.cjs`: 29/29 su src e index. `npm run check -- --veloce` 8/8.
 - Restano da fare: le 5 ripetizioni di fila e il passo nella ricetta di prova sul telefono.
+
+## 2026-12-01 — Sessione principale: tre correzioni dalla prova del capo sul telefono
+- Richiesta del capo ("Vai") sulle tre proposte: tasto Radio, scritte delle missioni, k.o. al rientro.
+- **Tasto Radio:** in verticale non sta più al centro sopra il veicolo, ma in alto accanto a pausa e telefono.
+- **Scritte delle missioni:** quando sono piccole niente più sfocatura, opacità 0,8 e scala 0,8. Aggiornato il controllo in `tests/interfaccia.cjs`.
+- **K.o. al rientro:**
+  - al caricamento la vita parte da almeno 40 (prima 30);
+  - al rientro nella pagina la vita torna ad almeno 40;
+  - dopo il caricamento o il rientro, 4 secondi di protezione dai danni (`G.safeT` in `dmgPlayer`).
+- Prove: `npm run check -- --veloce` 8/8; interfaccia 55/55 (2 volte su src, 1 su index).

@@ -38,13 +38,13 @@ for(const [w,h,t] of VS){await p.setViewportSize({width:w,height:h});
  k.check(t+': la distanza cala a metà percorso del GPS',dd&&kmv(dd[1])<kmv(dd[0]),JSON.stringify(dd));
  await k.eval(()=>{ND.G.wpt=null;ND.G.ord=null;ND.G.pick=null;ND.G.mis=null;ND.G.prem=null;for(let i=0;i<20;i++)ND.sim(1/60)});
  k.check(t+': niente distanza senza meta',await k.eval(()=>getComputedStyle(document.getElementById('gpsD')).display==='none'));
- // obiettivo in alto: grande quando cambia, poi piccolo e sfocato; toccandolo torna grande; non copre joystick e telecamera
+ // obiettivo in alto: grande quando cambia, poi piccolo ma leggibile (il capo, 30/11: le scritte sfocate non si leggono); toccandolo torna grande; non copre joystick e telecamera
  const ob=await k.eval(async()=>{const e=document.getElementById('obj');ND.G.mode='story';const t0=e.textContent;for(let i=0;i<4&&e.textContent===t0;i++){ND.G.ord=null;ND.newOrder()}const big=!e.classList.contains('mini');
-  await new Promise(r=>setTimeout(r,3000));const mini=e.classList.contains('mini')&&/blur/.test(getComputedStyle(e).filter);const q=e.getBoundingClientRect(),hit=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
+  await new Promise(r=>setTimeout(r,3000));const cs=getComputedStyle(e),mini=e.classList.contains('mini')&&!/blur/.test(cs.filter)&&+cs.opacity>=.75;const q=e.getBoundingClientRect(),hit=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
   const tap=e.contains(hit);(hit||e).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const again=!e.classList.contains('mini');
   const j=document.getElementById('joyZone').getBoundingClientRect(),jh=document.elementFromPoint(j.left+j.width/2,j.bottom-60),c=document.getElementById('c'),ch=document.elementFromPoint(innerWidth/2,innerHeight*.62);
   return {big,mini,tap,again,joy:!!(jh&&jh.closest('#joyZone')),cam:ch===c||!!(ch&&ch.closest('#c')),h:Math.round(q.height)}});
- k.check(t+': obiettivo grande quando cambia',ob.big);k.check(t+': obiettivo piccolo e sfocato dopo 2,5 s',ob.mini);
+ k.check(t+': obiettivo grande quando cambia',ob.big);k.check(t+': obiettivo piccolo e leggibile dopo 2,5 s',ob.mini);
  k.check(t+': obiettivo toccabile e di nuovo grande',ob.tap&&ob.again,'altezza '+ob.h);k.check(t+': joystick e telecamera ancora liberi',ob.joy&&ob.cam,JSON.stringify(ob));
  await k.eval(()=>ND.render(1/60));await shot(t+'_obiettivo_toccato');
  const hs=await small('#ctl');k.check(t+': comandi HUD almeno 44 px',!hs.length,hs.join('; '));
