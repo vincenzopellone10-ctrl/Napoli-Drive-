@@ -486,3 +486,23 @@ Formato:
 - **Prove:** `tests/ciro-carichi.cjs` 60 controlli: verde 7 volte di fila (3 sulla copia, 1 nell'applicazione, 2 src + 1 index); `tests/ciro-rientro.cjs` (nuova) verde 3+2 volte (anche index); `npm run check -- --veloce` 8/8; ciro-bug 17/17, ciro-salvataggio, ciro-premium, interfaccia 55/55, fumo sulla copia.
 - **Aperto:** missione 2–5 provate solo con il giocatore spostato dal test (non giocate a mano); dentro un veicolo al rientro un caso su ~40 la macchina era incastrata e perdeva vita (non riprodotto abbastanza da correggere). Voci delle battute nuove: `battute.cjs` dice 303.
 - Lucchetto: 22:28–22:28
+
+## 2026-12-01 — Carmela: controller DualSense (passo 6)
+- Richiesta: Gamepad API con simboli PlayStation e vibrazione se disponibile.
+- Cambiato in `src/napoli-drive.html` (zona COMANDI, prima di `histOn`): `GP`, `gpPad`, `gpTick` (ciclo avviato da `gamepadconnected`, si ferma da solo se il controller sparisce), `gpUiList`, `gpMove`, `gpFocus`, `gpRumble`, `gpGlyphs`; CSS `body.gp`, `.gpf`. Gioco: stick sinistro muove (zona morta 0,16), destro telecamera, R2 (o □) spara, L2 freno a mano/corri, ✕ azione contestuale, △ entra/scendi, ○ clacson (tenuto), L1 GPS, R1 o croce sinistra/destra radio, Create o croce giù mappa, touchpad o croce su telefono, Options pausa. Menu, pannelli, telefono, negozi: croce o stick spostano una cornice gialla (scelta del vicino più allineato), ✕ conferma, ○ come il tasto indietro (`backBtn`), stick destro scorre le liste. Con il controller i pulsanti touch mostrano il simbolo (✕ ○ △ R2 L2; per un pad Xbox A B Y RT LT) e il joystick si attenua. Vibrazione (`vibrationActuator.playEffect`, `SET.vib!==0`) quando si spara e quando si perde vita. Non tocca joystick e tastiera.
+- Prova: nuova `tests/carmela-controller.cjs` con un pad finto (3 giri). Non provato con un DualSense vero né in Safari: i numeri dei tasti sono quelli del mapping "standard".
+- Aperto: nessun interruttore "vibrazione" nelle impostazioni (si fa insieme al passo 7); mappa grande non si sposta con gli stick; gli altri colpi (scontri in auto) non vibrano: servirebbe un punto di aggancio nella guida (zona di Ciro).
+- Lucchetto: 22:31–22:31
+- Controllo (C3) `npm run check -- --veloce`: 
+
+## 2026-12-01 — Carmela: orientamento a scelta nelle Impostazioni (passo 7, riuso del lavoro interrotto)
+- Richiesta: automatico, orizzontale, verticale (`docs/store/orientamento.md`). Riusato il lavoro del tentativo precedente (lavori-in-corso/carmela/stage/r2.cjs), riapplicato sul file di adesso (tutti i punti di aggancio trovati).
+- Cambiato in `src/napoli-drive.html`: riga "Schermo" (`#sO`) e riga "Vibrazione del controller" (`#sVb`, chiude il punto aperto del passo 6) nelle Impostazioni; `SET.ori` ('auto' predefinito, 'land', 'port') e `SET.vib` in `nd_set`; avviso a tutto schermo `#oriMsg` "Gira il telefono" con due uscite ("Usa la rotazione automatica", "Gioca così per ora") e pausa solo se la posizione non è quella scelta; `oriLock` (plugin Capacitor `ScreenOrientation` se c'è, altrimenti `screen.orientation.lock/unlock`), `oriCheck`, `oriResize` (dopo una rotazione joystick, colonna in alto, finestre e mappa grande si risistemano, la partita non riparte), `bmResize`, `joyReset` fuori dal notch; `ND` espone `SET, ORI, oriCheck`.
+- Prova: `tests/carmela-orientamento.cjs` (del tentativo precedente, aggiornata), 3 giri.
+- Aperto: predefinito "Automatico" (le prove girano anche in 390x844); Assuntina consiglia Orizzontale per gli store: va chiesto al capo. Blocco vero solo nell'app Capacitor (strato piattaforma di Rafele) e provato su telefono vero.
+- Lucchetto: 22:32–22:33
+- Controllo (C3) `npm run check -- --veloce`: 
+- Aggiunte (stessa data): negli schermi bassi (max 430 px) il pulsante d'azione `#bCtx` è ancorato sotto soldi e arma (`top`): col notch finto saliva sotto i soldi (prova di orientamento). Il telefono non comprime più barra in alto, barra in basso e `#phX` (`flex:none`): in orizzontale con 10 app `#phX` scendeva a 41 px (prova di interfaccia). Lucchetto: 22:39–22:40
+- Controllo (C3) `npm run check -- --veloce`: 
+- Ritocco al passo 3: l'apertura del telefono sale senza rimpicciolirsi (solo spostamento, 0,22 s): con la scala i pulsanti misuravano 41 px per un istante e la prova di interfaccia a volte falliva. Lucchetto: 22:44–22:44
+- Controllo (C3) `npm run check -- --veloce`: 
