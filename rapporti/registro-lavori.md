@@ -430,3 +430,59 @@ Formato:
 - Prova: `tools/lucchetto.sh applica` (sintassi+build ok), `npm run check -- --veloce` 8/8. Script di misura nello scratchpad (nessun file nuovo nel progetto). Fps/ms in Chromium senza GPU: non valgono come misure del telefono.
 - Aperto: causa dei 20 fps costanti in Bassa non provata; triangoli del Plebiscito (0,85 M) non toccati; i 13 s di caricamento (Three/font da CDN) non affrontati.
 - Lucchetto: 22:06–22:06
+
+## 2026-12-01 — Carmela: app Instagram nel telefono (passo 1)
+- Richiesta: schermata Instagram con i contenuti di Nunzia (`IGU`, `IGM`, `IGR`).
+- Cambiato in `src/napoli-drive.html` (zona TELEFONO): `IG`, `igApp`, `igAv`, `igNum`, `igAgo`; icona "Instagram" in `phoneDraw`; CSS `.ig*`. Feed con meme disegnati solo quando entrano nello schermo (IntersectionObserver), mi piace (pulsante o doppio tocco con cuore), commenti; Reel 9:16 a schermo con scorrimento (swipe o ▲▼), commenti a tendina, ~30 fotogrammi/s solo del reel visibile; Profili con griglia e "Segui". Il tasto indietro di sistema funziona (usa `PH.sub`). Mi piace e Segui restano nella sessione (non nel salvataggio). Elenchi vuoti: messaggio, niente errori.
+- Prova: nuova `tests/carmela-instagram.cjs` (390x844 e 844x390: pulsanti 44 px, nessuno scorrimento orizzontale, disegni non vuoti, reel 9:16, mi piace, profilo), 3 giri.
+- Aperto: foto sul telefono vero; Segui/mi piace non salvati.
+- Lucchetto: 22:11–22:11
+- Controllo (C3) `npm run check -- --veloce`: 
+- Ritocco al passo 1 (stessa data): i mi piace si vedono interi (24.311, non "24 mila") così il +1 si nota; prova corretta (indici dei pulsanti del reel). Lucchetto: 22:12–22:13
+- Controllo (C3) `npm run check -- --veloce`: 
+- Prova del passo 1 resa indipendente dallo stato di mi piace/Segui tra le due orientazioni. Lucchetto: 22:14–22:14
+- Instagram in orizzontale: barra a sinistra con ‹, reel a tutta altezza con testi e pulsanti accanto (non più sovrapposti). Lucchetto: 22:15–22:15
+- Controllo (C3) `npm run check -- --veloce`: 
+
+## 2026-12-01 — Carmela: app WhatsApp nel telefono (passo 2)
+- Richiesta: lista delle chat, chat e tastiera con il contratto `waReply`, dati finti finché Ciro non ha i suoi.
+- Cambiato in `src/napoli-drive.html` (zona TELEFONO): `waApp`, `waA` (usa `ND.waList/waMsgs/waReply/waActs/waRead/waUnread` se ci sono, `WA.cb` per le risposte), `WAX` (WhatsApp finto con 4 contatti, usato finché mancano i dati di Ciro), `waUse` in `ND` (per le prove), `hudPhone` somma i non letti di WhatsApp, CSS `.wa*`. Chat con fumetti, orari `hhmm`, spunte grigie/azzurre, "sta scrivendo…" con puntini animati, pulsanti di `waActs`, campo di testo vero con carattere 16 px (niente zoom di Safari), altezza 44 px, invio con ➤ o Invio, testo tagliato a 200 e mostrato con `textContent`. La tastiera del telefono: `visualViewport` restringe il telefono (`--vvh`) così la casella resta visibile. Il gioco ignora i tasti mentre si scrive (`keydown` salta gli `INPUT`, altrimenti W/A/S/D/M/P agivano). Tolti 2 nomi scritti a mano: titolo Instagram da `NOMI`; aggiunto `NOMI.inturchiato`.
+- Prova: nuova `tests/carmela-whatsapp.cjs` (390x844 e 844x390, 3 giri).
+- Aperto: quando arrivano i dati di Ciro il finto non si usa più da solo (controlla `ND.waList`); tastiera sul telefono vero da provare; tastiera disegnata dal gioco non fatta (scelto il campo vero).
+- Lucchetto: 22:18–22:18
+- Controllo (C3) `npm run check -- --veloce`: 
+
+## 2026-12-01 — Carmela: suono del clic e animazioni del telefono (passo 3)
+- Richiesta: suono del clic e animazioni.
+- Cambiato in `src/napoli-drive.html` (zona TELEFONO): `phSnd` (clic su ogni tasto del telefono con un listener `pointerdown` su `#phone`, suono di apertura, chiusura e invio messaggio; usa `AU.tone`, quindi rispetta `SET.audio`: nessuna modifica alla zona audio di Ciro), `phRM`, in `phoneOpen/phoneClose/phoneDraw` (schermata che scivola avanti/indietro con `element.animate`, 190 ms), CSS: telefono che sale con dissolvenza, tasti che si premono (`:active`), righe che si illuminano. Con movimento ridotto del sistema niente animazioni.
+- Prova: nuova `tests/carmela-telefono.cjs` (suoni contati agganciando `AU.tone`, animazioni con `getAnimations`, movimento ridotto), 3 giri.
+- Aperto: il suono vero si giudica solo con un telefono.
+- Lucchetto: 22:21–22:22
+- Controllo (C3) `npm run check -- --veloce`: 
+
+## 2026-12-01 — Carmela: in verticale il telefono tiene la sua forma (passo 4)
+- Richiesta: in verticale il telefono non deve allargarsi.
+- Misura prima: già uguale in ogni app e sotto-schermata (home, Telegram, Risultati, Scommesse con 9 cifre di soldi, Zaino, Garage, Statistiche, WhatsApp e chat, Instagram feed/reel/profilo) in 390x844, 360x640, 430x932, 320x568; il caso "si allarga" non l'ho riprodotto qui, quindi ho messo una guardia in CSS: in `@media (orientation:portrait)` larghezza fissa `min(370px,94vw)`, `flex:none`, `min-width:0` sui figli e niente scorrimento orizzontale in `#phS` (nessun contenuto può spingere il telefono). La regola larga di 680 px resta solo in orizzontale basso.
+- Prova: nuova `tests/carmela-forma.cjs` (forma uguale ovunque, niente scorrimento orizzontale, telefono dentro lo schermo, 4 schermi stretti), 3 giri.
+- Aperto: se il capo l'ha visto allargarsi su un telefono vero, servono schermo e app in cui è successo.
+- Lucchetto: 22:24–22:24
+- Controllo (C3) `npm run check -- --veloce`: 
+
+## 2026-12-01 — Carmela: contachilometri nuovo (passo 5)
+- Richiesta: contachilometri nuovo.
+- Cambiato in `src/napoli-drive.html` (zona HUD): HTML `#speedo` (canvas `#spdC`, cifre `#spdV`, `#odoV`, `#vehName`), CSS, nuove funzioni `spdBg` (quadrante a 270° con tacche e numeri, in cache per velocità massima del veicolo), `spdRpm` (giri come `engRpm` ma senza toccare `v.gi`, così il suono del cambio marcia di Ciro resta intatto), `spdUpd(dt)` (chiamata da `render` al posto della riga vecchia): arco velocità azzurro/arancio/rosso, anello dei giri, tacca bianca sul bordo, marcia (N, R, 1-6, D per scooter/Ape), cifre digitali, km del viaggio (non salvati). Ridisegna solo quando cambiano km/h, giri o marcia. Spostato su di 30 px (orizzontale) e 26 px (verticale) per fare posto alle scritte sotto.
+- Prova: nuova `tests/carmela-cruscotto.cjs` (nascosto a piedi, pixel del quadrante, colori ai 70 e 118 km/h, nessuna sovrapposizione in 844x390 e 390x844), 3 giri.
+- Aperto: giudizio a occhio sul telefono vero (giorno/notte); km del viaggio non nel salvataggio.
+- Lucchetto: 22:27–22:27
+- Controllo (C3) `npm run check -- --veloce`: 
+
+## 2026-12-01 — Ciro: WhatsApp (copioni), k.o. al rientro (causa vera), Carichinturchiati 1–5
+- **Richiesta:** copioni WhatsApp nel formato di Carmela; causa vera del k.o. al rientro; missione Carichinturchiati 1 completa (e la 2 se avanza tempo).
+- **@Carmela: i dati di WhatsApp ci sono.** `window.ND`: `WAC`, `WA`, `WAS`, `waList`, `waMsgs`, `waReply`, `waActs`, `waRead`, `waUnread`, `waSend`, `waTick` come da contratto (docs/gameplay/carichinturchiati.md, punto 1). La tua `tests/carmela-whatsapp.cjs` passa con i dati veri (20/20). Ho rinominato il mio indice interno `WAX` in `WAIDX` perché `WAX` è il tuo WhatsApp finto.
+- **Copioni** (nuova zona `WHATSAPP: AMICI, COPIONI E RISPOSTE`): Datony 42 + 21 drink inventati, Michele Oralota 64 (ruota, proposte impossibili, rabbia, a lota), l'Inturchiato 42 (Frignano, lavori da elettricista, carichi, frasi da inturchiato), Cristian il Cuozzo 24. Parole chiave per gruppo, niente ripetizioni (memoria `G.wa.r`), messaggi spontanei (`waTick`). Nomi propri con `{chiave}` + `conNomi` (in `waPush`, `waSend`, `waReply`, `ciSay`): `tools/nomi.mjs` resta a 187.
+- **K.o. al rientro, causa vera:** un salvataggio fatto a piedi sulla carreggiata ti faceva ripartire in mezzo alla strada e il traffico ti investiva prima di toccare lo schermo (trovato con `dmgPlayer` strumentato: colpi da `playerFoot`, 7 su 400 rientri). Nuove `roadHit` e `footSafe` prima di `startGame`: al caricamento a piedi vai sul marciapiede libero più vicino (entro 16 m, mai in un muro). Dopo: 2 colpi su 800 rientri (pazzi al volante sul marciapiede), nessun k.o. La protezione `G.safeT` della sessione principale resta.
+- **Carichinturchiati** (nuova zona `CARICHINTURCHIATI`): missioni 1–5 come da progetto. M1: passeggero (`pasDrive`, telecamera vicina a destra), l'Inturchiato sbaglia strada 3 volte, scena di Ciccio 'o Svapo, 9000 vape pen gratis, volante e fuga; prodotto `Vape pen` a €30, domanda dal 15% al 50% con la voce (`vapeVoce`), premium "’O Svapatore". Agganci in `sim`, `enterVeh`/`exitVeh`, `pickNext` (`ciRoute`), `gpsTarget`, `hudObj`, `ctxUpdate`, `newOrder`, `busted`/`wasted`, `intuUpdate`, `dealDo`, `ordProduct`, `PRD`, `PREMC`, camera (zona di Carmela, 2 righe). Salvati `G.ci` e `G.wa` (`serialize`, `startGame` con `ciNorm`/`waNorm`), azzerati in `resetRun` (missione in corso, passeggero, "sta scrivendo").
+- **Stabilità di guida delle missioni:** mete scelte sulla lunghezza vera della strada (`ciNodeL`, `ciSpawn`), macchina ferma 12 s → salta 2 nodi avanti (`ciDrive`), posto libero per il furgone/volante (`ciCar` libera la macchina del traffico più lontana). Viaggio M1: 131–185 s di gioco.
+- **Prove:** `tests/ciro-carichi.cjs` 60 controlli: verde 7 volte di fila (3 sulla copia, 1 nell'applicazione, 2 src + 1 index); `tests/ciro-rientro.cjs` (nuova) verde 3+2 volte (anche index); `npm run check -- --veloce` 8/8; ciro-bug 17/17, ciro-salvataggio, ciro-premium, interfaccia 55/55, fumo sulla copia.
+- **Aperto:** missione 2–5 provate solo con il giocatore spostato dal test (non giocate a mano); dentro un veicolo al rientro un caso su ~40 la macchina era incastrata e perdeva vita (non riprodotto abbastanza da correggere). Voci delle battute nuove: `battute.cjs` dice 303.
+- Lucchetto: 22:28–22:28

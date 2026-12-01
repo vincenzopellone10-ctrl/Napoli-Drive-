@@ -8,10 +8,10 @@ Coordinamento: Peppe passo 6 = avviso salvataggio + Michele in pausa -> li facci
 2. [x] Bug: Michele in pausa (micSmoke), avviso salvataggio fallito (save), pausa al ritorno + tasto indietro, "Abbasc' a sces", "nu juorno". Prova tests/ciro-bug.cjs 5/5.
 3. [x] Passanti: niente nascite davanti, Quartieri mai vuoti. ciro-popolazione 5/5 (senza abbassare soglie).
 4. [x] Sterzo +10% (vstep): misura raggio di curva prima/dopo per tipo. Prova tests/ciro-sterzo.cjs 5/5.
-5. [ ] WhatsApp dati: WAC, copioni (Datony 40+, Michele Oralota 60+, Inturchiato 40+, Cristian), waReply senza ripetizioni, G.wa in serialize/startGame/resetRun.
-6. [ ] Missioni motore: G.ci, organizzazione in chat, modalità passeggero (pasDrive + camera), Missione 1 (giro sbagliato, scena, 9000 vape pen), prodotto Vape pen e domanda.
-7. [ ] Missione 2 (navigatore che si inturchia + evento incredibile).
-8. [ ] Missioni 3-5.
+5. [x] WhatsApp dati: WAC, copioni (Datony 40+, Michele Oralota 60+, Inturchiato 40+, Cristian), waReply senza ripetizioni, G.wa in serialize/startGame/resetRun.
+6. [x] Missioni motore: G.ci, organizzazione in chat, modalità passeggero (pasDrive + camera), Missione 1 (giro sbagliato, scena, 9000 vape pen), prodotto Vape pen e domanda.
+7. [x] Missione 2 (navigatore che si inturchia + evento incredibile).
+8. [x] Missioni 3-5.
 9. [ ] Prova completa tests/ciro-carichi.cjs 5/5, registro, rapporto.
 
 ## Fatti
@@ -30,3 +30,4 @@ Dopo i compiti principali: valutare proposte di Assuntina (Azzera salvataggio la
 - 16:10 wa.js scritto (copioni: Datony 42 + 21 drink, Michele 64, Intu 42, Cristian 24; waReply/waActs/waTick...). Dipende da ci.js (ciNext, ciReady, ciCheck, ciChat, ciOrganize, ciFail, CI).
 - In scrittura: ci.js (missioni). Agganci da mettere: sim (pasDrive, laterRun, 'ci' nel salto pedAI, ciUpdate, no fuoco se P.pas), enterVeh/exitVeh (P.pas), pickNext (ciRoute), camUpdate (camera passeggero, zona Carmela), ctxUpdate (CI.cur.ctx, zona Carmela), hudObj (CI.cur.obj, zona Carmela), gpsTarget (CI.cur.gps), newOrder (niente ordini in missione), busted/wasted (ciFail), intuUpdate (salta se CI.cur.useI), dealDo (G.ci.sold), ordProduct (vape), PRD (Vape pen p30 min1), PREMC (svapo, ci:1) + misList filtro, serialize/startGame (ci, wa), resetRun (CI.cur, P.pas, WA).
 - 16:20 passi 2,3,4 APPLICATI (lucchetti 16:12-16:14, 16:14-16:17, poi passo 4). Prossimo: montare wa.js + ci.js (p5.py).
+- 01/12 22:30 APPLICATI passi 5-8 (wa.js, ci.js, p6.py footSafe). Prove ciro-carichi e ciro-rientro in tests/. Resta: prova a mano M2-5, veicolo incastrato al rientro.

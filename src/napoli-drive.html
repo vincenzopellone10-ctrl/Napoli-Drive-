@@ -50,7 +50,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 #bubble b{color:#b3261e}
 #notify{position:absolute;left:0;right:0;top:34%;text-align:center;font-family:var(--display);font-size:clamp(26px,6vw,40px);letter-spacing:1px;color:var(--ink);text-shadow:2px 2px 0 rgba(0,0,0,.7),0 0 14px rgba(0,0,0,.6);opacity:0;transition:opacity .3s;padding:0 24px}
 #zoneName{position:absolute;right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 238px);font-family:var(--display);font-size:clamp(24px,5vw,34px);letter-spacing:1px;color:var(--ink);text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .6s;text-align:right;max-width:70vw}
-#speedo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 14px);text-align:center;text-shadow:0 2px 4px #000}
+#speedo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 44px);text-align:center;text-shadow:0 2px 4px #000}
 #spdV{font-family:var(--display);font-size:34px;letter-spacing:1px;line-height:1;font-variant-numeric:tabular-nums}
 #speedo small{font-size:13px;font-weight:600;margin-left:3px}
 #vehName{display:block;font-size:14px;font-weight:600;color:var(--ink2)}
@@ -150,7 +150,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(120vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){#capT.go,#agBig{animation:none!important}#drk{animation:none}}
 @media (max-height:430px){#radar{width:108px;height:108px}#radarBox{width:108px}#btns{transform:scale(.86);transform-origin:right bottom}#zoneName{bottom:calc(var(--sb) + 196px)}#bCtx{bottom:calc(var(--sb) + 196px)}#bubble{top:calc(var(--st) + 60px)}}
-@media (max-width:520px){#obj{max-width:88vw;font-size:15px;top:calc(var(--st) + 160px)}#bubble{top:calc(var(--st) + 218px)}#bPause{right:auto;left:calc(var(--sl) + 152px)}#notify{top:46%}#zoneName{left:0;right:0;text-align:center;max-width:none;bottom:auto;top:56%}#speedo{left:auto;right:calc(var(--sr) + 18px);transform:none;bottom:calc(var(--sb) + 236px);text-align:right}#bCtx{right:auto;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 300px)}}
+@media (max-width:520px){#obj{max-width:88vw;font-size:15px;top:calc(var(--st) + 160px)}#bubble{top:calc(var(--st) + 218px)}#bPause{right:auto;left:calc(var(--sl) + 152px)}#notify{top:46%}#zoneName{left:0;right:0;text-align:center;max-width:none;bottom:auto;top:56%}#speedo{left:auto;right:calc(var(--sr) + 18px);transform:none;bottom:calc(var(--sb) + 262px);text-align:right}#bCtx{right:auto;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 300px)}}
 
 #radarBox{pointer-events:auto;cursor:pointer}
 #ruota{position:absolute;left:calc(var(--sl) + 12px);top:calc(var(--st) + 168px);width:132px;display:none;font-size:13px;font-weight:800;color:#ff8fc8;text-shadow:0 1px 3px #000}
@@ -168,7 +168,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 #numI{width:100%;font-size:28px;font-weight:800;padding:8px 12px;border-radius:12px;border:2px solid var(--sun);background:#140f1c;color:var(--ink);margin:0 0 10px;font-family:var(--ui)}
 #pan{z-index:23}
 #phone{z-index:28;align-items:center;justify-content:center;background:rgba(0,0,0,.5)}
-.ph{width:min(370px,94vw);height:min(720px,92vh);background:#0d0f14;border-radius:34px;border:3px solid #2c2f3a;box-shadow:0 24px 70px rgba(0,0,0,.75);display:flex;flex-direction:column;overflow:hidden}
+.ph{width:min(370px,94vw);height:min(720px,92vh,var(--vvh,720px));background:#0d0f14;border-radius:34px;border:3px solid #2c2f3a;box-shadow:0 24px 70px rgba(0,0,0,.75);display:flex;flex-direction:column;overflow:hidden}
 .phTop{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 6px;font-size:14px;font-weight:800;color:#e8e8e8}
 #phS{flex:1;overflow:auto;padding:4px 14px 14px;color:#f2f2f2;-webkit-overflow-scrolling:touch}
 .phBot{height:46px;display:flex;align-items:center;justify-content:center}#phX{width:130px;height:7px;border:0;border-radius:4px;background:#8a8a8a;padding:0}
@@ -224,6 +224,46 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .shopItem.multi>.bs{flex:1 1 100%}
 #bmBar button{min-width:44px}
 .phHead button{min-width:44px;min-height:44px}
+#speedo{width:132px;height:132px;text-align:center;pointer-events:none}#spdC{display:block;width:132px;height:132px}#spdD{position:absolute;left:0;top:0;width:132px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#spdV{font-size:38px}#spdD small{display:block;margin:0;font-size:12px;letter-spacing:1px;color:var(--ink2)}#speedo #vehName{position:absolute;left:-30px;right:-30px;bottom:-34px;font-size:13px}#odoV{position:absolute;left:-30px;right:-30px;bottom:-18px;font-size:12px;font-weight:600;color:var(--ink2)}
+@media (max-width:520px){#speedo,#spdC{width:112px;height:112px}#spdD{width:112px;height:96px}#spdV{font-size:32px}#speedo #vehName,#odoV{left:auto;right:0;text-align:right;width:160px}}
+#phone.on{animation:phfade .2s ease-out}#phone.on .ph{animation:phup .3s cubic-bezier(.2,.9,.3,1.04)}@keyframes phfade{from{background:rgba(0,0,0,0)}}@keyframes phup{from{transform:translateY(40px) scale(.94);opacity:0}}
+.app i,.phB,.waSend,.igTab button,.igAc button,.igSide button{transition:transform .12s,background .12s}.app:active i,.waSend:active,.igAc button:active,.igSide button:active{transform:scale(.88)}.phB:active{transform:scale(.97)}.tgRow:active,.waRow:active,.igRow:active,.igTab button:active{background:#1b212c}
+@media (prefers-reduced-motion:reduce){#phone.on,#phone.on .ph,.waM{animation:none}}
+@media (orientation:portrait){.ph{width:min(370px,94vw);min-width:0;max-width:94vw;flex:none}#phS{min-width:0;overflow-x:hidden}.ph *{min-width:0}.ph .phTop,.ph .phBot{flex:none}}
+#phS.waS{display:flex;flex-direction:column;padding:0;overflow:hidden}.waHd{margin:2px 0 0!important;padding:0 8px}.waC{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.waRow{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;background:none;border:0;border-bottom:1px solid #20242e;color:#fff;text-align:left;padding:8px 14px;touch-action:manipulation}
+.waAv{font-style:normal;font-size:26px;width:46px;height:46px;border-radius:50%;background:#1d3a30;display:flex;align-items:center;justify-content:center;flex:none}
+.waMid{flex:1;min-width:0}.waMid b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.waMid span{display:block;font-size:13px;color:#9aa3b2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.waMid small{display:block;font-size:12px;color:#9aa3b2}.waMid small.on{color:#25d366}
+.waEnd{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.waEnd small{font-size:12px;color:#9aa3b2}.waEnd em{background:#25d366;color:#04210f;font-style:normal;font-weight:800;font-size:12px;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.waHd2{flex:none;display:flex;align-items:center;gap:8px;padding:2px 8px;background:#12261f}.waHd2 button{border:0;background:none;color:#fff;font-size:30px;min-width:44px;min-height:44px;padding:0}.waHd2 .waAv{width:38px;height:38px;font-size:22px}
+.waB{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:10px 10px 6px;background:#0b141a;display:flex;flex-direction:column;gap:5px}
+.waM{max-width:80%;align-self:flex-start;background:#202c33;border-radius:12px 12px 12px 3px;padding:6px 9px 4px;font-size:15px;line-height:1.3;overflow-wrap:anywhere;animation:wain .18s ease-out}.waM.me{align-self:flex-end;background:#005c4b;border-radius:12px 12px 3px 12px}
+.waM small{display:block;text-align:right;font-size:11px;color:#9fb3ab;margin-top:1px}.waM u{text-decoration:none;color:#8696a0;letter-spacing:-2px}.waM u.rd{color:#53bdeb}
+.waM.wty{display:flex;gap:4px;padding:11px 12px}.wty i{width:7px;height:7px;border-radius:50%;background:#8696a0;animation:wady 1s infinite}.wty i:nth-child(2){animation-delay:.15s}.wty i:nth-child(3){animation-delay:.3s}
+@keyframes wain{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}@keyframes wady{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.waAct{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:0 8px;background:#0b141a}.waAct:not(:empty){padding:4px 8px}.waAct button{flex:1 1 auto}
+.waIn{flex:none;display:flex;gap:8px;padding:6px 8px;background:#12261f;align-items:center}.waIn input{flex:1;min-width:0;height:44px;font-size:16px;font-family:inherit;border:0;border-radius:22px;padding:0 16px;background:#202c33;color:#fff;outline:0;touch-action:manipulation}
+.waSend{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#25d366;color:#04210f;font-size:20px;padding:0;touch-action:manipulation}
+@media (max-height:500px){.waRow{min-height:56px;padding:4px 14px}.waHd2 button{min-height:44px}.waM{font-size:14px}}
+#phS.igS{display:flex;flex-direction:column;padding:0;overflow:hidden}.igHd{margin:2px 0 0!important;padding:0 8px;font-style:italic;font-family:Georgia,serif}
+.igC{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 0 8px}.igC.rl{overflow:hidden;touch-action:none;display:flex;justify-content:center;padding:0}
+.igTab{flex:none;display:flex;border-top:1px solid #262a35;background:#0d0f14}.igTab button{flex:1;border:0;background:none;color:#8d93a1;font-size:22px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}.igTab button.on{color:#fff;background:#171b24}.igTab small{font-size:11px;font-weight:700}
+.igAv{border-radius:50%;flex:none;background:#222;object-fit:cover}.igU{font-size:14px;font-weight:800}h3.igU{font-size:17px;margin:6px 12px 0}.igV{color:#3aa0ff;font-size:12px}
+.igP{border-bottom:1px solid #20242e;padding-bottom:8px}.igPh{padding:6px 10px}.igWho{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;text-align:left;min-height:44px;padding:0;touch-action:manipulation}.igWho small{display:block;font-size:12px;color:#9aa3b2}
+.igBx{position:relative;width:100%;aspect-ratio:1;background:#16181d;touch-action:manipulation}.igImg{width:100%;height:100%;display:block}.igPop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;pointer-events:none;animation:igpop .7s ease-out forwards}@keyframes igpop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.2);opacity:1}100%{transform:scale(1);opacity:0}}
+.igAc{display:flex;align-items:center;padding:0 6px}.igAc button{border:0;background:none;color:#fff;font-size:28px;min-width:44px;min-height:44px;touch-action:manipulation}.igAc button.on{color:#ff3b5c}.igSp{flex:1}.igAc small{color:#9aa3b2;font-size:12px;padding-right:6px}
+.igLk{font-weight:800;font-size:14px;padding:0 12px}.igCap{margin:3px 12px;font-size:14px;line-height:1.35;overflow-wrap:anywhere}.igMore{border:0;background:none;color:#9aa3b2;font-size:13px;margin:0 12px;min-height:44px;padding:0;text-align:left}.igAgo{display:block;color:#7c8394;font-size:11px;padding:2px 12px}
+.igPr{display:flex;align-items:center;gap:14px;padding:8px 12px}.igSt{display:flex;flex:1;justify-content:space-around;text-align:center}.igSt b{display:block;font-size:17px}.igSt small{color:#9aa3b2;font-size:12px}.igBio{margin:2px 12px 8px;font-size:14px;overflow-wrap:anywhere}.igC>.phB{margin:0 12px 10px;width:calc(100% - 24px)}
+.igGr{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.igTh{position:relative;padding:0;border:0;background:#16181d;aspect-ratio:1;overflow:hidden}.igTh canvas{width:100%;height:100%;display:block}.igTh i{position:absolute;top:4px;right:6px;font-style:normal;font-size:13px;text-shadow:0 1px 3px #000}
+.igRow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #20242e;color:#fff;text-align:left;padding:8px 12px;min-height:56px}.igRow small{display:block;color:#9aa3b2;font-size:12px}
+.igRl{position:relative;height:100%;max-width:100%;aspect-ratio:9/16;background:#000;overflow:hidden;border-radius:12px}.igRl canvas{width:100%;height:100%;display:block}
+.igSide{position:absolute;right:2px;bottom:92px;display:flex;flex-direction:column;align-items:center;gap:0}.igSide button{border:0;background:rgba(0,0,0,.35);border-radius:50%;color:#fff;font-size:22px;width:44px;height:44px;margin-top:6px;touch-action:manipulation}.igSide button.on{color:#ff3b5c}.igSide small{font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
+.igFt{position:absolute;left:0;right:56px;bottom:0;padding:8px 10px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:13px}.igFt p{margin:2px 0;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.igFt small{font-size:11px;opacity:.85}
+.igSheet{position:absolute;left:0;right:0;bottom:0;max-height:70%;overflow-y:auto;background:#12151c;border-radius:16px 16px 0 0;padding:10px 4px 12px;touch-action:pan-y}.igSheet>b{margin:0 12px}.igX{position:absolute;right:2px;top:0;border:0;background:none;color:#fff;font-size:20px;width:44px;height:44px}
+@media (max-height:500px){.igBk{font-size:30px!important}.igS{display:grid!important;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr}.igS>.phHead{grid-column:2;grid-row:1}.igS>.igC{grid-column:2;grid-row:2}.igS>.igTab{grid-column:1;grid-row:1/3;flex-direction:column;border-top:0;border-right:1px solid #262a35;justify-content:center}.igS.igR>.phHead{display:none}.igS.igR>.igC{grid-row:1/3}.igTab button{min-height:44px;flex:none;font-size:20px;padding:4px 0}.igTab small{font-size:10px}
+.igC.rl{justify-content:flex-start}.igRl{aspect-ratio:auto;width:100%;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;border-radius:0;background:#0d0f14;padding:4px 8px 4px 0;gap:0 8px}.igRl canvas{grid-row:1/3;height:100%;width:auto;aspect-ratio:9/16;border-radius:12px}.igFt{position:static;grid-column:2;grid-row:1;background:none;padding:6px 0;align-self:end}.igSide{position:static;grid-column:2;grid-row:2;flex-direction:row;gap:6px;align-items:center;padding-bottom:4px}.igSide button{margin-top:0}.igSheet{border-radius:12px}}
+.igTab .igBk{display:none}@media (max-height:500px){.igTab .igBk{display:flex;order:-1}}
 #phX{width:160px;height:44px;background:none;position:relative}#phX::after{content:'';position:absolute;left:15px;right:15px;bottom:12px;height:7px;border-radius:4px;background:#8a8a8a}
 #menu{overflow-y:auto}
 #obj{pointer-events:auto;cursor:pointer;padding:4px 10px;transform-origin:50% 0;transition:transform .35s ease,filter .35s,opacity .35s}
@@ -299,7 +339,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  <div id="bubble"></div>
  <div id="notify"></div>
  <div id="zoneName"></div>
- <div id="speedo"><span id="spdV">0</span><small>km/h</small><span id="vehName"></span></div>
+ <div id="speedo"><canvas id="spdC" width="240" height="240"></canvas><div id="spdD"><span id="spdV">0</span><small>km/h</small></div><span id="odoV"></span><span id="vehName"></span></div>
 </div>
 <div id="ctl">
  <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
@@ -543,7 +583,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const NOMI={
  // persone vere o ispirate a persone vere
  michele:'Michele',micheleOrabona:'Michele Orabona',micheleOralota:'Michele Oralota',rosaria:'Rosaria',antonioGreen:'Antonio Green',
- raffaeleSarno:'Raffaele Sarno',cristian:'Cristian il Cuozzo',datony:'Datony',vincenzoPellone:'Vincenzo Pellone',
+ raffaeleSarno:'Raffaele Sarno',cristian:'Cristian il Cuozzo',inturchiato:'L’Inturchiato',datony:'Datony',vincenzoPellone:'Vincenzo Pellone',
  // marchi
  sisal:'SISAL',grattaVinci:'Gratta e Vinci',telegram:'Telegram',whatsapp:'WhatsApp',instagram:'Instagram',scalapay:'Scalapay',
  redbull:'Redbull',demon:'Demon',jackCola:'Jack e Cola',cocaCola:'Coca-Cola',dadoStar:'Dado Star',rolex:'Rolex',ferrari:'Ferrari',
@@ -1637,7 +1677,7 @@ function laneOff(a,b){const w=edgeW(a,b);return VICE[ekey(a,b)]?w/4-.1:w/4+.3}
 function nodesNear(x,z,r0,r1){const out=[],k0=Math.round(x/60),k1=Math.round(z/60),n=Math.ceil(r1/60)+1;
  for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const L=NH[(k0+a)+','+(k1+b)];if(L)for(const m of L){if(!m.main||!m.nb.length)continue;const d=hyp(m.x-x,m.z-z);if(d>=r0&&d<=r1)out.push(m)}}return out}
 function aiPoint(v,s){const A=NODE[v.ai.a],B=NODE[v.ai.b],dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,o=v.ai.lo;return{x:A.x+ux*s+(-uz)*o,z:A.z+uz*s+ux*o,L,ux,uz}}
-function pickNext(n,prev,v){const opts=n.nb.filter(id=>id!==prev&&NODE[id].main&&vicoOK(n,NODE[id],v));return NODE[opts.length?pick(opts):prev]}
+function pickNext(n,prev,v){if(v&&v.dest){const r=ciRoute(n,prev,v);if(r)return r}const opts=n.nb.filter(id=>id!==prev&&NODE[id].main&&vicoOK(n,NODE[id],v));return NODE[opts.length?pick(opts):prev]}
 function spawnTraffic(){const C=nodesNear(P.x,P.z,0,300);if(!C.length)return null;
  for(let tries=0;tries<14;tries++){let n=pick(C),m=NODE[pick(n.nb)];if(!m||!m.main)continue;
   // Ciro: punto lungo la strada tra 40 e 135 m, più spesso vicino (anche sulle strade lunghe con nodi radi)
@@ -1871,7 +1911,7 @@ const bubbleQ={t:0};
 function bubFree(){return bubbleQ.t<=G.t&&!SBR.q.length&&$('bubble').style.opacity!=='1'}
 function say2(c,line){if(c.cd>0||!bubFree())return false;bubble(c.name||(c.role==='cop'?'Poliziotto':'Passante'),line);speak(line,'npc',{amb:1,x:c.x,z:c.z,vp:c.vp||(c.vp=rnd(.82,1.2)),vr:c.vr||(c.vr=rnd(.9,1.12))});c.cd=10;c.talk=2.4;bubbleQ.t=G.t+rnd(7,12);return true}
 // ================= STATO DI GIOCO =================
-const G={state:'menu',paused:0,mode:'story',t:0,tod:17.3,drunk:0,drunkT:0,units:0,socks:0,cut:null,money:0,bank:0,delivered:0,caught:0,known:0,hp:100,armor:0,wp:1,own:{pistola:1,mitra:0,pompa:0},ammo:{pistola:60,mitra:0,pompa:0},stats:{esc:0,bust:0,ko:0,earn:0},ord:null,gh:17.3,inv:{},sup:{},msgs:{},unread:0,mis:null,pick:null,prem:null,premOk:0,premNext:0,rep:50,plants:[],lab:[],cars:[],gar:{},ward:[],outfit:{},fb:null,slip:[],bets:[],dep:{},pc:{},prop:null,supMood:{},deal:null,depOwn:0,cristNext:0,dk:{samRow:0,vod:0,dem:0},rat:0,ratR:0,sleep:0,vomQ:0,vomSpree:0,dtalk:null,goodDrive:0};
+const G={state:'menu',paused:0,mode:'story',t:0,tod:17.3,drunk:0,drunkT:0,units:0,socks:0,cut:null,money:0,bank:0,delivered:0,caught:0,known:0,hp:100,armor:0,wp:1,own:{pistola:1,mitra:0,pompa:0},ammo:{pistola:60,mitra:0,pompa:0},stats:{esc:0,bust:0,ko:0,earn:0},ord:null,gh:17.3,inv:{},sup:{},msgs:{},unread:0,mis:null,pick:null,prem:null,premOk:0,premNext:0,rep:50,plants:[],lab:[],cars:[],gar:{},ward:[],outfit:{},fb:null,slip:[],bets:[],dep:{},pc:{},prop:null,supMood:{},deal:null,depOwn:0,cristNext:0,dk:{samRow:0,vod:0,dem:0},rat:0,ratR:0,sleep:0,vomQ:0,vomSpree:0,dtalk:null,goodDrive:0,ci:{v:1,lv:0,at:0,fail:0,sold:0,told:0,cred:0,rec:[]},wa:{v:1,m:{},u:{},r:{},nx:{}}};
 const P={ch:null,veh:null,x:0,z:0,h:0,lastVeh:null,fireCD:0,regen:0};
 const W={stars:0,lx:0,lz:0,unseen:0,cool:0,flash:0,bust:0,call:null,spawnT:0};
 const IN={jx:0,jy:0,fire:0,aux:0,horn:0,mgrab:0};
@@ -1884,14 +1924,14 @@ function enterVeh(v){
  if(v.state==='cop'){const C2=COPS.find(q=>q.v===v);if(C2){deployCops(C2,true);C2.lost=1}crimeEvent(2,'polcar')}
  if(v.roof&&MIC.c&&MIC.roofV===v){}
  if(v.hot){v.hot=0;setTimeout(()=>{if(G.state==='play'){setStars(Math.max(W.stars,2));notify('Lo scooter di Hitman era rubato!')}},2500)}
- onPlayerEnter(v);v.parked=0;v.moved=1;v.ai=null;v.drv='player';v.state='player';P.veh=v;P.lastVeh=v;P.ch.state=v.V.two?'seat':'incar';
+ onPlayerEnter(v);v.parked=0;v.moved=1;v.ai=null;v.drv='player';v.state='player';P.veh=v;P.lastVeh=v;P.ch.state=v.V.two?'seat':'incar';if(v.ci&&CI.cur)ciBoard(v);
  $('bCar').textContent='Scendi';$('vehName').textContent=v.V.n;notify(v.V.n);AU.door();hudAux();if(RADIO.st>=0&&!v.V.two){if(!RADIO.song)radioNext(0);else setTimeout(()=>notify('📻 '+STATIONS[RADIO.st].n),1200)}}
 function exitVeh(force){const v=P.veh;if(!v)return;const sp=vehSpeed(v);
  if(!force&&sp>8&&!v.V.two){notify('Rallenta per scendere');return}
  const c=P.ch;let side=1;for(let k=0;k<2;k++){const lx=Math.cos(v.h)*side,lz=-Math.sin(v.h)*side,x=v.x+lx*(v.V.W/2+.8),z=v.z+lz*(v.V.W/2+.8);if(!solidAt(x,z)){c.x=x;c.z=z;break}side=-side;c.x=x;c.z=z}
  c.y=groundY(c.x,c.z);c.h=v.h;c.lean=0;c.state='foot';c.on=1;c.spd=0;
  if(sp>4){c.state='down';c.t=1.3;dmgPlayer(Math.min(30,sp*1.2))}
- hornStop();v.state='free';v.drv=null;P.veh=null;onPlayerExit(v);$('bCar').textContent='Entra';$('vehName').textContent='';AU.door();hudAux();
+ hornStop();v.state='free';v.drv=null;P.veh=null;onPlayerExit(v);if(P.pas){P.pas=0;if(v.ci&&CI.cur)ciLeft(v)}$('bCar').textContent='Entra';$('vehName').textContent='';AU.door();hudAux();
  if(MIC.st==='captured')micEscape()}
 function ejectPlayer(v,msg){if(P.veh!==v)return;exitVeh(true);if(msg)notify(msg)}
 // ---------- giocatore a piedi ----------
@@ -2023,9 +2063,9 @@ function heliUpdate(dt){const H=HELI;if(!H.on){if(H.g.visible){H.y+=dt*8;if(H.y>
  if(H.hp<=0){H.on=0;burst(H.x,H.y,H.z,50,1,.6,.2,8,1.5,1);AU.boom(H.x,H.z);setStars(Math.max(0,W.stars-1))}}
 // ---------- arresto e K.O. ----------
 function busted(){G.stats.bust++;const lost=G.money;G.money=0;const inv0=invTot();for(const k in G.inv)if(k!=='Piantina')delete G.inv[k];if(inv0)setTimeout(()=>notify('Ti hanno sequestrato anche '+inv0+' pz di merce'),4200);W.bust=0;setStars(0);clearCops();bigMsg('ARRESTATO',lost>0?'Ti hanno sequestrato €'+fmt(lost)+' in contanti. I soldi in banca sono salvi.':'Ti rilasciano davanti alla Questura.');
- respawn(POI.quest);if(MIC.st==='captured')micEscape(true);orderFail(null,1);save(1)}
+ respawn(POI.quest);if(MIC.st==='captured')micEscape(true);if(CI.cur)ciFail('Arrestato: la missione è saltata.');orderFail(null,1);save(1)}
 function wasted(){if(G.koT)return;G.koT=1;G.stats.ko++;const lost=Math.round(G.money*50)/100;G.money-=lost;setStars(0);clearCops();
- bigMsg('K.O.','Ti risvegli all’Ospedale dei Pellegrini'+(lost?'. Hai perso €'+fmt(lost)+' in contanti.':'.'));G.hp=100;G.armor=0;respawn(POI.hosp);if(MIC.st==='captured')micEscape(true);orderFail(null,1);setTimeout(()=>{G.koT=0},1500);save(1)}
+ bigMsg('K.O.','Ti risvegli all’Ospedale dei Pellegrini'+(lost?'. Hai perso €'+fmt(lost)+' in contanti.':'.'));G.hp=100;G.armor=0;respawn(POI.hosp);if(MIC.st==='captured')micEscape(true);if(CI.cur)ciFail('K.O.: la missione è saltata.');orderFail(null,1);setTimeout(()=>{G.koT=0},1500);save(1)}
 function clearCops(){for(const C2 of COPS){delVeh(C2.v);for(const c of C2.offs){c.on=0;c.state='off'}}COPS.length=0;for(const c of CH)if(c.role==='cop'){c.on=0;c.state='off'}HELI.on=0;W.call=null}
 function respawn(p){if(P.veh){const v=P.veh;P.veh=null;v.state='free';v.drv=null}const c=P.ch;c.x=p.x;c.z=p.z;c.h=p.h||0;c.y=groundY(c.x,c.z);c.state='foot';c.on=1;
  const v=addVeh(pick(['panda','moto','c500']),p.x+5,p.z+.5,PI/2,'free');if(v){v.parked=1}$('bCar').textContent='Entra';$('vehName').textContent='';CAM.yaw=c.h;hudAll()}
@@ -2279,8 +2319,8 @@ function camUpdate(dt){
  if(v){const vf=vehFwd(v),sp=vehSpeed(v),th=sp>4&&vf>0?Math.atan2(v.vx,v.vz):v.h;if(CAM.dragT<=0)CAM.yaw+=wrapA(th-CAM.yaw)*Math.min(1,dt*(sp>2?3.2:1.4))}
  else if(CAM.dragT<=0&&P.ch.spd>.5)CAM.yaw+=wrapA(P.ch.h-CAM.yaw)*Math.min(1,dt*.9);
  CAM.yaw=wrapA(CAM.yaw);
- const dist=v?(v.V.two?5.4:v.t==='van'?10.5:8):4.4,hgt=(v?(v.V.two?1.9:2.5):1.25)+CAM.pitch*dist;
- const fx=Math.sin(CAM.yaw),fz=Math.cos(CAM.yaw),rx=-fz,rz=fx,tx=P.x+(v?0:rx*.55),tz=P.z+(v?0:rz*.55),ty=v?v.y+1.25:P.ch.y+1.55;
+ const pas=v&&P.pas,dist=v?(pas?6.2:v.V.two?5.4:v.t==='van'?10.5:8):4.4,hgt=(v?(pas?2:v.V.two?1.9:2.5):1.25)+CAM.pitch*dist; /* Ciro: da passeggero la telecamera sta più vicina e sul lato destro */
+ const fx=Math.sin(CAM.yaw),fz=Math.cos(CAM.yaw),rx=-fz,rz=fx,tx=P.x+(v?(pas?rx*.9:0):rx*.55),tz=P.z+(v?(pas?rz*.9:0):rz*.55),ty=v?v.y+1.25:P.ch.y+1.55;
  let cx=tx-fx*dist,cz=tz-fz*dist,cy=ty+hgt;
  const n=Math.ceil(dist/.7);for(let k=1;k<=n;k++){const t=k/n;if(solidAt(tx+(cx-tx)*t,tz+(cz-tz)*t)){const u=Math.max(.2,(k-1.5)/n);cx=tx+(cx-tx)*u;cz=tz+(cz-tz)*u;cy=ty+(cy-ty)*u+.4;break}}
  if(!CAM.init){CAM.px=cx;CAM.py=cy;CAM.pz=cz;CAM.init=1}
@@ -2312,6 +2352,27 @@ function hudMoney(){$('money').textContent='€'+fmt(G.money);$('bankV').textCon
 function hudHP(){$('hpFill').style.width=cl(G.hp,0,100)+'%';$('arFill').style.width=cl(G.armor,0,100)+'%';$('arBar').style.display=G.armor>0?'block':'none';$('hpFill').style.background=G.hp<30?'var(--red)':'var(--hp)'}
 function hudStars(){const s=$('stars').children;for(let i=0;i<5;i++)s[i].className=i<W.stars?'on':''}
 function hudWP(){const w=WP[G.wp];$('wpName').textContent=w.n;$('wpAmmo').textContent=w.melee?'':G.ammo[w.id]}
+// Contachilometri (Carmela): quadrante a 270° con tacche e numeri (sfondo in cache per velocità massima), arco della velocità, giri motore, tacca sul bordo, marcia e cifre digitali (#spdV); sotto, i km del viaggio.
+// Si ridisegna solo quando cambiano km/h, giri (a gradini) o marcia. I giri si calcolano come in engRpm (AUDIO) senza toccare v.gi: la marcia si legge soltanto.
+const SPD={vmax:0,bg:null,k:'',km:0,t:0,ctx:null};
+function spdBg(vm){const c=document.createElement('canvas');c.width=c.height=240;const g=c.getContext('2d'),A0=.75*Math.PI,SW=1.5*Math.PI,st=vm>140?40:20;
+ g.fillStyle='rgba(8,10,16,.74)';g.beginPath();g.arc(120,120,114,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=3;g.stroke();
+ g.textAlign='center';g.textBaseline='middle';g.font='700 15px sans-serif';
+ for(let v=0;v<=vm;v+=10){const a=A0+SW*v/vm,mj=v%st===0,r0=mj?96:101,cs=Math.cos(a),sn=Math.sin(a);g.strokeStyle=v>vm*.85?'#ff5a4a':'rgba(255,255,255,'+(mj?.95:.5)+')';g.lineWidth=mj?3:2;g.beginPath();g.moveTo(120+cs*r0,120+sn*r0);g.lineTo(120+cs*108,120+sn*108);g.stroke();if(mj){g.fillStyle=v>vm*.85?'#ff8d80':'#e6ebf5';g.fillText(String(v),120+cs*84,120+sn*84)}}
+ g.strokeStyle='rgba(255,255,255,.09)';g.lineWidth=7;g.beginPath();g.arc(120,120,70,A0,A0+SW);g.stroke();g.lineWidth=3;g.beginPath();g.arc(120,120,60,A0,A0+SW);g.stroke();return c}
+function spdRpm(v,sp,thr){const t=v.t;if(t==='scoot'||t==='moto'||t==='ape')return(1600+Math.min(1,sp/(t==='ape'?9:14))*5200+thr*1400)/8200;
+ const G2=t==='msport'?[0,9,17,26,36,47,99]:t==='sport'?[0,11,21,32,44,99]:t==='van'||t==='bus'?[0,6,12,19,99]:[0,7,14,22,31,99],mx=t==='msport'?10500:t==='sport'?7200:t==='van'||t==='bus'?3800:5600;
+ let gi=1;while(gi<G2.length-1&&sp>G2[gi])gi++;const lo=G2[gi-1],hi=Math.min(G2[gi],lo+14),fr=Math.max(0,Math.min(1,(sp-lo)/(hi-lo)));return(gi===1&&sp<1.5?850+thr*2200:1300+fr*(mx-1600)+thr*300)/mx}
+function spdUpd(dt){const v=P.veh;if(!v)return;const f=vehFwd(v),sp=Math.abs(f),kmh=Math.round(sp*3.6),two=v.t==='scoot'||v.t==='moto'||v.t==='ape';
+ SPD.km+=sp*Math.min(dt||0,.1)/1000;const vm=Math.min(260,Math.max(60,Math.ceil(v.V.max*3.6/20)*20)),rp=Math.round(Math.min(1,spdRpm(v,sp,Math.abs(IN.jy)||0))*50),gr=sp<.4?'N':f<-.4?'R':two?'D':String(v.gi||1),
+  ok=Math.round(SPD.km*10),k=kmh+'|'+rp+'|'+gr+'|'+vm,s=String(kmh);if($('spdV').textContent!==s)$('spdV').textContent=s;
+ const od=$('odoV');if(od&&SPD.o!==ok){SPD.o=ok;od.textContent='Viaggio '+(ok/10).toFixed(1).replace('.',',')+' km'}
+ if(k===SPD.k)return;SPD.k=k;const cv=$('spdC');if(!cv)return;if(!SPD.ctx)SPD.ctx=cv.getContext('2d');if(SPD.vmax!==vm){SPD.vmax=vm;SPD.bg=spdBg(vm)}
+ const g=SPD.ctx,A0=.75*Math.PI,SW=1.5*Math.PI,fs=Math.min(1,kmh/vm),fr=rp/50;g.clearRect(0,0,240,240);g.drawImage(SPD.bg,0,0);
+ g.lineCap='round';if(fs>.004){const col=fs<.6?'#3cb4ff':fs<.85?'#ffb02e':'#ff4a3a';g.strokeStyle=col;g.shadowColor=col;g.shadowBlur=10;g.lineWidth=9;g.beginPath();g.arc(120,120,70,A0,A0+SW*fs);g.stroke();g.shadowBlur=0}
+ if(fr>.01){g.strokeStyle=fr<.7?'#7be3a0':fr<.88?'#ffd54a':'#ff4a3a';g.lineWidth=4;g.beginPath();g.arc(120,120,60,A0,A0+SW*fr);g.stroke()}
+ const a=A0+SW*fs,cs=Math.cos(a),sn=Math.sin(a);g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=4;g.beginPath();g.moveTo(120+cs*93,120+sn*93);g.lineTo(120+cs*111-sn*6,120+sn*111+cs*6);g.lineTo(120+cs*111+sn*6,120+sn*111-cs*6);g.closePath();g.fill();g.shadowBlur=0;
+ g.textAlign='center';g.textBaseline='middle';g.font='800 30px sans-serif';g.fillStyle=gr==='R'?'#ff8d80':gr==='N'?'#9aa3b2':'#fff';g.fillText(gr,120,214)}
 function hudAux(){hudRadio();$('bAux').textContent=P.veh?'Freno a mano':'Corri';$('bHorn').style.display=P.veh?'flex':'none';$('speedo').style.display=P.veh?'block':'none';$('bCar').style.visibility=P.veh||nearestVeh(3.9)?'':'hidden'}
 function hudObj(){const o=G.ord;let h='';
  if(G.mode==='free')h='Esplora Napoli liberamente';
@@ -2321,7 +2382,7 @@ function hudObj(){const o=G.ord;let h='';
  else if(o.stage==='done')h='Consegna fatta: bancomat o nuovo ordine?';
  if(G.mode==='free'&&G.wpt)h='Navigatore: <b>'+G.wpt.n+'</b>';
  if(G.pick&&(!o||o.stage!=='go'))h='Ritira il carico di <b>'+(SUP.find(q=>q.id===G.pick.id)||{n:''}).n+'</b> (punto verde)';
- if(G.mis&&!o)h='Missione: incontra <b>'+misInfo(G.mis.id).n+'</b>';
+ if(G.mis&&!o)h='Missione: incontra <b>'+misInfo(G.mis.id).n+'</b>';if(CI.cur&&CI.cur.obj)h='🚚 '+CI.cur.obj;
  if(G.prem)h+='<span id="objHint">💎 '+G.prem.who+': '+G.prem.q+' pz di '+G.prem.p+' entro le '+hhmm(G.prem.due)+'</span>';
  if(MIC.st==='captured')h+='<span id="objHint">Michele a bordo: tocca il pulsante giallo per il bombolone</span>';
  const mt=G.known?'Missione: cattura Michele Orabona ('+G.caught+')':'Missione: scopri chi è l’uomo più a lota di Napoli';
@@ -2395,7 +2456,7 @@ function radarDraw(){
  const[nx,nz]=w2s(P.x,P.z-5000),nd=Math.hypot(nx-R,nz-R);g.fillStyle='#fff';g.font='bold 18px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('N',R+(nx-R)/nd*(R-14),R+(nz-R)/nd*(R-14))}
 // ---------- navigatore ----------
 const GPS={pts:[],t:0};
-function gpsTarget(){const o=G.ord;if(o&&(o.stage==='go'||o.stage==='atm'))return{x:o.tx,z:o.tz};if(G.pick)return G.pick;if(G.mis)return G.mis;if(G.prem)return G.prem;if(G.wpt)return G.wpt;return null}
+function gpsTarget(){if(CI.cur&&CI.cur.gps!==undefined)return CI.cur.gps;const o=G.ord;if(o&&(o.stage==='go'||o.stage==='atm'))return{x:o.tx,z:o.tz};if(G.pick)return G.pick;if(G.mis)return G.mis;if(G.prem)return G.prem;if(G.wpt)return G.wpt;return null}
 function gpsNow(){GPS.t=0}
 function gpsUpdate(dt){GPS.t-=dt;if(GPS.t>0)return;GPS.t=1;if(G.wpt&&hyp(P.x-G.wpt.x,P.z-G.wpt.z)<14){notify('Sei arrivato: '+G.wpt.n);G.wpt=null;hudObj()}const tg=gpsTarget();if(!tg){GPS.pts=[];return}
  const path=astar(nearNode(P.x,P.z),nearNode(tg.x,tg.z));if(path.length>=2&&hyp(P.x-path[1].x,P.z-path[1].z)<hyp(path[0].x-path[1].x,path[0].z-path[1].z))path.shift();
@@ -2492,7 +2553,7 @@ function wireInput(){
  cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;CAM.yaw=wrapA(CAM.yaw-dx*.0065);CAM.pitch=cl(CAM.pitch+dy*.003,-.05,.55);CAM.dragT=1.6});
  const du=e=>{if(drag&&e.pointerId===drag.id)drag=null};cv.addEventListener('pointerup',du);cv.addEventListener('pointercancel',du);
  const map={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
- addEventListener('keydown',e=>{if(e.repeat&&!map[e.code])return;if(map[e.code]){K[map[e.code]]=1;e.preventDefault()}
+ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.repeat&&!map[e.code])return;if(map[e.code]){K[map[e.code]]=1;e.preventDefault()}
   if(G.state!=='play'||G.cut)return;if(e.code==='Space'){IN.fire=1;e.preventDefault()}if(e.code==='ShiftLeft'||e.code==='ShiftRight')IN.aux=1;
   if(e.code==='KeyF')carBtn();if(e.code==='KeyE'&&CTX.fn)CTX.fn();if(e.code==='KeyQ')cycleWP();if(e.code==='KeyH'&&P.veh&&!e.repeat)hornStart(P.veh);if(e.code==='KeyM')bigMapOpen();if(e.code==='KeyT')phoneOpen();if(e.code==='KeyR'&&P.veh)radioCycle();if(e.code==='KeyP'||e.code==='Escape')pauseGame(!G.paused)});
  addEventListener('keyup',e=>{if(map[e.code])K[map[e.code]]=0;if(e.code==='KeyH')hornStop();if(e.code==='Space')IN.fire=0;if(e.code==='ShiftLeft'||e.code==='ShiftRight')IN.aux=0});
@@ -2514,7 +2575,7 @@ function ctxUpdate(){let lab='',fn=null;const slow=!P.veh||vehSpeed(P.veh)<2.4;
   for(const pc of PUSH.list)if(!P.veh&&pc.on&&!pc.dead&&!pc.fight&&pc.state!=='down'&&!(pc.flee>0)&&hyp(pc.x-P.x,pc.z-P.z)<3.4){lab='Senti a '+pc.name;fn=()=>pushTalk(pc)}
   const sc=SCU.c;if(!P.veh&&sc&&sc.on&&!sc.dead&&sc.state!=='down'&&hyp(sc.x-P.x,sc.z-P.z)<3.4){lab='Parla con ’O Chiù Scucciat';fn=scuTalk}}
  if(MIC.st==='captured'&&P.veh){lab=MIC.smokeT>0?'Bombolone acceso… 💨':'Accendi il bombolone 💨';fn=micSmoke}
- CTX.fn=fn;if(lab!==CTX.lab){CTX.lab=lab;const b=$('bCtx');b.textContent=lab;b.style.display=lab?'block':'none'}
+ {const q=ciCtx();if(q){lab=q[0];fn=q[1]}}CTX.fn=fn;if(lab!==CTX.lab){CTX.lab=lab;const b=$('bCtx');b.textContent=lab;b.style.display=lab?'block':'none'}
  {const b=$('bCar'),vis=P.veh||nearestVeh(3.9)?'':'hidden';if(!P.veh&&b.textContent!=='Entra')b.textContent='Entra';if(b.style.visibility!==vis)b.style.visibility=vis}hudDist()}
 // distanza dalla meta del GPS sotto il radar: lungo il percorso se c'è, altrimenti in linea d'aria; il DOM cambia solo se cambia il testo
 let GDs=null;function hudDist(){const tg=G.state==='play'?gpsTarget():null;let s='';if(tg){const q=GPS.pts,L=q.length?q[q.length-1]:null;let d;if(q.length>=2&&hyp(L.x-tg.x,L.z-tg.z)<1){d=hyp(q[1].x-P.x,q[1].z-P.z);for(let i=1;i<q.length-1;i++)d+=hyp(q[i+1].x-q[i].x,q[i+1].z-q[i].z)}else d=hyp(tg.x-P.x,tg.z-P.z);const r10=Math.round(d/10)*10;s=d<10?Math.max(1,Math.round(d))+' m':r10<1000?r10+' m':(d/1000).toFixed(1).replace('.',',')+' km'}if(s!==GDs){GDs=s;const e=$('gpsD');e.textContent=s;e.style.display=s?'block':'none'}}
@@ -2529,7 +2590,7 @@ function renderShop(){const L=$('shopList');L.textContent='';const tot=G.money+G
 function pauseGame(on){if(G.state!=='play'||G.cut||DLG.on||$('phone').classList.contains('on'))return;if(on&&REQ.a){askHide();REQ.a.c.asked=1;REQ.a=null}G.paused=on?1:0;if(on){$('pStats').textContent='Consegne fatte: '+G.delivered+'. Catture di '+(G.known?'Michele':'???')+': '+G.caught+'. Fughe riuscite: '+G.stats.esc+'. Arresti: '+G.stats.bust+'.';$('pMode').textContent=G.mode==='story'?'Passa all’esplorazione libera':'Riprendi le consegne';save(1)}ov('pause',on)}
 // ================= SALVATAGGIO =================
 const SK='napoliDrive2';let cloud=null,cloudBusy=0,cloudDirty=0;
-function serialize(){return{v:4,t:Date.now(),socks:G.socks|0,money:Math.round(G.money*100)/100,bank:Math.round(G.bank*100)/100,delivered:G.delivered,caught:G.caught,known:G.known,hp:Math.round(G.hp),armor:Math.round(G.armor),wp:G.wp,own:Object.assign({},G.own),ammo:Object.assign({},G.ammo),stats:Object.assign({},G.stats),tod:Math.round(G.tod*100)/100,mode:G.mode,gh:Math.round(G.gh*100)/100,inv:Object.assign({},G.inv),sup:Object.assign({},G.sup),msgs:G.msgs,mis:G.mis,pick:G.pick,prem:G.prem,premOk:G.premOk,premNext:G.premNext,rep:Math.round(G.rep),plants:G.plants,lab:G.lab,cars:G.cars,gar:G.gar,ward:G.ward,outfit:G.outfit,dep:Object.assign({},G.dep),pc:G.pc,prop:G.prop,supMood:G.supMood,depOwn:G.depOwn,cristNext:G.cristNext,fb:G.fb,bets:G.bets,betWin:G.betWin||[],betWS:G.betWS||null,betN:G.betN|0,ruota:Math.round(MIC.ruota),scuB:SCU.bump,px:Math.round(P.x*10)/10,pz:Math.round(P.z*10)/10,ph:Math.round(P.h*100)/100,veh:P.veh?P.veh.t:null}}
+function serialize(){return{v:4,t:Date.now(),socks:G.socks|0,money:Math.round(G.money*100)/100,bank:Math.round(G.bank*100)/100,delivered:G.delivered,caught:G.caught,known:G.known,hp:Math.round(G.hp),armor:Math.round(G.armor),wp:G.wp,own:Object.assign({},G.own),ammo:Object.assign({},G.ammo),stats:Object.assign({},G.stats),tod:Math.round(G.tod*100)/100,mode:G.mode,gh:Math.round(G.gh*100)/100,inv:Object.assign({},G.inv),sup:Object.assign({},G.sup),msgs:G.msgs,mis:G.mis,pick:G.pick,prem:G.prem,premOk:G.premOk,premNext:G.premNext,rep:Math.round(G.rep),plants:G.plants,lab:G.lab,cars:G.cars,gar:G.gar,ward:G.ward,outfit:G.outfit,dep:Object.assign({},G.dep),pc:G.pc,prop:G.prop,supMood:G.supMood,depOwn:G.depOwn,cristNext:G.cristNext,fb:G.fb,bets:G.bets,betWin:G.betWin||[],betWS:G.betWS||null,betN:G.betN|0,ci:G.ci,wa:G.wa,ruota:Math.round(MIC.ruota),scuB:SCU.bump,px:Math.round(P.x*10)/10,pz:Math.round(P.z*10)/10,ph:Math.round(P.h*100)/100,veh:P.veh?P.veh.t:null}}
 // Ciro: due copie. Prima di scrivere la principale, l'ultima principale buona diventa la riserva (SKB).
 const SKB=SK+'b';let saveWarn='';
 function saveOk(d){return!!d&&typeof d==='object'&&!Array.isArray(d)&&typeof d.v==='number'&&isFinite(d.money)&&isFinite(d.bank)}
@@ -2581,8 +2642,15 @@ function wireMenu(){
  $('aGo').onclick=goATM;$('aKeep').onclick=keepCash;$('shopX').onclick=closeShop}
 function resetRun(){clearCops();HORN.gNext=0;VOX.ambT=0;VOX.q=0;pushOff();SBR.t=rnd(30,60);SBR.q.length=0;$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;LATER.length=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
  for(const c of CH)if(c.role==='ag'||c.role==='bar'){c.on=0;c.state='off';c.fight=0}AG.t=40;
+ if(CI.cur)ciRelease();P.pas=0;WA.typing=null;WA.pend=0;
  for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(!v.parked||v.moved)delVeh(v)}
  for(const c of CH){if(c.role==='civ'||c.role==='decoy'){c.on=0;c.state='off';c.ride=null;c.client=0;c.und=0;c.fight=0;c.req=null;c.pin=0}}P.veh=null;P.lastVeh=null}
+// Ciro: al rientro a piedi non ripartire in mezzo alla carreggiata (le macchine ti investivano prima che toccassi lo schermo:
+// era una causa vera del k.o. al rientro). Ti sposta sul marciapiede libero più vicino (entro 16 m, mai dentro un muro).
+function roadHit(x,z){let best=null;const k0=Math.round(x/60),k1=Math.round(z/60);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const L=NH[(k0+a)+','+(k1+b)];if(L)for(const A of L)for(const id of A.nb){const B=NODE[id];if(!B)continue;
+ const dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz);if(l<1)continue;const ux=dx/l,uz=dz/l,px=x-A.x,pz=z-A.z,t=cl(px*ux+pz*uz,0,l),d=-px*uz+pz*ux,h=edgeW(A,B)/2,q=Math.abs(d)/h;
+ if(Math.abs(px*ux+pz*uz-t)<2&&Math.abs(d)<h+.6&&(!best||q<best.q))best={q,d,h,ux,uz,px:A.x+ux*t,pz:A.z+uz*t}}}return best}
+function footSafe(p){if(!roadHit(p.x,p.z))return p;for(let r=2;r<=16;r+=1.5)for(let i=0;i<16;i++){const a=i*Math.PI/8,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;if(!solidAt(x,z)&&onLand(x,z)&&!roadHit(x,z))return{x,z}}return p}
 function startGame(d,mode){
  AU.init();AU.resume();voxUnlock();resetRun();
  G.money=0;G.bank=0;G.delivered=0;G.caught=0;G.known=0;G.hp=100;G.armor=0;G.wp=1;G.own={pistola:1,mitra:0,pompa:0};G.ammo={pistola:60,mitra:0,pompa:0};G.stats={esc:0,bust:0,ko:0,earn:0};G.tod=17.3;
@@ -2590,8 +2658,8 @@ function startGame(d,mode){
  G.gh=17.3;G.inv={Amnesia:8,Mousse:15};G.sup={};G.msgs={};G.unread=0;G.mis=null;G.pick=null;G.prem=null;G.premOk=0;G.premNext=0;G.rep=50;G.plants=[];G.lab=[];G.cars=[];G.gar={};G.ward=[];G.outfit={};G.fb=null;G.slip=[];G.bets=[];G.betWin=[];G.betWS=null;G.betN=0;G.dep={};G.pc={};G.prop=null;G.supMood={};G.deal=null;G.depOwn=0;G.cristNext=0;G.dk={samRow:0,vod:0,dem:0};G.rat=0;G.ratR=0;G.sleep=0;G.vomQ=0;G.vomSpree=0;G.dtalk=null;G.goodDrive=0;G.drunkT=0;MIC.ruota=0;SCU.bump=0;FBX=null;
  G.socks=0;if(d){const ob=(v,f)=>v&&typeof v==='object'&&!Array.isArray(v)?v:f,ar=v=>Array.isArray(v)?v:[];if(d.gh!=null&&isFinite(d.gh))G.gh=+d.gh;else if(d.tod!=null)G.gh=+d.tod||17.3;if(d.inv)G.inv=ob(d.inv,{});G.sup=ob(d.sup,{});G.msgs=ob(d.msgs,{});G.mis=d.mis||null;G.pick=d.pick||null;G.prem=d.prem||null;G.premOk=d.premOk?1:(G.sup.iron?1:0);G.premNext=+d.premNext||0;G.rep=isFinite(d.rep)?+d.rep:50;G.plants=ar(d.plants);G.lab=ar(d.lab);G.cars=ar(d.cars).filter(c=>c&&VT[c.t]);G.gar=ob(d.gar,{});G.ward=ar(d.ward);G.outfit=ob(d.outfit,{});G.fb=d.fb&&d.fb.sa?d.fb:null;G.bets=ar(d.bets);G.betWin=ar(d.betWin);G.betWS=d.betWS&&typeof d.betWS==='object'?d.betWS:null;G.betWS=betWS();G.betWin=G.betWin.slice(-BWMAX);G.betN=d.betN|0;G.dep=ob(d.dep,{});G.pc=ob(d.pc,{});G.prop=d.prop||null;G.supMood=ob(d.supMood,{});G.depOwn=d.depOwn?1:0;G.cristNext=+d.cristNext||0;for(const B of[G.inv,G.dep])if(B.Skunk){B['Skunk Vesuvio']=(B['Skunk Vesuvio']|0)+B.Skunk;delete B.Skunk}if(G.prem&&!G.prem.id)G.prem.id='sarno';MIC.ruota=cl(+d.ruota||0,0,99);SCU.bump=cl(+d.scuB||0,0,1);G.money=Math.max(0,+d.money||0);G.bank=Math.max(0,+d.bank||0);G.socks=d.socks|0;G.delivered=d.delivered|0;G.caught=d.caught|0;G.known=d.known?1:0;G.hp=cl(d.hp||100,40,100);G.safeT=4;G.armor=cl(d.armor|0,0,100);
   if(d.own)Object.assign(G.own,d.own);if(d.ammo)Object.assign(G.ammo,d.ammo);if(d.stats)Object.assign(G.stats,d.stats);G.wp=cl(d.wp|0,0,3);
-  if(d.v>=3&&d.px!=null&&isFinite(d.px)&&isFinite(d.pz)&&d.px>WB.x0+30&&d.px<WB.x1-30&&d.pz>WB.z0+30&&onLand(d.px,d.pz)&&!hitList(HOB,OB,d.px,d.pz)){const nn=nearNode(d.px,d.pz);if(nn&&hyp(nn.x-d.px,nn.z-d.pz)<80){sp={x:+d.px,z:+d.pz};h=+d.ph||0;vt=VT[d.veh]?d.veh:null}}}
- G.tod=G.gh%24;if(!G.fb)G.fb=fbNew();if(!G.msgs.quartiere)msg('quartiere','Uè guagliò, so’ ’o fornitore d’ ’o quartiere. Quanno te serve roba scrivime ccà ’ncopp’ a Telegram (tocca 📱).');G.unread=0;outfitApply();hudPhone();
+  if(d.v>=3&&d.px!=null&&isFinite(d.px)&&isFinite(d.pz)&&d.px>WB.x0+30&&d.px<WB.x1-30&&d.pz>WB.z0+30&&onLand(d.px,d.pz)&&!hitList(HOB,OB,d.px,d.pz)){const nn=nearNode(d.px,d.pz);if(nn&&hyp(nn.x-d.px,nn.z-d.pz)<80){sp={x:+d.px,z:+d.pz};h=+d.ph||0;vt=VT[d.veh]?d.veh:null;if(!vt)sp=footSafe(sp)}}}
+ G.ci=ciNorm(d&&d.ci);G.wa=waNorm(d&&d.wa);vapeSync();G.tod=G.gh%24;if(!G.fb)G.fb=fbNew();if(!G.msgs.quartiere)msg('quartiere','Uè guagliò, so’ ’o fornitore d’ ’o quartiere. Quanno te serve roba scrivime ccà ’ncopp’ a Telegram (tocca 📱).');G.unread=0;outfitApply();hudPhone();
  G.mode=mode;c.x=sp.x;c.z=sp.z;c.h=h;c.y=groundY(c.x,c.z);c.on=1;c.state='foot';c.spd=0;plPos();
  if(vt){const v=addVeh(vt,c.x,c.z,h,'free');if(v)enterVeh(v)}else{const v=addVeh('moto',c.x+2.5,c.z+1.5,h+PI/2,'free',0xd6362b);if(v){v.parked=1}const v2=addVeh('panda',c.x-4,c.z+3,h,'free');if(v2)v2.parked=1}
  CAM.yaw=h;CAM.init=0;G.state='play';G.t=0;ov('menu',0);ov('settings',0);$('hud').classList.add('on');$('ctl').classList.add('on');joyReset();
@@ -2649,20 +2717,20 @@ function population(){
  if(MIC.c&&MIC.st==='lurk'){for(const d of MIC.decoys)if(!d.on&&hyp(MIC.c.x-P.x,MIC.c.z-P.z)<240){d.on=1;placeOnLoop(d,MIC.c.loop||pick(LOOPS));d.x=MIC.c.x+rnd(-6,6);d.z=MIC.c.z+rnd(-6,6)}}}
 function sim(dt){
  G.t+=dt;G.gh+=dt/50;G.tod=G.gh%24;keysToInput();
- if(P.veh)playerDrive(dt);else playerFoot(dt);plPos();
- P.fireCD-=dt;if(IN.fire&&P.fireCD<=0)playerFire();
+ if(P.veh){if(P.pas)pasDrive(dt);else playerDrive(dt)}else playerFoot(dt);plPos();
+ P.fireCD-=dt;if(IN.fire&&P.fireCD<=0&&!P.pas)playerFire();
  for(const v of VEH){if(v===P.veh)continue;if(v.state==='traffic')aiDrive(v,dt);else if(v.state==='free'&&(v.moved||!v.parked)){if(Math.abs(v.vx)+Math.abs(v.vz)>.05||v.dead)vstep(v,dt,0,0,1)}else if(v.dead&&v.state!=='cop')vstep(v,dt,0,0,1)}
  for(const C2 of COPS)copDrive(C2,dt);
  vehVsVeh(dt);
  for(const c of CH){if(!c.on)continue;if(c.role==='player'||c.role==='mic'||c.role==='decoy'||c.role==='ag'||c.role==='bar')continue;
   if(c.ride){const v=c.ride;c.x=v.x;c.z=v.z;c.y=v.y+.2;c.h=v.h;c.lean=v.lean;c.state='seat';c.spd=0;continue}
   if(c.role==='cop'){if(c.state!=='incar'&&c.state!=='off'){c.lean=0;copFoot(c,dt)}else if(c.state==='incar'&&c.car){c.x=c.car.x;c.z=c.car.z}continue}
-  if(c.gang||c.role==='scu'||c.role==='intu'||c.role==='hit'||c.role==='push')continue;c.lean=0;pedAI(c,dt)}
- wantedUpdate(dt);gangUpdate(dt);ambUpdate(dt);busUpdate(dt);scuUpdate(dt);intuUpdate(dt);hitUpdate(dt);pushUpdate(dt);sbrUpdate(dt);ratUpdate(dt);misUpdate(dt);pickUpdate();premUpdate();micRuotaUpdate(dt);heliUpdate(dt);micUpdate(dt);missionUpdate(dt);pickupUpdate(dt);reqUpdate(dt);fightUpdate(dt);agUpdate(dt);baristaUpdate(dt);drunkUpdate(dt);
+  if(c.gang||c.role==='scu'||c.role==='intu'||c.role==='hit'||c.role==='push'||c.role==='ci')continue;c.lean=0;pedAI(c,dt)}
+ wantedUpdate(dt);gangUpdate(dt);ambUpdate(dt);busUpdate(dt);scuUpdate(dt);intuUpdate(dt);hitUpdate(dt);pushUpdate(dt);sbrUpdate(dt);ratUpdate(dt);misUpdate(dt);ciUpdate(dt);pickUpdate();premUpdate();micRuotaUpdate(dt);heliUpdate(dt);micUpdate(dt);missionUpdate(dt);pickupUpdate(dt);reqUpdate(dt);fightUpdate(dt);agUpdate(dt);baristaUpdate(dt);drunkUpdate(dt);
  if(W.stars===0&&G.hp<70&&!(G.vomSpree>0)){G.hp=Math.min(70,G.hp+dt*1.3)}
  popT-=dt;if(popT<=0){popT=.5;population()}
  ctxT-=dt;if(ctxT<=0){ctxT=.2;ctxUpdate();fbUpdate()}
- misT-=dt;if(misT<=0){misT=2;misCheck();hudRadio();cristCheck()}
+ misT-=dt;if(misT<=0){misT=2;misCheck();hudRadio();cristCheck();waTick()}
  zoneT-=dt;if(zoneT<=0){zoneT=.5;zoneCheck()}
  gpsUpdate(dt);if(P.hurt>0)P.hurt-=dt;if(LATER.length)laterRun()}
 // ================= RENDER =================
@@ -2695,7 +2763,7 @@ function render(dt){frameN++;
  if(G.state==='play'){
   if(frameN%2===0)radarDraw();
   const hr=Math.floor(G.tod),mi=Math.floor((G.tod-hr)*60),ck=String(hr).padStart(2,'0')+':'+String(mi).padStart(2,'0');if($('clock').textContent!==ck)$('clock').textContent=ck;
-  if(P.veh){const s=String(Math.round(Math.abs(vehFwd(P.veh))*3.6));if($('spdV').textContent!==s)$('spdV').textContent=s}
+  if(P.veh)spdUpd(dt);
   $('stars').classList.toggle('flash',!!W.flash);
   const hpr=Math.round(G.hp);if(hpr!==hpShown){hpShown=hpr;hudHP()}
   const vg=Math.round(Math.max(P.hurt>0?P.hurt*2:0,G.hp<30?.25+.15*Math.sin(G.t*5):0)*20)/20;if(vg!==vigShown){vigShown=vg;$('vig').style.boxShadow=vg>0?'inset 0 0 140px rgba(255,20,20,'+vg+')':'none'}
@@ -2727,7 +2795,7 @@ const PREMC=[
  {id:'riviera',n:'’A Signora d’ ’a Riviera',av:'💎',z:'mergellina',need:15,p:'Lemon Haze',q:[300,800],pr:9,step:100,hi:'Tesoro, so’ ’a Signora d’ ’a Riviera. Feste ’ncopp’ ’a barca: serve roba profumata.',meet:'’A Signora d’ ’a Riviera ti aspetta a Mergellina, vicino alle barche.',ins:['Tesoro, ’a festa è dimane e tu nun rispunne?','Uffà, ’e ragazzi d’ ’a barca aspettano!']}];
 const CRIST={id:'cristian',n:'Cristian il Cuozzo',av:'💊',bio:'Tutto tatuato, ’mpustato e attiggiato. Abita a Giugliano, via Selva Piccola: per ora non si può incontrare (arriva con i prossimi aggiornamenti).',
  lines:['Uè fratm, so’ Cristian il Cuozzo. M’hanno ditto ca tiene ’o Ratiopharm. Me ne serve, ’ncopp’ ’a capa ’e mammà.','Fra’, viene a Giugliano, via Selva Piccola. Te faccio vedé ’e tatuaggi nuovi… e tu me puorte ’e pilloline.','Saje chi s’ha pigliato tutto ’o Ratiopharm d’ ’a farmacia? Michele Orabona: pe’ s’addurmì ’o Maj Nott a mezzanotte e scetarse a Pasqua.','Michele è accussì a lota ca ’o Lorazepam ’o piglia pe’ se scetà!','Fra’, nun me fa aspettà, ca sto ’mpustato e attiggiato da stamatina.','Pure si nun me rispunne te scrivo. So’ peggio ’e Raffaele Sarno.','Michele m’ha cercato na pillola… pe’ ’a mettere int’ ’o Demon. Chillo è a lota pure c’ ’e medicine.']};
-const PRD=[{n:'Amnesia',p:10,min:2},{n:'Cali',p:15,min:1},{n:'Mousse',p:5,min:10},{n:'Dry Dragon Ball',p:30,min:5,st:5},{n:'Frozen',p:18,min:5},{n:'Skunk Vesuvio',p:6,min:5},{n:'Lemon Haze',p:11,min:2},{n:'Gorilla Glue',p:13,min:2},{n:'Gas OG',p:16,min:2},{n:'Frignano Kush',p:9,min:3},{n:'Crumble',p:30,min:1},{n:'Dry filtrato 120u',p:28,min:1},{n:'Erba di casa',p:8,min:3},{n:'Charas',p:20,min:2},{n:'Dry Sift',p:24,min:2},{n:'Ice-o-lator',p:32,min:1}];
+const PRD=[{n:'Amnesia',p:10,min:2},{n:'Cali',p:15,min:1},{n:'Mousse',p:5,min:10},{n:'Dry Dragon Ball',p:30,min:5,st:5},{n:'Frozen',p:18,min:5},{n:'Skunk Vesuvio',p:6,min:5},{n:'Lemon Haze',p:11,min:2},{n:'Gorilla Glue',p:13,min:2},{n:'Gas OG',p:16,min:2},{n:'Frignano Kush',p:9,min:3},{n:'Crumble',p:30,min:1},{n:'Dry filtrato 120u',p:28,min:1},{n:'Erba di casa',p:8,min:3},{n:'Charas',p:20,min:2},{n:'Dry Sift',p:24,min:2},{n:'Ice-o-lator',p:32,min:1},{n:'Vape pen',p:30,min:1}];
 const SMOKABLE=['Skunk Vesuvio','Amnesia','Cali','Lemon Haze','Gorilla Glue','Gas OG','Frignano Kush','Erba di casa','Charas','Dry Sift','Ice-o-lator','Frozen','Mousse','Dry Dragon Ball','Crumble','Dry filtrato 120u'];
 function invN(k){return G.inv[k]|0}
 function invAdd(k,n){G.inv[k]=Math.max(0,(G.inv[k]|0)+n);if(!G.inv[k])delete G.inv[k]}
@@ -2744,7 +2812,7 @@ function contact(id){return SUP.find(q=>q.id===id)||PREMC.find(q=>q.id===id)||(i
 // ---------- messaggi ----------
 function msg(id,t,me,extra){(G.msgs[id]||(G.msgs[id]=[])).push(Object.assign({f:me?1:0,t},extra||{}));if(G.msgs[id].length>30)G.msgs[id].shift();if(!me){G.unread=(G.unread|0)+1;hudPhone();if(G.state==='play'){AU.ping();const s=contact(id);bubble('📱 '+(s?s.n:id),t.length>90?t.slice(0,88)+'…':t)}}}
 // ---------- missioni: conoscere fornitori e clienti premium ----------
-function misList(){const L=[];for(const s of SUP)if(s.need)L.push({k:'s',id:s.id,need:s.need,o:s});for(const p of PREMC)L.push({k:'p',id:'p:'+p.id,need:p.need,o:p});return L.sort((a,b)=>a.need-b.need)}
+function misList(){const L=[];for(const s of SUP)if(s.need)L.push({k:'s',id:s.id,need:s.need,o:s});for(const p of PREMC)if(!p.ci)L.push({k:'p',id:'p:'+p.id,need:p.need,o:p});return L.sort((a,b)=>a.need-b.need)}
 function misInfo(id){if(id&&id.startsWith('p:'))return PREMC.find(q=>'p:'+q.id===id);return SUP.find(q=>q.id===id)}
 function misDoneId(e){return e.k==='s'?!!G.sup[e.o.id]:!!G.pc[e.o.id]}
 function misCheck(){if(G.mis||G.mode!=='story')return;for(const e of misList()){if(misDoneId(e))continue;if(G.delivered>=e.need){const p=zonePt(e.o.z,7);G.mis={id:e.id,x:p.x,z:p.z,st:'go'};msg(e.k==='s'?e.o.id:'quartiere',e.o.meet);notify('Nuova missione: incontra '+e.o.n);gpsNow();hudObj()}return}}
@@ -2795,9 +2863,9 @@ function hhmm(h){h=((h%24)+24)%24;const H=Math.floor(h),M=Math.floor((h-H)*60);r
 // ================= CONSEGNE: SCAMBIO, PACCO E CONSEGUENZE =================
 const LD=['Tutto a posto, guagliò. Nun s’è visto nisciuno?','Bravo, puntuale. Mo’ sparisci ca ce stanno ’e guardie!','Uè, chesta è roba bbona. Statte accorto!','Perfetto. Ce vedimmo ’a prossima vota.'];
 let CLIENT=null,UNDER=null;
-function ordProduct(){const av=new Set();for(const s of SUP)if(supOk(s.id))for(const k in s.items)if(k!=='Piantina')av.add(k);for(const k in G.inv)if(G.inv[k]>0&&k!=='Piantina')av.add(k);
- const A=PRD.filter(p=>av.has(p.n));return(A.length&&Math.random()<.78)?pick(A):pick(PRD.filter(p=>!HOMEP.includes(p.n)||Math.random()<.3))}
-function newOrder(){if(G.mode!=='story'){G.ord=null;hudObj();return}
+function ordProduct(){const vl=G.ci&&G.ci.lv>=1;if(vl&&Math.random()<.15+.35*vapeVoce())return PRD.find(p=>p.n===VAPE);const av=new Set();for(const s of SUP)if(supOk(s.id))for(const k in s.items)if(k!=='Piantina')av.add(k);for(const k in G.inv)if(G.inv[k]>0&&k!=='Piantina')av.add(k);
+ const A=PRD.filter(p=>av.has(p.n)&&(p.n!==VAPE||vl));return(A.length&&Math.random()<.78)?pick(A):pick(PRD.filter(p=>p.n!==VAPE&&(!HOMEP.includes(p.n)||Math.random()<.3)))}
+function newOrder(){if(G.mode!=='story'||CI.cur){G.ord=null;hudObj();return}
  const p=ordProduct();let q,pay;if(p.st){const k=ri(1,4);q=5*k;pay=k*p.p}else{q=p.min+ri(0,Math.max(3,p.min));pay=q*p.p}if(G.rep<25)pay=Math.round(pay*.85);
  const cands=[];for(const L of LOOPC){const d=hyp(L.cx-P.x,L.cz-P.z);if(d>140&&d<430&&!(L.L.d==='ovo'||L.L.d==='lungo'))cands.push(L.L)}const L=cands.length?pick(cands):pick(LOOPS);
  const c=CLIENT;c.on=1;c.hp=100;c.dead=0;c.client=1;dressCiv(c,L.d);placeOnLoop(c,L);c.state='walk';c.spd=0;c.name='Cliente';
@@ -2832,7 +2900,7 @@ function dealDlg(D){if(G.cut||DLG.on)return;const have=invN(D.p),part=Math.max(1
   {t:'Fai il pacco: dai '+part+' pz',dis:have<part||D.q<2,fn:()=>dealDo(D,part)},
   {t:'Pacco totale: incarto vuoto',fn:()=>dealDo(D,0)},
   {t:'Annulla',fn:()=>{if(G.ord)G.ord.hold=0}}])}
-function dealDo(D,n){invAdd(D.p,-n);const c=D.c,miss=1-n/D.q;
+function dealDo(D,n){invAdd(D.p,-n);if(D.p===VAPE&&D.k!=='prem'&&n>0)vapeSold(n);const c=D.c,miss=1-n/D.q;
  if(D.k==='prem'){G.prem=null;c.pin=0;setTimeout(()=>{if(c.on&&!c.dead){c.on=0;c.state='off'}},9000)}
  else{G.delivered++;c.client=0;c.wave=0;reattach(c);G.ord.stage='done'}
  let got=D.k==='prem'?0:D.pay;G.rep=cl((G.rep||50)+(n===D.q?2:-1),0,100);
@@ -3652,15 +3720,86 @@ return{IGU,IGM,IGR,igFree:()=>{const n=CA.length;CA.length=0;return n}};
 })();
 // ================= TELEFONO =================
 const PH={app:null,sub:null,tab:'live'};
-function hudPhone(){const b=$('bPhone');if(!b)return;const n=G.unread|0;b.innerHTML='📱'+(n?'<em>'+Math.min(99,n)+'</em>':'')}
+// Instagram (Carmela): feed, reel, profili. Dati: IGU, IGM, IGR (Nunzia). Contratto: docs/interfaccia/telefono-app.md
+const IG={tab:'feed',lk:{},fw:{},cm:{},ri:0,go:null,raf:0};
+
+// WhatsApp (Carmela). Dati e risposte: contratto di Ciro (docs/gameplay/carichinturchiati.md, punto 1): waList, waMsgs, waReply, waActs, waRead, waUnread, WA.typing, WA.cb.
+// Se i suoi dati non ci sono (ND.waList assente) usa un WhatsApp finto (WAX) con le stesse funzioni; ND.waUse(api) lo sostituisce nelle prove.
+const WAI={use:null},WAX=(()=>{const X={typing:null,cb:null,rd:{},m:{}},C=[{id:'datony',n:NOMI.datony,av:'🍹',sub:'Sempre pronto per un drink'},{id:'michele',n:NOMI.micheleOralota,av:'🚗',sub:'sta a ruota'},{id:'intu',n:NOMI.inturchiato,av:'😴',sub:'inturchiato'},{id:'cristian',n:NOMI.cristian,av:'💊',sub:'’mpustato e attiggiato'}],
+ R={datony:['Stasera ’o Sciatore Muscio? Offro je. Cioè, offri tu.','Sex on the Tangenziale e nun se ne parla cchiù.','Un drink e passa ’a paura.'],michele:['Sto a ruota ma nun me vide.','Famme sulo ’nu favore: piglia ’a macchina d’ ’o vicino.','Je sto a lota, tu?'],intu:['Uè… me so’ addurmuto ’ncopp’ ’o quadro elettrico.','Tengo ’nu carico importante. Importantissimo. Credo.','Jamme a Frignano, ma guido tu.'],cristian:['Fra’, ’mpustato e attiggiato.','Nun pozzo, tengo ’o tatuaggio ’a fa’.','Giugliano è ’o futuro.']};
+ for(const c of C)X.m[c.id]=[];X.m.datony.push({f:0,t:'Uè! Stasera si esce?',h:17.2});X.m.intu.push({f:0,t:'Fra’, tengo ’nu lavoro pe’ te.',h:16.5});X.rd.intu=0;X.rd.datony=1;
+ const T=id=>{const m=X.m[id];return m.length?m[m.length-1]:{t:'',h:0}};
+ X.api={list:()=>C.map(c=>({id:c.id,n:c.n,av:c.av,sub:c.sub,last:T(c.id).t,ts:T(c.id).h,unread:X.rd[c.id]===0?1:0})).sort((a,b)=>b.ts-a.ts),msgs:id=>X.m[id]||[],acts:()=>[],read:id=>{X.rd[id]=1},unread:()=>C.filter(c=>X.rd[c.id]===0).length,
+  typing:()=>X.typing,reply:(id,t,now)=>{const r=R[id][(X.m[id].length)%R[id].length];X.m[id].push({f:1,t:String(t).slice(0,200),h:G.gh});X.typing=id;const go=()=>{X.m[id].push({f:0,t:r,h:G.gh});X.typing=null;if(X.cb)X.cb(id)};if(now)go();else setTimeout(go,900+Math.random()*1300);return r}};return X})();
+function waA(){if(WAI.use)return WAI.use;const N=window.ND;if(N&&typeof N.waList==='function')return{list:N.waList,msgs:N.waMsgs,reply:N.waReply,acts:N.waActs||(()=>[]),read:N.waRead||(()=>0),unread:N.waUnread||(()=>0),typing:()=>(N.WA||{}).typing};return WAX.api}
+function waTy(a){return typeof a.typing==='function'?a.typing():a.typing}
+function waN(){try{return waA().unread()|0}catch(e){return 0}}
+function waHook(fn){WAX.cb=fn;const a=waA();if(a!==WAX.api)a.cb=fn;const N=window.ND;if(N&&N.WA)N.WA.cb=fn;try{if(typeof WA==='object'&&WA)WA.cb=fn}catch(e){}}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const p=$('phone');if(p)p.style.setProperty('--vvh',Math.round(visualViewport.height)-8+'px');const b=document.querySelector('.waB');if(b)setTimeout(()=>{b.scrollTop=b.scrollHeight},60)});
+document.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#phone button,#phone .tgRow'))phSnd(2)});
+function waApp(S,head,home){S.className='waS';const a=waA(),id=PH.sub;let L=[];try{L=a.list()||[]}catch(e){}
+ if(!id){head(NOMI.whatsapp,home);S.firstChild.classList.add('waHd');const C=el('div','waC');S.appendChild(C);if(!L.length)C.appendChild(el('p','phNote','Nessuna chat per ora. Fai qualche consegna: la gente si fa viva.'));
+  for(const c of L){const r=el('button','waRow'),av=el('i','waAv',c.av||'👤'),d=el('div','waMid');d.append(el('b',null,c.n),el('span',null,c.last||c.sub||''));const e=el('div','waEnd');e.appendChild(el('small',null,c.ts?hhmm(c.ts):''));if(c.unread)e.appendChild(el('em',null,String(Math.min(99,c.unread))));r.append(av,d,e);r.onclick=()=>{PH.sub=c.id;phoneDraw()};C.appendChild(r)}
+  waHook(()=>{if(PH.app==='wa'&&!PH.sub)phoneDraw()});return}
+ const c=L.find(q=>q.id===id)||{id,n:id,av:'👤'};const hd=el('div','waHd2'),bk=el('button',null,'‹');bk.setAttribute('aria-label','Indietro');bk.onclick=()=>{PH.sub=null;phoneDraw()};const nm=el('div','waMid'),sb=el('small',null,c.sub||'');nm.append(el('b',null,c.n),sb);hd.append(bk,el('i','waAv',c.av||'👤'),nm);
+ const B=el('div','waB'),AC=el('div','waAct'),row=el('div','waIn'),I=document.createElement('input'),sd=el('button','waSend','➤');
+ I.type='text';I.maxLength=200;I.placeholder='Scrivi un messaggio';I.autocomplete='off';I.setAttribute('enterkeyhint','send');I.setAttribute('aria-label','Messaggio');sd.setAttribute('aria-label','Invia');
+ const draw=()=>{const M=a.msgs(id)||[],ty=waTy(a)===id;B.textContent='';sb.textContent=ty?'sta scrivendo…':(c.sub||'');sb.className=ty?'on':'';
+  M.forEach((m,i)=>{const b=el('div','waM '+(m.f?'me':''));b.appendChild(el('span',null,m.t));const q=el('small',null,hhmm(m.h));if(m.f){const k=ty||M.slice(i+1).some(z=>!z.f);const v=el('u',k?'rd':'',' ✓✓');q.appendChild(v)}b.appendChild(q);B.appendChild(b)});
+  if(ty){const b=el('div','waM wty');for(let k=0;k<3;k++)b.appendChild(el('i'));B.appendChild(b)}if(!M.length&&!ty)B.appendChild(el('p','phNote','Scrivi il primo messaggio.'));
+  AC.textContent='';let A=[];try{A=a.acts?a.acts(id)||[]:[]}catch(e){}for(const t of A){const b=el('button',t.cls||'phB pri',t.t);b.onclick=()=>{try{t.fn()}catch(e){}draw()};AC.appendChild(b)}B.scrollTop=B.scrollHeight};
+ const send=()=>{const t=I.value.trim().slice(0,200);if(!t)return;I.value='';try{a.reply(id,t)}catch(e){}phSnd(3);draw()};
+ I.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};sd.onpointerdown=e=>e.preventDefault();sd.onclick=send;row.append(I,sd);S.append(hd,B,AC,row);
+ try{a.read(id)}catch(e){}hudPhone();draw();
+ waHook(i=>{if(PH.app!=='wa')return;if(PH.sub===id&&B.isConnected){try{a.read(id)}catch(e){}draw();hudPhone()}else if(!PH.sub)phoneDraw();else hudPhone()})}
+function igNum(n){n=n|0;return n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' Mln':fmt(n)}
+function igAgo(h){h=+h||0;if(h<1)return'adesso';if(h<24){const k=Math.round(h);return k+(k===1?' ora fa':' ore fa')}const d=Math.floor(h/24);return d+(d===1?' giorno fa':' giorni fa')}
+function igAv(u,s){const c=document.createElement('canvas'),p=IGU[u];c.width=c.height=s*2;c.className='igAv';c.style.width=c.style.height=s+'px';const g=c.getContext('2d');let ok=0;if(p&&p.av)try{p.av(g,s*2);ok=1}catch(e){}
+ if(!ok){let h=0;for(const ch of u)h=(h*31+ch.charCodeAt(0))%360;g.fillStyle='hsl('+h+',55%,42%)';g.fillRect(0,0,s*2,s*2);g.fillStyle='#fff';g.font='800 '+s+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(((p&&p.n)||u).slice(0,1).toUpperCase(),s,s+2)}return c}
+function igName(u,big){const b=el(big?'h3':'b','igU',u);if(IGU[u]&&IGU[u].v)b.appendChild(el('span','igV',' ✔'));return b}
+function igApp(S,head,home){cancelAnimationFrame(IG.raf);S.className='igS'+(IG.tab==='reel'&&!PH.sub?' igR':'');const sub=PH.sub;head(NOMI.instagram,sub?()=>{PH.sub=null;phoneDraw()}:home);S.firstChild.classList.add('igHd');
+ const C=el('div','igC'+(IG.tab==='reel'&&!sub?' rl':'')),T=el('div','igTab'),bk=el('button','igBk','‹');bk.setAttribute('aria-label','Indietro');bk.onclick=sub?()=>{PH.sub=null;phoneDraw()}:home;
+ for(const[k,i,n]of[['feed','🏠','Feed'],['reel','🎬','Reel'],['prof','👥','Profili']]){const b=el('button',IG.tab===k&&!sub?'on':'',i);b.setAttribute('aria-label',n);b.appendChild(el('small',null,n));b.onclick=()=>{IG.tab=k;PH.sub=null;phoneDraw()};T.appendChild(b)}
+ T.appendChild(bk);S.append(C,T);const liked=it=>!!IG.lk[it.id],lkN=it=>(it.lk|0)+(liked(it)?1:0);
+ const empty=t=>C.appendChild(el('p','phNote',t));
+ const lazy=(cv,fn)=>{if(!window.IntersectionObserver){fn();return}const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){o.disconnect();try{fn()}catch(e){}}},{root:C,rootMargin:'300px'});o.observe(cv)};
+ const heart=(box,fn)=>{let t0=0;box.onpointerup=()=>{const n=performance.now();if(n-t0<320){fn();const h=el('div','igPop','❤️');box.appendChild(h);setTimeout(()=>h.remove(),700)}t0=n}};
+ const post=it=>{const d=el('div','igP');d.dataset.id=it.id;const ph=el('div','igPh'),who=el('button','igWho');who.append(igAv(it.u,36),el('div',null));who.lastChild.append(igName(it.u));if(it.luogo)who.lastChild.appendChild(el('small',null,it.luogo));who.onclick=()=>{PH.sub=it.u;phoneDraw()};ph.appendChild(who);
+  const cv=document.createElement('canvas');cv.width=cv.height=540;cv.className='igImg';const bx=el('div','igBx');bx.appendChild(cv);lazy(cv,()=>it.draw(cv.getContext('2d'),540));
+  const ac=el('div','igAc'),hb=el('button',liked(it)?'on':'',liked(it)?'♥':'♡');hb.setAttribute('aria-label','Mi piace');const lk=el('div','igLk',igNum(lkN(it))+' mi piace');
+  const tg=()=>{IG.lk[it.id]=!IG.lk[it.id];hb.textContent=liked(it)?'♥':'♡';hb.classList.toggle('on',liked(it));lk.textContent=igNum(lkN(it))+' mi piace'};hb.onclick=tg;heart(bx,()=>{if(!liked(it))tg()});
+  const cb=el('button',null,'💬');cb.setAttribute('aria-label','Commenti');ac.append(hb,cb,el('span','igSp'),el('small',null,igNum(it.cm)+' commenti'));
+  const cap=el('p','igCap');cap.append(igName(it.u),' '+it.cap);const cm=el('div','igCm'),all=!!IG.cm[it.id],L=it.com||[];for(const c of all?L:L.slice(0,2)){const q=el('p','igCap');q.append(igName(c[0]),' '+c[1]);cm.appendChild(q)}
+  cb.onclick=()=>{IG.cm[it.id]=!IG.cm[it.id];phoneDraw()};
+  d.append(ph,bx,ac,lk,cap,cm);if(L.length>2&&!all){const m=el('button','igMore','Vedi tutti i commenti');m.onclick=cb.onclick;d.appendChild(m)}d.appendChild(el('small','igAgo',igAgo(it.h)));return d};
+ const reel=()=>{const R=IGR;if(!R.length)return empty('Nessun reel: Instagram si sta aggiornando.');IG.ri=((IG.ri%R.length)+R.length)%R.length;const it=R[IG.ri];
+  const st=el('div','igRl'),cv=document.createElement('canvas');cv.width=360;cv.height=640;st.appendChild(cv);const g=cv.getContext('2d');try{it.prep&&it.prep(360,640,1)}catch(e){}
+  const side=el('div','igSide'),mk=(t,fn,l)=>{const b=el('button',null,t);b.setAttribute('aria-label',l);b.onclick=e=>{e.stopPropagation();fn()};return b};
+  const hb=mk(liked(it)?'♥':'♡',()=>{IG.lk[it.id]=!IG.lk[it.id];phoneDraw()},'Mi piace');if(liked(it))hb.classList.add('on');
+  side.append(hb,el('small',null,igNum(lkN(it))),mk('💬',()=>{IG.sheet=!IG.sheet;phoneDraw()},'Commenti'),el('small',null,igNum(it.cm)),mk('▲',()=>{IG.ri--;IG.sheet=0;phoneDraw()},'Reel precedente'),mk('▼',()=>{IG.ri++;IG.sheet=0;phoneDraw()},'Reel successivo'));
+  const ft=el('div','igFt'),w=el('button','igWho');w.append(igAv(it.u,30),igName(it.u));w.onclick=()=>{PH.sub=it.u;phoneDraw()};ft.append(w,el('p',null,it.cap),el('small',null,'♫ '+(it.au||'Audio originale')+'  ·  '+(IG.ri+1)+'/'+R.length));st.append(side,ft);
+  if(IG.sheet){const sd=el('div','igSheet'),x=el('button','igX','✕');x.setAttribute('aria-label','Chiudi');x.onclick=()=>{IG.sheet=0;phoneDraw()};sd.append(x,el('b',null,'Commenti'));const L=it.com||[];if(!L.length)sd.appendChild(el('p','phNote','Ancora nessun commento.'));for(const c of L){const q=el('p','igCap');q.append(igName(c[0]),' '+c[1]);sd.appendChild(q)}st.appendChild(sd)}
+  let y0=null;st.onpointerdown=e=>{y0=e.clientY};st.onpointerup=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;if(Math.abs(dy)>50){IG.ri+=dy<0?1:-1;IG.sheet=0;phoneDraw()}};heart(cv,()=>{if(!liked(it)){IG.lk[it.id]=1;hb.textContent='♥';hb.classList.add('on')}});
+  C.appendChild(st);const t0=performance.now();let l=0;const loop=n=>{if(!cv.isConnected)return;IG.raf=requestAnimationFrame(loop);if(n-l<33)return;l=n;try{it.draw(g,360,640,(performance.now()-t0)/1000)}catch(e){}};loop(0)};
+ const prof=u=>{const p=IGU[u];if(!p)return empty('Profilo non trovato.');const h=el('div','igPr');h.appendChild(igAv(u,84));const n=el('div','igSt'),np=IGM.filter(i=>i.u===u).length+IGR.filter(i=>i.u===u).length;
+  for(const[a,b]of[[np,'post'],[(p.fol|0)+(IG.fw[u]?1:0),'follower'],[p.seg|0,'seguiti']]){const q=el('div');q.append(el('b',null,igNum(a)),el('small',null,b));n.appendChild(q)}h.appendChild(n);C.appendChild(h);C.appendChild(igName(u,1));C.appendChild(el('p','igBio',p.n+(p.bio?' — '+p.bio:'')));
+  const fb=el('button',IG.fw[u]?'phB':'phB pri big',IG.fw[u]?'Segui già':'Segui');fb.onclick=()=>{IG.fw[u]=!IG.fw[u];phoneDraw()};C.appendChild(fb);
+  const gr=el('div','igGr'),th=(it,k,i)=>{const b=el('button','igTh'),cv=document.createElement('canvas');cv.width=cv.height=180;b.appendChild(cv);lazy(cv,()=>{const g=cv.getContext('2d');if(k){g.save();g.translate(0,-(180*640/360-180)/2);it.draw(g,180,320,0);g.restore()}else it.draw(g,180)});if(k)b.appendChild(el('i',null,'▶'));b.onclick=()=>{PH.sub=null;if(k){IG.tab='reel';IG.ri=i}else{IG.tab='feed';IG.go=it.id}phoneDraw()};gr.appendChild(b)};
+  IGM.forEach((it,i)=>{if(it.u===u)th(it,0,i)});IGR.forEach((it,i)=>{if(it.u===u)th(it,1,i)});if(!gr.children.length)gr.appendChild(el('p','phNote','Ancora nessun post.'));C.appendChild(gr)};
+ if(sub)prof(sub);else if(IG.tab==='feed'){if(!IGM.length)empty('Nessun post: Instagram si sta aggiornando.');for(const it of IGM)C.appendChild(post(it));if(IG.go){const e=C.querySelector('[data-id="'+IG.go+'"]');IG.go=null;if(e)C.scrollTop=e.offsetTop-C.offsetTop}}
+ else if(IG.tab==='reel')reel();else{const ks=Object.keys(IGU);if(!ks.length)empty('Nessun profilo.');for(const u of ks){const r=el('button','igRow');r.append(igAv(u,44));const d=el('div');d.append(igName(u),el('small',null,igNum(IGU[u].fol)+' follower'));r.appendChild(d);r.onclick=()=>{PH.sub=u;phoneDraw()};C.appendChild(r)}}}
+function hudPhone(){const b=$('bPhone');if(!b)return;const n=(G.unread|0)+waN();b.innerHTML='📱'+(n?'<em>'+Math.min(99,n)+'</em>':'')}
 function hudRuota(){const e=$('ruota');if(!e)return;const on=MIC.c&&(MIC.st==='captured'||MIC.ruota>1)&&MIC.st!=='dead'&&G.state==='play';e.style.display=on?'block':'none';if(on){$('ruotaF').style.width=Math.round(MIC.ruota)+'%';e.classList.toggle('crazy',!!MIC.crazy)}}
 function hudRadio(){const b=$('bRadio');if(!b)return;b.style.display=P.veh&&!P.veh.V.two?'flex':'none';b.textContent=RADIO.st<0?'📻 Off':'📻 '+STATIONS[RADIO.st].n.split(' ')[0]}
-function phoneOpen(app){if(G.state!=='play'||G.cut)return;G.paused=1;PH.app=app||null;PH.sub=null;ov('phone',1);phoneDraw()}
-function phoneClose(){ov('phone',0);G.paused=0;PH.app=null}
-function phoneDraw(){$('phClock').textContent=hhmm(G.tod);const S=$('phS');S.textContent='';S.scrollTop=0;
+// Suoni e animazioni del telefono (Carmela): clic su ogni tasto, whoosh in apertura/chiusura, schermata che scivola, tasti che si premono. Rispettano le impostazioni audio e prefers-reduced-motion.
+function phSnd(k){try{if(k===2)AU.tone([1500],.025,'square',.022,0);else if(k===3)AU.tone([660,990],.05,'sine',.045,.04);else AU.tone(k?[740,988]:[988,740],.05,'sine',.05,.045)}catch(e){}}
+const phRM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function phoneOpen(app){if(G.state!=='play'||G.cut)return;G.paused=1;PH.app=app||null;PH.sub=null;ov('phone',1);PH._d=null;phoneDraw();phSnd(1)}
+function phoneClose(){if($('phone').classList.contains('on'))phSnd(0);ov('phone',0);G.paused=0;PH.app=null}
+function phoneDraw(){$('phClock').textContent=hhmm(G.tod);const S=$('phS');S.textContent='';S.className='';const dp=(PH.app?1:0)+(PH.sub?1:0);if(PH._d!=null&&PH._d!==dp&&S.animate&&!phRM())S.animate([{opacity:0,transform:'translateX('+(dp>PH._d?28:-28)+'px)'},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.8,.3,1)'});PH._d=dp;S.scrollTop=0;
  const head=(t,back)=>{const h=el('div','phHead');if(back){const b=el('button',null,'‹');b.onclick=back;h.appendChild(b)}h.appendChild(el('span',null,t));S.appendChild(h)};
  const btn=(t,fn,cls)=>{const b=el('button',cls||'phB',t);b.onclick=fn;return b};
- if(!PH.app){const g=el('div','apps');const A=[['tg','✈️','Telegram','#2aa3e0',G.unread],['live','⚽','Risultati','#1e8e3e'],['bet','🎟️','Scommesse','#f39c12',G.bets.filter(b=>!b.s).length],['map','🗺️','Mappa','#3cb4ff'],['zaino','🎒','Zaino','#8e44ad'],['gar','🚗','Garage','#16a085'],['stats','📊','Statistiche','#c0392b'],['set','⚙️','Impostazioni','#555']];
+ if(!PH.app){const g=el('div','apps');const A=[['tg','✈️','Telegram','#2aa3e0',G.unread],['wa','💬',NOMI.whatsapp,'#25d366',waN()],['ig','📷',NOMI.instagram,'#d6249f'],['live','⚽','Risultati','#1e8e3e'],['bet','🎟️','Scommesse','#f39c12',G.bets.filter(b=>!b.s).length],['map','🗺️','Mappa','#3cb4ff'],['zaino','🎒','Zaino','#8e44ad'],['gar','🚗','Garage','#16a085'],['stats','📊','Statistiche','#c0392b'],['set','⚙️','Impostazioni','#555']];
   for(const a of A){const b=el('button','app'),i=el('i');i.style.background=a[3];i.textContent=a[1];if(a[4]){const e=el('em',null,String(a[4]));i.appendChild(e)}b.append(i,el('span',null,a[2]));b.onclick=()=>{if(a[0]==='map'){phoneClose();bigMapOpen();return}if(a[0]==='set'){phoneClose();selQ();ov('settings',1);G.paused=1;return}PH.app=a[0];phoneDraw()};g.appendChild(b)}
   S.appendChild(el('div','phWall',hhmm(G.tod)));S.appendChild(el('div','phDate','Giorno '+(Math.floor(G.gh/24)+1)+' — Napoli'));S.appendChild(g);return}
  const home=()=>{PH.app=null;phoneDraw()};
@@ -3683,6 +3822,8 @@ function phoneDraw(){$('phClock').textContent=hhmm(G.tod);const S=$('phS');S.tex
    rr.append(lab,btn('−',()=>{q=Math.max(T2[0][0],q-stp());upd()},'phS2'),btn('+',()=>{q+=stp();upd()},'phS2'));box.appendChild(rr);const r2=el('div','odds');
    r2.appendChild(btn('🤝 Accordati e paga',()=>{const dl=G.deal&&G.deal.id===s.id&&G.deal.k===k&&G.deal.q===q?G.deal.price:null;if(supBuy(s,k,q,dl))G.deal=null;phoneDraw()},'phB pri'));if(k!=='Piantina'&&s.id!=='quartiere')r2.appendChild(btn('💬 Tratta (−10%)',()=>{supHaggle(s,k,q);upd();phoneDraw()}));box.appendChild(r2);S.appendChild(box)}
   S.appendChild(el('p','phNote','Paghi subito (contanti + banca), poi ritiri al punto segnato. Sopra i 300 pezzi serve una macchina. Porta i carichi al deposito: se ti arrestano perdi quello che hai addosso.'));return}
+ if(PH.app==='ig'){igApp(S,head,home);return}
+ if(PH.app==='wa'){waApp(S,head,home);return}
  if(PH.app==='live'){head('Risultati e classifiche',home);const tb=el('div','tabs');for(const[t,n]of[['live','Live'],['sa','Serie A'],['cl','Champions']]){const b=btn(n,()=>{PH.tab=t;phoneDraw()},PH.tab===t?'on':'');tb.appendChild(b)}S.appendChild(tb);
   if(PH.tab==='live'){for(const c of['sa','cl']){const L=fbLive(c),X=fbFix()[c],F=G.fb[c];S.appendChild(el('div','lbl',(c==='sa'?'Serie A — ':'Champions League — ')+(L?'giornata '+(L.r+1):'stagione finita')));if(!L)continue;
     const m=Math.floor((G.gh-L.ko)*60);S.appendChild(el('p','phNote',m<0?'Calcio d’inizio alle '+hhmm(L.ko)+(Math.floor(L.ko/24)>Math.floor(G.gh/24)?' (domani)':''):m<45?'In corso: '+m+'’':m<60?'Intervallo':m<110?'In corso: '+Math.min(90,m-15)+'’':'Finite'));
@@ -3818,7 +3959,7 @@ function barberOpen(s){const lux=s.zone==='Chiaia',k=lux?2.5:1,P2=v=>Math.round(
 // ================= L’INTURCHIATO (Via Seggio e Maj Nott) =================
 const INTU={c:null,t:3,sl:0,slT:8,say:6};
 const INTL=['Michele? Chillo è accussì a lota ca s’è bevuto pure ’o ghiaccio d’ ’o bicchiere mio…','Aieressera Michele ha pavato ’o drink cu ’e punti d’ ’o supermercato… e Rosaria l’ha accettate!','Michele s’è addurmuto ’ncopp’ ’o motorino… e ’o motorino era d’ ’o mio!','Tu ’o saje pecché Michele nun guida? Pecché ’a machina se mette scuorno!','Je so’ ’mbriaco… ma Michele è a lota: chesta è na malatia ca nun passa!','Michele ha cercato ’o resto a Rosaria… cu nu calzino ’e Antonio Green!','N’ata birra… e pure na pe’ Michele, accussì nun se lamenta… hic!','’O Seggio è casa mia… Michele invece dorme fore Sant’Anna, comm’ ’e gatte…'];
-function intuUpdate(dt){const c=INTU.c;if(!c||!POI.bar)return;const dB=hyp(POI.bar.x-P.x,POI.bar.z-P.z);
+function intuUpdate(dt){const c=INTU.c;if(!c||!POI.bar)return;if(CI.cur&&CI.cur.useI)return;const dB=hyp(POI.bar.x-P.x,POI.bar.z-P.z);
  if(!c.on){if(dB<300&&G.state==='play'){let best=null,bd=1e9;for(const L of LOOPS){if(L.plaza||L.d!=='aversa')continue;const d=hyp(L.cx-POI.bar.x,L.cz-POI.bar.z);if(d<bd){bd=d;best=L}}if(!best)return;
    c.on=1;c.hp=100;c.dead=0;c.flee=0;c.fight=0;c.pin=0;c.pose=null;c.name='L’Inturchiato';placeOnLoop(c,best);c.base=.55;dress(c,{shirt:0x8a7a5a,pant:0x3d3d3d,skin:0xdcae88,hair:0x77736d,shoe:0x3a2a1e,hairSt:2,beardSt:1,beard:1,ws:1.18,hs:.99,prop:'beer'})}return}
  if(dB>360){c.on=0;c.state='off';return}if(c.dead)return;
@@ -3968,6 +4109,308 @@ function ratUpdate(dt){if(G.rat>0)G.rat=Math.max(0,G.rat-dt/90);if(G.ratR>0)G.ra
 function sleepStart(){G.sleep=4;$('sleep').classList.add('on');$('sleepT').textContent=P.veh?'Ti sei addormentato al volante…':'Ti sei addormentato in piedi…';hornStop();notify('Zzz…')}
 function sleepEnd(){const h=ri(2,4);G.gh+=h;G.tod=G.gh%24;G.ratR=0;G.rat=1;const v=P.veh;if(v){v.vx=v.vz=0;if(vehSpeed(v)>0||Math.random()<.5)dmgVeh(v,15)}$('sleep').classList.remove('on');
  let t='Ti risvegli dopo '+h+' ore.';if(G.money>20&&Math.random()<.3){const l=Math.round(G.money*rnd(.1,.3));G.money-=l;hudMoney();t+=' Qualcuno ti ha alleggerito di €'+fmt(l)+'.'}notify(t);applyLight(G.tod);hudObj()}
+// ================= WHATSAPP: AMICI, COPIONI E RISPOSTE (Ciro; il disegno è di Carmela) =================
+// Contratto con Carmela: docs/gameplay/carichinturchiati.md, punto 1. Dati salvati in G.wa (versione 1, li ripulisce waNorm).
+// Ogni contatto ha un copione a gruppi; le parole chiave scelgono il gruppo; le frasi usate di recente non tornano (G.wa.r).
+const WA={typing:null,cb:null,pend:0};
+const WAC=[{id:'datony',n:NOMI.datony,av:'🍹',sub:'Disponibile… pe’ nu drink'},{id:'michele',n:NOMI.micheleOralota,av:'🌀',sub:'Sto a ruota'},{id:'intu',n:'L’Inturchiato',av:'🔌',sub:'Gioele · elettricista (quasi)'},{id:'cristian',n:NOMI.cristian,av:'💊',sub:'’Mpustato e attiggiato'}];
+// drink inventati dai nomi imbarazzanti (si ordinano a voce alta al Maj Nott)
+const WADR=['’O Sciatore Muscio','Sex on the Tangenziale','’O Bacio d’ ’o Camionista','Pesce Lesso Sour','’A Lacrema d’ ’o Suocero','Negroni d’ ’a Zia Nunziatina','Spritz d’ ’o Vedovo Allegro','Mojito ’e Pozzuoli cu ’e cozze','’O Purpo Ubriaco','Margarita Scamazzata','Tequila Bum Bum d’ ’o Cainato','Long Island ’e Mondragone','’O Pannolino d’ ’o Barman','Bloody Mary d’ ’a Portinaia','Shottino d’ ’o Sciupafemmene','’O Calippo Triste','Pina Colada Sudata','’O Muorzo d’ ’o Ciuccio','Daiquiri d’ ’e Mutande Rosse','’A Cozza Annammurata','Caipiroska d’ ’o Maresciallo'];
+const WAS={
+ datony:{kw:[[/mal.{0,4}(testa|capa)|postum|vomit|sto male|aiersera|ieri sera|hangover/i,'post'],[/acqua|astemi|nun bevo|non bevo|smett|dieta/i,'bat'],[/drink|bev|bere|maj|rosaria|sambuc|vodka|birr|stasera|uscia|uscim|aperitiv|spritz|cocktail|redbull|demon|vedimm|vediam/i,'inv']],g:{
+  inv:['Stasera Maj Nott? {rosaria} ha inventato ’o {d}. Ce vo’ curaggio pure a l’ordinà.','Fra’, ce vedimmo ’o Maj Nott? Te offro nu {d}. Tu offri ’o secondo, ’o terzo e ’o quarto.','Jamme a bere! Tengo voglia ’e nu {d}… e ’e nu poco ’e pace.','Viene a Via Seggio, ce sta ’o {d} a metà prezzo. A metà serata ’o prezzo nun s’’o ricorda cchiù nisciuno.','{rosaria} ha ditto ca si ordini ’o {d} a voce alta te fa ’o sconto. Je me so’ scurnato. Tu?','Stasera sambuca a fila. Chi perde ordina ’o {d} davanti a tutte quante.','Uè, ’o {d} è turnato ’ncopp’ ’o menù! Nun ’o putimmo lassà sulo.','Fra’, aggio prenotato ’o tavulino. Cioè, ce aggio miso ’a giacca ’ncoppa. Viene?','Aperitivo? Facimmo ’e sette… ’e sette ’e dimane matina.','Jamme ’o Maj Nott, accussì dimane tenimmo cose ’a cuntà. O ’a scurdà.','Te sfido: tre {d} e po’ dice ’o scioglilingua ’e {michele}. Chi sbaglia paga.','Stasera nun bevo. ’O dico ogni sera alle sette. Alle otto stongo ’o Maj Nott. Viene?','Tengo ’o portafoglio chino e ’o fegato vacante. Ordinammo nu {d}?','Si viene stasera te faccio assaggià ’o {d}. Si te piace, nun te dico che ce sta dinto.','Nu {d} e na Vodka {redbull}: ’a colazione d’ ’e campioni. Jamme?','{rosaria} m’ha ditto: “N’ato {d} e te caccio”. Jamme a vedé si è overo.'],
+  bat:['Je nun bevo pe’ scurdà. Bevo pecché me so’ scurdato ’e smettere.','L’acqua? L’aggio pruvata na vota. Senza ghiaccio nun sape ’e niente.','’O miedeco m’ha ditto: “Nu bicchiere ’o juorno”. Mo’ so’ arrivato ’o 2031.','Aiersera aggio fatto pace cu ’a ex. ’O {d} fa miracule… e pure danne.','Tengo ’o fegato ca ha cercato ’e ferie. Ce l’aggio negate.','’A sambuca cu tre chicchi ’e cafè porta furtuna. Cu dieci chicchi porta ’o pronto soccorso.','Na vota aggio bevuto sulo acqua pe’ tutta na serata. {rosaria} m’ha misurato ’a freva.','Je e ’a birra tenimmo na relazione seria. ’O vino è sulo n’amico.','Aggio liggiuto ca l’alcol fa male. Aggio smesso ’e leggere.','’O {demon} ’e {rosaria} è accussì forte ca ’o bicchiere s’ha miso ’a cintura.','Si nun rispongo è pecché sto ’o Maj Nott. Si rispongo è pecché sto ’o Maj Nott cu ’o telefono.','Aggio ordinato ’o {d} cu ’a voce vascia. {rosaria} l’ha ripetuto cu ’o microfono.','{michele} ha pruvato a pavà ’o {d} cu nu biglietto d’ ’o pullman. Pe’ poco nun passava.','Brindammo a te! Pecché? Boh, ’o bicchiere era già chino.','’A Vodka {redbull} m’ha dato ’e scelle. Mo’ però nun saccio scennere d’ ’o lampione.','Dint’ ’o {d} ce sta ’a frutta. Quindi è na dieta.'],
+  post:['Stammatina me so’ scetato abbracciato a nu motorino. Nun era manco ’o mio.','Tengo nu mal ’e capa ca pare ’o Vesuvio ca se sceta. Stasera stessa cura: Maj Nott.','Aggio vummecato ’ncopp’ ’e scarpe ’e {rosaria}. M’ha perdonato… doppo ca ll’aggio pavate.','Chi m’ha purtato a casa aiersera? Pecché casa mia mo’ sta a Frignano?','Me so’ scetato cu nu tatuaggio ca dice “{d}”. Cristian dice ca è venuto bbuono.','Ogge nun bevo. Ogge me ripiglio. Dimane bevo pe’ festeggià ca me so’ ripigliato.','Aggio pruvato ’o {ratiopharm} p’ ’o mal ’e capa. Mo’ tengo mal ’e capa e suonno.','Fra’, aiersera aggio cantato “Napule è” ’ncopp’ ’o bancone. {rosaria} dice ca era “Despacito”.','’O juorno doppo ’a sambuca è comme ’o lunedì: nun ’o vo’ nisciuno, ma arriva sempe.','Sto ’ncopp’ ’o divano d’ ’o Maj Nott. {rosaria} dice ca mo’ pavo l’affitto.']}},
+ michele:{kw:[[/ruot|gir|fum|cann|spinell|bombol|fatto|strafatt/i,'ruota'],[/sord|soldi|euro|machin|macchin|motorin|pizza|casa|ridamm|restitu|debito|cunto|conto/i,'rabbia'],[/lota|dorm|ubriac|bev|birr|sambuc|svegli|scet|addò staje|dove sei/i,'lota'],[/fac|jamm|andiam|idea|proposta|usciam|vedimm|vediam|programm/i,'imp']],g:{
+  ruota:['Fra’ sto a ruota. ’A ruota mia mo’ fa pure ’a retromarcia.','Sto accussì a ruota ca ’o telefono m’ha cercato ’a password ’e chi so’.','Aspié ca me fermo… no, è ’a ruota ca nun se ferma.','Sto a ruota comm’ ’a giostra d’ ’a Villa Comunale, ma senza ’o bigliettaio.','Te scrivo a ruota: si ’e lettere stanno storte è pe’ chesto.','’A ruota mia ha passato ’e ciento. Mo’ pare ’a lavatrice ’e mammà quanno centrifuga.','Sto a ruota, fratm. Aggio salutato nu lampione e chillo m’ha risposto.','Mo’ sto a ruota leggera. Leggera comm’ a nu camion ’e cemento.','Sto giranno accussì forte ca so’ arrivato a Pozzuoli senza movere ’e piere.','Quanno sto a ruota veco ’e culure. Mo’ veco pure ’o culore ’e chesta canzone.','Uè, ’a ruota s’è fermata… no, so’ je ca me so’ fermato. ’A ruota va.','Sto a ruota da martedì. Ogge che juorno è? Martedì? Allora è appena accumminciata.','Si me vide girà nun te preoccupà: è ’a ruota. Si me vide fermo, preoccupate.','Sto a ruota ’e brutto: aggio ’mparato a parlà c’ ’e piccione. Dicono ca tu me daje 10 euro.','Sto a ruota, ma lucido. Lucido comm’ ’o pavimento d’ ’o Maj Nott: appiccecuso.','Fra’, ’a ruota sta saglienno. Si me chiamme e nun rispongo, sto ’ncoppa.'],
+  imp:['Jamme a piglià ’o Vesuvio cu ’a Panda? Ce sta ’o parcheggio ’ncoppa, l’aggio visto int’ ’o suonno.','Facimmo na pizzeria ’ncopp’ ’a {circumvesuviana}: ’o furno ’o mettimmo int’ ’o vagone.','Accattammo ’o stadio {maradona}? Tengo 14 euro e nu calzino.','Jamme a Ischia a piede. Si cammenammo veloce nun ce nfunnimmo.','Arapimmo nu negozio ’e rote. Rote ’e spinelle. Nun pavammo ’e tasse pecché giramme.','Fra’, organizzammo nu concerto neomelodico int’ ’a cantina toja. ’O cantante nun ’o sape ancora.','Me vulesse spusà a {rosaria}. Ce l’aggio ditto: ha chiammato ’e guardie. Pe’ fa’ ’e testimone, penzo.','Jamme a piscà ’e tonne int’ ’a funtana d’ ’a Villa? Tengo ’a canna e nu tarallo pe’ esca.','Facimmo nu volo cu ’o parapendio d’ ’o Vomero. ’O parapendio è n’ombrello, ma gruosso.','Accattammo nu cavallo e ’o mettimmo ’ncopp’ ’o motorino. Accussì vence ’e corse virtuali.','Pigliammo ’a funicolare e ’a purtammo a Frignano. L’Inturchiato ha ditto ca se po’ fa’.','Jamme a fa’ ’o bagno ’o Lago Patria a Natale: l’acqua è fredda, ma nuje simme cavere.','Addiventammo influencer: ’o canale se chiamma “{michele} a Lota”. Primmo video: je ca dormo.','Facimmo ’a guerra a Hitman. Cu ’e pistole ad acqua ca t’ha vennuto isso.','Me presti ’a machina? Te l’arreporto. Forse. A piezze, ma te l’arreporto.','Jamme a cuntà ’e stelle ’ncopp’ ’o lungomare. Sta vota passammo ’o tre.'],
+  rabbia:['Aggio pigliato ’e sorde d’ ’o portafoglio tuojo. ’O portafoglio però t’’o lasso, so’ na persona perbene.','{rosaria} dice ca tiene nu cunto ’e 300 euro. Je aggio ditto ca paghe tu. Tu, no je.','T’aggio risposto? No? Eh, ’o saccio. ’O facevo apposta.','Aggio parcheggiato ’a machina toja. Addò? Bella domanda.','’O calzino ca te mancava ’o tengo je. Ma l’aggio fumato.','M’aggio magnato ’a pizza ca stive astipanno. Era fredda: ce mettive troppo tiempo.','Aggio ditto ’e guardie ca tu si’ ’o meglio guidatore ’e Napule. Mo’ te vonno cunoscere.','M’aggio addurmuto ’ncopp’ ’o divano tuojo. Cu ’e scarpe. E cu ’o cane d’ ’a vicina.','Uè, aggio rutto ’o specchietto d’ ’a machina toja. Ma mo’ tiene cchiù visuale.','Fratm, t’aggio vennuto ’o motorino. Pe’ 20 euro. Ma era n’affare, credime.','Nun t’arraggià, ma aggio usato ’o spazzulino tuojo. Pe’ pulezzà ’e scarpe.','Aggio cagnato ’o nomme tuojo int’ ’o telefono mio: mo’ si’ “Chillo ca paga”.','Ce sta {antonioGreen} ca vo’ ’e calzini tuoje. Ce l’aggio già date. Pure chilli ca tenive ’ncuollo.','Si te chiamma {raffaeleSarno} dice ca nun ce staje. ’E sorde pe’ te l’aggio già pigliate je.','Mo’ te dico na cosa importante… no, me so’ scurdato. Ma era importante.','Aggio jucato ’e nummere d’ ’a schedina toja. Tutte a ’o contrario. Nun me ringrazià.'],
+  lota:['So’ accussì a lota ca me so’ fatto ’o bagno cu ’a birra pe’ nun sprecà l’acqua.','So’ a lota pure int’ ’o suonno: me sonno ca dormo.','A lota? Je? Je so’ ’o presidente d’ ’a lota. Tengo pure ’a tessera.','Aggio ’mparato a durmì all’erta comm’ ’e cavalle. Accussì ’o Maj Nott nun me caccia.','Me so’ scurdato ’o nomme mio. Pe’ furtuna sta scritto ’ncopp’ ’a felpa… ma ’a felpa è ’e frateme.','So’ accussì a lota ca ’e zanzare, doppo ca me pungono, s’addormeno.','Stammatina aggio fatto colazione cu ’a sambuca. ’O cornetto nun ce steva, ’o cafè nemmeno.','Aggio pruvato a fa’ ’a dieta: sulo liquide. ’A Vodka {redbull} è liquida, no?','So’ a lota d’ ’o ’91. Annata bona, comm’ ’o vino.','Na vota me so’ fermato a nu semaforo a piede. Pe’ tre ore. Era nu lampione.','Fratm, a lota so’ je, ma ’o munno gira troppo veloce. Nun è colpa mia.','Me so’ scetato int’ ’a funtana ’e Piazza Trieste e Trento. ’E turiste m’hanno menato ’e monete.','{antonioGreen} dice ca so’ a lota. Isso, ca se venne ’e calzini pe’ campà!','So’ accussì a lota ca quanno passo je ’e semafore se mettono giallo lampeggiante, pe’ rispetto.','Aggio perso ’e chiave ’e casa. E pure ’a casa. Mo’ sto ’ncopp’ a na panchina, ma è comoda.','Nun so’ a lota, so’ creativo. ’A creatività mia sta ’ncopp’ ’o pavimento ’e Via Seggio.']}},
+ intu:{kw:[[/luce|corrent|elettric|presa|fil[oi]|lampad|impiant|citofon|lavor/i,'luce'],[/frignan|vedimm|vediam|incontr|dove|addò|quando|quanno|appuntament/i,'frig'],[/caric|mission|affar|roba|merce|vape|svap|jamm|accumpagn|accompagn/i,'caric']],g:{
+  frig:['Uè, so’ Gioele. Pe’ tutte quante l’Inturchiato. Ce vedimmo a Frignano? Te faccio vedé ’a piazza… si m’arricordo addò sta.','Viene a Frignano, ca ccà ce sta ’a meglio porchetta d’ ’o munno. Pure ’a sagra d’ ’a porchetta, ogni tanto.','T’aspetto a Frignano vicino ’o bar. Quale bar? Chillo addò me so’ addurmuto l’ata vota.','Frignano, stasera. Nun te scurdà. Je già me so’ scurdato ll’ora, ma tu vieni.','Si viene a Frignano te presento a zi’ Peppe. Tene na stalla, nu trattore e ciento cunsiglie sbagliate.','Ce vedimmo a Frignano alle otto. Otto ’e sera o otto ’e matina? Boh, vengo a tutt’ e doje.','’A strada pe’ Frignano è facile: deritto, deritto, po’ te perde, po’ chiamme a me, po’ ce perdimmo tutt’ e duje.','A Frignano ’a gente è brava: si te vedono stunato te portano a casa. ’A casa lloro, però.','Viene a Frignano ca te faccio vedé ’o capannone. Nun è ’o mio, è ’e nu cainato. Ma ’e chiave ’e tengo je. Forse.','Frignano è tranquilla: ’e guardie ccà passano sulo pe’ s’accattà ’a muzzarella.'],
+  luce:['Aiere aggio fatto nu lavoro a na signora a Aversa. Stevo tutto inturchiato: mo’ quanno appiccia ’a luce d’ ’o bagno parte ’a lavatrice.','Aggio miso ’e luce ’e Natale a nu palazzo. Stevo inturchiato: mo’ fanno ’a scritta “Buona Pasqua”.','Na vota aggio cagnato na presa a nu nutaro. Mo’ quanno mette ’o telefono a caricà se stuta ’o quartiere.','Aggio aggiustato ’o citofono ’e nu palazzo. Mo’ quanno suone ’o primmo piano risponne na pizzeria.','Faccio l’elettricista da vint’anne. Dieci ’e chiste stevo lucido. Nun te dico quali.','Aggio fatto l’impianto a na chiesa. Mo’ quanno ’o prevete dice “Amen” s’appiccia l’insegna d’ ’o bar ’e fronte.','Stevo accussì inturchiato ca aggio collegato ’o campanello mio ’o cancello d’ ’o vicino. Mo’ ’e cumpagne mie trasono a casa soja.','N’ata vota stevo ’ncopp’ ’a scala pe’ nu lampadario. M’aggio addurmuto. ’O lampadario funziona, je so’ caduto.','Aggio rimesso ’a currente a na pizzeria. Stevo inturchiato: mo’ ’o furno s’appiccia sulo cu ’o telecomando d’ ’a televisione.','’O filo russo cu ’o filo blu? Je ’e metto assieme, accussì nun se sentono sule.','M’hanno chiammato pe’ nu curtocircuito. Quanno so’ arrivato ce ne stevano tre. Mo’ ce ne stanno cinche, ma cchiù belle.','Aggio fatto nu lavoro a casa d’ ’a zia ’e {datony}: mo’ ’o frigorifero canta. Sulo canzone ’e Natale.'],
+  caric:['Tengo nu carico importante pe’ te. Importante assaje. Mo’ però nun m’arricordo quale.','Jamme a fa’ nu carico? T’accumpagno je, accussì si te perde ce perdimmo assieme.','Saccio addò ce sta roba bbona a poco. ’O posto ’o saccio. ’A strada… ’a sapimmo strada facenno.','Si faje ’o carico cu me nun te preoccupà: je cunosco a tutte quante. Lloro nun cunoscono a me, ma je a lloro sì.','Fra’, ’o carico è pronto. So’ pronto pure je… quasi. Me metto ’e scarpe e vengo.','Tengo nu cainato ca porta ’a roba ’a l’Olanda. ’O cainato no, ’o pullman. Ma ’o pullman è d’ ’o cainato.','P’ ’o carico ce vo’ na machina grossa. Je tengo ’a Panda. È grossa int’ ’o core.','Si me puorte cu te p’ ’o carico, je faccio ’o palo. Si m’addormo, faccio ’o palo stiso.','Carichi gruosse, guadagne gruosse, suonno gruosso. Chesta è ’a vita mia.','Te giuro ca sta vota nun me inturchio. Me so’ pigliato pure nu cafè. Duje cafè. Mo’ me ne piglio n’ato.'],
+  intu:['Che ore so’? No, nun m’’o dicere, tanto m’’o scordo.','Gioele me chiamma mammà. Tutte ll’ate me chiammano “l’Inturchiato”. Pure mammà, quanno se scorda.','Aggio scritto nu messaggio luongo… e po’ me so’ addurmuto ’ncopp’ ’o telefono. Si t’arrivano mille “kkkkk” so’ je.','Sto bbuono. Sto sulo nu poco inturchiato. Comme sempe, ma cchiù poco.','Uè, che m’hê scritto? Aggio liggiuto tutto… ma nun aggio capito niente. È colpa d’ ’o telefono.','Aiersera {michele} m’ha fatto girà ’a capa. Mo’ gira sulo ’a capa, je stongo fermo.','Nun te preoccupà si nun rispongo subito: penzo lento, ma penzo stuorto.','Mo’ me faccio na doccia e me sceto. Cioè, me scetano. Insomma, ce simme capite.','{rosaria} m’ha ditto ca so’ ’o cliente cchiù affezionato. Pecché m’addormo ’ncopp’ ’a seggia e nun me ne vaco.','Tengo n’idea fantastica… aspié… era fantastica nu minuto fa.']}},
+ cristian:{kw:[[/ratio|pillol|farmac|medicin|lorazepam/i,'pill'],[/tatu|muscol|palestr|catena|selfie/i,'tat']],g:{
+  pill:['Tiene ’o {ratiopharm}? Nun pe’ me, eh. Pe’ nu cumpagno mio. Ca so’ je.','Saje chi m’ha fregato ’o {ratiopharm}? {michele}. Pe’ s’addurmì a Natale e scetarse a Carnevale.','Fra’, si me puorte ’e pilloline te regalo nu tatuaggio. Gratis. Te scrivo “Cristian” ’ncopp’ ’a fronte.','M’aggio ’mparato a fa’ ’o cafè cu ’o {ratiopharm}. Nun t’’o cunsiglio: aggio durmuto tre juorne.','Fra’, sto ’mpustato: ’o vestito, ’a catena, ’o capillo. Manca sulo ’a pilloletta e so’ perfetto.','Ogge so’ ghiuto ’a farmacia. ’O farmacista quanno m’ha visto ha calato ’a saracinesca.','Si nun me puorte ’o {ratiopharm} vengo je a Napule. A piede. Ce metto tre juorne, ma vengo.','M’hanno ditto ca tiene ’e vape pen. Ce ne sta una c’ ’o gusto ’e {ratiopharm}?'],
+  tat:['Me so’ fatto nu tatuaggio nuovo: ’a faccia ’e {michele}. Mo’ m’’o voglio levà.','M’aggio tatuato “Mamma” ’ncopp’ ’o braccio. Pe’ sbaglio ’o tatuatore ha scritto “Mammà {ratiopharm}”.','Tengo ’e muscole accussì gruosse ca ’o telefono ’o tengo int’ ’a mano e scrive sulo.','Tengo nu leone tatuato ’ncopp’ ’a schiena. ’O tatuatore era inturchiato: pare nu gatto c’ ’a parrucca.','Mo’ me faccio nu selfie e t’’o manno. Tiene ’o telefono a prova ’e muscole?','Ogge allenamento: tre ore ’e specchio, cinche minute ’e pesi.'],
+  gen:['Uè fratm, so’ {cristian}. Pure ccà ’ncopp’ a {whatsapp}, accussì nun me scappe.','Sto ’mpustato e attiggiato da stammatina. ’O dottore dice ca è nu record.','Viene a Giugliano, via Selva Piccola. Te faccio vedé ’a palestra mia: na sbarra e nu frigorifero.','Fra’, ’a strada pe’ Giugliano ancora nun ’a fanno? Je ’a facesse cu ’e mane mie, ma tengo ’e tatuagge frische.','Je nun so’ cuozzo. So’ elegante. ’A catena d’oro è pesante, ma ’o stile è leggero.','{raffaeleSarno} te scrive assaje? Je cchiù ’e isso. Pure ’e notte. Pure mo’.','Uè, viene a Giugliano ca facimmo nu giro ’ncopp’ ’a Panda ’e mammà. C’ ’e cerchi ’a 20.','Je e {michele} simme comme frate: isso se piglia ’o mio, je me piglio ’o suoio. Sulo ca isso nun tene niente.','Uè, che m’hê scritto? Senza ucchiale nun leggo buono. ’E tengo, ma so’ ’e sole.','Attiggiato è nu stile ’e vita. ’Mpustato è na filosofia. Cuozzo è nu cumplimento.']}}};
+for(const id in WAS)for(const g in WAS[id].g)WAS[id].g[g]=WAS[id].g[g].map(conNomi); // nomi propri dalla tabella NOMI (decisione 0004)
+const WAIDX={};
+function waIdx(id){if(WAIDX[id])return WAIDX[id];const s=WAS[id],X={L:[],G:{},all:[]};for(const g in s.g)for(const t of s.g[g]){const i=X.L.length;X.L.push(t);(X.G[g]||(X.G[g]=[])).push(i);X.all.push(i)}return WAIDX[id]=X}
+function waNorm(d){const o={v:1,m:{},u:{},r:{},nx:{}};const ok=d&&typeof d==='object'&&!Array.isArray(d);
+ for(const c of WAC){const id=c.id,m=ok&&d.m&&Array.isArray(d.m[id])?d.m[id]:[];o.m[id]=m.filter(q=>q&&typeof q.t==='string').slice(-40).map(q=>({f:q.f?1:0,t:q.t.slice(0,300),h:isFinite(q.h)?+q.h:0}));
+  o.u[id]=ok&&d.u&&isFinite(d.u[id])?Math.max(0,d.u[id]|0):0;o.r[id]=ok&&d.r&&Array.isArray(d.r[id])?d.r[id].filter(Number.isInteger).slice(-30):[];o.nx[id]=ok&&d.nx&&isFinite(d.nx[id])?+d.nx[id]:0}return o}
+function waName(id){const c=WAC.find(q=>q.id===id);return c?c.n:id}
+function waPush(id,t,f){t=conNomi(t);const W=G.wa;if(!W.m[id])W.m[id]=[];W.m[id].push({f:f?1:0,t,h:Math.round(G.gh*100)/100});if(W.m[id].length>40)W.m[id].shift()}
+// messaggio spontaneo del personaggio: non letto, suono e fumetto
+function waSend(id,t){t=conNomi(t);waPush(id,t,0);G.wa.u[id]=(G.wa.u[id]|0)+1;G.wa.last=G.gh;if(G.state==='play'){AU.ping();bubble('💬 '+waName(id),t.length>90?t.slice(0,88)+'…':t)}if(WA.cb)WA.cb(id)}
+function waFill(t){return t.replace(/\{d\}/g,()=>pick(WADR))}
+function waPick(id,grp){const X=waIdx(id),cand=grp&&X.G[grp]?X.G[grp]:X.all,R=G.wa.r[id]||(G.wa.r[id]=[]),f=cand.filter(i=>!R.includes(i));let i=cand[0];
+ if(f.length)i=f[(Math.random()*f.length)|0];else{let b=1e9;for(const c of cand){const p=R.indexOf(c);if(p<b){b=p;i=c}}}
+ const k=R.indexOf(i);if(k>=0)R.splice(k,1);R.push(i);const lim=Math.min(30,Math.floor(X.L.length*.6));while(R.length>lim)R.shift();return waFill(X.L[i])}
+function waAnswer(id,t){const s=WAS[id];if(!s)return'…';if(id==='intu'){const r=ciChat(t);if(r)return r}for(const q of s.kw)if(q[0].test(t))return waPick(id,q[1]);return waPick(id)}
+function waReply(id,t,now){if(!WAS[id]||G.state!=='play')return'';t=String(t==null?'':t).replace(/\s+/g,' ').trim().slice(0,200);if(!t)return'';waPush(id,t,1);const r=conNomi(waAnswer(id,t)),W0=G.wa;
+ if(now){waPush(id,r,0);return r}
+ WA.typing=id;WA.pend++;setTimeout(()=>{if(G.state==='play'&&G.wa===W0)waPush(id,r,0);if(--WA.pend<=0){WA.pend=0;WA.typing=null}if(WA.cb)WA.cb(id)},900+Math.random()*1300);return r}
+function waMsgs(id){return(G.wa&&G.wa.m[id])||[]}
+function waRead(id){if(G.wa)G.wa.u[id]=0}
+function waUnread(){let n=0;if(G.wa)for(const k in G.wa.u)n+=G.wa.u[k]|0;return n}
+function waList(){return WAC.map(c=>{const m=waMsgs(c.id),l=m[m.length-1];return{id:c.id,n:c.n,av:c.av,sub:c.sub,last:l?l.t:c.sub,ts:l?l.h:-1,unread:G.wa.u[c.id]|0}}).sort((a,b)=>b.ts-a.ts)}
+// pulsanti sopra la casella di testo: risposte rapide (sul telefono si scrive poco) e, con l'Inturchiato, le missioni
+function waActs(id){const A=[],q=(t,cls)=>A.push({t,cls:cls||'quick',fn:()=>waReply(id,t)});
+ if(id==='datony'){A.push({t:'🍹 Stasera Maj Nott?',cls:'quick',fn:()=>{waReply(id,'Stasera Maj Nott?');setWpt('bar')}});q('🙅 Stasera nun bevo')}
+ else if(id==='michele'){q('🌀 Staje a ruota?');q('😤 Ridamme ’e sorde!');q('💡 Che facimmo?')}
+ else if(id==='intu'){const m=ciNext();if(CI.cur)A.push({t:'❌ Lassamme sta’ (annulla Carichinturchiati '+CI.cur.n+')',cls:'',fn:()=>ciFail('Hai annullato la missione.',1)});else if(m&&ciReady())A.push({t:'🚚 Organizza Carichinturchiati '+m.n+': '+m.t+(m.cost&&!(G.ci.cred>=m.cost)?' (€'+fmt(m.cost)+')':''),cls:'pri',fn:ciOrganize});q('📍 Addò ce vedimmo?');q('💡 Che lavoro hê fatto ogge?')}
+ else if(id==='cristian'){q('💊 Nun tengo pilloline');q('💪 Fa’ vedé ’e tatuagge')}
+ return A}
+// messaggi spontanei (ogni 2 s di gioco da sim): al massimo uno ogni ora di gioco, sulo in modalità storia
+function waTick(){const W=G.wa;if(!W||G.state!=='play'||G.mode!=='story')return;const h=G.gh,tod=G.tod;ciCheck();if(h-(W.last||-9)<1)return;
+ for(const c of WAC){const id=c.id;if(!W.nx[id]){W.nx[id]=h+(id==='michele'?2:id==='datony'?1.5:id==='intu'?6:8);continue}if(h<W.nx[id])continue;
+  if(id==='datony'){if(!(tod>=18||tod<2)){W.nx[id]=h+1;continue}W.nx[id]=h+ri(4,7);waSend(id,waPick(id,'inv'));return}
+  if(id==='michele'){W.nx[id]=h+ri(4,8);waSend(id,waPick(id));return}
+  if(id==='intu'){W.nx[id]=h+ri(9,14);if(!CI.cur)waSend(id,waPick(id,Math.random()<.5?'luce':'intu'));return}
+  if(id==='cristian'){W.nx[id]=h+ri(10,16);if(G.delivered>=2){waSend(id,waPick(id));return}}}}
+// ================= CARICHINTURCHIATI: MISSIONI CON L’INTURCHIATO (Ciro) =================
+// Progetto: docs/gameplay/carichinturchiati.md. Si organizzano su WhatsApp con l'Inturchiato (Gioele).
+// G.ci si salva (versione 1, la ripulisce ciNorm). CI.cur (missione in corso) NON si salva: si azzera in resetRun e al rientro la missione si riorganizza.
+const VAPE='Vape pen';
+const CIM=[{n:1,t:'’O passaggio',need:5,cost:0,p:VAPE,q:9000},{n:2,t:'’O navigatore',need:9,cost:3000,p:'Frignano Kush',q:1500},{n:3,t:'’A sagra',need:14,cost:4500,p:'Amnesia',q:3000},{n:4,t:'’O matrimonio',need:20,cost:3000,p:'Crumble',q:300},{n:5,t:'’O carico d’ ’a vita',need:26,cost:0,p:VAPE,q:6000}];
+const CIO={
+ 1:{ask:'Fra’, tengo n’amico, Ciccio ’o Svapo: 3000 vape pen 99% THC a 10 euro l’una. ’E vennimmo a 50! Guido je, te vengo a piglià cu ’a Panda mia. Quanno si’ pronto scrivime “jamme”.',
+  plan:['Perfetto! L’appuntamento cu Ciccio è alle {h}. Te vengo a piglià addò staje. Nun te movere… cioè, muovete, ma nun troppo.','’E sorde ’e mette Ciccio, pagamento alla consegna. Tu viene pe’ fa’ paura. Tieni ’a faccia giusta.'],
+  ok:'Ciccio… pace all’anema soja. Però ’e vape pen mo’ so’ ’e noste. Vinnele a 30, ca a stu prezzo ’a gente ’e vo’ tutte.',fail:'Scusa fra’, me so’ inturchiato. Quanno vuò ce riprovammo.'},
+ 2:{ask:'Fra’, sta vota nun facimmo tardi: guide tu! Passame a piglià a Frignano. Te porto addò ’o Biondo: 1500 Frignano Kush a 2 euro. Servono 3000 euro.',
+  plan:['Affare fatto! T’aspetto a Frignano. Te faccio ’a strada cu ’o navigatore d’ ’o telefono mio, accussì nun ce perdimmo.','Viene cu na machina, eh. ’Ncopp’ ’o motorino nun ce saglio: tengo ’e vertigini.'],
+  ok:'’O Biondo dice ca simme ’e clienti cchiù strane ca ha maie avuto. ’A prossima vota guido je. No, aspié…',fail:'Me so’ addurmuto ’n’ata vota. ’E sorde ’e tengo da parte: quanno vuò ce riprovammo, senza pavà n’ata vota.'},
+ 3:{ask:'Fra’, a Frignano ce sta ’a sagra d’ ’a salsiccia. Int’ ’o casino nisciuno guarda: 3000 Amnesia a 1,50. Servono 4500 euro. Je faccio ’o palo!',
+  plan:['T’aspetto ’a sagra. Porta famma e na machina.','Je faccio ’o palo. ’O palo cchiù sveglio ’e Frignano. Fidate.'],
+  ok:'Scusa p’ ’o suonno, fra’. Ma ’a salsiccia era bbona, eh?',fail:'’E Cinghiale s’hanno pigliato tutto… ’e sorde però stanno da parte. Riproviamo quanno vuò.'},
+ 4:{ask:'Fra’, m’hanno chiammato a fa’ ’e luce a nu matrimonio a Aversa. ’O carico sta mmiezo ’e bomboniere: 300 Crumble a 10 euro. Servono 3000 euro. Viene?',
+  plan:['Porta ’a giacca, ca è nu matrimonio. E porta na machina veloce. Nun saccio pecché, ma portala.','Je attacco ’e luce, tu piglie ’e bomboniere cu ’o fiocco verde. Chille cu ’o fiocco russo so’ confetti overe.'],
+  ok:'’E spose dicono ca è stato ’o matrimonio cchiù bello d’ ’a vita lloro. Pure ’o carabiniere s’è divertito.',fail:'Nu disastro, fra’. ’A sposa me cerca ancora. ’E sorde stanno da parte.'},
+ 5:{ask:'Fra’, chist’è ’o carico d’ ’a vita: 6000 vape pen ’o Porto. Gratis, l’aggio vinte a carte. Doppo ’e vape pen t’’e venno je, tutte ’e vote ca vuò.',
+  plan:['T’aspetto ’o Porto. Porta na machina grossa e tutte ’e pistole ca tiene. ’E carte ’e vinciette a Iron, e Iron nun sape perdere.','Doppo ’o Porto purtammo tutto ’a serra ’e Frignano. Senza guardie appriesso, mi raccomando.'],
+  ok:'Simme ’e meglio! Da mo’ ’nnanze ’e vape pen t’’e venno je ’ncopp’ a {telegram}. Prezzo d’amico.',fail:'Iron s’ha pigliato tutto… pe’ mo’. Riproviamo quanno vuò.'}};
+// chiacchiere in macchina, svolte sbagliate, ritrovata la strada
+const CIT=['Mo’ te porto pe’ na scorciatoia. È cchiù longa, ma è cchiù bella.','Stu navigatore parla troppo veloce. Je ’o tengo a mezza velocità.','Aspié, chesta strada ’a cunosco… no, era n’ata.','Tu ’o ssaje ca je guido meglio quanno so’ stanco? Pecché vaco chiano.','Na vota aggio fatto ’o giro ’e Napule pe’ ghì a Frignano. Ce aggio miso tre ore e na pizza.','Nun guardà ’o tachimetro, ca se mette scuorno.','Si vide na guardia, fa’ ’a faccia ’e chi va a messa.','Ciccio ’o Svapo è nu bravo guaglione. Pure ’a nonna soja svapa.','Sta Panda tene 300.000 chilometri. 200.000 l’ha fatte ’a cainata mia, ’e cchiù brutte.','Pecché me guarde accussì? Je sto lucidissimo. Lucido comm’ a nu cerino.','Aiere aggio fatto ’o lavoro a na signora: mo’ quanno appiccia ’a luce parte ’a lavatrice. Bello, no?','Mo’ giro a destra… o a sinistra. Vabbuò, giro.'];
+const CIW=['Aspié… era a destra? Vabbuò, ormai…','Uh! Aggio pigliato ’a strada d’ ’a zia mia. Pe’ abitudine.','Chesta nun è ’a strada… però è bella, eh?','’O navigatore dice “ricalcolo”. Pure je sto ricalcolanno ’a vita mia.','Me so’ inturchiato nu mumento. Mo’ me ripiglio. Forse.'];
+const CIF=['Ah, eccoce! Mo’ saccio addò stammo. Quasi.','Ok, ricalcolato. Sta vota è chella bona.','Jamme, jamme, simme quasi arrivate… cchiù o meno.'];
+const CI={cur:null,sayT:0};
+const INTUD={shirt:0x8a7a5a,pant:0x3d3d3d,skin:0xdcae88,hair:0x77736d,shoe:0x3a2a1e,hairSt:2,beardSt:1,beard:1,ws:1.18,hs:.99};
+const COPD=()=>({shirt:0x22346a,pant:0x1b2647,skin:sp(SKIN),hair:0x141c38,hat:0x1b2647,shoe:0x111111,hairSt:1,ws:sr(.95,1.15)});
+function ciNorm(d){const o={v:1,lv:0,at:0,fail:0,sold:0,told:0,cred:0,rec:[]};if(!d||typeof d!=='object'||Array.isArray(d))return o;
+ o.lv=cl(d.lv|0,0,CIM.length);o.at=isFinite(d.at)?+d.at:0;o.fail=Math.max(0,d.fail|0);o.sold=Math.max(0,d.sold|0);o.told=cl(d.told|0,0,CIM.length);o.cred=Math.max(0,+d.cred||0);
+ o.rec=Array.isArray(d.rec)?d.rec.filter(r=>r&&isFinite(r.n)).slice(-10).map(r=>({n:r.n|0,h:+r.h||0,ok:r.ok?1:0})):[];return o}
+function ciNext(){return G.ci&&G.ci.lv<CIM.length?CIM[G.ci.lv]:null}
+function ciReady(){const m=ciNext();return!!m&&!CI.cur&&G.mode==='story'&&G.delivered>=m.need&&G.gh>=G.ci.at}
+function ciCheck(){const m=ciNext();if(!m||CI.cur||!ciReady()||G.ci.told===m.n)return;G.ci.told=m.n;waSend('intu',CIO[m.n].ask)}
+// risposta dell'Inturchiato quando gli scrivi di carichi e missioni (null = risponde il copione)
+function ciChat(t){if(!/caric|mission|jamm|andiam|pront|affar|vape|svap|organizz/i.test(t))return null;const m=ciNext();
+ if(CI.cur)return pick(['Stammo già facenno ’o carico, fra’! Concentrate!','Mo’ nun scrivere, ca stammo lavoranno. Je so’ concentrato. Zzz… no, so’ sveglio.']);
+ if(!m)return'Carichi? Mo’ ’e vape pen t’’e venno je ’ncopp’ a {telegram}. Je mo’ me riposo: aggio fatto ’o carico d’ ’a vita.';
+ if(G.mode!=='story')return'Mo’ staje a fa’ ’o turista. Quanno turne a lavorà, parlammo.';
+ if(G.delivered<m.need)return'Tengo nu carico pe’ te, ma prima fatte cunoscere: fa’ n’ati '+(m.need-G.delivered)+' consegne e te chiammo je.';
+ if(G.gh<G.ci.at)return'Fra’, aggio appena fatto nu carico, mo’ dormo. Riscrivime tra '+Math.max(1,Math.ceil(G.ci.at-G.gh))+' ore.';
+ if(/jamm|andiam|pront|organizz/i.test(t)){setTimeout(()=>{if(!CI.cur&&ciReady())ciOrganize(1)},1200);return'Jamme! Mo’ te scrivo ’e dettagli.'}
+ G.ci.told=m.n;return CIO[m.n].ask}
+function ciFill(t){return t.replace('{h}',hhmm(G.gh+1))}
+// organizza la missione pronta (dal pulsante o scrivendo "jamme"): paga (o usa il credito di una missione fallita) e parte quando chiudi il telefono
+function ciOrganize(quiet){const m=ciNext();if(!m||CI.cur||!ciReady())return;const due=Math.max(0,m.cost-(G.ci.cred||0));
+ if(due>0&&!pay(due)){if(!quiet)waPush('intu','Jamme a fa’ ’o carico!',1);waPush('intu','Fra’, servono €'+fmt(due)+' (contante più banca). Quanno ’e tiene, scrivime.',0);if(WA.cb)WA.cb('intu');return}
+ G.ci.cred=m.cost;if(due){AU.cash();hudMoney()}if(!quiet)waPush('intu','Jamme! Carichinturchiati '+m.n+': ce stongo.',1);for(const l of CIO[m.n].plan)waPush('intu',ciFill(l),0);if(WA.cb)WA.cb('intu');
+ if(G.ord){if(G.ord.ped)G.ord.ped.client=0;G.ord=null}CI.cur={n:m.n,st:'start',t:0,tt:0,npc:[],veh:[],paid:m.cost,obj:'',gps:undefined,say:rnd(6,9)};notify('Carichinturchiati '+m.n+': '+m.t);hudObj();save(1)}
+function ciObj(t){if(CI.cur){CI.cur.obj=t;hudObj()}}
+function ciGps(p){if(CI.cur){CI.cur.gps=p?{x:p.x,z:p.z}:null;gpsNow()}}
+function ciSay(t,who,v){if(!t)return;t=conNomi(t);bubble(who||'L’Inturchiato',t);speak(t,v||'intu');CI.sayT=G.t+Math.max(3.2,t.length*.065)}
+function ciFree(){return G.t>=CI.sayT&&!DLG.on}
+// personaggi delle missioni: passanti presi in prestito (ruolo 'ci', niente pedAI); l'Inturchiato è sempre INTU.c
+function ciNPC(name,d,x,z,h){const c=freeCiv();if(!c)return null;c.oname=c.oname||c.name;c.role='ci';c.res=1;c.on=1;c.hp=100;c.dead=0;c.gang=0;c.flee=0;c.fight=0;c.req=null;c.client=0;c.busw=null;c.ride=null;c.loop=null;c.pin=0;c.pose=null;c.state='walk';c.spd=0;c.talk=0;
+ dress(c,d);c.name=name;c.x=x;c.z=z;c.y=groundY(x,z);c.h=h||0;CI.cur.npc.push(c);return c}
+function ciIntu(x,z,h){const c=INTU.c;if(!c)return null;CI.cur.useI=1;c.on=1;c.hp=100;c.dead=0;c.flee=0;c.fight=0;c.pin=0;c.pose=null;c.state='walk';c.spd=0;c.nod=0;c.lean=0;c.loop=null;c.name='L’Inturchiato';dress(c,Object.assign({prop:'beer'},INTUD));c.x=x;c.z=z;c.y=groundY(x,z);c.h=h||0;return c}
+function ciCorpse(c){c.state='down';c.dead=1;c.hp=0;c.t=1e9;c.spd=0;c.pose=null;BLOODS.push({x:c.x,z:c.z,y:groundY(c.x,c.z),s:1.2,a:Math.random()*6});if(BLOODS.length>40)BLOODS.shift()}
+function ciWalk(c,tx,tz,dt,s){const dx=tx-c.x,dz=tz-c.z,d=hyp(dx,dz);if(d<.6){c.spd=0;return true}const v=Math.min(d,(s||1.6)*dt);c.x+=dx/d*v;c.z+=dz/d*v;c.y=groundY(c.x,c.z);c.h=Math.atan2(dx,dz);c.spd=s||1.6;c.ph=(c.ph||0)+c.spd*dt*3.2;return false}
+// se i posti di quel tipo sono tutti presi, libera la macchina del traffico più lontana (mai quella del giocatore)
+function ciCar(t,x,z,h,col){let v=addVeh(t,x,z,h,'ci',col);if(!v){let o=null,b=0;for(const q of VEH)if(q.t===t&&q!==P.veh&&q!==P.lastVeh&&!q.ci&&(q.state==='traffic'||q.parked&&!q.moved)){const d=hyp(q.x-P.x,q.z-P.z);if(d>b){b=d;o=q}}if(o){delVeh(o);v=addVeh(t,x,z,h,'ci',col)}}if(!v)return null;v.drv='ci';v.ci=1;CI.cur.veh.push(v);return v}
+// punto di strada tra r0 e r1 da p; far = lontano almeno far.d da far; from = nodo da cui ci deve essere un percorso (le reti di strade non sono tutte collegate)
+function ciReach(a,b){return a===b||(astar(a,b)||[]).length>1}
+function ciNode(p,r0,r1,far,from){let C=nodesNear(p.x,p.z,r0,r1).filter(n=>!solidAt(n.x,n.z));if(far)C=C.filter(n=>hyp(n.x-far.x,n.z-far.z)>=far.d);
+ for(let i=0;i<12&&C.length;i++){const n=C.splice((Math.random()*C.length)|0,1)[0];if(!from||ciReach(from,n))return{x:n.x,z:n.z,n}}const n=nearNode(p.x,p.z);return n?{x:n.x,z:n.z,n}:{x:p.x,z:p.z,n:null}}
+// meta scelta sulla lunghezza vera della strada (in campagna e ad Aversa le strade girano molto): percorso tra L0 e L1 metri da 'from' (nodo)
+function ciPathLen(R){let L=0;for(let i=1;i<R.length;i++)L+=hyp(R[i].x-R[i-1].x,R[i].z-R[i-1].z);return L}
+function ciNodeL(from,r0,r1,L0,L1){const C=nodesNear(from.x,from.z,r0,r1).filter(n=>!solidAt(n.x,n.z));let best=null,bd=1e9;
+ for(let i=0;i<16&&C.length;i++){const n=C.splice((Math.random()*C.length)|0,1)[0],R=astar(from,n);if(R.length<2)continue;const L=ciPathLen(R);if(L>=L0&&L<=L1)return{x:n.x,z:n.z,n};const e=L<L0?L0-L:L-L1;if(e<bd){bd=e;best={x:n.x,z:n.z,n}}}
+ return best||{x:from.x,z:from.z,n:from}}
+// nodo di partenza per una macchina della missione: fuori vista e con un percorso verso 'to'
+function ciSpawn(p,r0,r1,to){const C=nodesNear(p.x,p.z,r0,r1).filter(n=>!onScreen(n.x,1,n.z)&&!solidAt(n.x,n.z));let best=null,bl=1e9;for(let i=0;i<12&&C.length;i++){const n=C.splice((Math.random()*C.length)|0,1)[0];if(!to)return n;const R=astar(n,to);if(n!==to&&R.length<2)continue;const L=ciPathLen(R);if(L<=r1*1.6)return n;if(L<bl){bl=L;best=n}}return best} /* con 'to': il percorso vero non più lungo di 1,6 volte r1, se no il più corto trovato */
+function ciZone(d){let x=0,z=0,k=0;for(const L of LOOPS)if(L.d===d){x+=L.cx;z+=L.cz;k++}return k?{x:x/k,z:z/k}:{x:POI.home.x,z:POI.home.z}}
+// guida con l'AI del traffico verso una meta: pickNext chiede la strada a ciRoute; wrong = svolte sbagliate apposta (si inturchia)
+function ciGo(v,p,cruise,wrong){const nn=nearNode(v.x,v.z);v.dest=p.n||nearNode(p.x,p.z);v.wrong=wrong|0;v.lostN=0;if(!nn||!v.dest){v.ai=null;return}const R=astar(nn,v.dest),m=R&&R.length>1?R[1]:NODE[pick(nn.nb)];if(!m){v.ai=null;return}
+ v.ai={a:nn.id,b:m.id,lo:laneOff(nn,m),cruise:cruise||12,wait:0,s:0,crazy:0}}
+function ciRoute(n,prev,v){if(n===v.dest)return null;if(v.lostN>0){v.lostN--;if(!v.lostN&&v.onFound)v.onFound(v);return null}
+ const R=astar(n,v.dest),nx=R&&R.length>1?R[1]:null;
+ if(nx&&v.wrong>0&&G.t>(v.wrongT||0)&&n.nb.length>=3&&Math.random()<.8){let o=n.nb.filter(id=>id!==prev&&id!==nx.id&&NODE[id]);const om=o.filter(id=>NODE[id].main);if(om.length)o=om;if(o.length){v.wrong--;v.wrongT=G.t+12;v.lostN=ri(1,2);if(v.onWrong)v.onWrong(v);return NODE[pick(o)]}}
+ return nx}
+// se resta ferma più di 12 s (incastrata o bloccata nel traffico) salta 2 nodi avanti sul percorso, con le svolte sbagliate che le restano
+function ciDrive(v,dt){if(!v.ai){vstep(v,dt,0,0,1);return}aiDrive(v,dt);if(!v.dest)return;if(vehSpeed(v)<.6)v.stk=(v.stk||0)+dt;else v.stk=0;
+ if(v.stk>12){v.stk=0;const R=astar(nearNode(v.x,v.z),v.dest),n=R&&R[Math.min(2,R.length-1)];if(n){v.x=n.x;v.z=n.z;v.vx=v.vz=0;v.y=groundY(n.x,n.z);ciGo(v,{x:v.dest.x,z:v.dest.z,n:v.dest},v.ai?v.ai.cruise:12,v.wrong|0)}}}
+function ciStop(v){if(v){v.ai=null;v.dest=null}}
+// modalità passeggero: tu seduto accanto, guida lui (sim chiama pasDrive al posto di playerDrive)
+function pasDrive(dt){const v=P.veh;ciDrive(v,dt);if(P.veh!==v)return;P.ch.x=v.x;P.ch.z=v.z}
+function ciBoard(v){P.pas=1;v.drv='ci';v.state='ci';$('bCar').textContent='Scendi';const M=CI.cur;if(M&&M.onBoard)M.onBoard(v)}
+function ciLeft(v){v.state='ci';v.drv='ci';const M=CI.cur;if(M&&M.onLeave)M.onLeave(v)}
+function ciRelease(){const M=CI.cur;if(!M)return;for(const c of M.npc){c.role='civ';c.res=0;c.on=0;c.state='off';c.dead=0;c.pin=0;c.hp=100;if(c.oname)c.name=c.oname}
+ for(const v of M.veh){v.dest=null;v.ci=0;if(v.gone)continue;if(v===P.veh){P.pas=0;v.state='player';v.drv='player';v.ai=null;continue}const nn=!v.dead&&nearNode(v.x,v.z),m=nn&&NODE[pick(nn.nb)];if(m&&hyp(v.x-P.x,v.z-P.z)<170){v.ai={a:nn.id,b:m.id,lo:laneOff(nn,m),cruise:12,wait:0,s:0};v.state='traffic';v.drv='ai'}else delVeh(v)}
+ if(M.useI&&INTU.c){INTU.c.on=0;INTU.c.state='off'}if(M.dark)$('c').style.filter='none';CI.cur=null;P.pas=0}
+function ciDone(){const M=CI.cur,m=CIM[M.n-1];G.ci.lv=Math.max(G.ci.lv,M.n);G.ci.cred=0;G.ci.at=G.gh+6;G.ci.rec.push({n:M.n,h:Math.round(G.gh),ok:1});if(G.ci.rec.length>10)G.ci.rec.shift();
+ ciRelease();waSend('intu',CIO[M.n].ok);bigMsg('CARICHINTURCHIATI '+M.n,'Missione compiuta: '+m.t);AU.fanfare();
+ if(M.n===1){premVapeOn();G.pc.svapo=1;G.premNext=Math.min(G.premNext||1e9,G.gh+2);later(5,()=>news('Nuovo prodotto: le vape pen (€30 al cliente). Più ne vendi, più ’a voce se sparge.','💨','Vape pen'))}
+ if(M.n===5){supVapeOn();G.sup.intuv=1;later(5,()=>news(conNomi('L’Inturchiato ora vende vape pen su {telegram}: da 500 pezzi a €9.'),'🔌','Nuovo fornitore'))}
+ hudObj();gpsNow();save(1);if(G.mode==='story')later(4,()=>{if(!G.ord&&!CI.cur)newOrder()})}
+function ciFail(why,user){const M=CI.cur;if(!M)return;G.ci.fail++;G.ci.at=G.gh+2;G.ci.told=0;G.ci.rec.push({n:M.n,h:Math.round(G.gh),ok:0});if(G.ci.rec.length>10)G.ci.rec.shift();
+ ciRelease();if(why)notify(why);waSend('intu',user?'Va buo’, lassamme sta’. Quanno vuò ce riprovammo.':CIO[M.n].fail);hudObj();gpsNow();save(1);if(G.mode==='story')later(5,()=>{if(!G.ord&&!CI.cur)newOrder()})}
+// azione del tasto contestuale durante la missione: [testo, funzione] (ctxUpdate la mostra)
+function ciCtx(){const M=CI.cur;return M&&M.ctx?M.ctx():null}
+function ciUpdate(dt){const M=CI.cur;if(!M||G.state!=='play')return;M.t+=dt;M.tt+=dt;
+ if(M.useI&&INTU.c&&INTU.c.dead){ciFail('Hai fatto fuori l’Inturchiato… la missione è saltata.');return}
+ const f=CIRUN[M.n];if(f)f(M,dt)}
+// ---------- Missione 1: ’O passaggio (guida lui, tu passeggero; si inturchia tre volte) ----------
+function ciM1(M,dt){const v=M.car;
+ if(M.st==='start'){const n=ciSpawn(P,110,230,nearNode(P.x,P.z));if(!n)return;M.car=ciCar('panda',n.x,n.z,Math.atan2(P.x-n.x,P.z-n.z),0x9aa3a8);if(!M.car){ciFail('Nessuna macchina libera: riprova tra poco.');return}
+  M.car.hp=999;ciGo(M.car,{x:P.x,z:P.z},11);M.st='come';M.t=0;ciObj('L’Inturchiato ti viene a prendere con la sua Panda: aspettalo');ciGps(M.car);
+  M.onBoard=c=>{if(M.st!=='come'&&M.st!=='wait'){ciStop(c);return}M.st='ride';M.t=0;const D=M.dest||(M.dest=ciNodeL(nearNode(c.x,c.z),450,900,700,1200));M.late=0;ciGo(c,D,12,3-(M.wrongDone|0));c.wrongT=G.t+5;c.onWrong=()=>{M.wrongDone=(M.wrongDone|0)+1;ciSay(pick(CIW))};c.onFound=()=>later(1,()=>ciSay(pick(CIF)));ciObj('Goditi il viaggio: guida l’Inturchiato (Scendi = la missione salta)');ciGps(D);ciSay('Saglie, saglie! Appuntamento alle '+hhmm(G.gh+.8)+'. Facimmo ampressa.')};
+  M.onLeave=c=>{if(M.st==='ride'){ciStop(c);M.st='wait';ciObj('Risali in macchina con l’Inturchiato (o la missione salta)');ciSay('Uè! E mo’ addò vaje? Saglie!');M.t=0}else if(M.st==='flee'||M.st==='out'){ciStop(c)}};
+  M.ctx=()=>{const c=M.car;if(!c||c.gone)return null;if(!P.veh&&(M.st==='wait'||M.st==='flee')&&hyp(c.x-P.x,c.z-P.z)<5)return['Sali in macchina con l’Inturchiato',()=>enterVeh(c)];
+   if(!P.veh&&M.st==='load'&&M.van&&hyp(M.van.x-P.x,M.van.z-P.z)<5.5)return['Carica le '+CIM[0].q+' vape pen',ciM1Load];return null};return}
+ if(!v||v.gone){ciFail('La Panda dell’Inturchiato è sparita.');return}
+ if(v.dead){ciFail('Hai distrutto la Panda dell’Inturchiato!');return}
+ const dP=hyp(v.x-P.x,v.z-P.z);
+ if(M.st==='come'){if(P.veh!==v)ciDrive(v,dt);M.rt=(M.rt||0)-dt;if(M.rt<=0){M.rt=3;v.dest=nearNode(P.x,P.z)}ciGps(v);
+  if(dP<22||v.dest&&hyp(v.x-v.dest.x,v.z-v.dest.z)<9){ciStop(v);M.st='wait';M.t=0;ciObj('Sali sulla Panda dell’Inturchiato (lato passeggero)');ciSay('Uè! Saglie, ca facimmo tarde!')}
+  else if(M.t>100&&!onScreen(v.x,1,v.z)){const n=ciSpawn(P,60,120,nearNode(P.x,P.z));if(n){v.x=n.x;v.z=n.z;v.vx=v.vz=0;ciGo(v,{x:P.x,z:P.z},11);M.t=60}}return}
+ if(M.st==='wait'){if(P.veh!==v)vstep(v,dt,0,0,1);ciGps(v);if(P.veh&&P.veh!==v&&M.t>1&&ciFree()){M.t=-7;ciSay('Scinne d’ ’a machina toja e saglie ’ncopp’ ’a mia!')}if(dP>220){M.st='come';ciGo(v,{x:P.x,z:P.z},11);M.t=0;ciObj('L’Inturchiato ti viene a prendere: aspettalo')}return}
+ if(M.st==='ride'){const D=M.dest,dd=hyp(v.x-D.x,v.z-D.z);M.say-=dt;if(M.say<=0&&ciFree()&&dd>140){M.say=rnd(9,14);ciSay(pick(CIT))}
+  if(dd<150&&!M.scene)ciM1Scene(M);
+  if(dd<26){ciStop(v);M.st='arrive';M.t=0;const late=Math.max(1,Math.round((M.tt/50)*60+35));ciSay('Simme arrivate… cu '+late+' minuti ’e ritardo. È colpa d’ ’o navigatore.')}
+  if(vehSpeed(v)<.6)M.stk=(M.stk||0)+dt;else M.stk=0;if(M.stk>25){M.stk=0;const R=astar(nearNode(v.x,v.z),D.n||nearNode(D.x,D.z));const n=R&&R[Math.min(2,R.length-1)];if(n){v.x=n.x;v.z=n.z;v.vx=v.vz=0;ciGo(v,D,12,v.wrong|0)}}return}
+ if(M.st==='arrive'){if(P.veh!==v)vstep(v,dt,0,0,1);if(M.t>4.2&&!M.s1){M.s1=1;ciSay('Uh Maronna… Ciccio! Ciccio, scetate! …Ciccio?')}if(M.t>8.4&&!M.s2){M.s2=1;ciSay('Ciccio è muorto. E pure ’o cainato… e pure chill’ate. Ccà hanno sparato.')}
+  if(M.t>13&&!M.s3){M.s3=1;ciSay('Aspié… ’o furgone è chino ’e scatole… chiste nun so’ 3000… so’ 9000 vape pen! E nisciuno ’e vo’ cchiù pavà!')}
+  if(M.t>18){M.st='load';ciObj('Scendi e carica le vape pen dal furgone');ciGps(M.van);ciSay('Scinne e caricale, ambressa, primma ca arrivano ’e guardie!')}return}
+ if(M.st==='load'){if(P.veh!==v)vstep(v,dt,0,0,1);if(M.van)M.van.dead=1;return}
+ if(M.st==='flee'){const S=M.sp,dS=hyp(P.x-S.x,P.z-S.z);if(P.veh!==v)ciDrive(v,dt);if(M.van)M.van.dead=1;
+  if(M.t>22&&!M.cops&&dS<130){M.cops=1;setStars(Math.max(W.stars,2));notify('Arrivano le volanti!')}
+  if(dS>230){if(P.veh===v){if(!M.out){M.out=1;ciStop(v);ciSay('Te lascio ccà, fra’. Je vaco a Frignano a me fa’ na doccia.')}if(vehSpeed(v)<1.2){exitVeh(true);ciDone()}else vstep(v,dt,0,0,1)}else ciDone()}}}
+function ciM1Scene(M){M.scene=1;const D=M.dest;let ux=1,uz=0;const nb=D.n&&NODE[D.n.nb[0]];if(nb){const l=hyp(nb.x-D.x,nb.z-D.z)||1;ux=(nb.x-D.x)/l;uz=(nb.z-D.z)/l}
+ const vx=D.x+ux*7+(-uz)*3.2,vz=D.z+uz*7+ux*3.2;M.van=ciCar('van',vx,vz,Math.atan2(ux,uz),0xf4f4f2);if(M.van){const w=M.van;w.hp=0;w.dead=1;w.col.multiplyScalar(.3);VR[w.t].body.setColorAt(w.slot,w.col);VR[w.t].body.instanceColor.needsUpdate=true}
+ const B=[['Ciccio ’o Svapo',{shirt:0xe8572a,pant:0xece8dc,skin:0xd9a47c,hair:0x2a1a10,shoe:0xf2f2f2,hairSt:1,chain:1,glasses:1,ws:1.12}],['’O cainato ’e Ciccio',THUG()],['Uno d’ ’e suoje',THUG()],['N’ato sfortunato',THUG()]];
+ B.forEach((b,i)=>{const a=i*1.7+.4,r=i?rnd(3,6):2.2,c=ciNPC(b[0],b[1],vx+Math.cos(a)*r,vz+Math.sin(a)*r,Math.random()*6.28);if(c)ciCorpse(c)})}
+function ciM1Load(){const M=CI.cur;if(!M||M.st!=='load')return;invAdd(VAPE,CIM[0].q);AU.cash();notify('+'+CIM[0].q+' vape pen nello zaino (gratis!)');M.st='flee';M.t=0;M.sp={x:P.x,z:P.z};
+ ciObj('Scappate! Allontanati dal furgone (meglio in macchina con l’Inturchiato)');ciGps(null);const cv=M.car,far=ciNode(P,300,500,null,cv?nearNode(cv.x,cv.z):null);M.dest=far;
+ M.onBoard=c=>{ciGo(c,far,15,0);ciSay('Jammuncenne! Ccà fra poco è chino ’e guardie!')};later(2.5,()=>{if(CI.cur===M){AU.siren(1);ciSay('Sento ’e sirene! Saglie, jammuncenne!')}});save(1)}
+// ---------- Missione 2: ’O navigatore (guidi tu, lui legge il navigatore… e s’addorme) ----------
+function ciM2(M,dt){
+ if(M.st==='start'){M.F=ciNode(ciZone('frignano'),0,260);M.D=ciNode(ciZone('aversa'),0,520,{x:M.F.x,z:M.F.z,d:700},M.F.n);M.miss=3;M.tc=0;M.st='goF';ciObj('Passa a prendere l’Inturchiato a Frignano, con una macchina');ciGps(M.F);
+  M.ctx=()=>{if(M.st==='nav'&&M.T&&M.T.sleep&&!M.T.woke)return['Scetalo! 👋',ciM2Wake];const pc=M.pol;if(M.st==='bar'&&pc&&!P.veh&&hyp(pc.x-P.x,pc.z-P.z)<4.8)return['Apri lo sportello della volante',ciM2Open];return null};return}
+ if(M.st==='goF'){const c=INTU.c,d=hyp(P.x-M.F.x,P.z-M.F.z);if(d<130&&!M.iOn){M.iOn=1;ciIntu(M.F.x+3,M.F.z+3,0)}if(M.iOn&&c){c.h=Math.atan2(P.x-c.x,P.z-c.z);c.nod=.1}
+  if(d<11){const v=P.veh;if(v&&!v.V.two&&vehSpeed(v)<2.2){c.on=0;c.state='off';M.st='nav';M.t=0;M.tt=0;ciGps(null);ciObj('Segui le indicazioni dell’Inturchiato (il navigatore ce l’ha lui)');ciSay('Uè! Puntuale! Mo’ ’o navigatore ’o tengo je. Parte… vai deritto.');AU.door()}
+   else if(ciFree()&&M.t>0){M.t=-8;ciSay(v?'Cu ’o motorino? Nun ce saglio manco muorto. Piglia na machina.':'A piede? Jamme, piglia na machina, ca ’a strada è longa.')}}return}
+ if(M.st==='nav'){ciM2Nav(M,dt);return}
+ if(M.st==='late'){const D=M.D;if(!M.e1){M.e1=1;M.t=0;ciIntu(P.x+2,P.z+2,0);M.comp=ciNPC('’O Cumpariello d’ ’o Biondo',{shirt:0x2e4a7a,pant:0x1c1c1c,skin:0xd9a47c,hair:0x141414,shoe:0xf2f2f2,hairSt:0},D.x+5,D.z+4,0);M.ape=ciCar('ape',D.x+6,D.z+7,0,0x6fb7c9);if(M.ape)M.ape.parked=1;
+   ciSay('Simme arrivate… ’o Biondo se n’è ghiuto. Ha lassato ’e scatole a ’o cumpariello suojo. Scengo a vedé.')}
+  const c=INTU.c;if(c&&c.on&&M.comp&&!M.e2){ciWalk(c,M.comp.x-1.5,M.comp.z-1,dt,1.5);M.comp.h=Math.atan2(c.x-M.comp.x,c.z-M.comp.z)}
+  if(M.t>5&&!M.pol){const n=ciSpawn(D,90,170,D.n);if(n){M.pol=ciCar('pol',n.x,n.z,Math.atan2(D.x-n.x,D.z-n.z),0x1f4f9c);if(M.pol){M.pol.hp=999;ciGo(M.pol,D,13)}}}
+  const pc=M.pol;if(pc){if(!M.polIn)ciDrive(pc,dt);if(!M.polIn&&M.t>32&&!M.pj){M.pj=1;const R=astar(nearNode(pc.x,pc.z),D.n||nearNode(D.x,D.z)),n=R[Math.max(0,R.length-3)];if(n&&!onScreen(n.x,1,n.z)){pc.x=n.x;pc.z=n.z;pc.vx=pc.vz=0;pc.y=groundY(n.x,n.z);ciGo(pc,D,13)}}if(!M.polIn&&hyp(pc.x-D.x,pc.z-D.z)<16){M.polIn=1;ciStop(pc);M.t2=0;M.b=ciNPC('Brigadiere Esposito',COPD(),pc.x+Math.cos(pc.h)*1.9,pc.z-Math.sin(pc.h)*1.9,0);M.a=ciNPC('Agente Capasso',COPD(),pc.x-Math.cos(pc.h)*1.9,pc.z+Math.sin(pc.h)*1.9,0);
+     ciSay('Buonasera. Controllo. Ma che state facenno ccà a chest’ora?','Brigadiere Esposito','npc')}
+   if(M.polIn){vstep(pc,dt,0,0,1);M.t2+=dt;const ic=INTU.c;
+    if(M.t2>4.5&&!M.e2){M.e2=1;ciSay('Uè guagliù, finalmente! Site ’e cumpagne d’ ’o Biondo? Mettimmo ’e scatole int’ ’a machina vosta!')}
+    if(M.t2>4.5&&M.t2<11&&ic)ciWalk(ic,pc.x-Math.sin(pc.h)*2.6,pc.z-Math.cos(pc.h)*2.6,dt,2);
+    if(M.t2>9.5&&!M.e3){M.e3=1;ciSay('Ma… vabbuò. ’E scatole e chisto, tutto in caserma. Doppo ’o cafè.','Brigadiere Esposito','npc')}
+    if(M.t2>13&&!M.e4){M.e4=1;ciSay('Je m’assetto areto, ca sto stanco. Svegliateme a Frignano.');if(M.comp){M.comp.state='walk';M.cr=1}}
+    if(M.cr&&M.comp)ciWalk(M.comp,D.x+60,D.z+60,dt,5.5);
+    if(M.t2>16.5){if(ic){ic.on=0;ic.state='off'}for(const q of[M.a,M.b])if(q){q.on=0;q.state='off'}const B=ciNodeL(D.n||nearNode(D.x,D.z),200,450,300,650);M.B=B;ciGo(pc,B,12);M.polIn=0;M.st='follow';M.t=0;M.lost=0;M.near=0;
+     ciObj('Segui la volante senza farti notare: né troppo vicino, né troppo lontano');ciGps(pc);bubble('’O Cumpariello','Fra’… chille erano guardie overe. Je me ne vaco.');notify('L’Inturchiato se n’è andato con la polizia… e con le scatole!')}}}return}
+ if(M.st==='follow'){const pc=M.pol;if(!pc||pc.gone||pc.dead){ciFail('La volante è sparita… e l’Inturchiato pure.');return}ciDrive(pc,dt);ciGps(pc);const d=hyp(pc.x-P.x,pc.z-P.z);
+  if(d>170)M.lost+=dt;else M.lost=Math.max(0,M.lost-dt*.5);if(M.lost>7){ciFail('Hai perso la volante. L’Inturchiato è finito in caserma.');return}
+  if(d<12)M.near+=dt;if(M.near>3&&!M.seen){M.seen=1;setStars(Math.max(W.stars,1));bubble('Brigadiere Esposito','Ma chillo ce sta seguenno?');if(pc.ai)pc.ai.cruise=16}
+  if(hyp(pc.x-M.B.x,pc.z-M.B.z)<18){ciStop(pc);M.st='bar';M.t=0;M.bar={x:pc.x+Math.sin(pc.h+1.3)*9,z:pc.z+Math.cos(pc.h+1.3)*9};for(const q of[M.a,M.b])if(q){q.on=1;q.state='walk';q.x=pc.x+rnd(-1.5,1.5);q.z=pc.z+rnd(-1.5,1.5);q.y=groundY(q.x,q.z)}
+   ciSay('Fermammoce nu mumento: ’o cafè è sacro.','Brigadiere Esposito','npc');ciObj('Hai 40 secondi: apri lo sportello della volante e libera l’Inturchiato');ciGps(pc)}return}
+ if(M.st==='bar'){const pc=M.pol;vstep(pc,dt,0,0,1);for(const q of[M.a,M.b])if(q&&q.on){if(ciWalk(q,M.bar.x+(q===M.a?1:-1),M.bar.z,dt,1.4))q.h=Math.atan2(M.bar.x+6-q.x,M.bar.z-q.z)}
+  for(const q of[M.a,M.b])if(q&&!M.seen2&&hyp(q.x-P.x,q.z-P.z)<8&&los(q.x,q.z,P.x,P.z)&&!P.veh&&hyp(pc.x-P.x,pc.z-P.z)<6){M.seen2=1;setStars(Math.max(W.stars,2));bubble(q.name,'Uè! Chi è chillo vicino ’a machina nosta?!')}
+  if(M.t>40){for(const q of[M.a,M.b])if(q){q.on=0;q.state='off'}ciFail('Il caffè è finito: la volante riparte con l’Inturchiato. Missione fallita.');return}
+  if(M.t>28&&!M.w1){M.w1=1;bubble('Agente Capasso','Brigadiè, n’ato cafè o jammo?')}return}
+ if(M.st==='grab'){const c=INTU.c,v=P.veh;if(c&&c.on){if(v&&!v.V.two&&hyp(v.x-c.x,v.z-c.z)<9){c.on=0;c.state='off';M.rider=1;AU.door();ciSay('Partimmo! E sta vota ’o navigatore ’o guardo je… no, guarda tu.')}else if(P.veh||P.lastVeh){const t=P.veh||P.lastVeh;ciWalk(c,t.x,t.z,dt,4.2)}}
+  if(M.rider&&hyp(P.x-M.B.x,P.z-M.B.z)>180&&v){ciDone();return}}}
+function ciM2Wake(){const M=CI.cur;if(!M||!M.T)return;M.T.woke=1;const T=M.T;ciSay(T.d>12?'Eh? Ah… gira a '+T.dir+' fra… '+Math.round(T.d/5)*5+' metri. Scusa, m’ero appennicato.':'Eh? Uh… avive girà a '+T.dir+'… mo’ mo’!')}
+function ciM2Open(){const M=CI.cur;if(!M||M.st!=='bar')return;const pc=M.pol;ciIntu(pc.x-Math.sin(pc.h)*2.4,pc.z-Math.cos(pc.h)*2.4,pc.h);ciSay('Uè! Ma chisti so’ guardie overe?! E pecché nun m’’o dicive?! Piglia ’e scatole e fujimmo!');
+ invAdd(CIM[1].p,CIM[1].q);AU.cash();notify('+'+CIM[1].q+' '+CIM[1].p+' recuperati dalla volante');M.st='grab';M.t=0;ciObj('Porta l’Inturchiato alla tua macchina e scappate lontano dal bar');ciGps(null);save(1)}
+// navigatore: prossima svolta dal percorso di astar; tre volte s'addorme e la salta
+function ciM2Nav(M,dt){const D=M.D,dD=hyp(P.x-D.x,P.z-D.z);if(dD<32&&(!P.veh||vehSpeed(P.veh)<4)){M.st='late';M.t=0;ciObj('Siete arrivati… in ritardo');return}
+ M.pT=(M.pT||0)-dt;if(M.pT<=0){M.pT=.8;const R=astar(nearNode(P.x,P.z),D.n||nearNode(D.x,D.z))||[];let T=null,acc=R.length?hyp(R[0].x-P.x,R[0].z-P.z):0;
+  for(let i=1;i<R.length-1;i++){acc+=hyp(R[i].x-R[i-1].x,R[i].z-R[i-1].z);const ax=R[i].x-R[i-1].x,az=R[i].z-R[i-1].z,bx=R[i+1].x-R[i].x,bz=R[i+1].z-R[i].z,la=hyp(ax,az)||1,lb=hyp(bx,bz)||1,cr=(ax*bz-az*bx)/(la*lb),dt2=(ax*bx+az*bz)/(la*lb);
+   if(Math.abs(Math.atan2(cr,dt2))>.6){T={id:R[i].id,x:R[i].x,z:R[i].z,dir:cr>0?'destra':'sinistra',d:acc};break}}
+  const O=M.T;if(O&&(!T||T.id!==O.id)){if(O.sleep&&!O.woke&&hyp(P.x-O.x,P.z-O.z)>14){M.late++;ciSay(pick(['Uh! Era llà! Avive girà a '+O.dir+'! Mo’ ricalcolo…','Zzz… eh? Addò stammo? Uh, l’avimmo passata! Era a '+O.dir+'!','Scusa fra’, m’ero appennicato. Turnammo areto… o giramme ’o palazzo.']))}else if(!O.sleep&&O.said&&hyp(P.x-O.x,P.z-O.z)>16&&T&&T.d>60&&Math.random()<.5)ciSay('Ma addò vaje? Avevo ditto a '+O.dir+'!');M.T=null}
+  if(T&&(!M.T||M.T.id!==T.id)){M.tc++;T.sleep=M.miss>0&&M.tc%2===0;if(T.sleep)M.miss--;M.T=T}else if(T&&M.T)M.T.d=T.d}
+ const T=M.T;if(!T){M.say-=dt;if(M.say<=0&&ciFree()){M.say=rnd(12,18);ciSay(pick(['Vai deritto, vai deritto. Chesto ’o saccio pur’ je.',...CIT]))}return}
+ if(T.sleep&&!T.woke){if(T.d<110&&!T.z){T.z=1;bubble('L’Inturchiato','Zzz… zzz… (s’è addormentato col telefono in mano)')}return}
+ if(!T.s90&&T.d<95&&T.d>40){T.s90=1;T.said=1;ciSay('Fra '+Math.max(10,Math.round(T.d/10)*10)+' metri gira a '+T.dir+'.')}
+ if(!T.s30&&T.d<=40){T.s30=1;T.said=1;ciSay('Gira a '+T.dir+' mo’! Mo’! MO’!')}}
+// ---------- Missione 3: ’A sagra (lui fa ’o palo e s’addorme: inseguimento e scontro) ----------
+function ciM3(M,dt){
+ if(M.st==='start'){M.S=POI.ciSagra?Object.assign({n:nearNode(POI.ciSagra.x,POI.ciSagra.z)},POI.ciSagra):ciNode(ciZone('frignano'),0,300);M.st='go';ciObj('Vai alla sagra della salsiccia a Frignano (con una macchina)');ciGps(M.S);
+  M.ctx=()=>{if(M.st==='load'&&M.van&&!P.veh&&hyp(M.van.x-P.x,M.van.z-P.z)<6)return['Riprendi le '+CIM[2].q+' Amnesia dal furgone',ciM3Load];return null};return}
+ const S=M.S;
+ if(M.st==='go'){const d=hyp(P.x-S.x,P.z-S.z);if(d<140&&!M.on1){M.on1=1;ciIntu(S.x+2,S.z-2,0);M.van=ciCar('van',S.x-5,S.z+4,0,0xe8e8e8);if(M.van)M.van.hp=300;for(let i=0;i<3;i++)ciNPC(pick(['Zi’ Peppe','’A signora d’ ’a salsiccia','Nu guaglione d’ ’a sagra']),{shirt:sp([0xc0392b,0x2e86de,0xf1c40f,0xecf0f1]),pant:0x2c3e50,skin:sp(SKIN),hair:sp(HAIR),shoe:0x3a2a1e,hairSt:ri(0,2)},S.x+rnd(-9,9),S.z+rnd(-9,9),Math.random()*6)}
+  if(d<12&&(!P.veh||vehSpeed(P.veh)<3)){M.st='palo';M.t=0;ciSay('Je faccio ’o palo. Tu piglia na salsiccia, ca ’o fornitore ha lassato ’o furgone e torna mo’.')}return}
+ if(M.st==='palo'){const c=INTU.c;if(c){c.nod=M.t>6?.35:.05;c.spd=0}if(M.t>7&&!M.z){M.z=1;bubble('L’Inturchiato','Zzz… zzz…')}
+  if(M.t>11){M.st='chase';M.t=0;const v=M.van;if(!v){ciFail('Il furgone non c’è.');return}const far=ciNode(S,900,1400,null,nearNode(v.x,v.z));ciGo(v,far,16);if(v.ai)v.ai.crazy=1;
+   notify('’E Cinghiale ’e Lago Patria si sono presi il furgone col carico!');bubble('Zi’ Peppe','Uè! ’O furgone! S’ ’o stanno arrubbanno!');honk(v);ciObj('Ferma il furgone: speronalo o sparagli (quando è mezzo distrutto si ferma)');ciGps(v)}return}
+ if(M.st==='chase'){const v=M.van;if(!v||v.gone||v.dead||v.hp<=0){ciFail('Il furgone è distrutto… e pure il carico.');return}ciDrive(v,dt);ciGps(v);const d=hyp(v.x-P.x,v.z-P.z);
+  if(d>420)M.lost=(M.lost||0)+dt;else M.lost=0;if(M.lost>10){ciFail('’E Cinghiale sono scappati col furgone.');return}
+  if(v.ai&&v.dest&&hyp(v.x-v.dest.x,v.z-v.dest.z)<30){ciGo(v,ciNode(v,700,1100,null,nearNode(v.x,v.z)),16);if(v.ai)v.ai.crazy=1}
+  if(v.hp<150){ciStop(v);M.st='fight';M.t=0;gangSpawn(v.x,v.z,3,0,'’E Cinghiale ’e Lago Patria');notify('Il furgone si è fermato: escono armati!');ciObj('Vinci lo scontro con ’E Cinghiale ’e Lago Patria');ciGps(v)}return}
+ if(M.st==='fight'){vstep(M.van,dt,0,0,1);if(M.t>2&&!GANG.foot.some(c=>c.on&&!c.dead)){M.st='load';ciObj('Riprendi la roba dal furgone');ciGps(M.van)}return}
+ if(M.st==='load'){vstep(M.van,dt,0,0,1);return}
+ if(M.st==='dep'){const H=POI.home,gar=POI.shops.filter(s=>s.k==='garage'&&G.gar[s.id]),near=hyp(H.x-P.x,H.z-P.z)<8||gar.some(s=>hyp(s.x-P.x,s.z-P.z)<8);
+  if(invN(CIM[2].p)<1){ciFail('La roba non ce l’hai più addosso.');return}if(near){const q=Math.min(invN(CIM[2].p),CIM[2].q);invAdd(CIM[2].p,-q);depAdd(CIM[2].p,q);notify(q+' Amnesia al sicuro nel deposito');ciDone()}}}
+function ciM3Load(){const M=CI.cur;if(!M||M.st!=='load')return;invAdd(CIM[2].p,CIM[2].q);AU.cash();notify('+'+CIM[2].q+' '+CIM[2].p+' nello zaino');M.st='dep';ciObj('Porta la roba al deposito: cantina di casa o un tuo garage');ciGps(POI.home);save(1)}
+// ---------- Missione 4: ’O matrimonio (lui sbaglia i fili: blackout, bomboniere, carabiniere) ----------
+function ciM4(M,dt){
+ if(M.st==='start'){M.W=POI.ciSposi?Object.assign({n:nearNode(POI.ciSposi.x,POI.ciSposi.z)},POI.ciSposi):ciNode(ciZone('aversa'),80,500);M.st='go';ciObj('Vai al matrimonio ad Aversa');ciGps(M.W);
+  M.ctx=()=>{if(M.st==='dark'&&!P.veh&&hyp(M.tab.x-P.x,M.tab.z-P.z)<5)return['Prendi le bomboniere col fiocco verde',ciM4Take];return null};return}
+ const Wp=M.W;
+ if(M.st==='go'){const d=hyp(P.x-Wp.x,P.z-Wp.z);if(d<140&&!M.on1){M.on1=1;ciIntu(Wp.x+3,Wp.z,0);M.tab={x:Wp.x-4,z:Wp.z+5};const G2=[['’A sposa',{shirt:0xffffff,pant:0xffffff,skin:sp(SKIN),hair:0x3a2414,shoe:0xffffff,hairSt:2,fem:1,skirt:1}],['’O sposo',{shirt:0x1c1c1c,pant:0x1c1c1c,skin:sp(SKIN),hair:0x141414,shoe:0x111111,hairSt:1}],['Zi’ Carmine (carabiniere in borghese)',{shirt:0x22346a,pant:0x1c1c1c,skin:sp(SKIN),hair:0x77736d,shoe:0x111111,hairSt:0,glasses:1}],['N’invitata',{shirt:0xd35400,pant:0xd35400,skin:sp(SKIN),hair:0x3a2414,shoe:0x3a2a1e,hairSt:2,fem:1,skirt:1}]];
+   G2.forEach((g,i)=>{const c=ciNPC(g[0],g[1],Wp.x+rnd(-8,8),Wp.z+rnd(-8,8),Math.random()*6);if(c&&i===2)M.cara=c})}
+  if(d<12&&(!P.veh||vehSpeed(P.veh)<3)){M.st='wire';M.t=0;ciSay('Mo’ attacco ’e luce d’ ’a festa… ’o filo russo cu ’o filo blu… o era ’o verde?')}return}
+ if(M.st==='wire'){if(M.t>5){M.st='dark';M.t=0;M.dark=1;$('c').style.filter='brightness(.3) saturate(.6)';AU.crash(.4);notify('BLACKOUT! Tutto il quartiere al buio');ciSay('Uh… aggio stutato Aversa. Ambressa, piglia ’e bomboniere cu ’o fiocco verde: tiene 30 secondi!');ciObj('Al buio: prendi le bomboniere col fiocco verde (30 s)');ciGps(M.tab)}return}
+ if(M.st==='dark'){if(M.t>30){M.dark=0;$('c').style.filter='none';setStars(3);ciFail('È tornata la luce: zi’ Carmine è un carabiniere e ti ha visto a mani vuote!');}return}
+ if(M.st==='run'){if(M.t>2&&!M.lit){M.lit=1;M.dark=0;$('c').style.filter='none';setStars(Math.max(W.stars,3));bubble('Zi’ Carmine','Fermo! So’ carabiniere! Chillo s’arrobba ’e bomboniere!');ciSay('Je scappo cu ’a torta! Ce vedimmo a Frignano!');ciObj('Semina la polizia con il carico');ciGps(null)}
+  const c=INTU.c;if(c&&c.on)ciWalk(c,Wp.x+80,Wp.z-80,dt,5.5);if(M.lit&&W.stars===0)ciDone()}}
+function ciM4Take(){const M=CI.cur;if(!M||M.st!=='dark')return;invAdd(CIM[3].p,CIM[3].q);AU.cash();notify('+'+CIM[3].q+' '+CIM[3].p+' (erano nelle bomboniere)');M.st='run';M.t=0;save(1)}
+// ---------- Missione 5: ’O carico d’ ’a vita (Porto: due ondate, poi la serra di Frignano senza guardie) ----------
+function ciM5(M,dt){
+ if(M.st==='start'){M.Q=POI.ciPorto?Object.assign({n:nearNode(POI.ciPorto.x,POI.ciPorto.z)},POI.ciPorto):ciNode(ciZone('porto'),0,300);M.st='go';ciObj('Vai al Porto: c’è il carico d’ ’a vita');ciGps(M.Q);
+  M.ctx=()=>{if(M.st==='load'&&M.van&&!P.veh&&hyp(M.van.x-P.x,M.van.z-P.z)<6)return['Carica le '+CIM[4].q+' vape pen',ciM5Load];return null};return}
+ const Q=M.Q;
+ if(M.st==='go'){const d=hyp(P.x-Q.x,P.z-Q.z);if(d<140&&!M.on1){M.on1=1;ciIntu(Q.x+3,Q.z+2,0);M.van=ciCar('van',Q.x-4,Q.z+5,0,0x2c3e50);if(M.van){M.van.hp=999;M.van.parked=1}}
+  if(d<14&&(!P.veh||vehSpeed(P.veh)<3)){M.st='w1';M.t=0;ciSay('Chist’è ’o carico d’ ’a vita! Ehm… chilli llà so’ ’e guagliune ’e Iron. Nun sanno perdere a carte.');gangSpawn(Q.x,Q.z,3,0,'Uomini di Iron');ciObj('Difendi il carico: uomini di Iron (1 di 2)')}return}
+ const c=INTU.c;if(c&&c.on&&M.st!=='go'){c.nod=0;c.h=Math.atan2(P.x-c.x,P.z-c.z)}
+ if(M.st==='w1'){if(M.t>2&&!GANG.foot.some(q=>q.on&&!q.dead)){M.st='w2';M.t=0;gangSpawn(Q.x,Q.z,4,0,'Uomini di Iron');ciSay('N’ata vota! Chiste so’ cchiù gruosse!');ciObj('Difendi il carico: uomini di Iron (2 di 2)')}return}
+ if(M.st==='w2'){if(M.t>2&&!GANG.foot.some(q=>q.on&&!q.dead)){M.st='load';ciSay('Vinciuto! Mo’ carica tutto e purtammolo ’a serra ’e Frignano!');ciObj('Carica il carico (serve una macchina vicina)');ciGps(M.van)}return}
+ if(M.st==='load')return;
+ if(M.st==='serra'){const S=POI.serra;if(!S){ciDone();return}const d=hyp(P.x-S.x,P.z-S.z);if(d<14){if(W.stars===0)ciDone();else if(ciFree()&&M.t>0){M.t=-6;notify('Prima semina la polizia!')}}}}
+function ciM5Load(){const M=CI.cur;if(!M||M.st!=='load')return;if(!carCanLoad()){notify('Per 6000 pezzi ti serve una macchina qui vicino (non un motorino)');return}invAdd(VAPE,CIM[4].q);AU.cash();notify('+'+CIM[4].q+' vape pen nello zaino');
+ M.st='serra';M.t=0;if(INTU.c){INTU.c.on=0;INTU.c.state='off'}setStars(Math.max(W.stars,3));AU.siren(1);ciObj('Porta il carico alla serra di Frignano, senza polizia alle spalle');ciGps(POI.serra);ciSay('’E guardie! Je me ne vaco cu ’o furgone vacante pe’ fa’ confusione. Tu porta ’a roba ’a serra!');save(1)}
+const CIRUN={1:ciM1,2:ciM2,3:ciM3,4:ciM4,5:ciM5};
+// ---------- vape pen: la voce si sparge; L’Inturchiato fornitore dopo la missione 5 ----------
+const SUPV={id:'intuv',n:'L’Inturchiato (vape pen)',av:'🔌',z:'frignano',need:0,items:{[VAPE]:[[500,9],[2000,7.5]]},rule:'Vape pen 99% da 500 pezzi a 9 euro, da 2000 a 7,50. Ritiro a Frignano… si m’arricordo addò.',hi:'So’ je, Gioele. ’E vape pen t’’e porto je. Quasi sempe.'};
+function supVapeOn(){if(!SUP.includes(SUPV))SUP.push(SUPV)}
+// ’O Svapatore: cliente premium delle vape pen, arriva con la missione 1 (ci:1 = non si sblocca con le consegne)
+const PREMV={id:'svapo',n:'’O Svapatore',av:'💨',z:'fuori',need:0,ci:1,p:VAPE,q:[100,400],pr:26,step:50,hi:'Uè, so’ ’O Svapatore. Aggio sentito ca tiene ’e vape pen. Me servono pe’ ’o negozio… cioè, p’ ’o cortile.',meet:'',ins:['Fra’, ’e clienti mie svapano comm’ ’e ciminiere: rispunne!','’O Svapatore nun aspetta… vabbuò, aspetta n’atu ppoco.']};
+function premVapeOn(){if(!PREMC.includes(PREMV))PREMC.push(PREMV)}
+// all'avvio: fornitore e cliente delle vape pen solo se sbloccati in questa partita
+function vapeSync(){const lv=G.ci?G.ci.lv:0;if(lv>=1)premVapeOn();else{const i=PREMC.indexOf(PREMV);if(i>=0)PREMC.splice(i,1)}if(lv>=5)supVapeOn();else{const i=SUP.indexOf(SUPV);if(i>=0)SUP.splice(i,1)}}
+function vapeVoce(){return Math.min(1,(G.ci?G.ci.sold:0)/150)}
+function vapeSold(n){const a=G.ci.sold;G.ci.sold+=n;if(a<30&&G.ci.sold>=30)news('Al bar non si parla d’altro: le vape pen a €30. Ne chiedono sempre di più.','💨','La voce si sparge');if(a<150&&G.ci.sold>=150)news('Ormai le vape pen le vogliono tutti: metà degli ordini sono vape pen.','💨','Vape pen di moda')}
 // ================= AVVIO =================
 const tick=()=>new Promise(r=>setTimeout(r,0));
 function progress(p,t){const e=document.getElementById('gL');if(e)e.textContent=(t||'CARICAMENTO DI NAPOLI')+'… '+Math.round(p)+'%'}
@@ -3997,7 +4440,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={NOMI,conNomi,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,IGU,IGM,IGR,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
+ window.ND={waUse:a=>{WAI.use=a||null},NOMI,conNomi,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,IGU,IGM,IGR,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
