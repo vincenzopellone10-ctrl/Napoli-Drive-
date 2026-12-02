@@ -965,12 +965,18 @@ const STY={
  cdir:{fl:[18,32],pal:[0x9fb7c9,0x8fb3a6,0x7f8f9c,0xb39b7a,0xaec6d8],st:'glass'},
  aversa:{fl:[2,4],lw:[8,14],pal:[0xe9c9a0,0xd8a777,0xe7b9a4,0xcfc0a8,0xf0dcb8,0xc7805a,0xbfb6a3]}};
 // ---------- edifici ruotati ----------
+const rB=(()=>{const r=rng2(4711);return()=>r(0,1)})(),sp2=a=>a[Math.floor(rB()*a.length)];
 function building(F,lx0,lx1,lz0,lz1,fl,col,st,outMask,y0){y0=y0||0;const c=F.w((lx0+lx1)/2,(lz0+lz1)/2),B=chunkB(c[0],c[1]);
  const p=rectPts(F,lx0,lx1,lz0,lz1),faces=[[1,p[0],p[1],lx1-lx0],[2,p[2],p[3],lx1-lx0],[4,p[1],p[2],lz1-lz0],[8,p[3],p[0],lz1-lz0]];
  if(st=='glass'){const H=fl*3.6;for(const f of faces)vq(B,3,f[1],f[2],y0,y0+H,0,f[3]/6,0,H/7.2,col);tq(B,2,p,y0+H,C(0x8a8f94),10);if(srnd()<.8)ROOFX.push({x:c[0],y:y0+H,z:c[1],k:1});return H}
  const H=4.5+fl*3.4+1.2,off=Math.floor(srnd()*4)*.25,so=Math.floor(srnd()*8)/8,shopT=st=='ind'||st=='palace',sc=tmpC2.copy(col).lerp(WHITE,.55).clone();
  for(const f of faces){if(shopT)vq(B,0,f[1],f[2],y0,y0+H,off,off+f[3]/14.4,-4.5/13.6,(H-4.5)/13.6,col);else{vq(B,1,f[1],f[2],y0,y0+4.5,so,so+f[3]/40,0,1,sc);vq(B,0,f[1],f[2],y0+4.5,y0+H,off,off+f[3]/14.4,0,(H-4.5)/13.6,col)}}
  tq(B,2,p,y0+H,C(sp([0xa09a91,0x8f8a83,0xb0a89c,0x9c8f80])),8);
+ for(const f of faces){const dx=f[2][0]-f[1][0],dz=f[2][1]-f[1][1],L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,nx=-uz,nz=ux;
+  const rb=(a0,a1,o,col)=>{const A=[f[1][0]-ux*o+nx*o,f[1][1]-uz*o+nz*o],Bq=[f[2][0]+ux*o+nx*o,f[2][1]+uz*o+nz*o];vq(B,2,A,Bq,y0+a0,y0+a1,0,L/6,0,.1,col)};
+  rb(H-.7,H,.32,sc);rb(H-.12,H+.1,.4,sc);if(!shopT){rb(4.35,4.75,.12,sc);rb(0,.5,.1,sc.clone().multiplyScalar(.7))}
+  if(outMask&&(outMask&f[0])&&L>6){const r=rB();if(r<.4){const t=(rB()*.6+.2)*L,X=f[1][0]+ux*t+nx*.04,Z=f[1][1]+uz*t+nz*.04,dk=C(0x2a2622),q=(w,y0_,y1_,w1)=>B.quad(2,[X-ux*w,y0+y0_,Z-uz*w],[X+ux*w,y0+y0_,Z+uz*w],[X+ux*w1,y0+y1_,Z+uz*w1],[X-ux*w1,y0+y1_,Z-uz*w1],[nx,0,nz],[0,0,1,0,1,1,0,1],dk);q(1.1,0,2.5,1.1);q(1.1,2.5,3.0,.8);q(.8,3.0,3.25,.35)}
+   else if(r<.6){const t=(rB()*.5+.25)*L,X=f[1][0]+ux*t+nx*.1,Z=f[1][1]+uz*t+nz*.1;B.quad(2,[X-ux*1.2,y0+3.3,Z-uz*1.2],[X+ux*1.2,y0+3.3,Z+uz*1.2],[X+ux*1.2,y0+4.0,Z+uz*1.2],[X-ux*1.2,y0+4.0,Z-uz*1.2],[nx,0,nz],[0,0,1,0,1,1,0,1],C(sp2([0xc0392b,0x1e6f3a,0x1b4f8a,0xd9a21b,0xefe6d2])))}}}
  if(FACK&&st!='ind'&&outMask){const tc=Math.round(off*4);for(const f of faces){if(!(outMask&f[0]))continue;const dx=f[2][0]-f[1][0],dz=f[2][1]-f[1][1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,ry=Math.atan2(-uz,ux),nb=Math.floor(L/3.6+.01);
   for(let fq=1;fq<=fl;fq++){const row=3-((fq-1)%4);for(let k=0;k<nb;k++){if(FACK[row][(tc+k)%4]!=2)continue;const s=(k+.5)*3.6;BAL.push({x:f[1][0]+ux*s,y:y0+4.5+(fq-1)*3.4+.45,z:f[1][1]+uz*s,ry})}}}}
  if(srnd()<.5&&lx1-lx0>7&&lz1-lz0>7){const q=F.w(sr(lx0+2.5,lx1-2.5),sr(lz0+2.5,lz1-2.5));ROOFX.push({x:q[0],y:y0+H,z:q[1],k:srnd()<.6?0:1})}
@@ -1811,7 +1817,7 @@ function spawnTraffic(){const C=nodesNear(P.x,P.z,0,300);if(!C.length)return nul
  for(let tries=0;tries<14;tries++){let n=pick(C),m=NODE[pick(n.nb)];if(!m||!m.main)continue;
   // Ciro: punto lungo la strada tra 40 e 135 m, più spesso vicino (anche sulle strade lunghe con nodi radi)
   const eL=p0L(n,m);if(Math.random()<.6&&hyp(m.x-P.x,m.z-P.z)>hyp(n.x-P.x,n.z-P.z)){const t0=n;n=m;m=t0}let s0=-1,d=0;for(let k=0;k<4;k++){const ss=sr(4,Math.max(5,eL-4)),x=n.x+(m.x-n.x)*ss/eL,z=n.z+(m.z-n.z)*ss/eL;d=hyp(x-P.x,z-P.z);if(d>=40&&d<=135&&Math.random()<Math.min(1,50/d)){s0=ss;break}}if(s0<0)continue;
-  const vc=!!VICE[ekey(n,m)],cz=!vc&&Math.random()<.07,big=edgeW(n,m)>=12,t=vc?sp(['moto','moto','scoot','moto','c500','panda','ape']):cz?sp(['sport','sedan','msport','moto','c500','suv']):sp(big?['panda','c500','sedan','sedan','taxi','van','moto','panda','sedan','suv','scoot']:['panda','panda','c500','moto','moto','ape','c500','taxi','scoot']);
+  const vc=!!VICE[ekey(n,m)],cz=!vc&&Math.random()<.07,big=edgeW(n,m)>=12,t=vc?sp(['moto','moto','scoot','moto','c500','panda','ape','bici','mono']):cz?sp(['sport','sedan','msport','moto','c500','suv']):sp(big?['panda','c500','sedan','sedan','taxi','van','moto','panda','sedan','suv','scoot']:['panda','panda','c500','moto','moto','ape','c500','taxi','scoot']);
   const v=addVeh(t,0,0,0,'traffic');if(!v)return null;v.drv='ai';v.ai={crazy:cz?1:0,a:n.id,b:m.id,lo:0,s:sr(8,20),cruise:cz?sr(28,36):(big?sr(13,19):sr(9,13))*(t==='ape'?.6:1),wait:0};v.ai.lo=laneOff(n,m);
   v.ai.s=s0;const p=aiPoint(v,s0);v.x=p.x;v.z=p.z;v.h=Math.atan2(p.ux,p.uz);v.y=groundY(v.x,v.z);const sp0=v.ai.cruise*.8;v.vx=p.ux*sp0;v.vz=p.uz*sp0;
   if(onScreen(v.x,1,v.z)&&d<140||solidAt(v.x,v.z)){delVeh(v);continue}return v}return null}
@@ -2944,14 +2950,14 @@ function population(){
  const dens=pedDens(),pT=Math.round(Q.peds*dens),cT=Math.round(Q.cars*(.55+.45*dens));
  let k=0;for(const c of CH){if(on>=pT||k>=(on<pT-10?6:4))break;if(c.role==='civ'&&!c.res&&!c.on){if(spawnPed(c)){on++;k++}}}
  let tr=0;for(let i=VEH.length-1;i>=0;i--){const v=VEH[i],d=hyp(v.x-P.x,v.z-P.z);if(v.state==='traffic'){if(d>420||d>(v.vx*(P.x-v.x)+v.vz*(P.z-v.z)<0?135:185)&&!onScreen(v.x,1,v.z)){const r=CH.find(q=>q.ride===v);if(r){r.on=0;r.ride=null;r.state='off'}delVeh(v);continue}if(v.V.two&&!CH.some(q=>q.on&&q.ride===v)){delVeh(v);continue}tr++}else if(v.state==='free'&&v!==P.lastVeh&&!v.parked&&d>320)delVeh(v)}
- for(let j=tr<cT-3?2:tr<cT?1:0;j>0;j--){const v=spawnTraffic();if(v&&v.V.two){const c=CH.find(q=>q.role==='civ'&&!q.res&&!q.on);if(c){c.on=1;dressCiv(c);c.state='seat';c.ride=v;c.loop=null}else delVeh(v)}}
+ for(let j=tr<cT-3?2:tr<cT?1:0;j>0;j--){const v=spawnTraffic();if(v&&v.V.two){const c=CH.find(q=>q.role==='civ'&&!q.res&&!q.on);if(c){c.on=1;dressCiv(c);c.state='seat';c.ride=v;v.rider=c;c.loop=null}else delVeh(v)}}
  if(MIC.c&&MIC.st==='lurk'){for(const d of MIC.decoys)if(!d.on&&hyp(MIC.c.x-P.x,MIC.c.z-P.z)<240){d.on=1;placeOnLoop(d,MIC.c.loop||pick(LOOPS));d.x=MIC.c.x+rnd(-6,6);d.z=MIC.c.z+rnd(-6,6)}}}
 function sim(dt){
  for(const v of VEH){v.ox=v.x;v.oz=v.z;v.oh=v.h}for(const c of CH){c.ox=c.x;c.oz=c.z;c.oh=c.h}IP.x=P.x;IP.z=P.z;IP.h=P.h;
  G.t+=dt;G.gh+=dt/50;G.tod=G.gh%24;keysToInput();
  if(P.veh){if(P.pas)pasDrive(dt);else playerDrive(dt)}else playerFoot(dt);plPos();
  P.fireCD-=dt;if(IN.fire&&P.fireCD<=0&&!P.pas)playerFire();
- for(const v of VEH){if(v===P.veh)continue;if(v.state==='traffic')aiDrive(v,dt);else if(v.state==='free'&&(v.moved||!v.parked)){if(Math.abs(v.vx)+Math.abs(v.vz)>.05||v.dead)vstep(v,dt,0,0,1)}else if(v.dead&&v.state!=='cop')vstep(v,dt,0,0,1)}
+ for(const v of VEH){if(v===P.veh)continue;if(v.state==='traffic'){if(v.V.two&&!(v.rider&&v.rider.on&&v.rider.ride===v)){v.vx=v.vz=0;continue}aiDrive(v,dt)}else if(v.state==='free'&&(v.moved||!v.parked)){if(Math.abs(v.vx)+Math.abs(v.vz)>.05||v.dead)vstep(v,dt,0,0,1)}else if(v.dead&&v.state!=='cop')vstep(v,dt,0,0,1)}
  for(const C2 of COPS)copDrive(C2,dt);
  vehVsVeh(dt);
  for(const c of CH){if(!c.on)continue;if(c.role==='player'||c.role==='mic'||c.role==='decoy'||c.role==='ag'||c.role==='bar')continue;
@@ -2971,7 +2977,7 @@ function glowUpdate(dt){const gp=glowPts,N=LT.night,cx=cam.position.x,cz=cam.pos
  if(N>.05){const a=N*.92;for(const l of LAMPS){if(!l.alive)continue;const dx=l.x-cx,dz=l.z-cz;if(dx*dx+dz*dz>72900)continue;const ly=l.y||0;if(l.cand)gp.add(l.x,ly+4.6,l.z,1,.84,.55,2.2,a);else gp.add(l.x+Math.sin(l.ry)*1.4,ly+(l.wall?3.85:6.85),l.z+Math.cos(l.ry)*1.4,1,.8,.48,2.6,a)}}
  for(const g of GLOWS){let a=1;if(g.night)a=N;if(g.flick)a=N*(.7+.3*Math.sin(G.t*13+g.x));if(g.blink)a=((G.t*1.1|0)%2)?1:.08;if(g.cross)a=.65+.35*Math.sin(G.t*3);if(a<.02)continue;gp.add(g.x,g.y,g.z,g.r,g.g,g.b,g.s*.5,a)}
  for(const v of VEH){if(v.dead)continue;const dx=v.x-cx,dz=v.z-cz;if(dx*dx+dz*dz>90000)continue;const V=v.V,fx=Math.sin(v.h),fz=Math.cos(v.h),rx=-fz,rz=fx;
-  if(N>.25&&!v.parked){const s=V.lf[2];for(const k of(s?[-s,s]:[0]))gp.add(v.x+fx*V.lf[0]+rx*k,v.y+V.lf[1],v.z+fz*V.lf[0]+rz*k,1,.95,.8,.75,N*.7);const r=V.lr[2];for(const k of(r?[-r,r]:[0]))gp.add(v.x+fx*V.lr[0]+rx*k,v.y+V.lr[1],v.z+fz*V.lr[0]+rz*k,1,.08,.04,.5,N*.6)}
+  if(N>.25&&!v.parked&&V.lf&&V.lr){const s=V.lf[2];for(const k of(s?[-s,s]:[0]))gp.add(v.x+fx*V.lf[0]+rx*k,v.y+V.lf[1],v.z+fz*V.lf[0]+rz*k,1,.95,.8,.75,N*.7);const r=V.lr[2];for(const k of(r?[-r,r]:[0]))gp.add(v.x+fx*V.lr[0]+rx*k,v.y+V.lr[1],v.z+fz*V.lr[0]+rz*k,1,.08,.04,.5,N*.6)}
   if(v.state==='cop'||v.state==='amb'){const on=(G.t*6|0)%2,o=on?.42:-.42,am=v.state==='amb';gp.add(v.x+rx*o+fx*(am?1:-.3),v.y+(am?2.5:1.62),v.z+rz*o+fz*(am?1:-.3),.15,.35,1,on?2.8:1.6,.95)}}
  for(const c of CH){if(c.dizzy&&c.vis){for(let k=0;k<5;k++){const a=G.t*4+k*1.2566;gp.add(c.x+Math.cos(a)*.32,c.y+(c.state==='down'?.45:1.98),c.z+Math.sin(a)*.32,1,.88,.25,1.3,1)}}}
  for(const c of CH){if(c.vis&&c!==MIC.c&&(c.propL==='cig'||c.propR==='cig')&&c.hx!=null){const pu=.5+.5*Math.max(0,Math.sin(G.t*1.1+c.i));gp.add(c.hx,c.hy,c.hz,1,.42,.08,.45+.4*pu,.85)}}

@@ -9,3 +9,4 @@ veloce rete-sicurezza.cjs index
 rete-sicurezza.cjs
 lucchetto-prova.sh
 veloce peppe-camera.cjs
+veloce ciro-borrelli.cjs
