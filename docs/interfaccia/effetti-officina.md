@@ -1,0 +1,6 @@
+# Effetti, negozi, officina, calcolatrice (Carmela)
+
+- `ND.juice(tipo,valore,pos,muto)`: la porta di Ciro (`cash`, `headshot`, `jackpot`, `frenzy`, `text`, `combo`, `ko`) passa da `juiceFx` (Carmela): pool di 6 elementi `.ju` nel body, fumetto che sale, lampo su `#money`, suono AU, vibrazione (se `SET.vib`). Tipi diretti: `eur`, `spend`, `hs`, `ko`, `jack`, `combo`, `txt`. `pos` = `{x,y,z}` del mondo o `{sx,sy}` in pixel. `reward()`, `pay()` e `sisWin()` lo chiamano già.
+- Negozi: `clothOpen` (reparti e Prova), `barberOpen` (prova e paghi una volta), `pvApply/pvEnd` (anteprima: il pannello `#pan.pv` si sposta di lato e si ripristina in `panelClose`).
+- Officina: `offOpen(s)` nel garage e nelle concessionarie. Salva nel veicolo `G.cars[i]`: `c` (colore), `pm` (vernice), `nn` (neon), `nnP` (neon pagato), `ns` (NOS). I veicoli usciti dal garage hanno `v.ref` = quella voce. NOS: `NOS.T`=3,2 s, `NOS.CD`=12 s, tasto N o pulsante `#bNos`. Limite noto: i veicoli sono istanziati, la metalness è del materiale condiviso e non cambia per veicolo; la vernice metallizzata cambia il colore.
+- Calcolatrice: `calcPress(k)`, `calcKeys('2+3*4=')`, `calcEval`. Gratta e vinci: `gvApp`. Roulette: limite `CAS.lim` (30) giocate per sessione.

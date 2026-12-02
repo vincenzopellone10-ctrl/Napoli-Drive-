@@ -394,6 +394,7 @@ body.gp #bNos::after{content:var(--gR1,' R1');font-size:11px}
 .stk b{position:absolute;left:0;top:0;width:30px;height:30px;line-height:30px;text-align:center;font:800 11px/30px Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
 .rlCh button.c5{background:#c8262e!important}.rlCh button.c10{background:#2f6fdc!important}.rlCh button.c50{background:#1d9a5b!important}.rlCh button.c100{background:#222!important;box-shadow:inset 0 0 0 2px #d4af37}.rlCh{align-items:center}.rlCh button{border-radius:22px!important}
 .rlLim{font-size:12px;color:#ffd24a;font-weight:800}
+@media (max-height:430px){#qkBar .qk{width:56px!important;height:56px!important}}
 </style>
 <canvas id="c"></canvas>
 <div id="vig"></div><div id="drk"></div>
@@ -899,6 +900,9 @@ function hqMorph(on){on=on?1:0;if(on===HQ)return;HQ=on;const D=noRnd(()=>new T.M
  for(const m of LAMS){if(on){if(m.isMeshLambertMaterial){m.dispose();Object.setPrototypeOf(m,SP);m.type='MeshStandardMaterial';for(const k in D)if(!(k in m)||m[k]===undefined){const v=D[k];m[k]=v&&v.clone?v.clone():v&&typeof v==='object'?Object.assign({},v):v}Object.assign(m,{roughness:.86,metalness:0},m.userData.pbr||{});pbrMaps(m);m.needsUpdate=true}MSTD.push(m)}
   else if(m.isMeshStandardMaterial){m.dispose();Object.setPrototypeOf(m,LP);m.type='MeshLambertMaterial';delete m.defines;m.normalMap=m.roughnessMap=null;m.needsUpdate=true}}
  scene.environment=null;applyLight(G.tod);txSync()}
+// rete di sicurezza (Totonno): se un programma non compila o non si collega (es. WebGL di iOS), quel materiale passa a una copia Lambert semplice senza env: un oggetto non sparisce mai. Si controlla dopo warmUp e ogni 120 fotogrammi (solo letture, nessuna chiamata GL)
+const SHF=new Map();let shBad=0;function shGuard(){let n=0;scene.traverse(o=>{const m=o.material;if(!m||Array.isArray(m)||m.userData.shFb)return;const p=ren.properties.get(m),pr=p&&p.currentProgram;if(!pr||!pr.diagnostics||pr.diagnostics.runnable!==false)return;
+ let f=SHF.get(m);if(!f){f=new T.MeshLambertMaterial({color:m.color?m.color.clone():0xffffff,map:m.map||null,vertexColors:!!m.vertexColors,transparent:!!m.transparent,opacity:m.opacity,side:m.side,depthWrite:m.depthWrite});f.userData.shFb=1;SHF.set(m,f);console.warn('shader non compilato, uso Lambert:',m.type,m.name||'')}o.material=f;n++});shBad+=n;return n}
 function hqSwap(on,now){const go=()=>{const t=performance.now();try{hqMorph(on);warmUp()}catch(e){console.error(e)}PF.swapMs=Math.round(performance.now()-t)};if(now){go();return}const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000;z-index:9999';document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{go();d.remove()}))}
 // ---------- texture fotografiche locali (assets/textures/, CC0; elenco in assets/textures/LEGGIMI.md) ----------
 // nome: [chiave TX, metri coperti da una foto, metri per unità di uv della superficie (0 = mappata nel mondo con STS), saturazione (0 = foto com'è, altrimenti luminosità media portata a quella della procedurale)]. Se un file manca resta la texture procedurale, senza errori.
@@ -1310,7 +1314,7 @@ function fillGaps(){let n=0;const S=[STY.centro,STY.est,STY.qs,STY.chiaia];
   if(claimedF(F0,[cx-18,cx+18,cz-18,cz+18],0))continue;platF(F0,cx-16,cx+16,cz-16,cz+16,0);const St=S[(Math.abs(Math.floor(cx/97)+Math.floor(cz/89)))%S.length];genBlock(F0,cx-13.6,cx+13.6,cz-13.6,cz+13.6,St,.15);
   BLOCKS.push({F:F0,r:[cx-16,cx+16,cz-16,cz+16],b:[cx-13.6,cx+13.6,cz-13.6,cz+13.6],d:'fill',y0:0});loopF(F0,cx-15.2,cx+15.2,cz-15.2,cz+15.2,{d:'fill'});n++}
  return n}
-function poiSelect(){const nb=BLOCKS.filter(b=>!b.vic&&!b.bar&&b.b&&b.b[1]-b.b[0]>20);
+function poiSelect(){const SC=POI.sces,nb=BLOCKS.filter(b=>{if(b.vic||b.bar||!b.b||b.b[1]-b.b[0]<=20)return false;if(SC){const c=b.F.w((b.b[0]+b.b[1])/2,b.b[3]);if(Math.hypot(c[0]-SC.x,c[1]-SC.z)<SC.r+12)return false}return true});
  const take=(d,n)=>{const c=nb.filter(b=>b.d===d),out=[];for(let k=0;k<n&&c.length;k++){const b=c.splice(Math.floor(srnd()*c.length),1)[0];nb.splice(nb.indexOf(b),1);out.push(b)}return out};
  const face=(B,o)=>{const F=B.F,mx=(B.b[0]+B.b[1])/2+(o||0),p=F.w(mx,B.b[3]+.35),q=F.w(mx,B.b[3]+1.6),s=F.w(mx,B.b[3]+.13);return{x:p[0],z:p[1],px:q[0],pz:q[1],sx:s[0],sz:s[1],ry:-F.a,y:B.y0+.15}};
  for(const[d,n]of[['chiaia',2],['centro',2],['fuori',2],['vomero',2],['vasto',1],['corso',1],['sanita',1],['aversa',2],['municipio',1],['pizzofalcone',1],['toledo',1],['mergellina',1]]){for(const B of take(d,n)){const f=face(B,-6);POI.atm.push({x:f.px,z:f.pz,y:f.y});ENTS.push({k:'atm',x:f.x,z:f.z,ry:f.ry,y:f.y})}}
@@ -1768,6 +1772,8 @@ const VTK=Object.keys(VT);
 // Lontano (oltre VNEAR) i veicoli passano a 3 sagome semplici condivise (auto, furgone, moto): le chiamate di disegno scendono e i triangoli restano bassi.
 // Classi di materiale: colore lineare r,g,b · quota di vernice (prende il colore del veicolo) · ruvidezza · metallo · trasparente (clearcoat)
 const VCL={p:[1,1,1,1,.42,.55,1],g:[.02,.025,.03,0,.03,0,1],t:[.03,.03,.033,0,.62,0,0],c:[.86,.86,.88,0,.16,1,0],u:[.012,.012,.012,0,.95,0,0],f:[.8,.82,.85,0,.06,1,1],r:[.42,.012,.01,0,.1,0,1],w:[.8,.8,.78,0,.5,0,0],y:[1,.66,.1,0,.35,0,1],k:[.008,.008,.01,0,.38,.3,0],n:[.9,.32,.04,0,.3,0,0],R:[.6,.03,.03,0,.35,0,1],m:[.55,.55,.57,0,.3,1,0]};
+// Media e Alta (Totonno): paraurti e modanature satinati un filo più chiari, griglia nera lucida e metallica (contrasto col paraurti), gomme opache, cerchi metallici più chiari, vetri più scuri e specchiati; su Alta la vernice è più metallizzata. Bassa resta com'era (VCL sopra)
+const VCLHI={t:[.05,.05,.055,0,.5,.15,0],k:[.005,.005,.006,0,.26,.65,0],u:[.016,.016,.016,0,1,0,0],m:[.72,.72,.75,0,.2,1,0],g:[.01,.013,.017,0,.02,0,1]},VCLA={p:[1,1,1,1,.36,.62,1]};
 function VGB(y0){const P=[],N=[],Cc=[],M=[];const B={P,N,Cc,M,y0:y0||.3,
  col(cl,y){const c=VCL[cl];let r=c[0],g=c[1],b=c[2];if(cl==='p'){const d=Math.pow(cl01(1-(y-B.y0)/.5),1.6)*.42;r*=1-d*.28;g*=1-d*.34;b*=1-d*.42}Cc.push(r,g,b);M.push(c[3],c[4],c[5],c[6])},
  v(x,y,z,nx,ny,nz,cl){P.push(x,y,z);N.push(nx,ny,nz);B.col(cl,y)},
@@ -1894,7 +1900,7 @@ function vehShader(m,k){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.repl
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vRM;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vRM.y*mix(1.,'+k+',vRM.x);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vRM.z;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef CLEARCOAT\nmaterial.clearcoat*=vRM.w;\n#endif')};m.customProgramCacheKey=()=>'veh'+k}
 const VR={};let VMATS=[];
 function buildVehicleRender(caps){
- buildVEnv();const env=VENV||ENVMAP,q=QI>=2?1:0;
+ buildVEnv();if(QI>=1)Object.assign(VCL,VCLHI,QI>=2?VCLA:{});const env=VENV||ENVMAP,q=QI>=2?1:0;
  VMAT=!env?new T.MeshLambertMaterial({vertexColors:true}):HQ?new T.MeshPhysicalMaterial({vertexColors:true,roughness:.5,metalness:.5,clearcoat:1,clearcoatRoughness:.04,envMap:env}):new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.5,envMap:env});
  vehShader(VMAT,HQ?'1.':'.6');VMATS.push(VMAT);
  let tot=0;const wc=new T.Color(1,1,1),mk=(geo,mat,cnt,sh,col)=>{const m=new T.InstancedMesh(geo,mat,cnt);m.frustumCulled=false;m.castShadow=!!sh;m.receiveShadow=true;if(col)for(let i=0;i<cnt;i++)m.setColorAt(i,wc);m.count=0;m.visible=false;scene.add(m);return m};
@@ -1945,7 +1951,7 @@ function vstep(v,dt,thr,st,hb){
  v.st+=(st*.55-v.st)*Math.min(1,dt*10);v.spin+=vf*dt/.33;
  if(V.two)v.lean+=(cl(-v.w*vf*.05,-.6,.6)-v.lean)*Math.min(1,dt*8);else{const wf=v.t==='bus'?.45:v.t==='van'||v.t==='amb'?.65:v.t==='suv'||v.t==='ape'?.8:1,d2=Math.min(dt,.05),af=cl((vf-(v.pvf||0))/Math.max(dt,1e-3),-30,30);v.pvf=vf;
   // Ciro: molle smorzate solo per la carrozzeria (vehRender): rollio max 4 gradi, beccheggio max 2,5, scalati col peso
-  const tl=cl(-v.w*vf*.009,-.0698,.0698)*wf,tp=cl(-af*.0022,-.0436,.0436)*wf;v.lv=(v.lv||0)+((tl-v.lean)*150-v.lv*13)*d2;v.lean=cl(v.lean+v.lv*d2,-.0698,.0698);v.pv=(v.pv||0)+((tp-v.pitch)*110-v.pv*11)*d2;v.pitch=cl(v.pitch+v.pv*d2,-.0436,.0436)}
+  const tl=cl(-v.w*vf*.009,-.0698,.0698)*wf,tp=cl(-af*.0022,-.0436,.0436)*wf;const lv0=v.lv||0,pv0=v.pv||0;v.lean=v.lean||0;v.pitch=v.pitch||0;/*Totonno: ||0 anche sul valore vecchio (prima undefined*13 = NaN = carrozzeria invisibile)*/v.lv=lv0+((tl-v.lean)*150-lv0*13)*d2;v.lean=cl(v.lean+v.lv*d2,-.0698,.0698);v.pv=pv0+((tp-v.pitch)*110-pv0*11)*d2;v.pitch=cl(v.pitch+v.pv*d2,-.0436,.0436)}
  if(v.hp<35&&!v.dead){v.smokeT-=dt;if(v.smokeT<=0){v.smokeT=.12;smoke(v.x+fx*V.L*.35,v.y+1,v.z+fz*V.L*.35,v.hp<15,1.6)}}
  if(v.dead){v.smokeT-=dt;if(v.smokeT<=0&&v.dead<10){v.smokeT=.1;smoke(v.x,v.y+1.2,v.z,1,2.6);fx2(v)}v.dead+=dt}}
 function fx2(v){if(Math.random()<.5)fx(0,v.x+rnd(-.6,.6),v.y+1,v.z+rnd(-.6,.6),rnd(-.4,.4),rnd(1.5,3),rnd(-.4,.4),.5,1.2,1,.45,.1)}
@@ -1974,9 +1980,9 @@ function vehRender(){
  for(const k of VTK)VR[k].nn=0;
  for(const v of VEH){const V=v.V,R=VR[v.t];
   if(Math.abs(v.x-cx)+Math.abs(v.z-cz)>nr&&v!==P.veh){const f=V.lodF,m=LD[f];if(lc[f]>=m.instanceMatrix.count)continue;
-   if(!(v.parked&&!v.moved)||!v.lm||v.lx!==v.x||v.lz!==v.z||v.lh!==v.h){eA.set(v.pitch,v.h,v.lean);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,V.lodS);if(!v.lm)v.lm=new Float32Array(16);v.lm.set(mA.elements);v.lx=v.x;v.lz=v.z;v.lh=v.h}
+   if(!(v.parked&&!v.moved)||!v.lm||v.lx!==v.x||v.lz!==v.z||v.lh!==v.h){eA.set(v.pitch||0,v.h,v.lean||0);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,V.lodS);if(!v.lm)v.lm=new Float32Array(16);v.lm.set(mA.elements);v.lx=v.x;v.lz=v.z;v.lh=v.h}
    m.instanceMatrix.array.set(v.lm,lc[f]*16);m.setColorAt(lc[f]++,v.col);continue}
-  eA.set(v.pitch,v.h,v.lean);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,vS);const i=R.nn++;v.drawn=1;
+  eA.set(v.pitch||0,v.h,v.lean||0);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,vS);const i=R.nn++;v.drawn=1;
   R.body.setMatrixAt(i,mA);R.body.setColorAt(i,v.col);
   if(R.bar){R.bar.setMatrixAt(i,mA);R.bar.setColorAt(i,((v.state==='cop'||v.state==='amb')&&blink)?BLU1:BLU0)}
   if(!V.two){eA.set(0,v.h,0);qA.setFromEuler(eA);mA.compose(vA.set(v.x,v.y,v.z),qA,vS)}
@@ -1987,13 +1993,13 @@ function vehRender(){
  VR.wheels.count=wi;VR.wheels.visible=wi>0;VR.wheels.instanceMatrix.needsUpdate=true;
  lightsRender()}
 // fari e fanali: di giorno spenti (vetro e parabola), di notte accesi solo sui veicoli in moto; la vernice riflette meno l'ambiente di notte
-const LFD=new T.Color(.5,.52,.55),LFN=new T.Color(1.6,1.5,1.3),LRD=new T.Color(.26,.012,.01),LRN=new T.Color(1.3,.06,.04),LFC=new T.Color(),LRC=new T.Color();
+const LFD=new T.Color(.5,.52,.55),LFN=new T.Color(1.6,1.5,1.3),LRD=new T.Color(.26,.012,.01),LRN=new T.Color(1.3,.06,.04),LFC=new T.Color(),LRC=new T.Color(),LRB=new T.Color(2.4,.1,.06)/*stop in frenata (muso giù, Media e Alta): oltre la soglia del bloom, brillano anche di giorno*/;
 function lightsRender(){let a=0,b=0;const fmax=VR.lf.instanceMatrix.count,N=LT.night,cx=cam.position.x,cz=cam.position.z;LFC.copy(LFD).lerp(LFN,N);LRC.copy(LRD).lerp(LRN,N);
- if(VMAT&&VMAT.envMap)VMAT.envMapIntensity=.16+.84*LT.day+.25*(1-N)*(1-LT.day);
- for(const v of VEH){if(v.dead)continue;if(Math.abs(v.x-cx)+Math.abs(v.z-cz)>200)continue;const V=v.V,lp=V.lp;if(!lp)continue;eA.set(v.pitch,v.h,v.lean);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,vS);
+ if(VMAT&&VMAT.envMap)VMAT.envMapIntensity=(.16+.84*LT.day+.25*(1-N)*(1-LT.day))*(HQ?1.25:1);/*Alta: riflessi del cielo più netti sulla vernice lucida*/
+ for(const v of VEH){if(v.dead)continue;if(Math.abs(v.x-cx)+Math.abs(v.z-cz)>200)continue;const V=v.V,lp=V.lp;if(!lp)continue;eA.set(v.pitch||0,v.h,v.lean||0);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,vS);
   const off=v.parked&&!v.moved&&v!==P.veh,f=lp.f,r=lp.r;
   for(const s of f[2]?LR:Z1){if(a>=fmax)break;mD.makeScale(f[3],f[4],1);mD.setPosition(s*f[2],f[1],f[0]);mB.multiplyMatrices(mA,mD);VR.lf.setColorAt(a,off?LFD:LFC);VR.lf.setMatrixAt(a++,mB)}
-  for(const s of r[2]?LR:Z1){if(b>=fmax)break;mD.makeScale(r[3],r[4],1);mD.setPosition(s*r[2],r[1],r[0]);mB.multiplyMatrices(mA,mD);VR.lr.setColorAt(b,off?LRD:LRC);VR.lr.setMatrixAt(b++,mB)}}
+  for(const s of r[2]?LR:Z1){if(b>=fmax)break;mD.makeScale(r[3],r[4],1);mD.setPosition(s*r[2],r[1],r[0]);mB.multiplyMatrices(mA,mD);VR.lr.setColorAt(b,off?LRD:QI>=1&&v.pitch>.008?LRB:LRC);VR.lr.setMatrixAt(b++,mB)}}
  VR.lf.count=a;VR.lr.count=b;VR.lf.visible=a>0;VR.lr.visible=b>0;VR.lf.instanceMatrix.needsUpdate=VR.lr.instanceMatrix.needsUpdate=true;if(a)VR.lf.instanceColor.needsUpdate=true;if(b)VR.lr.instanceColor.needsUpdate=true}
 // ---------- traffico ----------
 function laneOff(a,b){const w=edgeW(a,b);return VICE[ekey(a,b)]?w/4-.1:w/4+.3}
@@ -2005,7 +2011,7 @@ function spawnTraffic(){const C=nodesNear(P.x,P.z,0,300);if(!C.length)return nul
  for(let tries=0;tries<14;tries++){let n=pick(C),m=NODE[pick(n.nb)];if(!m||!m.main)continue;
   // Ciro: punto lungo la strada tra 40 e 135 m, più spesso vicino (anche sulle strade lunghe con nodi radi)
   const eL=p0L(n,m);if(Math.random()<.6&&hyp(m.x-P.x,m.z-P.z)>hyp(n.x-P.x,n.z-P.z)){const t0=n;n=m;m=t0}let s0=-1,d=0;for(let k=0;k<4;k++){const ss=sr(4,Math.max(5,eL-4)),x=n.x+(m.x-n.x)*ss/eL,z=n.z+(m.z-n.z)*ss/eL;d=hyp(x-P.x,z-P.z);if(d>=40&&d<=135&&Math.random()<Math.min(1,50/d)){s0=ss;break}}if(s0<0)continue;
-  const vc=!!VICE[ekey(n,m)],cz=!vc&&Math.random()<.07,big=edgeW(n,m)>=12,t=vc?sp(['moto','moto','scoot','moto','c500','panda','ape','bici','mono']):cz?sp(['sport','sedan','msport','moto','c500','suv']):sp(big?['panda','c500','sedan','sedan','taxi','van','moto','panda','sedan','suv','scoot']:['panda','panda','c500','moto','moto','ape','c500','taxi','scoot']);
+  const vc=!!VICE[ekey(n,m)],cz=!vc&&Math.random()<.07,big=edgeW(n,m)>=12,t=vc?sp(['moto','moto','scoot','moto','c500','panda','ape']):cz?sp(['sport','sedan','msport','moto','c500','suv']):sp(big?['panda','c500','sedan','sedan','taxi','van','moto','panda','sedan','suv','scoot']:['panda','panda','c500','moto','moto','ape','c500','taxi','scoot']);
   const v=addVeh(t,0,0,0,'traffic');if(!v)return null;v.drv='ai';v.ai={crazy:cz?1:0,a:n.id,b:m.id,lo:0,s:sr(8,20),cruise:cz?sr(28,36):(big?sr(13,19):sr(9,13))*(t==='ape'?.6:1),wait:0};v.ai.lo=laneOff(n,m);
   v.ai.s=s0;const p=aiPoint(v,s0);v.x=p.x;v.z=p.z;v.h=Math.atan2(p.ux,p.uz);v.y=groundY(v.x,v.z);const sp0=v.ai.cruise*.8;v.vx=p.ux*sp0;v.vz=p.uz*sp0;
   if(onScreen(v.x,1,v.z)&&d<140||solidAt(v.x,v.z)){delVeh(v);continue}return v}return null}
@@ -3306,7 +3312,7 @@ function ndStats(){let vis=0,inst=0,insN=0,tex=0;const seen=new Set(),tx=t=>{if(
 // precarica sulla scheda grafica geometrie, texture e shader di tutta la mappa durante il caricamento: niente scatti quando si arriva in una zona nuova (disegno con 0 triangoli)
 function warmUp(){const L=[],lm=cam.layers.mask;cam.layers.mask=-1;/*anche gli oggetti oltre la nebbia (layer 2) compilano ora i loro shader, non a meta partita*/scene.traverse(o=>{const g=o.geometry&&o.material?o.geometry:null;L.push([o,o.visible,o.frustumCulled,g,g?g.drawRange.count:0]);o.visible=true;if(g){o.frustumCulled=false;g.drawRange.count=0}});
  try{if(PP.on){ppSize();ren.setRenderTarget(PP.rt)}ren.render(scene,cam)}catch(e){console.error(e)}/*sul bersaglio del post-processing, come il gioco vero: la codifica colore e uguale e gli shader non si ricompilano*/
- ren.setRenderTarget(null);cam.layers.mask=lm;for(let i=L.length-1;i>=0;i--){const[o,v,f,g,n]=L[i];o.visible=v;if(g){o.frustumCulled=f;g.drawRange.count=n}}statsFlush()}
+ ren.setRenderTarget(null);cam.layers.mask=lm;for(let i=L.length-1;i>=0;i--){const[o,v,f,g,n]=L[i];o.visible=v;if(g){o.frustumCulled=f;g.drawRange.count=n}}statsFlush();shGuard()}
 // ogni fotogramma ripassa alcuni gruppi di oggetti ripetuti (al massimo ~6000 istanze) se la telecamera si è spostata di 40 m o la nebbia è cambiata; all=1 li ripassa tutti subito
 let instI=0;function instCull(all){const L=MAT.inst;if(!L||!L.length)return;const px=cam.position.x,pz=cam.position.z,ff=scene.fog.far+60;let b=0;
  for(let n=0;n<L.length&&(all||b<6000);n++){const m=L[instI=(instI+1)%L.length],u=m.userData;if(!all&&Math.abs(u.px-px)+Math.abs(u.pz-pz)<40&&Math.abs(u.ff-ff)<60)continue;instPack(m,px,pz,ff);b+=u.N}
@@ -3370,7 +3376,7 @@ function glowUpdate(dt){const gp=glowPts,N=LT.night,cx=cam.position.x,cz=cam.pos
   if(f.type===3){f.vy-=9*dt;smokePts.add(f.x,f.y,f.z,f.r,f.g,f.b,f.size,k*.95);continue}if(f.type===0){f.vy-=9*dt;gp.add(f.x,f.y,f.z,f.r,f.g,f.b,f.size*k,k)}else if(f.type===2)gp.add(f.x,f.y,f.z,f.r,f.g,f.b,f.size,k);else smokePts.add(f.x,f.y,f.z,f.r,f.g,f.b,f.size*(1+f.t*1.3),k*.55)}
  wfxDraw(gp,smokePts);gp.end();smokePts.end()}
 function tracerUpdate(dt){for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;if(tracers[i].t<=0)tracers.splice(i,1)}tracers.forEach((t,i)=>{trPos[i*6]=t.a[0];trPos[i*6+1]=t.a[1];trPos[i*6+2]=t.a[2];trPos[i*6+3]=t.b[0];trPos[i*6+4]=t.b[1];trPos[i*6+5]=t.b[2]});trGeo.setDrawRange(0,tracers.length*2);trGeo.attributes.position.needsUpdate=true}
-function render(dt){frameN++;
+function render(dt){frameN++;if(frameN%120===60)shGuard();
  camUpdate(dt);lightT-=dt;if(lightT<=0){lightT=.5;applyLight(G.tod)}sunUpdate();
  vehRender();charRender();heliRender();
  TX.waterN.offset.x+=dt*.0018;TX.waterN.offset.y+=dt*.0011;SKY.tm.value+=dt;SKY.mesh.position.copy(cam.position);SKY.stars.position.copy(cam.position);
@@ -5380,7 +5386,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
+ window.ND={calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,shGuard,SHF,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
