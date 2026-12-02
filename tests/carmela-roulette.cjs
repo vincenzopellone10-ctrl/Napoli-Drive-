@@ -32,6 +32,6 @@ k.check('animazione 3-5 s (browser senza GPU: margine)',fin&&dt>2.8&&dt<6.5,dt.t
 await p.waitForTimeout(150);
 if(process.env.FOTO_DIR){await p.screenshot({path:process.env.FOTO_DIR+'/roulette-fine.png'});await k.eval(()=>ND.phoneOpen());await p.waitForTimeout(400);await p.screenshot({path:process.env.FOTO_DIR+'/telefono-home.png'})}
 const ic=await k.eval(()=>{ND.phoneOpen();const a=[...document.querySelectorAll('.app')];return{n:a.length,svg:a.filter(x=>x.querySelector('svg')).length,names:a.map(x=>x.textContent)}});
-k.check('11 app, tutte con icona SVG',ic.n===11&&ic.svg===11,JSON.stringify(ic));
+k.check('13 app, tutte con icona SVG',ic.n===13&&ic.svg===13,JSON.stringify(ic));
 k.check('nome in NOMI',await k.eval(()=>ND.NOMI.sisalCasino==='Sisal Casinò'));
 k.check('nessun errore',!k.errors().length,JSON.stringify(k.errors()).slice(0,300));await k.close()})();

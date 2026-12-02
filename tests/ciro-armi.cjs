@@ -2,7 +2,7 @@
 'use strict';
 const kit=require('./kit.cjs');
 (async()=>{
- const k=await kit.open({file:process.argv[2]==='index'?'index':'src',q:0,seed:7});
+ const k=await kit.open({file:process.argv[2]==='index'?'index':process.argv[2]||'src',q:0,seed:7});
  await k.start('story');await k.go('plebiscito');await k.sim(2);
  // 1) mira: telecamera più vicina e fov più stretto, poi torna come prima; mirino visibile e rosso sul bersaglio
  const m=await k.eval(()=>{const P=ND.P,IN=ND.IN,cam=ND.cam;const dist=()=>Math.hypot(cam.position.x-P.x,cam.position.z-P.z);
