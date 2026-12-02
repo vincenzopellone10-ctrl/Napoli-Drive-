@@ -447,3 +447,9 @@ a="function poiSelect(){const nb=BLOCKS.filte)
 2026-12-02 21:46:31 presa totonno (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/tot/reg.md >> rapporti/regist)
 2026-12-02 21:46:36 rilascio totonno (presa 21:46, 0 min 5 s; esegui, esito 0)
 2026-12-02 21:53:33 presa salvatore (esegui: npm run check -- --veloce 2>&1 | tail -15)
+2026-12-02 21:55:18 rilascio salvatore (presa 21:53, 1 min 45 s; esegui, esito 0)
+2026-12-02 21:55:25 presa salvatore (esegui: cat >> rapporti/registro-lavori.md <<'E'
+
+## 2026-12-02 - Salvatore: orizzonte, vita sui tetti, due prove rosse
+- Richie)
+2026-12-02 21:55:25 rilascio salvatore (presa 21:55, 0 min 0 s; esegui, esito 0)
