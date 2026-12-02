@@ -51,7 +51,7 @@ for(const [w,h,t] of VS){await p.setViewportSize({width:w,height:h});
  const W=[['tel',()=>ND.phoneOpen(),'#phone'],['tel_tg',()=>ND.phoneOpen('tg'),'#phone'],['tel_live',()=>ND.phoneOpen('live'),'#phone'],['sisal',()=>ND.sisOpen(),'#sis'],
   ['negozio',()=>ND.shopOpen(ND.POI.shops.find(s=>s.k==='pizza')),'#pan'],['barbiere',()=>ND.barberOpen(ND.POI.shops.find(s=>s.k==='barber')||ND.POI.shops[0]),'#pan'],
   ['deposito',()=>{ND.G.inv={Amnesia:8};ND.depOpen('Cantina di casa')},'#pan'],['armeria',()=>ND.openShop(),'#shop'],['mappa',()=>ND.bigMapOpen(),'#bigmap'],['pausa',()=>document.getElementById('bPause').click(),'#pause']];
- for(const [n,fn,sel] of W){await k.eval(`(${fn})()`);await p.waitForTimeout(250);const s=await small(sel);k.check(t+' '+n+': pulsanti almeno 44 px',!s.length,s.slice(0,6).join('; '));
+ for(const [n,fn,sel] of W){await k.eval(`(${fn})()`);await p.waitForTimeout(250);const s=await small(sel);k.check(t+' '+n+': pulsanti almeno 44 px',!s.length,s.slice(0,6).join('; ')+(s.length?' ###'+s.join(';'):''));
   if(n==='mappa')await k.render(1);await shot(t+'_'+n);
   await k.eval(()=>{for(const f of [ND.phoneClose,ND.sisClose,ND.panelClose,ND.closeShop,ND.bigMapClose,()=>document.getElementById('pResume').click()])try{f()}catch(e){}})}
 }

@@ -11,9 +11,10 @@ const SOGLIA=n=>n.startsWith('corsa')?{slipMedio:1.2,slipMax:3,contatto:.5}:{sli
  const out={};
  for(const [nome,jy,aux] of [['passante 1.3',.42,0],['camminata 2.8',.9,0],['corsa 6.6',1,1]]){
   const r=await k.eval(([jy,aux,nome])=>{const c=ND.P.ch;c.h=0;ND.CAM.yaw=0;ND.CAM.init=0;window.__offscreen=1;
+   for(const v of ND.VEH)if(Math.hypot(v.x-c.x,v.z-c.z)<120){v.x+=4000;v.z+=4000} // via le auto vicine: la prova misura il passo, non gli investimenti
    const IN=ND.IN;IN.jx=0;IN.jy=jy;IN.aux=aux;
    const cr=ND.CR(),sh=cr.shoe.instanceMatrix.array,dt=1/60,i=c.i,res=[];let prev=null,nb=0,pelv=[];
-   for(let f=0;f<300;f++){ND.sim(dt);ND.charRender();if(f<60)continue;
+   for(let f=0;f<300;f++){for(const v of ND.VEH)if(Math.hypot(v.x-c.x,v.z-c.z)<25){v.x+=4000;v.z+=4000}ND.sim(dt);ND.charRender();if(f<60)continue;
     const p=[0,1].map(s=>{const o=(i*2+s)*16+12;return[sh[o],sh[o+1]-c.y,sh[o+2]]});
     const s=p[0][1]<=p[1][1]?0:1,pe=p[s];
     if(prev&&prev.s===s&&pe[1]<.06)res.push(Math.hypot(pe[0]-prev.p[0],pe[2]-prev.p[2])/dt);
@@ -26,6 +27,9 @@ const SOGLIA=n=>n.startsWith('corsa')?{slipMedio:1.2,slipMax:3,contatto:.5}:{sli
  }
  console.log(JSON.stringify(out,null,1));
  for(const n in out){const o=out[n],S=SOGLIA(n);k.check(n+': scivolamento medio '+o.slipMedio+' m/s',o.slipMedio<=S.slipMedio);k.check(n+': scivolamento max '+o.slipMax+' m/s',o.slipMax<=S.slipMax);k.check(n+': contatto '+o.contatto,o.contatto>=S.contatto)}
+ // 4 stili di camminata presenti tra i passanti (frettoloso, passeggio, anziano, spavaldo)
+ const st=await k.eval(()=>{const s=new Set();for(const c of ND.CH)if(c.role==='civ'&&c.gst!=null)s.add(c.gst);return[...s].sort()});
+ k.check('4 stili presenti tra i passanti: '+st.join(','),st.length===4);
  const e=await k.collect();k.check('nessun errore',!e.length,e.join('|'));
  process.exitCode=await k.close()?0:1;
 })();
