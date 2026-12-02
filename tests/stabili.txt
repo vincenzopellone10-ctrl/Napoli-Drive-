@@ -8,3 +8,4 @@ veloce fumo.cjs index
 veloce rete-sicurezza.cjs index
 rete-sicurezza.cjs
 lucchetto-prova.sh
+veloce peppe-camera.cjs

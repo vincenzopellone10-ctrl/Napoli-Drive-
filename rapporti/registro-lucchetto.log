@@ -140,3 +140,7 @@ a='- Controllo prima di lasciare il lucchetto ()
 2026-12-02 12:28:37 rilascio carmela (presa 12:24, 3 min 41 s; esegui, esito 0)
 2026-12-02 12:28:48 presa totonno
 2026-12-02 12:33:11 rilascio totonno (presa 12:28, 4 min 23 s)
+2026-12-02 12:35:47 presa carmela (esegui: for i in 1 2 3; do for t in cruscotto orientamento; do node tests/carmela-$t.cjs 2>&1 | grep "FAIL\|Riepilogo"; done; do)
+2026-12-02 12:39:08 rilascio carmela (presa 12:35, 3 min 21 s; esegui, esito 0)
+2026-12-02 12:39:11 presa peppe (esegui: cat /tmp/claude-0/s/reg.md >> rapporti/registro-lavori.md; npm run build 2>&1 | tail -2; npm run check -- --veloce 2>&1 )
+2026-12-02 12:40:15 rilascio peppe (presa 12:39, 1 min 4 s; esegui, esito 0)
