@@ -546,3 +546,14 @@ Formato:
 - Prova: foto prima/dopo giorno e notte, Alta e Media (scratchpad `tv/prima-*.png`, `tv/dopo-*.png`); `tests/posti.cjs` verde; polizia, auto distrutta e guida senza errori; `npm run check -- --veloce` 8/8 (colori invariati: la prova toglie i veicoli, riferimento non riscritto).
 - Aperto: scooter ancora un po' squadrato davanti; frontale berlina migliorabile; niente scritte (POLIZIA, TAXI) né decalcomanie; da guardare sul telefono vero (fps qui non rappresentativi).
 - Lucchetto: 10:44–10:44
+
+## 02/12/2026 — Totonno — Aloni di notte realistici, bloom e grana; preset Alta e Media
+- Richiesta (capo, foto `rapporti/foto/capo-2026-12-02-orizzontale.png`): "gli aloni dei lampioni sono enormi palle bianche sfocate", anche i fari di taxi e auto; immagine granulosa e scura. Preset Alta e Media con miglioramento visibile.
+- `makeGlow`: alone con nucleo piccolo e intenso e coda corta. `PT_VS` (particelle): tetto in pixel (22% di `scale`), svanisce entro 4 m dalla telecamera, da lontano resta un puntino di 2 px che si spegne invece di sfarfallare. `glowUpdate`: lampioni 7,5→2,6, candelabri 6,5→2,2, fari .75, stop .5, lampeggianti 2,8/1,6, `GLOWS` a metà.
+- `ppRender`/`PP_COMP`: soglia del bloom .82→1, forza di notte (.3+.75N)→(.26+.3N), livello largo .4→.2; esposizione notturna (1+.3N)→(1+.45N); grana .016→.005. Alta (MSAA): nitidezza `shp`=.45 con le 4 prese vicine (uniform: nessuna ricompilazione al cambio di preset).
+- `QL` (zona di Pasquale, una cifra): Alta `fog` 1→1,12 = vista più lontana.
+- Verifica preset: cambiano davvero risoluzione, ombre 1024/2048, nebbia, MSAA/FXAA, bloom, persone e auto. `QL.bal` non è usato da nessuna parte; `HQ` (PBR) si decide solo all'avvio (passare a Alta a metà partita dà i materiali al prossimo avvio). Bassa invariata.
+- Prova (browser senza scheda grafica, seme 7, 844x390, fps non rappresentativi): Media Chiaia 22h 180 call/503k tri, 24→21 ms; Quartieri 12h 235→234 call, 47→40 ms; Alta Chiaia 179→183 call, 556k→568k tri, 22→20 ms; Quartieri 234→233 call, 848k→868k tri, 44→40 ms. Foto `prima-*`/`dopo-*` nello scratchpad di Totonno. `npm run check -- --veloce` 8/8.
+- Colori: riferimento riscritto apposta (`tests/colori-riferimento.json`): Chiaia di notte metà alta 51,67,64→33,54,53 perché gli aloni e il bloom dei lampioni non coprono più il cielo; gli altri punti scarto 1.
+- Aperto: da provare sul telefono vero di notte; `QL.bal` da usare o togliere (Pasquale).
+- Lucchetto: 12:28–12:33
