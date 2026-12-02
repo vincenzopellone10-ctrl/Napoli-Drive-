@@ -667,3 +667,10 @@ Fatto in src/napoli-drive.html (solo Media/Alta; Bassa invariata): makeMark (TX.
 - Richiesta del capo: "Quando si tiene premuto il tasto mira deve rimanere mirato, se si vuole interrompere l azione si tocca di nuovo il tasto. Questo non è valido per il controller dualsense."
 - Sul touch, `#bAim` ora funziona a interruttore: un tocco attiva la mira, un secondo tocco la spegne. Quando la mira è attiva il tasto si illumina; la mira si spegne entrando in un veicolo e in `wReset`. Sul DualSense L2 resta a pressione.
 - Prova: interruttore acceso, poi ancora acceso dopo 0,5 s, poi spento al secondo tocco: OK.
+
+## 2026-12-02 — Salvatore (mappa): altezze dei palazzi più varie, Bassa compensata
+- Chiesto: altezze diverse tra palazzi vicini (1–2 piani, angoli più alti), qualità Bassa non più pesante.
+- Fatto (`src/napoli-drive.html`): `lots()` varia i piani con un generatore proprio `BHR=rng2(8128)` (-2..+2, angoli +2 nel 50%; HERO/palazzo reale e `st:'palace'` invariati); `building()` usa già `fl` per tetti, cornicioni, insegne, balconi (loop a `max(fl,BFO)`). Il mescolamento dei balconi usa `rng2(6007)` e poi consuma `BALO-1` `srnd` come prima: il seme del resto della città (parcheggi, posizioni) resta identico. Bassa: `QL[0].fog` .55 -> .52.
+- Misure (chiamate/triangoli, Toledo|Quartieri): Bassa prima 174/410811|153/407541; dopo 168/400903|150/391427. Media prima 262/910871|238/881965; dopo 261/921931|236/896519 (+1%, geometria invariata per qualità). Foto in scratchpad (prima/dopo).
+- Prove: `npm run check -- --veloce` 11/11 verdi; salvatore-parcheggi e posti verdi; salvatore-sces (atm) e salvatore-vicoli (mono,bici / fermo) falliscono uguale anche su HEAD, non dovuti a questo lavoro. Riferimento colori non toccato.
+- Aperto: collisione dei palazzi resta h=30 (già così).
