@@ -206,3 +206,5 @@ assert s.count()
 
 ## 02/12/2026 — Totonno — Correzione: la grafica nuova spostava la seque)
 2026-12-02 19:29:59 rilascio totonno (presa 19:29, 0 min 0 s; esegui, esito 0)
+2026-12-02 19:43:32 presa totonno
+2026-12-02 20:02:10 rilascio totonno (presa 19:43, 18 min 38 s) ATTENZIONE: oltre 10 minuti (regola B1)

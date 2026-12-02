@@ -655,7 +655,10 @@ function nrmMake(im,s,rb,rv){const w=im.width,h=im.height,d=im.getContext('2d').
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,dx=(H[y*w+(x+1)%w]-H[y*w+(x+w-1)%w])*s,dy=(H[((y+1)%h)*w+x]-H[((y+h-1)%h)*w+x])*s,l=Math.hypot(dx,dy,1),j=i*4,r=cl(rb+(H[i]-av)*rv,.08,1)*255;
   N.data[j]=(-dx/l*.5+.5)*255;N.data[j+1]=(dy/l*.5+.5)*255;N.data[j+2]=(1/l*.5+.5)*255;N.data[j+3]=255;Rg.data[j]=Rg.data[j+1]=Rg.data[j+2]=r;Rg.data[j+3]=255}
  g.putImageData(N,0,0);e.putImageData(Rg,0,0);return[tex(a,1,1),tex(b,1,1)]}
-function pbrMaps(m){const t=m.map,p=t&&t.nrp;if(!p||!m.isMeshStandardMaterial)return;if(!t.nr){let im=t.image;if(im.width*im.height>65536){const[c,g]=cvs(im.width>>1,im.height>>1);g.drawImage(im,0,0,c.width,c.height);im=c}const q=noRnd(()=>nrmMake(im,p[0],p[1],p[2]));for(const x of q){x.repeat.copy(t.repeat);x.offset.copy(t.offset)}t.nr=q}m.normalMap=t.nr[0];m.roughnessMap=t.nr[1];m.normalScale.set(p[3],p[3])}
+// con le foto locali (t.pn normal, t.pr roughness, vedi txSync) usa quelle; quelle che mancano le ricava dalla texture colore
+function pbrMaps(m){const t=m.map,p=t&&t.nrp;if(!p||!m.isMeshStandardMaterial)return;if(!t.nr){let q=null;if(!t.pn||!t.pr){let im=t.image;if(im.width*im.height>65536||!im.getContext){const[c,g]=cvs(Math.max(1,im.width>>1),Math.max(1,im.height>>1));g.drawImage(im,0,0,c.width,c.height);im=c}q=noRnd(()=>nrmMake(im,p[0],p[1],p[2]))}
+ t.nr=[t.pn,t.pr].map((x,j)=>x?noRnd(()=>tex(txFit(x,512),1,1)):q[j]);for(const x of t.nr){x.repeat.copy(t.repeat);x.offset.copy(t.offset)}t.nrI=[t.image,t.pn,t.pr];if(t.fix)t.fix()}
+ m.normalMap=t.nr[0];m.roughnessMap=t.nr[1];const ns=t.pn?1:p[3];m.normalScale.set(ns,ns);if(t.pr)m.roughness=1}
 const WARM=['rgba(255,196,120,1)','rgba(255,214,150,1)','rgba(255,180,100,1)','rgba(190,215,255,1)'];
 function makeFacade(){
  const[a,g]=cvs(512,512),[b,e]=cvs(512,512),r2=rng2(91);
@@ -808,7 +811,7 @@ function applyLight(tod){
  SKY.sunC.value.setRGB(1,.58,.28).multiplyScalar(w1*(1-w2*.55)*1.1).add(tmpC2.setRGB(1,.96,.86).multiplyScalar(w2*.55));
  LT.horLin.copy(hor).convertSRGBToLinear();scene.fog.color.copy(LT.horLin).lerp(SKY.sunC.value,.12*w1*(1-w2));
  LT.night=1-w1;LT.day=w2;SKY.night.value=LT.night;
- const fq=Q.fog;scene.fog.near=lerp(90,200,w1)*fq;scene.fog.far=lerp(560,1250,w1)*fq;
+ const fq=Q.fog;scene.fog.near=lerp(70,130,w1)*fq;scene.fog.far=lerp(560,1250,w1)*fq;
  if(s>-.04){sun.intensity=cl(s*1.7+.05,0,1)*1.15;sun.color.setRGB(1,.62,.36).lerp(tmpC2.setRGB(1,.97,.92),w2);sun.color.convertSRGBToLinear();LT.ldir=1}
  else{sun.intensity=.24;sun.color.setRGB(.55,.66,.95).convertSRGBToLinear();LT.ldir=-1}
  hemi.intensity=.24+.5*w2+.24*w1;hemi.color.copy(LT.horLin).lerp(tmpC2.setRGB(1,1,1),.45);hemi.groundColor.setRGB(.17,.15,.16);
@@ -817,7 +820,7 @@ function applyLight(tod){
  if(MAT.win){MAT.win.forEach(m=>m.emissiveIntensity=.04+LT.night*1.05)}
  if(MAT.far){const f=MAT.far;f.forEach(o=>{o.m.color.copy(o.base).lerp(LT.horLin,o.k)})}
  if(MAT.water){MAT.water.color.copy(LT.horLin).multiplyScalar(.35).add(tmpC2.setRGB(.012,.07,.13));MAT.water.specular.setRGB(1,.75,.5).multiplyScalar(.35+.65*w1)}
- if(HQ){const ei=.18+.82*w2+.25*w1*(1-w2);for(const m of MSTD)m.envMapIntensity=ei}
+ if(HQ){envSky();const ei=ENV.ph?.18+.82*w2+.25*w1*(1-w2):.4+.6*w1;for(const m of MSTD)m.envMapIntensity=ei*(m.userData.ei||1)}
  if(MAT.asphM&&MAT.asphP){const m=QI>=1&&!HQ?MAT.asphP:MAT.asphL;if(MAT.asphM.material!==m)MAT.asphM.material=m;if(m===MAT.asphP){m.specular.setScalar(.035+.08*LT.night);m.shininess=14+26*LT.night}}
  if(MAT.lampHead)MAT.lampHead.color.setRGB(1,.86,.55).multiplyScalar(.25+LT.night*1.2);
 }
@@ -825,8 +828,15 @@ function applyLight(tod){
 const MAT={};
 const STONE={0xb9a17c:'tufo',0xc8b48c:'tufo',0xb9a47c:'tufo',0xb8a88a:'tufo',0x6e675d:'pip',0x625c53:'pip',0x9c968c:'pip',0x6f6a5f:'pip',0x8f8a82:'pip'};
 function stoneSh(m){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;varying vec3 vSN;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 sw=vec4(transformed,1.);vec3 sn=objectNormal;\n#ifdef USE_INSTANCING\nsw=instanceMatrix*sw;sn=mat3(instanceMatrix)*sn;\n#endif\nvSW=(modelMatrix*sw).xyz;vSN=normalize(mat3(modelMatrix)*sn);');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;varying vec3 vSN;').replace('#include <map_fragment>','vec3 sa=abs(vSN);vec2 su=(sa.y>.7?vSW.xz:sa.x>sa.z?vSW.zy:vSW.xy)*.42;diffuseColor*=mapTexelToLinear(texture2D(map,su));')};m.customProgramCacheKey=()=>'stone'}
+ s.uniforms.stS=STS;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;varying vec3 vSN;uniform float stS;').replace('#include <map_fragment>','vec3 sa=abs(vSN);vec2 su=(sa.y>.7?vSW.xz:sa.x>sa.z?vSW.zy:vSW.xy)*stS;diffuseColor*=mapTexelToLinear(texture2D(map,su));')};m.customProgramCacheKey=()=>'stone'}
 function lam(c,o){const k=typeof c==='number'&&!(o&&o.map)&&TX.tufo?STONE[c]:0,m=LAM(Object.assign({color:C(c)},k?{map:TX[k]}:{},o||{}));if(k)stoneSh(m);return m}
+// monumenti (Totonno): materiale dedicato per ogni pezzo = [colore, pietra (tufo/pip, mappata nel mondo), roughness, metalness, quanto riflette il cielo su Alta]
+const HERO={maschio:[[0x6e675d,'pip',.92],[0x625c53,'pip',.9]],pleb:[[0xefe7d2,0,.62,0,.8],[0x8e959a,0,.38,.65,1.3]],reale:[[0xa9473a]],castelOvo:[[0x6f6a5f,'pip',.95],[0xc8b48c,'tufo',.9],[0xb9a47c,'tufo',.9]],
+ santElmo:[[0xb8a88a,'tufo',.9]],annunziata:[[0x9c968c,'pip',.85],[0xeee6d6,0,.7,0,.7]],castelloAversa:[[0xa89270,'tufo',.9],[0x9c876a,'tufo',.92]]};
+function hero(k,i){const h=HERO[k][i],m=LAM({color:C(h[0])});if(h[1]&&TX[h[1]]){m.map=TX[h[1]];stoneSh(m)}m.userData.pbr={roughness:h[2]||.86,metalness:h[3]||0};m.userData.ei=h[4]||.6;if(HQ)Object.assign(m,m.userData.pbr);return m}
+// facciate: la variante sta nella coordinata v (+8 tufo a vista, +16 piperno; la texture si ripete quindi l'atlante non cambia): nessuna mesh né draw call in più
+const FVR=rng2(5150);function facV(st){if(st=='ind'||st=='palace'||st=='glass')return 0;const r=FVR(0,1);return r<.12?1:r<.18?2:0}
+function facVar(m){m.onBeforeCompile=s=>{s.uniforms.tfS={value:TX.tufo};s.uniforms.ppS={value:TX.pip};s.uniforms.stS=STS;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tfS;uniform sampler2D ppS;uniform float stS;').replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv);float fv=floor(vUv.y*.125+.01);if(fv>.5){vec2 su=vUv*vec2(14.4,13.6)*stS;vec3 sc=fv<1.5?texture2D(tfS,su).rgb:texture2D(ppS,su).rgb;float k=smoothstep(.6,.75,min(texelColor.r,min(texelColor.g,texelColor.b)));texelColor.rgb=mix(texelColor.rgb,sc*min(texelColor.rgb*1.1,vec3(1.)),k);}texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;')};m.customProgramCacheKey=()=>'facv'}
 // ================= GRAFICA AVANZATA: HDR, bloom, color grading, FXAA, raggi del sole =================
 let HQ=0;const MSTD=[];
 const LAMS=[];function LAM(o){o=o||{};let m;if(HQ){m=new T.MeshStandardMaterial(Object.assign({roughness:.86,metalness:0},o));MSTD.push(m);pbrMaps(m)}else m=new T.MeshLambertMaterial(o);LAMS.push(m);return m}
@@ -834,8 +844,44 @@ const LAMS=[];function LAM(o){o=o||{};let m;if(HQ){m=new T.MeshStandardMaterial(
 function hqMorph(on){on=on?1:0;if(on===HQ)return;HQ=on;const D=noRnd(()=>new T.MeshStandardMaterial()),SP=T.MeshStandardMaterial.prototype,LP=T.MeshLambertMaterial.prototype;MSTD.length=0;
  for(const m of LAMS){if(on){if(m.isMeshLambertMaterial){m.dispose();Object.setPrototypeOf(m,SP);m.type='MeshStandardMaterial';for(const k in D)if(!(k in m)||m[k]===undefined){const v=D[k];m[k]=v&&v.clone?v.clone():v&&typeof v==='object'?Object.assign({},v):v}Object.assign(m,{roughness:.86,metalness:0},m.userData.pbr||{});pbrMaps(m);m.needsUpdate=true}MSTD.push(m)}
   else if(m.isMeshStandardMaterial){m.dispose();Object.setPrototypeOf(m,LP);m.type='MeshLambertMaterial';delete m.defines;m.normalMap=m.roughnessMap=null;m.needsUpdate=true}}
- scene.environment=on&&ENVMAP?ENVMAP:null;applyLight(G.tod)}
+ scene.environment=null;applyLight(G.tod);txSync()}
 function hqSwap(on,now){const go=()=>{const t=performance.now();try{hqMorph(on);warmUp()}catch(e){console.error(e)}PF.swapMs=Math.round(performance.now()-t)};if(now){go();return}const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000;z-index:9999';document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{go();d.remove()}))}
+// ---------- texture fotografiche locali (assets/textures/, CC0; elenco in assets/textures/LEGGIMI.md) ----------
+// nome: [chiave TX, metri coperti da una foto, metri per unità di uv della superficie (0 = mappata nel mondo con STS), saturazione (0 = foto com'è, altrimenti luminosità media portata a quella della procedurale)]. Se un file manca resta la texture procedurale, senza errori.
+const TXP={asfalto:['asph',4,14,1],basolato:['bas',2,7,.35],marciapiede:['walk',2,5,0],tufo:['tufo',2,0,1],piperno:['pip',2,0,1],intonaco:['fac',3,0]},
+ TXD=(/\/src\/[^/]*$/.test(location.pathname)?'../':'')+'assets/textures/',TXC={},TXI={},TXL={ready:0,ok:0,no:0},STS={value:.42},ENV={g:null,sc:null,t:-99,rt:null,ph:null};
+function txImg(f){return TXC[f]||(TXC[f]=new Promise(r=>{const i=new Image();i.onload=()=>{TXI[f]=i;TXL.ok++;r(i)};i.onerror=()=>{TXL.no++;r(null)};i.src=TXD+f}))}
+// Bassa: solo il colore; Media: colore + normal dell'asfalto (l'unico materiale Phong); Alta: colore, normal, roughness e il cielo
+function txNeed(){const L=[];for(const k in TXP){L.push(k+'_col.webp');if(QI>=2||QI===1&&k==='asfalto')L.push(k+'_nrm.webp');if(QI>=2)L.push(k+'_rgh.webp')}if(QI>=2)L.push('cielo.jpg');return L}
+// aperto da file:// (prove automatiche, copia locale) il browser non lascia leggere le immagini locali a WebGL: restano le procedurali
+function txLoad(){if(location.protocol==='file:')return null;const P=txNeed().filter(f=>!TXC[f]).map(txImg);return P.length?Promise.all(P).then(()=>{if(TXL.ready)txSync()}):null}
+function txFit(im,n){if(im.getContext&&im.width<=n)return im;const s=Math.min(1,n/im.width),[c,g]=cvs(Math.max(1,im.width*s|0),Math.max(1,im.height*s|0));g.drawImage(im,0,0,c.width,c.height);return c}
+// i colori di HERO/STONE e dei vertici sono tarati sulla luminosità delle texture procedurali: la foto viene portata alla stessa luminosità media (il disegno resta quello della foto); sa<1 = meno saturazione (basoli di pietra lavica)
+function txLum(c){const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<d.length;i+=16)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;return s*16/d.length}
+function txGain(c,L,sa){if(c.width<=1)return;const k=cl(L/Math.max(1,txLum(c)),.5,3.5),g=c.getContext('2d'),A=g.getImageData(0,0,c.width,c.height),D=A.data;for(let i=0;i<D.length;i+=4){const y=(D[i]*.3+D[i+1]*.59+D[i+2]*.11)*(1-sa);for(let j=0;j<3;j++)D[i+j]=(D[i+j]*sa+y)*k}g.putImageData(A,0,0)}
+function txRe(t){const o=t.nr;if(!o)return;t.nr=null;for(const m of MSTD)if(m.map===t)pbrMaps(m);for(const x of o)if(!t.nr||!t.nr.includes(x))x.dispose()}
+// foto ripetuta (tl = ripetizioni) mescolata solo sul muro dell'atlante delle facciate (pixel chiari): mul=1 colore (moltiplica, media 1), mul=0 sostituisce (normal, roughness)
+function txMix(dc,s,tl,mul,mk){const w=dc.width,h=dc.height,g=dc.getContext('2d'),[,pg]=cvs(w,h),[,mg]=cvs(w,h),tw=w/tl[0],th=h/tl[1];for(let y=0;y<tl[1];y++)for(let x=0;x<tl[0];x++)pg.drawImage(s,x*tw,y*th,tw+.5,th+.5);mg.drawImage(mk||dc,0,0,w,h);
+ const M=mg.getImageData(0,0,w,h).data,A=g.getImageData(0,0,w,h),D=A.data,B=pg.getImageData(0,0,w,h).data,av=[1,1,1];
+ if(mul){av.fill(0);for(let i=0;i<B.length;i+=4)for(let j=0;j<3;j++)av[j]+=B[i+j];for(let j=0;j<3;j++)av[j]=Math.max(1,av[j]*4/B.length)}
+ for(let i=0;i<D.length;i+=4){const k=cl((Math.min(M[i],M[i+1],M[i+2])/255-.6)/.15,0,1);for(let j=0;j<3;j++)D[i+j]=mul?D[i+j]*(1+k*.9*(B[i+j]/av[j]-1)):D[i+j]+(B[i+j]-D[i+j])*k}g.putImageData(A,0,0)}
+function facPhoto(t,c,n,r,tm){t.tl=[Math.max(1,Math.round(14.4/tm)),Math.max(1,Math.round(13.6/tm))];
+ if(c&&t.ph!==c){t.ph=c;txMix(t.image,c,t.tl,1);t.needsUpdate=true;txRe(t)}
+ if(QI>=2&&(n||r)&&(!t.ovl||t.ovl[0]!==n||t.ovl[1]!==r)){t.ovl=[n,r];t.fix=()=>{for(let j=0;j<2;j++)if(t.ovl[j]){txMix(t.nr[j].image,t.ovl[j],t.tl,0,t.image);t.nr[j].needsUpdate=true}};txRe(t)}}
+// applica le foto arrivate alla qualità attuale; si richiama da sola quando ne arrivano altre e a ogni cambio di qualità (stessi materiali: niente ricompilazioni, solo l'asfalto di Media la prima volta)
+function txSync(){if(!TXL.ready)return;try{txSync2()}catch(e){console.warn('texture locali',e)}}
+function txSync2(){txLoad();const I=f=>TXI[f]||null,an=Math.min(MAXANI,[2,4,8][QI]);
+ for(const k in TXP){const[key,tm,um,sa]=TXP[k],t=TX[key],c=I(k+'_col.webp'),n=QI>=2||QI===1&&k==='asfalto'?I(k+'_nrm.webp'):null,r=QI>=2?I(k+'_rgh.webp'):null;if(!t)continue;
+  if(k==='intonaco'){facPhoto(t,c,n,r,tm);continue}
+  if(c){const z=[256,512,1024][QI];if(t.src!==c||t.sz!==z){const L=sa?t.lum||(t.lum=txLum(t.image)):0;t.src=c;t.sz=z;t.image=txFit(c,z);if(L)txGain(t.image,L,sa);t.needsUpdate=true;if(um)t.repeat.set(um/tm,um/tm);else STS.value=1/tm}if(t.anisotropy!==an){t.anisotropy=an;t.needsUpdate=true}}
+  if(um){t.pn=QI>=2?n:null;t.pr=r;const N=t.nrI;if(t.nr&&(N[0]!==t.image||N[1]!==t.pn||N[2]!==t.pr))txRe(t)}
+  if(k==='asfalto'&&n&&QI===1&&MAT.asphP){const m=MAT.asphP;if(!m.normalMap||m.normalMap.src!==n){const x=noRnd(()=>tex(txFit(n,512),1,1));x.src=n;if(m.normalMap)m.normalMap.dispose();else m.needsUpdate=true;m.normalMap=x;m.normalScale.set(.4,.4)}}}
+ const sk=QI>=2?I('cielo.jpg'):null;if(sk&&!ENV.ph){try{const x=noRnd(()=>{const t=new T.Texture(sk);t.encoding=T.sRGBEncoding;t.mapping=T.EquirectangularReflectionMapping;t.needsUpdate=true;return t});ENV.g=ENV.g||noRnd(()=>new T.PMREMGenerator(ren));ENV.ph=noRnd(()=>ENV.g.fromEquirectangular(x)).texture;x.dispose()}catch(e){ENV.ph=null}}
+ if(HQ)envSky(1)}
+// luce del cielo su Alta: cielo.jpg se c'è, altrimenti lo stesso cielo del gioco (sole, foschia, nuvole) in PMREM, rifatto ogni quarto d'ora di gioco
+function envSky(force){if(!HQ){scene.environment=null;return}if(ENV.ph){scene.environment=ENV.ph;return}if(!SKY.mesh)return;if(!force&&ENV.rt&&Math.abs(G.tod-ENV.t)<.25){scene.environment=ENV.rt.texture;return}ENV.t=G.tod;
+ try{if(!ENV.g)ENV.g=noRnd(()=>new T.PMREMGenerator(ren));if(!ENV.sc){const sm=SKY.mesh.material;ENV.sc=noRnd(()=>{const S=new T.Scene();S.add(new T.Mesh(new T.SphereGeometry(50,32,16),new T.ShaderMaterial({uniforms:SKY,vertexShader:sm.vertexShader,fragmentShader:sm.fragmentShader.replace('gl_FragColor=vec4(c,1.0);','gl_FragColor=linearToOutputTexel(vec4(c,1.0));'),side:T.BackSide,depthWrite:false})));return S})}
+  const rt=noRnd(()=>ENV.g.fromScene(ENV.sc,0,.1,100));if(ENV.rt)ENV.rt.dispose();ENV.rt=rt;scene.environment=rt.texture}catch(e){scene.environment=ENVMAP}}
 const PP={on:0,rt:null,A:[],B:[],w:0,h:0,smk:0,hurt:0,bk:.35};
 const PP_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const PP_DOWN='uniform sampler2D tex;uniform vec2 px;uniform float thr;varying vec2 vUv;void main(){vec3 c=texture2D(tex,vUv+px*vec2(-1.,-1.)).rgb+texture2D(tex,vUv+px*vec2(1.,-1.)).rgb+texture2D(tex,vUv+px*vec2(-1.,1.)).rgb+texture2D(tex,vUv+px*vec2(1.,1.)).rgb;c*=.25;if(thr>0.){float b=max(c.r,max(c.g,c.b));float k=.45;float s=clamp(b-thr+k,0.,2.*k);s=s*s/(4.*k+1e-4);c*=max(s,b-thr)/max(b,1e-4);}gl_FragColor=vec4(min(c,vec3(40.)),1.);}';
@@ -1004,8 +1050,8 @@ const rB=(()=>{const r=rng2(4711);return()=>r(0,1)})(),sp2=a=>a[Math.floor(rB()*
 function building(F,lx0,lx1,lz0,lz1,fl,col,st,outMask,y0){y0=y0||0;const c=F.w((lx0+lx1)/2,(lz0+lz1)/2),B=chunkB(c[0],c[1]);
  const p=rectPts(F,lx0,lx1,lz0,lz1),faces=[[1,p[0],p[1],lx1-lx0],[2,p[2],p[3],lx1-lx0],[4,p[1],p[2],lz1-lz0],[8,p[3],p[0],lz1-lz0]];
  if(st=='glass'){const H=fl*3.6;for(const f of faces)vq(B,3,f[1],f[2],y0,y0+H,0,f[3]/6,0,H/7.2,col);tq(B,2,p,y0+H,C(0x8a8f94),10);if(srnd()<.8)ROOFX.push({x:c[0],y:y0+H,z:c[1],k:1});return H}
- const H=4.5+fl*3.4+1.2,off=Math.floor(srnd()*4)*.25,so=Math.floor(srnd()*8)/8,shopT=st=='ind'||st=='palace',sc=tmpC2.copy(col).lerp(WHITE,.55).clone();
- for(const f of faces){if(shopT)vq(B,0,f[1],f[2],y0,y0+H,off,off+f[3]/14.4,-4.5/13.6,(H-4.5)/13.6,col);else{vq(B,1,f[1],f[2],y0,y0+4.5,so,so+f[3]/40,0,1,sc);vq(B,0,f[1],f[2],y0+4.5,y0+H,off,off+f[3]/14.4,0,(H-4.5)/13.6,col)}}
+ const H=4.5+fl*3.4+1.2,off=Math.floor(srnd()*4)*.25,so=Math.floor(srnd()*8)/8,shopT=st=='ind'||st=='palace',sc=tmpC2.copy(col).lerp(WHITE,.55).clone(),fv=shopT?0:facV(st),fc=fv?C(fv>1?0xb4afa6:0xf0d7a4).lerp(col,.15):col;
+ for(const f of faces){if(shopT)vq(B,0,f[1],f[2],y0,y0+H,off,off+f[3]/14.4,-4.5/13.6,(H-4.5)/13.6,col);else{vq(B,1,f[1],f[2],y0,y0+4.5,so,so+f[3]/40,0,1,sc);vq(B,0,f[1],f[2],y0+4.5,y0+H,off,off+f[3]/14.4,fv*8,fv*8+(H-4.5)/13.6,fc)}}
  tq(B,2,p,y0+H,C(sp([0xa09a91,0x8f8a83,0xb0a89c,0x9c8f80])),8);
  for(const f of faces){const dx=f[2][0]-f[1][0],dz=f[2][1]-f[1][1],L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,nx=-uz,nz=ux;
   const rb=(a0,a1,o,col)=>{const A=[f[1][0]-ux*o+nx*o,f[1][1]-uz*o+nz*o],Bq=[f[2][0]+ux*o+nx*o,f[2][1]+uz*o+nz*o];vq(B,2,A,Bq,y0+a0,y0+a1,0,L/6,0,.1,col)};
@@ -1171,7 +1217,7 @@ function buildCity(){
   sm2=LAM({map:TX.shop,emissiveMap:TX.shopE,emissive:new T.Color(1,1,1),vertexColors:true}),
   rm=LAM({map:TX.roof,vertexColors:true}),
   gm=LAM({map:TX.glass,emissiveMap:TX.glassE,emissive:new T.Color(1,1,1),vertexColors:true});
- for(const[m,p]of[[gm,{metalness:.4,roughness:.16}],[fm,{roughness:.82}],[sm2,{roughness:.7}]]){m.userData.pbr=p;if(HQ)Object.assign(m,p)}
+ for(const[m,p,e]of[[gm,{metalness:.4,roughness:.16},1.4],[fm,{roughness:.82},.6],[sm2,{roughness:.7},.7]]){m.userData.pbr=p;m.userData.ei=e;if(HQ)Object.assign(m,p)}facVar(fm);
  MAT.win=[fm,sm2,gm];MAT.chunks=[];
  for(const B of CHUNKS.values()){const m=B.mesh([fm,sm2,rm,gm]);if(m){m.userData.cx=B.cx;m.userData.cz=B.cz;MAT.chunks.push(m)}}
  buildGround();buildProps();buildStops();buildBackground()}
@@ -1213,7 +1259,7 @@ function addTo(g,geo,mat,x,y,z,shadow){const m=new T.Mesh(geo,mat);m.position.se
 function grp(F,y){const g=new T.Group();g.position.set(F.ox,y||0,F.oz);g.rotation.y=-F.a;scene.add(g);return g}
 function addMesh(geo,mat,x,y,z,shadow){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=shadow!==false;m.receiveShadow=true;scene.add(m);return m}
 function plebiscito(F){
- const g=grp(F),cz=93,stone=lam(0xefe7d2),lead=lam(0x8e959a);
+ const g=grp(F),cz=93,stone=hero('pleb',0),lead=hero('pleb',1);
  // pezzi fissi (rotonda, frontone, basi, cavalli) fusi in 3 mesh: stesso aspetto, ~24 draw call in meno (x2 con le ombre)
  const SL=[],LL=[],BL=[],ad=(a,geo,x,y,z)=>{const m=new T.Mesh(geo,stone);m.position.set(x,y,z);m.updateMatrixWorld();a.push(m);return m};
  const mg=(a,mat)=>{const P=[],N=[],U=[];for(const m of a){const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(m.matrixWorld);P.push(q.attributes.position.array);N.push(q.attributes.normal.array);U.push(q.attributes.uv.array)}
@@ -1230,7 +1276,7 @@ function plebiscito(F){
  const ang=[];for(let a=100;a<=165;a+=5)ang.push(a);for(let a=195;a<=260;a+=5)ang.push(a);const ccx=-43;
  for(const a of ang){const t=a*PI/180;for(const R of[30,27.4]){const p=F.w(ccx+R*Math.cos(t),cz+R*Math.sin(t));COLS.push({x:p[0],z:p[1]});oc(p[0],p[1],.8)}}
  for(let q=0;q<ang.length-1;q++){if(q===ang.length/2-1)continue;const a0=ang[q]*PI/180,a1=ang[q+1]*PI/180,t=(a0+a1)/2,R=28.7,p=F.w(ccx+R*Math.cos(t),cz+R*Math.sin(t));ENTS.push({k:'ent',x:p[0],z:p[1],ry:Math.atan2(-Math.cos(t),-Math.sin(t))-F.a,len:R*(a1-a0)+.6})}
- lots(F,10,176,24,64,'z',{fl:[4,4],lw:[166,166],pal:[0xa9473a],st:'palace'},8,0);obF(F,24,64,10,176);
+ lots(F,10,176,24,64,'z',{fl:[4,4],lw:[166,166],pal:[HERO.reale[0][0]],st:'palace'},8,0);obF(F,24,64,10,176);
  const br=lam(0x3b3630);for(const z of[cz-18,cz+18]){ad(SL,new T.BoxGeometry(3.2,4.6,6.4),-15,2.3,z);const h=new T.Group();
   const body=new T.Mesh(new T.BoxGeometry(1.3,1.5,3.4),br);body.position.y=6;h.add(body);const nk=new T.Mesh(new T.BoxGeometry(.8,1.6,.8),br);nk.position.set(0,7.2,1.6);nk.rotation.x=-.5;h.add(nk);
   for(const[a,b]of[[-.45,1.2],[.45,1.2],[-.45,-1.2],[.45,-1.2]]){const l=new T.Mesh(new T.BoxGeometry(.3,1.6,.3),br);l.position.set(a,4.9,b);h.add(l)}
@@ -1247,7 +1293,7 @@ function municipio(F,r){platF(F,r[0],r[1],r[2],r[3],0);loopF(F,r[0]+2,r[1]-2,r[2
  const q=F.w(r[0]+20,r[2]+14);ENTS.push({k:'sign',x:q[0],z:q[1],ry:-F.a+PI,y:2.6,t:'QUESTURA',bg:'#0d2a5c',fg:'#ffffff',w:8,post:1});const qq=F.w(r[0]+20,r[2]+20);POI.quest={x:qq[0],z:qq[1],h:0}}
 function fontana(x,z,y){const st=lam(0xdcd3c3);addMesh(new T.CylinderGeometry(5,5.4,.9,24),st,x,y+.45,z);const w=new T.Mesh(new T.CircleGeometry(4.6,24),MAT.water);w.rotation.x=-PI/2;w.position.set(x,y+.86,z);scene.add(w);
  addMesh(new T.CylinderGeometry(.8,1.2,3.2,12),st,x,y+2.3,z);addMesh(new T.SphereGeometry(.7,10,8),lam(0x3b3630),x,y+4.3,z);oc(x,z,5.4);GLOWS.push({x,y:y+1.2,z,r:.4,g:.7,b:1,s:5,night:1})}
-function maschio(F,r){const g=grp(F),cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,tuff=lam(0x6e675d),tw=lam(0x625c53);ZSPEC.push({n:'Maschio Angioino',F,r});platF(F,r[0],r[1],r[2],r[3],0,1);
+function maschio(F,r){const g=grp(F),cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,tuff=hero('maschio',0),tw=hero('maschio',1);ZSPEC.push({n:'Maschio Angioino',F,r});platF(F,r[0],r[1],r[2],r[3],0,1);
  addTo(g,new T.BoxGeometry(44,18,44),tuff,cx,9,cz);
  for(const[a,b]of[[-22,-22],[22,-22],[22,22],[-22,22],[-22,0]]){addTo(g,new T.CylinderGeometry(6,6.8,24,24),tw,cx+a,12,cz+b);for(let k=0;k<12;k++){const t=k/12*2*PI,p=F.w(cx+a+Math.cos(t)*5.6,cz+b+Math.sin(t)*5.6);MERL.push({x:p[0],y:24.7,z:p[1]})}}
  for(let k=0;k<18;k++){for(const[a,b]of[[-21+k*2.4,-21.4],[-21+k*2.4,21.4],[21.4,-21+k*2.4],[-21.4,-21+k*2.4]]){const p=F.w(cx+a,cz+b);MERL.push({x:p[0],y:18.7,z:p[1]})}}
@@ -1271,7 +1317,7 @@ function stadium(F,r){const cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,g=grp(F),c=F.w(cx,
  const roof=new T.RingGeometry(38,50,56,1);roof.scale(1,.8,1);const rm=new T.Mesh(roof,lam(0xe9ecef,{side:T.DoubleSide}));rm.rotation.x=-PI/2;rm.position.set(cx,22.5,cz);rm.castShadow=true;g.add(rm);
  const tw=lam(0x7d8186);for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){addTo(g,new T.BoxGeometry(1.4,36,1.4),tw,cx+a*46,18,cz+b*38);addTo(g,new T.BoxGeometry(6,3,1),lam(0xdddddd),cx+a*46,36,cz+b*38);const p=F.w(cx+a*46,cz+b*38);GLOWS.push({x:p[0],y:36,z:p[1],r:1,g:1,b:.95,s:14,night:1});oc(p[0],p[1],1.2)}
  obF(F,cx-47,cx+47,cz-37.5,cz+37.5,22);const q=F.w(r[0]+2,cz);ENTS.push({k:'sign',x:q[0],z:q[1],ry:-F.a-PI/2,y:4.2,t:'STADIO DIEGO ARMANDO MARADONA',bg:'#0e4fa3',fg:'#ffffff',w:20,post:1});POI.stadium={x:c[0],z:c[1]}}
-function castelOvo(){const rock=lam(0x6f6a5f),tuff=lam(0xc8b48c),tuff2=lam(0xb9a47c),x=-330,z=385;ZSPEC.push({n:'Castel dell’Ovo',F:F0,r:[-400,-260,282,440]});
+function castelOvo(){const rock=hero('castelOvo',0),tuff=hero('castelOvo',1),tuff2=hero('castelOvo',2),x=-330,z=385;ZSPEC.push({n:'Castel dell’Ovo',F:F0,r:[-400,-260,282,440]});
  const sh=new T.Shape();ISLE.forEach((p,i)=>i?sh.lineTo(p[0]-x,-(p[1]-z)):sh.moveTo(p[0]-x,-(p[1]-z)));const ig=new T.ExtrudeGeometry(sh,{depth:4,bevelEnabled:false});ig.rotateX(-PI/2);addMesh(ig,rock,x,-3.4,z,false);
  for(let k=0;k<60;k++){const t=k/60*2*PI;ROCKS.push({x:x+Math.cos(t)*62*sr(.95,1.08),z:z+10+Math.sin(t)*48*sr(.95,1.08),s:sr(2,4)})}
  addMesh(new T.BoxGeometry(70,12,46),tuff,x,6.6,z+4);addMesh(new T.BoxGeometry(30,19,24),tuff2,x-6,10,z+2);addMesh(new T.BoxGeometry(10,20,10),tuff2,x-32,10.6,z-12);addMesh(new T.CylinderGeometry(8,9,13,22),tuff,x+40,7.1,z+6);
@@ -1284,7 +1330,7 @@ function villa(F){const r=[20,640,8,70];platF(F,r[0],r[1],r[2],r[3],0,1);loopF(F
  const c=F.w(330,40);addMesh(new T.CylinderGeometry(7,7,.6,24),lam(0xd8d0c2),c[0],.45,c[1]);addMesh(new T.ConeGeometry(8,3,24,1,true),lam(0x3d6b5a,{side:T.DoubleSide}),c[0],7.5,c[1]);
  for(let k=0;k<10;k++){const t=k/10*2*PI;addMesh(new T.CylinderGeometry(.15,.15,6,6),lam(0x2f4f44),c[0]+Math.cos(t)*6.5,3.6,c[1]+Math.sin(t)*6.5)}oc(c[0],c[1],7.2);
  for(let lx=r[0]+12;lx<r[1];lx+=30){const p=F.w(lx,r[2]+1.5);addLamp(p[0],p[1],-F.a+PI,{cand:1,y:.15})}}
-function santElmo(F,r){const cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,g=grp(F,34),tuff=lam(0xb8a88a);ZSPEC.push({n:'Castel Sant’Elmo',F,r});
+function santElmo(F,r){const cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,g=grp(F,34),tuff=hero('santElmo',0);ZSPEC.push({n:'Castel Sant’Elmo',F,r});
  addTo(g,new T.CylinderGeometry(24,27,14,6),tuff,cx,7,cz);addTo(g,new T.CylinderGeometry(16,18,5,6),tuff,cx,16.5,cz);obF(F,cx-26,cx+26,cz-26,cz+26,20);
  for(let k=0;k<6;k++){const t=k/6*2*PI,p=F.w(cx+Math.cos(t)*22,cz+Math.sin(t)*22);GLOWS.push({x:p[0],y:44,z:p[1],r:1,g:.85,b:.55,s:6,night:1})}}
 function majNott(F,r){const s=2.6,b=[r[0]+s,r[1]-s,r[2]+s,r[3]-s];genBlock(F,b[0],b[1],b[2],b[3],STY.aversa,.15);BLOCKS.push({F,r,b,d:'aversa',y0:0,bar:1});
@@ -1359,7 +1405,7 @@ function aversaWalls(F){const tuf=lam(0xb9a17c),N=432,W0=-8,E1=568,S0=-8,A0=272,
  wallSeg(F,W0,N,A0-6,N,tuf);wallSeg(F,A1,N,E1,N,tuf);wallSeg(F,W0,S0,W0,N,tuf);wallSeg(F,E1,S0,E1,N,tuf);wallSeg(F,W0,S0,E1,S0,tuf);
  for(const[x,z]of[[W0,S0],[E1,S0],[W0,N],[E1,N]]){const g=grp(F);addTo(g,new T.CylinderGeometry(4.2,4.8,12,14),tuf,x,6,z);const p=F.w(x,z);oc(p[0],p[1],4.6);for(let k=0;k<10;k++){const t=k/10*2*PI,q=F.w(x+Math.cos(t)*3.9,z+Math.sin(t)*3.9);MERL.push({x:q[0],y:12.6,z:q[1]})}}
  arcoAnnunziata(F,280,N)}
-function arcoAnnunziata(F,cx,cz){const g=grp(F),pip=lam(0x9c968c),stu=lam(0xeee6d6),wh=lam(0xf6f1e6),dk=lam(0x3b3630),bug=LAM({map:TX.bug,color:0xd9d2c4});ZSPEC.unshift({n:'Arco dell’Annunziata',F,r:[cx-26,cx+20,cz-14,cz+22]});
+function arcoAnnunziata(F,cx,cz){const g=grp(F),pip=hero('annunziata',0),stu=hero('annunziata',1),wh=lam(0xf6f1e6),dk=lam(0x3b3630),bug=LAM({map:TX.bug,color:0xd9d2c4});ZSPEC.unshift({n:'Arco dell’Annunziata',F,r:[cx-26,cx+20,cz-14,cz+22]});
  const ow=8,pw=4.2,H=8.6,D=6.4,TW=ow+pw*2,Ht=14.2;
  for(const s of[-1,1]){const px=cx+s*(ow/2+pw/2);addTo(g,new T.BoxGeometry(pw,4.2,D),bug,px,2.1,cz);addTo(g,new T.BoxGeometry(pw,Ht-4.2,D),stu,px,4.2+(Ht-4.2)/2,cz);obF(F,px-pw/2,px+pw/2,cz-D/2,cz+D/2,Ht);
   for(const f of[-1,1]){for(const o of[-1,1]){addTo(g,new T.BoxGeometry(.55,Ht-1.2,.35),pip,px+o*1.35,(Ht-1.2)/2+.6,cz+f*(D/2+.15))}addTo(g,new T.BoxGeometry(pw*.9,.5,.4),pip,px,4.25,cz+f*(D/2+.15));
@@ -1380,7 +1426,7 @@ function arcoAnnunziata(F,cx,cz){const g=grp(F),pip=lam(0x9c968c),stu=lam(0xeee6
  for(const s of[-1,1]){const q=F.w(cx+s*(TW/2+1.2),cz+D/2+2);addLamp(q[0],q[1],-F.a,{cand:1,y:0})}}
 function makeClockTex(){const[a,g]=cvs(128,128);g.fillStyle='#f4efe2';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#222';g.lineWidth=3;for(let k=0;k<12;k++){const t=k/12*2*PI;g.beginPath();g.moveTo(64+Math.sin(t)*50,64-Math.cos(t)*50);g.lineTo(64+Math.sin(t)*58,64-Math.cos(t)*58);g.stroke()}
  g.font='bold 16px Georgia';g.fillStyle='#222';g.textAlign='center';g.textBaseline='middle';['XII','III','VI','IX'].forEach((r,k)=>{const t=k/4*2*PI;g.fillText(r,64+Math.sin(t)*40,64-Math.cos(t)*40)});g.lineWidth=4;g.beginPath();g.moveTo(64,64);g.lineTo(64,30);g.moveTo(64,64);g.lineTo(88,72);g.stroke();return tex(a)}
-function castelloAversa(F,r){const g=grp(F),cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,tuf=lam(0xa89270),tw=lam(0x9c876a);ZSPEC.push({n:'Castello Aragonese',F,r});platF(F,r[0],r[1],r[2],r[3],0,1);
+function castelloAversa(F,r){const g=grp(F),cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,tuf=hero('castelloAversa',0),tw=hero('castelloAversa',1);ZSPEC.push({n:'Castello Aragonese',F,r});platF(F,r[0],r[1],r[2],r[3],0,1);
  addTo(g,new T.BoxGeometry(40,13,40),tuf,cx,6.5,cz);addTo(g,new T.BoxGeometry(44,1.2,44),tw,cx,1.1,cz);
  for(const[a,b]of[[-20,-20],[20,-20],[20,20],[-20,20]]){addTo(g,new T.CylinderGeometry(5,6,17,18),tw,cx+a,8.5,cz+b);for(let k=0;k<11;k++){const t=k/11*2*PI,p=F.w(cx+a+Math.cos(t)*4.6,cz+b+Math.sin(t)*4.6);MERL.push({x:p[0],y:17.7,z:p[1]})}}
  for(let k=0;k<16;k++)for(const[a,b]of[[-19+k*2.5,-19.6],[-19+k*2.5,19.6],[19.6,-19+k*2.5],[-19.6,-19+k*2.5]]){const p=F.w(cx+a,cz+b);MERL.push({x:p[0],y:13.7,z:p[1]})}
@@ -1488,7 +1534,7 @@ function buildGround(){
  const po=f=>({polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f});
  GEO.grass.mesh([LAM(Object.assign({map:TX.grass,vertexColors:true},po(-1)))],false);
  GEO.field.mesh([LAM(Object.assign({map:TX.field,vertexColors:true},po(-2)))],false);
- const am=LAM(Object.assign({map:TX.asph,vertexColors:true},po(-3)));am.userData.pbr={roughness:.58,metalness:.05};if(HQ)Object.assign(am,am.userData.pbr);MAT.asphM=GEO.asph.mesh([am],false);if(MAT.asphM){MAT.asphL=am;MAT.asphP=new T.MeshPhongMaterial(Object.assign({map:TX.asph,vertexColors:true,specular:new T.Color(.04,.04,.04),shininess:14},po(-3)))}
+ const am=LAM(Object.assign({map:TX.asph,vertexColors:true},po(-3)));am.userData.pbr={roughness:.58,metalness:.05};am.userData.ei=.7;if(HQ)Object.assign(am,am.userData.pbr);MAT.asphM=GEO.asph.mesh([am],false);if(MAT.asphM){MAT.asphL=am;MAT.asphP=new T.MeshPhongMaterial(Object.assign({map:TX.asph,vertexColors:true,specular:new T.Color(.04,.04,.04),shininess:14},po(-3)))}
  GEO.bas.mesh([LAM(Object.assign({map:TX.bas,vertexColors:true},po(-4)))],false);
  GEO.plat.mesh([LAM({map:TX.walk,vertexColors:true})],false);
  GEO.curb.mesh([LAM(Object.assign({map:TX.curb},po(-2)))],false);GEO.path.mesh([LAM(Object.assign({map:TX.path},po(-5)))],false);GEO.dirt.mesh([LAM(Object.assign({map:TX.dirt},po(-3)))],false);
@@ -2942,7 +2988,7 @@ function applyQuality(user){if(!qOK(QI))QI=1;Q=QL[QI];PR=Math.min(DPR,Q.pr);ren.
  // Bassa: la luce resta con castShadow (stessi shader di Media: cambiare castShadow ricompilava ~18 programmi a metà partita = scatto di centinaia di ms su iPhone); la mappa è 4x4 bianca (niente ombre) e non si ridisegna
  {const hq=PP.on&&QI>=2?1:0;if(hq!==HQ&&(user||!hq))hqSwap(hq,G.state!=='play');if(BLOB)BLOB.material.opacity=QI>=2?1:QI?.8:.7}
  {const sh=sun.shadow,cm=sh.camera;sun.castShadow=true;sh.mapSize.set(Q.sh?Q.shs:4,Q.sh?Q.shs:4);if(sh.map){sh.map.dispose();sh.map=null}cm.near=Q.sh?10:1;cm.far=Q.sh?420:2;cm.updateProjectionMatrix();sh.autoUpdate=!!Q.sh;sh.needsUpdate=true}
- applyLight(G.tod);if(user)notify('Grafica: '+['bassa','media','alta'][QI])}
+ txSync();applyLight(G.tod);if(user)notify('Grafica: '+['bassa','media','alta'][QI])}
 const PF={t:0,n:0,cool:3,up:0,down:0};
 // contatore fps (Impostazioni): 2 volte al secondo fps medi, fotogramma peggiore, qualità, draw call e triangoli
 const FC={t:0,n:0,w:0,el:null};function fpsShow(){if(!FC.el){const e=document.createElement('div');e.id='fpsC';e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));z-index:60;pointer-events:none;font:600 11px/1.3 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap';document.body.appendChild(e);FC.el=e}FC.el.style.display=SET.fps?'block':'none'}
@@ -4737,10 +4783,10 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 function progress(p,t){const e=document.getElementById('gL');if(e)e.textContent=(t||'CARICAMENTO DI NAPOLI')+'… '+Math.round(p)+'%'}
 async function bootAsync(){
  progress(3);await tick();ppInit();HQ=PP.on&&QI>=2?1:0;
- buildTextures();progress(12,'DIPINGO I PALAZZI');await tick();
+ buildTextures();txLoad();progress(12,'DIPINGO I PALAZZI');await tick();
  buildSky();buildEnv();if(HQ&&ENVMAP)scene.environment=ENVMAP;progress(20,'COSTRUISCO NAPOLI E AVERSA');await tick();
  {const pre=new Set(scene.children);buildCity();farReg(pre)}progress(70,'ACCENDO I LAMPIONI');await tick();
- buildEdges();buildDecals();progress(80,'CHIAMO I GUAGLIUNE');await tick();boot();warmUp()}
+ buildEdges();buildDecals();progress(80,'CHIAMO I GUAGLIUNE');await tick();boot();TXL.ready=1;txSync();warmUp()}
 function boot(){
  for(let i=PARKED.length-1;i>0;i--){const j=Math.floor(srnd()*(i+1));const t=PARKED[i];PARKED[i]=PARKED[j];PARKED[j]=t}{let n=0;for(const p of PARKED)if(p.t==='moto'&&!p.keep&&++n%9===0)p.t=n%2?'bici':'mono'}PARKED.sort((a,b)=>(b.keep|0)-(a.keep|0));PARKED.length=Math.min(PARKED.length,340);
  const caps={panda:16,c500:12,sedan:10,pol:7,taxi:6,van:6,ape:5,moto:16,suv:5,sport:3,bus:3,amb:3,scoot:6,msport:3};for(const p of PARKED)caps[p.t]=(caps[p.t]||0)+1;for(const k in caps)caps[k]+=4;
@@ -4761,7 +4807,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,IGU,IGM,IGR,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI}}
+ window.ND={BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,IGU,IGM,IGR,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
