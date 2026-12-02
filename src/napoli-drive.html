@@ -1139,8 +1139,9 @@ function building(F,lx0,lx1,lz0,lz1,fl,col,st,outMask,y0){y0=y0||0;const c=F.w((
  if(FACK&&st!='ind'&&outMask){const tc=Math.round(off*4);for(const f of faces){if(!(outMask&f[0]))continue;const dx=f[2][0]-f[1][0],dz=f[2][1]-f[1][1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,ry=Math.atan2(-uz,ux),nb=Math.floor(L/3.6+.01);
   for(let fq=1;fq<=Math.max(fl,BFO);fq++){const row=3-((fq-1)%4);for(let k=0;k<nb;k++){if(FACK[row][(tc+k)%4]!=2)continue;const s=(k+.5)*3.6;if(fq<=(BFO||fl))BALO++;if(fq>fl)continue;BAL.push({x:f[1][0]+ux*s,y:y0+4.5+(fq-1)*3.4+.45,z:f[1][1]+uz*s,ry})}}}}
  if(srnd()<.5&&lx1-lx0>7&&lz1-lz0>7){const q=F.w(sr(lx0+2.5,lx1-2.5),sr(lz0+2.5,lz1-2.5));ROOFX.push({x:q[0],y:y0+H,z:q[1],k:srnd()<.6?0:1})}
+ if(st!='ind')RD.push({x:c[0],y:y0+H,z:c[1],a:F.a,w:lx1-lx0,d:lz1-lz0,fl});/*Salvatore: tetto per la vita sul tetto (buildRoofLife)*/
  return H}
-let BFO=0,BALO=0;const BHR=rng2(8128);
+const RD=[];let BFO=0,BALO=0;const BHR=rng2(8128);
 function lots(F,a0,a1,b0,b1,axis,S,out,y0,ends){let p=a0,first=1;while(a1-p>.5){let w=sr(S.lw[0],S.lw[1]);if(a1-p-w<6)w=a1-p;let fl=sri(S.fl[0],S.fl[1]);const col=C(sp(S.pal)),fo=fl,hv=BHR(0,1),hc=BHR(0,1);let m=out;if(ends){if(first)m|=ends[0];if(a1-(p+w)<.5)m|=ends[1]}
  if(S.st!='palace'&&S.fl[1]>S.fl[0]){fl=Math.max(Math.max(1,S.fl[0]-1),fl+(hv<.2?-2:hv<.45?-1:hv<.65?0:hv<.9?1:2)+(ends&&(first||a1-(p+w)<.5)&&hc<.5?2:0))}BFO=fo;
  if(axis=='x')building(F,p,p+w,b0,b1,fl,col,S.st,m,y0);else building(F,b0,b1,p,p+w,fl,col,S.st,m,y0);p+=w;first=0}BFO=0}
@@ -1244,7 +1245,7 @@ function steps(a,b,st){const r=[];for(let v=a;v<=b+.01;v+=st)r.push(Math.round(v
 function wset(n,def,over){const r=[];for(let i=0;i<n;i++)r.push(over&&over[i]!=null?over[i]:def);return r}
 function buildCity(){
  FACK=TX.facK;
- MAT.water=new T.MeshPhongMaterial({color:C(0x0d3b5a),specular:new T.Color(.6,.5,.4),shininess:90,normalMap:TX.waterN,normalScale:new T.Vector2(.35,.35)});
+ MAT.water=new T.MeshPhongMaterial({color:C(0x0d3b5a),specular:new T.Color(.6,.5,.4),shininess:QI>=1?130:90,normalMap:TX.waterN,normalScale:QI>=1?new T.Vector2(.55,.55):new T.Vector2(.35,.35)});
  const cr=COAST.filter(p=>p[0]>=-1150&&p[0]<=1700),CR=cr.map((p,i)=>{const a=cr[Math.max(0,i-1)],b=cr[Math.min(cr.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);return[p[0]+dz/L*26,p[1]-dx/L*26]});CR[0]=[-1120,170];
  arterial({name:'Lungomare',w:14,pts:CR,lamps:34});
  arterial({name:'Galleria Laziale',w:12,pts:[[-1120,170],[-1300,178],[-1500,182],[-1712,170]]});
@@ -1617,7 +1618,7 @@ function lungomareProps(){
   for(let s=14;s<L;s+=32){const p=F.w(s,-12);if(!hitList(HOB,OB,p[0],p[1])){PALMS.push({x:p[0],z:p[1],s:sr(.9,1.15),y:.15});oc(p[0],p[1],.4)}}
   if(QI>=1)for(let s=30+(i%2)*16;s<L-6;s+=64){const p=F.w(s,-5.5);if(Math.abs(p[0]+330)>12&&!hitList(HOB,OB,p[0],p[1])){FUR.bench.push({x:p[0],z:p[1],y:.15,ry:-F.a,o:OC.length});oc(p[0],p[1],.8)}}
   for(let s=10;s<L;s+=26){const p=F.w(s,-2.4);addLamp(p[0],p[1],Math.atan2(F.s,-F.c)+PI,{y:.15,sea:1})}}}
-function mergellinaBoats(){for(let k=0;k<26;k++){const x=sr(-1135,-1015),z=coastZ(x)+sr(8,40);BOATS.push({x,z,ry:sr(-.4,.4)+PI/2,s:sr(.8,1.3),c:sp([0xffffff,0xf4f4f2,0x2e86de,0xc0392b])})}ZSPEC.push({n:'Mergellina',F:F0,r:[-1150,-1000,120,460]})}
+function mergellinaBoats(){for(let k=0;k<26;k++){const x=sr(-1135,-1015),z=coastZ(x)+sr(8,40);BOATS.push({x,z,ry:sr(-.4,.4)+PI/2,s:sr(.8,1.3),c:sp([0xffffff,0xf4f4f2,0x2e86de,0xc0392b])})}{const rb=rng2(3301),bc=[0xffffff,0xf4f4f2,0x2e86de,0xc0392b,0xf1c40f];for(let k=QI?24:8;k>0;k--){const x=rb(-980,1300);BOATS.push({x,z:coastZ(x)+rb(70,480),ry:rb(0,6.28),s:rb(.9,1.8),c:bc[Math.floor(rb(0,5))]})}}/*Salvatore: barche ferme al largo, stessa istanza*/ZSPEC.push({n:'Mergellina',F:F0,r:[-1150,-1000,120,460]})}
 function countryside(){
  tq(GEO.grass,0,[[-2560,-1000],[2500,-1000],[2500,-4100],[-2560,-4100]],.008,WHITE,9);
  tq(GEO.grass,0,[[-2560,-430],[-1700,-430],[-1700,-1000],[-2560,-1000]],.008,WHITE,9);tq(GEO.grass,0,[[-1700,-200],[-1150,-200],[-1150,-1000],[-1700,-1000]],.008,WHITE,9);
@@ -1685,6 +1686,8 @@ function buildProps(){
  inst(slab,lam(0xd8d0c0),BL,bp,true);inst(rail,railM,BL,bp);inst(rail2,railM,BL,bp);inst(rail3,railM,BL,bp);
  const tank=new T.CylinderGeometry(.75,.75,1.4,10);tank.translate(0,.7,0);const hous=new T.BoxGeometry(2.8,2.4,3);hous.translate(0,1.2,0);
  inst(tank,lam(0xe9e6df),ROOFX.filter(r=>r.k==0),(o,r)=>{o.position.set(r.x,r.y,r.z)},true);inst(hous,lam(0xc9c1b4),ROOFX.filter(r=>r.k==1),(o,r)=>{o.position.set(r.x,r.y,r.z);o.rotation.y=sr(0,3)},true);
+
+ buildRoofLife();
  const line=new T.BoxGeometry(.04,.04,1),cloth=new T.PlaneGeometry(.8,1.1);cloth.translate(0,-.6,0);
  inst(line,lam(0x222222),LAUNDRY,(o,l)=>{o.position.set(l.x,l.y,l.z);o.rotation.y=l.ry;o.scale.z=l.len});
  const CL=[];for(const l of LAUNDRY){const n=Math.floor(l.len/1.1);for(let k=0;k<n;k++){const t=(k+.5)/n-.5;CL.push({x:l.x+Math.sin(l.ry)*t*l.len,y:l.y,z:l.z+Math.cos(l.ry)*t*l.len,ry:l.ry+PI/2,sx:sr(.6,1.1),sy:sr(.7,1.3)})}}
@@ -1714,13 +1717,26 @@ function buildProps(){
   else if(e.k=='mural'){const[c,g]=cvs(512,512);g.fillStyle='#2f86d8';g.fillRect(0,0,512,512);const gr=g.createRadialGradient(256,230,20,256,230,260);gr.addColorStop(0,'#7fc4ff');gr.addColorStop(1,'rgba(47,134,216,0)');g.fillStyle=gr;g.fillRect(0,0,512,512);
    g.fillStyle='#fff';g.font='bold 300px Arial Black,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('10',256,230);g.font='bold 64px Arial Black,Arial,sans-serif';g.fillText('NAPOLI',256,440);g.strokeStyle='#ffd24a';g.lineWidth=10;g.strokeRect(14,14,484,484);
    const m=new T.Mesh(new T.PlaneGeometry(9,9),LAM({map:tex(c)}));m.position.set(e.x,7.5,e.z);m.rotation.y=e.ry;scene.add(m)}}}
+// Salvatore: vita sui tetti. Una InstancedMesh per tipo (comignoli, antenne TV, parabole, terrazzi con ringhiera, stenditoi con panni, serbatoi), posizioni con rng2 (mai srnd: la città resta la stessa). Bassa: poche istanze, Media: 60%, Alta: tutte
+function buildRoofLife(){const R=rng2(6173),q=QI>=2?1:QI?.6:.25,L={k:[],a:[],p:[],t:[],s:[],w:[],c:[]},bx=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y,z),pk=a=>a[Math.floor(R(0,1)*a.length)];
+ for(const r of RD){if(r.w<7||r.d<7)continue;const cs=Math.cos(r.a),sn=Math.sin(r.a),ry=-r.a,at=(arr,pr,e)=>{if(R(0,1)>=pr*q)return;const lx=R(-.5,.5)*(r.w-3.6),lz=R(-.5,.5)*(r.d-3.6),o={x:r.x+lx*cs-lz*sn,y:r.y,z:r.z+lx*sn+lz*cs,ry:ry+(e&&e.q?R(0,1)<.5?0:PI/2:R(-.6,.6)),c:pk(e&&e.c||[0xb0714f,0x9a8f84,0xc8c0b2])};arr.push(o);return o};
+  at(L.k,.4);at(L.a,.3);at(L.p,.2,{c:[0xf2f2ee,0xd8d8d2,0x9aa3a8,0xb5503a]});if(r.fl>=3)at(L.t,.1,{c:[0xf0ece2,0xe8d9b8,0xd9e2d0]});at(L.s,.15,{q:1,c:[0x8f8a82]});if(r.fl>=3)at(L.c,.12,{c:[0xf4f4f0,0x2c4f7c,0x24272b]})}
+ const m=(c,o)=>LAM(Object.assign({color:0xffffff},o)),pt=(o,t)=>{o.position.set(t.x,t.y,t.z);o.rotation.y=t.ry},pc=(o,t,i,mm)=>{pt(o,t);mm.setColorAt(i,C(t.c))};
+ if(L.k.length)inst(mergeGeo([bx(.55,1.3,.55,0,.65,0),bx(.78,.12,.78,0,1.36,0)]),m(),L.k,pc);
+ if(L.a.length)inst(mergeGeo([bx(.04,2.6,.04,0,1.3,0),bx(.05,.04,1.1,0,2.5,0),bx(.05,.04,.8,0,2.1,0)]),lam(0x5c5f63),L.a,pt);
+ if(L.p.length)inst(mergeGeo([new T.CylinderGeometry(.42,.06,.26,6).rotateX(PI/2.6).translate(0,1,0),bx(.05,1,.05,0,.5,0)]),m(0,{side:T.DoubleSide}),L.p,pc);
+ if(L.t.length)inst(mergeGeo([bx(3.4,.14,2.6,0,.07,0),bx(3.4,.07,.07,0,1.05,1.25),bx(.07,.07,2.6,1.67,1.05,0),bx(.07,.07,2.6,-1.67,1.05,0),bx(.07,1,.07,-1.67,.55,1.25),bx(.07,1,.07,1.67,.55,1.25)]),m(),L.t,pc);
+ if(L.s.length){inst(mergeGeo([bx(.07,2,.07,-1.6,1,0),bx(.07,2,.07,1.6,1,0),bx(3.3,.03,.03,0,1.9,0)]),lam(0x6f6a62),L.s,pt);
+  const cl=new T.PlaneGeometry(.5,.8).translate(0,-.4,0),W=[];for(const t of L.s)for(let k=0;k<4;k++){const x=-1.2+k*.8;W.push({x:t.x+Math.cos(t.ry)*x,y:t.y+1.9,z:t.z-Math.sin(t.ry)*x,ry:t.ry,c:pk([0xc0392b,0xf4f4f4,0x2e86de,0xf1c40f,0x27ae60,0xe67e22,0xffffff])})}
+  inst(cl,m(0,{side:T.DoubleSide}),W,pc)}
+ if(L.c.length)inst(mergeGeo([new T.CylinderGeometry(.8,.8,1.2,8).translate(0,1.5,0),bx(1.5,.9,.1,0,.45,0),bx(.1,.9,1.5,0,.45,0)]),m(),L.c,pc)}
 function buildBackground(){
  MAT.far=[];const farMat=(c,k)=>{const m=LAM({color:C(c),fog:false,side:T.DoubleSide});MAT.far.push({m,base:C(c),k});return m};
  const hbm=LAM({map:TX.fac,emissiveMap:TX.facE,emissive:new T.Color(1,1,1)});MAT.win.push(hbm);
  inst(new T.BoxGeometry(1,1,1).translate(0,.5,0),hbm,HB,(o,b,i,m)=>{o.position.set(b.x,b.y,b.z);o.scale.set(b.w,b.h,b.d);o.rotation.y=sr(-.3,.3);m.setColorAt(i,C(sp([0xefe4cf,0xe8d6b8,0xf3ece0,0xdcc7a8,0xd9b38c])))});
  const vp=[[1900,0],[1450,80],[1030,200],[690,330],[420,440],[250,500],[215,505],[190,490],[115,450],[0,442]].map(p=>new T.Vector2(p[0],p[1]));
- const ves=new T.Mesh(new T.LatheGeometry(vp,64),farMat(0x6b5e66,.48));ves.position.set(5200,-6,900);scene.add(ves);
- const so=[[1330,0],[1120,230],[990,400],[890,376],[760,230],[610,0]].map(p=>new T.Vector2(p[0],p[1]));const som=new T.Mesh(new T.LatheGeometry(so,40,PI/2,PI*1.1),farMat(0x5f5862,.5));som.position.set(5200,-6,900);scene.add(som);
+ const ves=new T.Mesh(new T.LatheGeometry(vp,64),farMat(0x6b5e66,.4));ves.position.set(4700,-6,1000);scene.add(ves);
+ const so=[[1330,0],[1120,230],[990,420],[890,400],[760,230],[610,0]].map(p=>new T.Vector2(p[0],p[1]));const som=new T.Mesh(new T.LatheGeometry(so,40,PI*.1,PI*1.2),farMat(0x5a5560,.42));som.position.set(4750,-6,780)/*Salvatore: il Somma e il bordo a nord-est, aperto a sud-ovest verso Napoli; il cono del Vesuvio davanti, piu a sud*/;scene.add(som);
  const lump=(x,z,sx,sy,sz,c,k)=>{const m=new T.Mesh(new T.SphereGeometry(1,28,14,0,2*PI,0,PI/2),farMat(c,k));m.scale.set(sx,sy,sz);m.position.set(x,-6,z);scene.add(m)};
  [[5600,2400,1100,330,700],[4800,3700,1200,400,800],[3900,5000,1100,350,700],[3000,6000,900,300,600],[2300,6700,520,160,420]].forEach(a=>lump(a[0],a[1],a[2],a[3],a[4],0x5c5a66,.55));
  lump(600,7600,800,250,450,0x60606c,.6);lump(1250,7700,560,200,350,0x60606c,.62);lump(-5200,5200,1300,300,850,0x5f6070,.62);lump(-3600,3900,450,110,300,0x646474,.6)}
