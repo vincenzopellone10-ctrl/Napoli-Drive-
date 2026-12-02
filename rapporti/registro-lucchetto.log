@@ -174,3 +174,35 @@ a='- Controllo prima di lasciare il lucchetto ()
 2026-12-02 18:48:48 rilascio salvatore (presa 18:48, 0 min 7 s; esegui, esito 0)
 2026-12-02 18:54:42 presa ciro (esegui: sed -i "s/'scoot','bici','mono'\]/'scoot']/;s/'ape','bici'\]/'ape','bici','mono']/" src/napoli-drive.html && npm run bui)
 2026-12-02 18:54:48 rilascio ciro (presa 18:54, 0 min 6 s; esegui, esito 0)
+2026-12-02 19:04:38 presa pasquale (esegui: python3 - <<"EOF"
+p="src/napoli-drive.html";s=open(p).read()
+a="function warmUp(){const L=[];"
+b=" try{ren.render(scene,)
+2026-12-02 19:06:20 rilascio pasquale (presa 19:04, 1 min 42 s; esegui, esito 0)
+2026-12-02 19:07:22 presa pasquale (esegui: python3 - <<"EOF"
+p="src/napoli-drive.html";s=open(p).read()
+a=" try{ren.render(scene,cam)}catch(e){console.error(e)}\n )
+2026-12-02 19:09:30 rilascio pasquale (presa 19:07, 2 min 8 s; esegui, esito 0)
+2026-12-02 19:09:46 presa totonno (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/totonno/p2/edit.cjs src/napo)
+2026-12-02 19:09:46 rilascio totonno (presa 19:09, 0 min 0 s; esegui, esito 1)
+2026-12-02 19:09:54 presa totonno (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/totonno/p2/edit.cjs src/napo)
+2026-12-02 19:09:59 rilascio totonno (presa 19:09, 0 min 5 s; esegui, esito 0)
+2026-12-02 19:11:46 presa pasquale (esegui: node -e 'const h=require("fs").readFileSync("src/napoli-drive.html","utf8");const re=/<script>([\s\S]*?)<\/script>/g;let)
+2026-12-02 19:11:50 rilascio pasquale (presa 19:11, 0 min 4 s; esegui, esito 0)
+2026-12-02 19:12:52 presa totonno (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/totonno/p2/reg.md >> rapporti)
+2026-12-02 19:12:52 rilascio totonno (presa 19:12, 0 min 0 s; esegui, esito 0)
+2026-12-02 19:18:42 presa pasquale (esegui: cat >> rapporti/registro-lavori.md <<"EOF"
+
+### 2026-12-02 — Pasquale — zero micro-scatti
+- Chiesto: misurare scatti)
+2026-12-02 19:18:42 rilascio pasquale (presa 19:18, 0 min 0 s; esegui, esito 0)
+2026-12-02 19:19:12 presa totonno (esegui: python3 - <<'EOF'
+p='src/napoli-drive.html';s=open(p).read();a='seed=sv;for(let i=0;i<16000;i++)srnd()}'
+assert s.count()
+2026-12-02 19:19:16 rilascio totonno (presa 19:19, 0 min 4 s; esegui, esito 0)
+2026-12-02 19:27:49 presa totonno (esegui: python3 /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/totonno/p2/fix2.py src/na)
+2026-12-02 19:27:54 rilascio totonno (presa 19:27, 0 min 5 s; esegui, esito 0)
+2026-12-02 19:29:59 presa totonno (esegui: cat >> rapporti/registro-lavori.md <<'EOF'
+
+## 02/12/2026 — Totonno — Correzione: la grafica nuova spostava la seque)
+2026-12-02 19:29:59 rilascio totonno (presa 19:29, 0 min 0 s; esegui, esito 0)

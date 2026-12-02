@@ -10,3 +10,4 @@ rete-sicurezza.cjs
 lucchetto-prova.sh
 veloce peppe-camera.cjs
 veloce ciro-borrelli.cjs
+veloce pasquale-scatti.cjs src 1 20
