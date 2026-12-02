@@ -520,3 +520,10 @@ Formato:
 - Fari: in `glowUpdate` gli sprite anteriori 3.4 -> 1.5 (alfa .9 -> .6), gli stop 1.9 -> .8 (alfa .85 -> .6); faro del giocatore `HL.intensity` 2.4 -> 1.7. Non provato a occhio (niente GPU): da guardare sul telefono.
 - Prova: `tests/peppe-gol-rientro.cjs` (rientri a fine e a metà partita): prima della correzione fallisce, dopo verde 3 volte; `npm run check -- --veloce` 8/8.
 - Lucchetto: 23:03–23:03
+
+## 02/12/2026 — Ciro — Audio dei veicoli piu' realistico
+- Chiesto: motore credibile, timbro per tipo, traffico nello spazio con Doppler, stridio gomme, niente loop.
+- Fatto (zona AUDIO, `AU.init/update/trafEng`, tabella `PRF`/`engProf`): motore a 4 oscillatori (2 saw leggermente scordate, sub, armonica 2x) + rollio cilindri (LFO) + deriva lenta dei giri e dell'intonazione; rumore di aspirazione e di strada; calo al cambio marcia, filtro chiuso al rilascio, scoppiettii su sport. Profili: Panda, 500, berlina, SUV, taxi, furgone, bus, ambulanza, Ape, scooter, moto, moto sportiva, sport. Traffico: 4 voci fisse (prima 2) con PannerNode (pan e distanza rispetto alla camera), Doppler dalla velocita' relativa, entro 70 m; ogni auto tiene la sua voce. Stridio: rumore filtrato + squittio, da slittamento laterale o frenata decisa (`AU.skid`).
+- Prova: `tests/ciro-audio-veicoli.cjs` (nodi, max 4 voci con 9 auto, tono con i giri, Doppler, stridio, bus vs moto), verde 3 volte; `ciro-audio.cjs` (ripresa audio) verde; `npm run check -- --veloce` 8/8.
+- Aperto: il suono vero va giudicato sul telefono (volumi/timbri a orecchio); il traffico non ha stridio; nel browser di prova non c'e' scheda audio reale.
+- Lucchetto: 10:12–10:12

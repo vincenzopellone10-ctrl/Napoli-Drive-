@@ -2486,10 +2486,17 @@ function engRpm(v,sp,thr){const t=v.t,R={two:!!v.V.two,sh:0};
  const G2=t==='msport'?[0,9,17,26,36,47,99]:t==='sport'?[0,11,21,32,44,99]:t==='van'||t==='bus'?[0,6,12,19,99]:[0,7,14,22,31,99],mx=t==='msport'?10500:t==='sport'?7200:t==='van'||t==='bus'?3800:5600;
  let gi=1;while(gi<G2.length-1&&sp>G2[gi])gi++;const lo=G2[gi-1],hi=Math.min(G2[gi],lo+14),fr=cl((sp-lo)/(hi-lo),0,1);
  R.rpm=gi===1&&sp<1.5?850+thr*2200:1300+fr*(mx-1600)+thr*300;if(v.gi!==gi){R.sh=1;v.gi=gi}R.f=R.rpm/(t==='msport'?30:t==='van'||t==='bus'?40:30);return R}
+// Ciro: timbro per tipo di veicolo. c=apertura del filtro, h=seconda armonica, v=volume, am=irregolarita' dei cilindri (diesel/Ape), w=onda
+const PRF={panda:{c:1.1,h:.14,v:1,am:.12},c500:{c:1.2,h:.16,v:.9,am:.1},sedan:{c:.9,h:.1,v:1,am:.06},suv:{c:.8,h:.08,v:1.1,am:.06},taxi:{c:.9,h:.1,v:1,am:.14},van:{c:.7,h:.1,v:1.2,am:.22},bus:{c:.6,h:.06,v:1.4,am:.28},amb:{c:.7,h:.1,v:1.2,am:.2},ape:{c:1.3,h:.3,v:1,am:.4,w:'square'},scoot:{c:1.7,h:.35,v:.8,am:.1,w:'square'},moto:{c:1.5,h:.25,v:.9,am:.08},msport:{c:1.9,h:.3,v:1,am:.03},sport:{c:1.4,h:.22,v:1.1,am:.04}};
+function engProf(t){return PRF[t]||PRF.sedan}
 const AU={ctx:null,m:null,
  init(){if(this.ctx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=this.ctx=new AC();try{c.onstatechange=()=>{if(c.state!=='running'&&!document.hidden&&G.state==='play')setTimeout(()=>AU.wake(),250)}}catch(e){}this.m=c.createGain();this.m.gain.value=SET.audio?.55:0;this.m.connect(c.destination);
   const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=nb;
-  const o1=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),g2=c.createGain();o1.type='sawtooth';o2.type='sine';f.type='lowpass';f.frequency.value=380;f.Q.value=.4;g.gain.value=0;g2.gain.value=.55;o1.connect(f);o2.connect(g2);g2.connect(g);f.connect(g);g.connect(this.m);o1.start();o2.start();this.eng={o1,o2,f,g};
+  const mo=ty=>{const o=c.createOscillator();o.type=ty;o.start();return o},o1=mo('sawtooth'),o3=mo('sawtooth'),o2=mo('sine'),o4=mo('square'),f=c.createBiquadFilter(),ag=c.createGain(),g=c.createGain(),g2=c.createGain(),g3=c.createGain(),g4=c.createGain();f.type='lowpass';f.frequency.value=380;f.Q.value=.5;g.gain.value=0;ag.gain.value=1;g2.gain.value=.55;g3.gain.value=.5;g4.gain.value=.12;
+  o1.connect(f);o3.connect(g3);g3.connect(f);o4.connect(g4);g4.connect(f);o2.connect(g2);g2.connect(ag);f.connect(ag);ag.connect(g);g.connect(this.m);
+  const lf=mo('sine'),lg=c.createGain();lf.frequency.value=12;lg.gain.value=0;lf.connect(lg);lg.connect(ag.gain);const wl=mo('sine'),wg=c.createGain();wl.frequency.value=.27;wg.gain.value=7;wl.connect(wg);wg.connect(o1.detune);wg.connect(o3.detune);
+  const ns=(ty,fq,q)=>{const s=c.createBufferSource();s.buffer=nb;s.loop=true;const fl=c.createBiquadFilter();fl.type=ty;fl.frequency.value=fq;fl.Q.value=q;const gg=c.createGain();gg.gain.value=0;s.connect(fl);fl.connect(gg);gg.connect(this.m);s.start();return{f:fl,g:gg}},sq=mo('triangle'),sqg=c.createGain();sqg.gain.value=0;sq.connect(sqg);sqg.connect(this.m);
+  this.eng={o1,o2,o3,o4,f,g,ag,lf,lg,g4,sq,sqg,take:ns('bandpass',700,.8),road:ns('lowpass',500,.3),sk:ns('bandpass',2200,7),wt:'sawtooth',fT:0};
   const s=c.createOscillator(),sf=c.createBiquadFilter(),sg=c.createGain();s.type='triangle';sf.type='bandpass';sf.frequency.value=900;sf.Q.value=.6;sg.gain.value=0;s.connect(sf);sf.connect(sg);sg.connect(this.m);s.start();this.sir={o:s,g:sg,t:0};
   const a2=c.createOscillator(),a2f=c.createBiquadFilter(),a2g=c.createGain();a2.type='square';a2f.type='bandpass';a2f.frequency.value=1100;a2f.Q.value=.7;a2g.gain.value=0;a2.connect(a2f);a2f.connect(a2g);a2g.connect(this.m);a2.start();this.amb2={o:a2,g:a2g,t:0}}catch(e){this.ctx=null}},
  resume(){try{if(this.ctx&&this.ctx.state!=='running')this.ctx.resume()}catch(e){}},
@@ -2517,18 +2524,37 @@ const AU={ctx:null,m:null,
  drum(d){if(!this.ctx||!SET.audio)return;try{const c=this.ctx,t=c.currentTime+(d||0),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.28);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(this.m);o.start(t);o.stop(t+.5)}catch(e){}this.nz(.18,1600,.6,.22)},
  whistle(){if(!this.ctx||!SET.audio)return;try{const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.frequency.setValueAtTime(2300,t);o.frequency.linearRampToValueAtTime(2900,t+.5);l.frequency.value=28;lg.gain.value=90;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.04);g.gain.setValueAtTime(.08,t+.7);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(this.m);o.start(t);l.start(t);o.stop(t+.95);l.stop(t+.95)}catch(e){}},
  update(dt){if(!this.ctx)return;const c=this.ctx,t=c.currentTime,e=this.eng;
-  if(G.state==='play'&&!G.paused&&P.veh&&!P.veh.dead){const v=P.veh,sp=Math.abs(vehFwd(v)),thr=Math.abs(IN.jy),R=engRpm(v,sp,thr),f=R.f;
-   e.o1.frequency.setTargetAtTime(f,t,R.sh?.02:.06);e.o2.frequency.setTargetAtTime(f*.5,t,.06);e.f.frequency.setTargetAtTime(R.two?380+R.rpm*.2+thr*900:160+R.rpm*.12+thr*650,t,.08);e.g.gain.setTargetAtTime((R.two?.016:.02)+thr*.028,t,R.sh?.03:.08)}else e.g.gain.setTargetAtTime(0,t,.1);
-  this.trafEng(t);this.ambUpdate(dt,t);
+  if(G.state==='play'&&!G.paused&&P.veh&&!P.veh.dead){const v=P.veh,vf=vehFwd(v),sp=Math.abs(vf),thr=Math.abs(IN.jy),R=engRpm(v,sp,thr),pr=engProf(v.t);
+   // Ciro: lenta deriva casuale dei giri (+-0.6%) e rollio dei cilindri: il motore non e' mai un loop identico. Al cambio marcia il suono cala per 0.14 s, al rilascio si chiude il filtro
+   this.wd=(this.wd||0)+((Math.random()*2-1)*.006-(this.wd||0))*Math.min(1,dt*1.5);if(R.sh)this.dip=.14;this.dip=(this.dip||0)-dt;const dk=this.dip>0?.3:1,lo=thr>.15?1:.7,f=R.f*(1+this.wd);e.fT=f;
+   const w=pr.w||'sawtooth';if(e.wt!==w){e.wt=w;e.o1.type=w;e.o3.type=w}
+   e.o1.frequency.setTargetAtTime(f,t,R.sh?.02:.06);e.o3.frequency.setTargetAtTime(f*1.006,t,.06);e.o2.frequency.setTargetAtTime(f*.5,t,.06);e.o4.frequency.setTargetAtTime(f*2,t,.06);e.g4.gain.setTargetAtTime(pr.h,t,.1);
+   e.f.frequency.setTargetAtTime((R.two?380+R.rpm*.2+thr*900:160+R.rpm*.12+thr*650)*pr.c*lo*(dk<1?.6:1),t,.08);e.g.gain.setTargetAtTime(((R.two?.016:.02)+thr*.028)*pr.v*(thr>.15?1:.8)*dk,t,R.sh?.03:.08);
+   e.lf.frequency.setTargetAtTime(Math.min(60,f*.25),t,.1);e.lg.gain.setTargetAtTime(pr.am*(1.2-thr*.5),t,.2);
+   e.take.g.gain.setTargetAtTime((.004+thr*.014)*pr.v,t,.1);e.take.f.frequency.setTargetAtTime(500+R.rpm*.25,t,.1);e.road.g.gain.setTargetAtTime(Math.min(.05,sp*.0018),t,.15);e.road.f.frequency.setTargetAtTime(300+sp*25,t,.2);
+   // frenata e slittamento: scivolata laterale (componente del moto perpendicolare al muso) o frenata decisa; fruscio filtrato piu' stridio che sale con la velocita'
+   const lat=Math.abs(v.vx*Math.cos(v.h)-v.vz*Math.sin(v.h)),brk=sp>6&&IN.jy*vf<-.2?Math.min(1,sp/25):0,sl=this.skid=cl(Math.max((lat-2.5)/7,brk*.55),0,1);
+   e.sk.g.gain.setTargetAtTime(sl*.09,t,.05);e.sk.f.frequency.setTargetAtTime(1600+sp*45+lat*80,t,.1);e.sqg.gain.setTargetAtTime(sl>.35?(sl-.35)*.05:0,t,.06);e.sq.frequency.setTargetAtTime(780+sp*18+sl*120,t,.1);
+   if((v.t==='sport'||v.t==='msport')&&thr<.15&&(this.pt||0)>.5&&sp>8&&Math.random()<.6)this.nz(.06,900,.9,.12);this.pt=thr}
+  else{e.g.gain.setTargetAtTime(0,t,.1);for(const k of [e.take.g,e.road.g,e.sk.g,e.sqg])k.gain.setTargetAtTime(0,t,.1);this.skid=0}
+  this.trafEng(t,dt);this.ambUpdate(dt,t);
   let d=1e9;if(W.stars>0)for(const C2 of COPS){if(C2.v.dead||C2.leave)continue;d=Math.min(d,hyp(C2.v.x-P.x,C2.v.z-P.z))}
   this.sir.t+=dt;this.sir.o.frequency.setTargetAtTime(((this.sir.t/.62)|0)%2?660:880,t,.01);this.sir.g.gain.setTargetAtTime(G.state==='play'&&!G.paused?.06*cl(1-d/230,0,1):0,t,.1);
   let da=1e9;for(const A of AMB.list)if(A.stop<=0)da=Math.min(da,hyp(A.v.x-P.x,A.v.z-P.z));const a2=this.amb2;a2.t+=dt;a2.o.frequency.setTargetAtTime(((a2.t/.5)|0)%2?770:960,t,.01);a2.g.gain.setTargetAtTime(G.state==='play'&&!G.paused?.05*cl(1-da/220,0,1):0,t,.1);
   radioUpdate()},
  ping(){this.tone([1568,2093],.12,'sine',.1,.08)},
  // Ciro: rumore dei motori del traffico vicino: 2 voci fisse (oscillatore + filtro) per le 2 auto più vicine entro 45 m
- trafEng(t){const c=this.ctx;if(!this.te){this.te=[0,1].map(()=>{const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=300;g.gain.value=0;o.connect(f);f.connect(g);g.connect(this.m);o.start();return{o,f,g}})}
-  const on=G.state==='play'&&!G.paused&&!G.cut,b=[null,null],bd=[45,45];if(on)for(const v of VEH){if(v===P.veh||v.dead||v.state!=='traffic'&&v.state!=='cop')continue;const d=hyp(v.x-P.x,v.z-P.z);if(d<bd[0]){bd[1]=bd[0];b[1]=b[0];bd[0]=d;b[0]=v}else if(d<bd[1]){bd[1]=d;b[1]=v}}
-  for(let i=0;i<2;i++){const T=this.te[i],v=b[i];if(!v){T.g.gain.setTargetAtTime(0,t,.25);continue}const R=engRpm(v,Math.abs(vehFwd(v)),.45),k=1-bd[i]/45;T.o.frequency.setTargetAtTime(R.f,t,.1);T.f.frequency.setTargetAtTime(R.two?600+R.rpm*.12:220+R.rpm*.07,t,.15);T.g.gain.setTargetAtTime((R.two?.016:.02)*k*k,t,.2)}},
+ trafEng(t,dt){const c=this.ctx;if(!this.te){this.te=[0,1,2,3].map(()=>{const o=c.createOscillator(),o2=c.createOscillator(),h=c.createGain(),f=c.createBiquadFilter(),g=c.createGain(),p=c.createPanner();o.type='sawtooth';o2.type='triangle';h.gain.value=.3;f.type='lowpass';f.frequency.value=300;g.gain.value=0;p.panningModel='equalpower';p.distanceModel='inverse';p.refDistance=7;p.rolloffFactor=1.3;p.maxDistance=90;o.connect(f);o2.connect(h);h.connect(f);f.connect(g);g.connect(p);p.connect(this.m);o.start();o2.start();return{o,o2,f,g,p,v:null,d:0}})}
+  // Ciro: al massimo 4 auto del traffico udibili entro 70 m. Ogni voce e' posizionata nello spazio (PannerNode: destra/sinistra e distanza rispetto alla camera) e ha l'effetto Doppler dalla velocita' relativa. Ogni auto tiene la sua voce finche' resta tra le 4 piu' vicine
+  const on=G.state==='play'&&!G.paused&&!G.cut,cand=[];if(on)for(const v of VEH){if(v===P.veh||v.dead||v.state!=='traffic'&&v.state!=='cop')continue;const d=hyp(v.x-P.x,v.z-P.z);if(d<70)cand.push({v,d})}
+  cand.sort((x,y)=>x.d-y.d);cand.length=Math.min(4,cand.length);for(const T of this.te)if(T.v&&!cand.some(x=>x.v===T.v))T.v=null;
+  for(const x of cand)if(!this.te.some(T=>T.v===x.v)){const T=this.te.find(q=>!q.v);if(T){T.v=x.v;T.fresh=1}}
+  const cy=CAM.yaw,fx=Math.sin(cy),fz=Math.cos(cy),pv=P.veh;this.tn=0;
+  for(const T of this.te){const v=T.v;if(!v){T.g.gain.setTargetAtTime(0,t,.2);continue}this.tn++;const dx=v.x-P.x,dz=v.z-P.z,d=Math.max(.5,hyp(dx,dz)),R=engRpm(v,Math.abs(vehFwd(v)),.45),pr=engProf(v.t);
+   const cl2=((v.vx-(pv?pv.vx:0))*-dx+(v.vz-(pv?pv.vz:0))*-dz)/d,dop=343/(343-cl2*1.5),f=R.f*dop;T.d=d;T.dop=dop;T.fq=f;
+   const pn=T.p,X=dx*-fz+dz*fx,Z=-(dx*fx+dz*fz);if(pn.positionX){pn.positionX.setTargetAtTime(X,t,.05);pn.positionY.value=0;pn.positionZ.setTargetAtTime(Z,t,.05)}else pn.setPosition(X,0,Z);
+   if(T.fresh){T.fresh=0;T.o.frequency.setValueAtTime(f,t);T.o2.frequency.setValueAtTime(f*2,t)}else{T.o.frequency.setTargetAtTime(f,t,.08);T.o2.frequency.setTargetAtTime(f*2,t,.08)}
+   T.f.frequency.setTargetAtTime((200+R.rpm*.07)*pr.c*(1+cl(1-d/40,0,1)),t,.15);T.g.gain.setTargetAtTime(.05*pr.v*cl((70-d)/20,0,1),t,.15)}},
  // Ciro: suono ambientale a strati, volumi bassi e cambi lenti (niente fruscio continuo: rombo lontano basso, mare solo sulla costa, eventi brevi)
  ambUpdate(dt,t){const c=this.ctx,A=this.am||(this.am={t:0,hum:0,sea:0,u:0,crowd:0,park:0,ctry:0,night:0,vt:0,bt:0,kt:0});
   if(!A.hg){const mk=(fq)=>{const s=c.createBufferSource();s.buffer=this.noise;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=fq;f.Q.value=.3;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(this.m);s.start();return g};A.hg=mk(130);A.sg=mk(460)}

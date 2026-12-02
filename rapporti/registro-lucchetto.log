@@ -91,3 +91,14 @@ a='- Controllo prima di lasciare il lucchetto ()
 2026-12-01 23:02:49 rilascio salvatore (presa 23:02, 0 min 43 s; esegui, esito 0)
 2026-12-01 23:03:28 presa peppe (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/reg.txt >> rapporti/registro-)
 2026-12-01 23:03:28 rilascio peppe (presa 23:03, 0 min 0 s; esegui, esito 0)
+2026-12-02 10:09:29 presa ciro (esegui: tools/lucchetto.sh applica ciro /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/m)
+2026-12-02 10:09:50 rilascio ciro (presa 10:09, 0 min 21 s; esegui, esito 1)
+2026-12-02 10:09:56 presa ciro (esegui: sed -i 's/T\.d=d;T\.dop=dop;T\.f=f;/T.d=d;T.dop=dop;T.fq=f;/' src/napoli-drive.html && node -e "require('fs').writeFileS)
+2026-12-02 10:10:19 rilascio ciro (presa 10:09, 0 min 23 s; esegui, esito 1)
+2026-12-02 10:11:07 presa ciro (esegui: node tests/ciro-audio.cjs 2>&1 | tail -2 && npm run check -- --veloce 2>&1 | tail -8)
+2026-12-02 10:12:31 rilascio ciro (presa 10:11, 1 min 24 s; esegui, esito 0)
+2026-12-02 10:12:38 presa ciro (esegui: cat >> rapporti/registro-lavori.md <<'EOF'
+
+## 02/12/2026 — Ciro — Audio dei veicoli piu' realistico
+- Chiesto: moto)
+2026-12-02 10:12:38 rilascio ciro (presa 10:12, 0 min 0 s; esegui, esito 0)
