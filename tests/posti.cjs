@@ -15,7 +15,7 @@ const kit=require('./kit.cjs');
  const d=await k.eval(()=>{const out=[];const pick=ND.VEH.filter(v=>v!==ND.P.veh&&!v.drv).slice(0,5);const keep=ND.VEH.filter(v=>!pick.includes(v)).map(v=>({v,x:v.x,col:v.col.getHex()}));
   for(const v of pick)ND.delVeh(v);ND.render(1/60);
   const by={};for(const v of ND.VEH){(by[v.t]=by[v.t]||[]).push(v.slot)}
-  let ok=true;const VR=ND.VR();for(const t in by){if(VR[t].body.count!==by[t].length)ok=false;const s=by[t].slice().sort((a,b)=>a-b);if(s.some((x,i)=>x!==i))ok=false}
+  let ok=true;const VR=ND.VR();for(const t in by){if(VR[t].used!==by[t].length)ok=false;const s=by[t].slice().sort((a,b)=>a-b);if(s.some((x,i)=>x!==i))ok=false}
   return{ok,tipi:Object.keys(by).length,dopo:ND.VEH.length}});
  k.check('veicoli: posti compatti dopo 5 rimozioni',d.ok,JSON.stringify(d));
  await k.sim(30);k.check('30 s dopo senza errori',!k.errors().length);await k.close()})();
