@@ -527,3 +527,12 @@ Formato:
 - Prova: `tests/ciro-audio-veicoli.cjs` (nodi, max 4 voci con 9 auto, tono con i giri, Doppler, stridio, bus vs moto), verde 3 volte; `ciro-audio.cjs` (ripresa audio) verde; `npm run check -- --veloce` 8/8.
 - Aperto: il suono vero va giudicato sul telefono (volumi/timbri a orecchio); il traffico non ha stridio; nel browser di prova non c'e' scheda audio reale.
 - Lucchetto: 10:12–10:12
+
+## 02/12/2026 - Nunzia - Animazione di corsa e camminata
+- **Richiesta:** corsa/camminata realistica, piede piantato, transizioni morbide, leggero su telefono.
+- **Misura prima** (nuova prova `tests/nunzia-passo.cjs`, scarpa reale da `CR.shoe`): passante 1,3 m/s scivolamento medio 1,13 m/s (massimo 2,3); camminata 2,8 m/s 0,59 (massimo 0,69) e piede a terra solo 23% dei fotogrammi; corsa 6,6 m/s piede sempre 9 cm sopra il suolo (mai contatto).
+- **Cambiato** (`src/napoli-drive.html`): nuove `gaitW`, `gaitWv`, `gaitSw` e riscritta l'animazione in `charRender` (gambe, braccia, bacino, busto, testa). Frequenza del passo da velocita' (`gaitW`, sostituisce `ph+=s*dt*3.1/3.2` in pedAI, `move`, `playerFoot`: tocco minimo in zona Ciro); ampiezza dell'anca calcolata perche' il piede d'appoggio resti fermo; bacino abbassato per tenere il piede a terra, con rimbalzo in volo nella corsa; busto inclinato attorno al bacino (fino a 0,15 rad) con testa che compensa; braccia opposte alle gambe, gomiti piegati in corsa; velocita' smussata (`c.gS`, `c.gT`) per transizioni morbide. Aggiunto `charRender` a `window.ND` (serve alla prova). Nessun materiale o geometria nuova.
+- **Dopo:** passante 0,06 m/s (max 0,20), camminata 0,12 (max 0,50), contatto 95%; corsa 0,98 (max 2,5), contatto 61% (c'e' la fase di volo).
+- **Prova:** `node tests/nunzia-passo.cjs` verde 4 volte di fila (seme 7); `npm run check -- --veloce` 8/8. Foto prima/dopo a metà passo nello scratchpad (foto/prima.png, foto/dopo.png).
+- **Aperto:** in corsa resta ~1 m/s di scivolamento a inizio/fine appoggio; non provato su telefono vero (fps del browser di prova non rappresentativi); animazioni speciali (guida, cadute, mimica) non toccate; salita/discesa scale non considerate. `tests/nunzia-passo.cjs` non e' ancora in `tests/stabili.txt` (spetta a Peppe).
+- Lucchetto: 10:27–10:27
