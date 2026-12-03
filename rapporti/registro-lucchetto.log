@@ -516,3 +516,11 @@ a='if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt)
 
 ## 2026-12-03 — Peppe — prove instabili, bici/monopattini nel traffico, co)
 2026-12-03 11:05:49 rilascio peppe (presa 11:05, 0 min 0 s; esegui, esito 0)
+2026-12-03 11:06:19 presa salvatore (esegui: sed -i '5565s/window.ND={ZEBRA,/window.ND={OC,ZEBRA,/' src/napoli-drive.html)
+2026-12-03 11:06:19 rilascio salvatore (presa 11:06, 0 min 0 s; esegui, esito 0)
+2026-12-03 11:15:27 presa salvatore (esegui: cat >> rapporti/registro-lavori.md <<'E'
+
+## 2026-12-03 — Salvatore: collisioni senza mesh nelle carreggiate (segnalaz)
+2026-12-03 11:15:27 rilascio salvatore (presa 11:15, 0 min 0 s; esegui, esito 0)
+2026-12-03 11:17:27 presa salvatore
+2026-12-03 11:19:40 rilascio salvatore (presa 11:17, 2 min 13 s)

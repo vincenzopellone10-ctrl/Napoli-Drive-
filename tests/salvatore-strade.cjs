@@ -22,7 +22,9 @@ const probe=PTS=>{
  const inOB=(x,z)=>{const L=H.get(hk(x,z));if(L)for(const b of L){const dx=x-b.cx,dz=z-b.cz,l1=dx*b.c+dz*b.s,l2=-dx*b.s+dz*b.c;if(Math.abs(l1)<b.hx&&Math.abs(l2)<b.hz)return b}return null};
  const bad=[];let samples=0;
  for(const [A,B] of E){if(Math.abs(A.y-B.y)>1)continue;const dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz);if(L<8)continue;const ux=dx/L,uz=dz/L,lo=ND.laneOff(A,B),li=ND.laneOff(A,B,{ln:1});
-  for(let s=4;s<L-4;s+=3)for(const o of[lo,-lo,li,-li,0]){const x=A.x+ux*s-uz*o,z=A.z+uz*s+ux*o;samples++;const b=inOB(x,z);if(b&&bad.length<400)bad.push((b.kind||'b')+' h'+b.h+' a '+x.toFixed(0)+','+z.toFixed(0)+' (tratto '+A.src+'-'+B.src+')')}}
+  for(let s=4;s<L-4;s+=3)for(let o of[lo,-lo,li,-li,0,'e','-e']){let brd=0;if(typeof o==='string'){brd=1;const e=ND.roadHit(A.x+ux*s,A.z+uz*s);if(!e)continue;o=(e.h-.35)*(o==='e'?1:-1)}const x=A.x+ux*s-uz*o,z=A.z+uz*s+ux*o;samples++;const b=inOB(x,z);if(b&&!(brd&&b.kind==='rail')&&bad.length<400)bad.push((b.kind||'b')+' h'+b.h+' a '+x.toFixed(0)+','+z.toFixed(0)+' (tratto '+A.src+'-'+B.src+')')}}
+ // 2b) collisioni a cerchio (OC) vive dentro la carreggiata: ammesse solo le fontane delle piazze (r>=5, visibili) e i piloni dell'Arco (r>=3)
+ const ocIn=[];for(const c of ND.OC){if(!c.alive||c.r<=0||c.r>=3)continue;const e=ND.roadHit(c.x,c.z);if(e&&Math.abs(e.d)<e.h-.25)ocIn.push(c.kind+' r'+c.r+' '+c.x.toFixed(0)+','+c.z.toFixed(0))}
  const lampIn=[];for(const l of ND.LAMPS){const e=ND.roadHit(l.x,l.z);if(e&&Math.abs(e.d)<e.h-.25)lampIn.push(l.x.toFixed(0)+','+l.z.toFixed(0))}
  // 3) mondo
  const area=(ND.WB.x1-ND.WB.x0)*(ND.WB.z1-ND.WB.z0);
@@ -43,14 +45,15 @@ const probe=PTS=>{
  const c=ND.safeSpot(b0.cx,b0.cz,1);if(!c||ND.solidAt(c.x,c.z))sv.push('in auto dentro un palazzo -> '+JSON.stringify(c));
  const d=ND.safeSpot(-2,-332,0);if(!d||ND.roadHit(d.x,d.z)||ND.solidAt(d.x,d.z))sv.push('a piedi in mezzo a Via Toledo -> '+JSON.stringify(d));
  const f=ND.safeSpot(-2,-332,1);if(!f||Math.hypot(f.x+2,f.z+332)>.01)sv.push('in auto su Via Toledo deve restare dov’è');
- return{minD,minV,minA,bad,samples,lampIn,area,ids,zn,un,solidP,kp,hsh,sv,sweep:ND.roadSweep.st,n:{nodi:ND.GRAPHN.length,ob:ND.OB.length,lamp:ND.LAMPS.length,poi:P.length,tratti:E.length}}};
+ return{ocIn,minD,minV,minA,bad,samples,lampIn,area,ids,zn,un,solidP,kp,hsh,sv,sweep:ND.roadSweep.st,n:{nodi:ND.GRAPHN.length,ob:ND.OB.length,lamp:ND.LAMPS.length,poi:P.length,tratti:E.length}}};
 (async()=>{
  const a=process.argv[2],file=a==='index'?'index':a||'src';let first=null;
  for(let giro=0;giro<2;giro++){const k=await kit.open({file,gl:false,log:giro===0});await k.start('story');await k.sim(.5);
   const r=await k.eval(probe,kit.POINTS);
   if(giro===0){first=r;k.log('mondo: '+JSON.stringify(r.n)+' area '+(r.area/1e6).toFixed(1)+' km2; tolti dalle carreggiate: '+JSON.stringify(r.sweep));
    k.check('strade dei quartieri almeno 13,5 m (erano 9)',r.minD>=13.5,r.minD);k.check('vicoli almeno 9 m (erano 6)',r.minV>=9,r.minV);k.check('strade libere larghe almeno 1,5 volte',r.minA>=1.5,r.minA);
-   for(const s of r.bad.slice(0,15))k.log('   ostacolo in carreggiata: '+s);k.check('nessun ostacolo sulle corsie ('+r.samples+' punti)',r.bad.length===0,r.bad.length);
+   for(const s of r.bad.slice(0,15))k.log('   ostacolo in carreggiata: '+s);k.check('nessun palazzo, muro o ostacolo nella carreggiata, bordi compresi ('+r.samples+' punti)',r.bad.length===0,r.bad.length);
+   k.check('nessuna collisione a cerchio (palme, alberi, arredi) senza mesh dentro le carreggiate',r.ocIn.length===0,r.ocIn.length+' '+r.ocIn.slice(0,6).join(' '));
    k.check('nessun lampione in carreggiata',r.lampIn.length===0,r.lampIn.length+' '+r.lampIn.slice(0,8).join(' '));
    k.check('mondo almeno doppio (prima 24,09 km2)',r.area>=2*5060*4760,(r.area/1e6).toFixed(2));
    for(const id of['bagnoli','gianturco','ponticelli','casoria'])k.check('quartiere nuovo '+id+' con il suo nome',r.ids.includes(id)&&!!r.zn[id],r.zn[id]);
