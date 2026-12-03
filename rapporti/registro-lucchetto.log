@@ -606,3 +606,7 @@ a='if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt)
 2026-12-03 17:56:36 rilascio ciro (presa 17:56, 0 min 6 s; esegui, esito 0)
 2026-12-03 18:00:23 presa ciro (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/ciro/voce.md >> rapporti/regi)
 2026-12-03 18:00:23 rilascio ciro (presa 18:00, 0 min 0 s; esegui, esito 0)
+2026-12-03 18:05:15 presa ciro
+2026-12-03 18:15:18 rilascio ciro (presa 18:05, 10 min 3 s) ATTENZIONE: oltre 10 minuti (regola B1)
+2026-12-03 18:15:31 presa carmela (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/c/patch.cjs && node -e 'cons)
+2026-12-03 18:15:36 rilascio carmela (presa 18:15, 0 min 5 s; esegui, esito 0)
