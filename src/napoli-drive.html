@@ -874,6 +874,8 @@ function buildSky(){
 const hemi=new T.HemisphereLight(0xffffff,0x3a3440,.6),sun=new T.DirectionalLight(0xffffff,1);
 sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.camera.near=10;sun.shadow.camera.far=420;sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;
 scene.add(hemi,sun,sun.target);
+// Totonno 03/12: bordo delle ombre regolabile anche con PCFSoft (in r128 shadow.radius non aveva effetto): la griglia del filtro si allarga con radius. Con radius 1 il calcolo è identico a prima; nessun programma in più
+{const C=T.ShaderChunk,sp=C.shadowmap_pars_fragment,i=sp.indexOf('SHADOWMAP_TYPE_PCF_SOFT'),j=i>0?sp.indexOf('vec2 texelSize',i):-1;if(j>0)C.shadowmap_pars_fragment=sp.slice(0,j)+'shadowMapSize/=max(shadowRadius,1.);\n'+sp.slice(j)}
 // ombre a cascata (Totonno, solo Alta): sun = mappa vicina 2048 stretta e spostata avanti, sun2 = mappa lontana 1024 larga, ridisegnata un fotogramma ogni tre. sun2 ha intensità 0 e nello shader salta il suo giro di luce: proietta solo l'ombra, usata per il sole dove finisce la mappa vicina (ndCasc). Su Media e Bassa sun2 non è nella scena: shader e costi identici a prima
 const sun2=new T.DirectionalLight(0xffffff,0),CSC={ok:0,on:0,h:48,o:15,h2:220,o2:140};sun2.castShadow=true;{const s=sun2.shadow,c=s.camera;c.left=c.bottom=-CSC.h2;c.right=c.top=CSC.h2;c.near=20;c.far=1100;c.updateProjectionMatrix();s.mapSize.set(1024,1024);s.bias=-.0003;s.normalBias=.25;s.autoUpdate=false}
 {const C=T.ShaderChunk,lf=C.lights_fragment_begin,sm=C.shadowmask_pars_fragment,i0=lf.indexOf('#if ( NUM_DIR_LIGHTS > 0 )'),i1=lf.indexOf('#pragma unroll_loop_end',i0),N='\n',K0='#if NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 0',K1='!( defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 1 )',
@@ -908,16 +910,17 @@ function applyLight(tod){if(CSC.on!==(HQ&&CSC.ok?1:0))cscSet(HQ);/*cascata d'omb
  LT.night=1-w1;LT.day=w2;{const g=w1*(1-w2)*sm(-.05,.12,s);LT.lw=[w2,g,w1*(1-w2)-g,1-w1]}/*pesi delle LUT (giorno, ora d'oro, crepuscolo, notte), mescolate in ppRender solo se cambiano*/SKY.night.value=LT.night;SKY.ss.value=hi?w1*(1-w2):0;
  FOGS.c.x=FOGS.c.y=FOGS.c.z=0;if(hi){const k=w1*(1-w2)*.9+w2*.1,c=tmpC2.copy(SKY.sunC.value).convertSRGBToLinear();FOGS.c.x=c.r*k;FOGS.c.y=c.g*k;FOGS.c.z=c.b*k}
  const fq=Q.fog;{let n=lerp(70,130,w1)*fq*(1-.4*LT.wet);if(hi)n=Math.floor(n)+.5;else if(Math.abs(n%1-.5)<.02)n+=.05;scene.fog.near=n}/*near con .5 = nebbia esponenziale (FOGX)*/scene.fog.far=lerp(560,1250,w1)*fq*(1-.25*LT.wet);
- if(s>-.04){sun.intensity=cl(s*1.7+.05,0,1)*(hi?1.5:1.15);sun.color.setRGB(1,.62,.36).lerp(hi?tmpC2.setRGB(1,.92,.8):tmpC2.setRGB(1,.97,.92),w2);sun.color.convertSRGBToLinear();LT.ldir=1;sun.intensity*=1-.5*LT.wet}
+ if(s>-.04){sun.intensity=cl(s*1.7+.05,0,1)*(hi?1.5:1.15);sun.color.setRGB(1,.62,.36).lerp(hi?tmpC2.setRGB(1,.92,.8):tmpC2.setRGB(1,.97,.92),w2);sun.color.convertSRGBToLinear();LT.ldir=1;sun.intensity*=1-.7*LT.wet}
  else{sun.intensity=.24;sun.color.setRGB(.55,.66,.95).convertSRGBToLinear();LT.ldir=-1}
  hemi.intensity=hi?.22+.31*w2+.25*w1:.24+.5*w2+.24*w1;hemi.color.copy(LT.horLin).lerp(tmpC2.setRGB(1,1,1),hi?.45-.25*w2:.45);if(hi)hemi.groundColor.setRGB(.3,.25,.2).multiplyScalar(.55+.45*w2);else hemi.groundColor.setRGB(.17,.15,.16);
+ hemi.intensity*=1+.4*LT.wet;sun.shadow.radius=sun2.shadow.radius=1+1.1*LT.wet;/*Totonno, pioggia (richiesta del capo): sole più debole (sopra), più luce diffusa del cielo coperto = ombre meno nette, e bordo delle ombre più largo (radius, vedi shadowmap_pars_fragment)*/
  SKY.stars.material.opacity=cl(LT.night*1.2-.15,0,1);
  ren.toneMappingExposure=1.08+LT.night*.25;
  if(MAT.win){MAT.win.forEach((m,i)=>m.emissiveIntensity=.04+LT.night*(i===1?.45:1.05))}/*[1] = piani terra dei negozi (Totonno): a 1,05 di notte erano rettangoli bianchi bruciati, a .45 restano calde*/
  if(MAT.far){const f=MAT.far;f.forEach(o=>{o.m.color.copy(o.base).lerp(LT.horLin,o.k)})}
  if(MAT.water){MAT.water.color.copy(LT.horLin).multiplyScalar(.35).add(tmpC2.setRGB(.012,.07,.13));MAT.water.specular.setRGB(1,.75,.5).multiplyScalar(.35+.65*w1)}
- if(HQ){envSky();const ei=ENV.ph?.18+.82*w2+.25*w1*(1-w2):.4+.6*w1;for(const m of MSTD)m.envMapIntensity=ei*(m.userData.ei||1)}
- if(MAT.asphM&&MAT.asphP){let m=QI>=1&&!HQ?MAT.asphP:MAT.asphL;m=SHF.get(m)||m;/*Ciro: se lo shader non compila resta la copia Lambert di shGuard (prima applyLight lo rimetteva ogni 0,5 s)*/if(MAT.asphM.material!==m)MAT.asphM.material=m;if(m===MAT.asphP){m.specular.setScalar(.04+.1*LT.night);m.shininess=16+30*LT.night}else if(HQ&&m.isMeshStandardMaterial){const t=TX.asph;m.roughness=(t.pr?1:.58)*(.84-.1*LT.night);m.normalScale.setScalar(t.pn?.8:.6);m.envMapIntensity*=1.35}}/*asfalto (Totonno): su Alta più liscio (riflette il cielo a luce radente, il sole al tramonto e i fari di notte), rilievo un po' più basso contro lo sfarfallio; su Media un filo più lucido di notte*/
+ if(HQ){envSky();const ei=ENV.ph?.18+.82*w2+.25*w1*(1-w2):.4+.6*w1;for(const m of MSTD)m.envMapIntensity=ei*(m.userData.ei||1)*(1-.45*LT.wet)}/*pioggia: meno riflesso del cielo sulle superfici asciutte (le pozzanghere hanno il loro riflesso nello shader dell'asfalto)*/
+ if(MAT.asphM&&MAT.asphP){let m=QI>=1&&!HQ?MAT.asphP:MAT.asphL;m=SHF.get(m)||m;/*Ciro: se lo shader non compila resta la copia Lambert di shGuard (prima applyLight lo rimetteva ogni 0,5 s)*/if(MAT.asphM.material!==m)MAT.asphM.material=m;if(m===MAT.asphP){m.specular.setScalar(.04+.1*LT.night);m.shininess=16+30*LT.night}else if(HQ&&m.isMeshStandardMaterial){const t=TX.asph;m.roughness=(t.pr?1:.58)*(.84-.1*LT.night);m.normalScale.setScalar(t.pn?.8:.6);m.envMapIntensity*=1.35/(1-.45*LT.wet)}}/*asfalto (Totonno): su Alta più liscio (riflette il cielo a luce radente, il sole al tramonto e i fari di notte), rilievo un po' più basso contro lo sfarfallio; su Media un filo più lucido di notte*/
  if(MAT.lampHead)MAT.lampHead.color.setRGB(1,.86,.55).multiplyScalar(.25+LT.night*(hi?2.6:1.2));
  {const k=hi?.05+.3*w1*(1-w2)+.45*LT.night:0,c=tmpC2.copy(LT.horLin),mx=Math.max(c.r,c.g,c.b,1e-4);c.multiplyScalar(1/mx).lerp(tmpC.setRGB(.42,.58,1),LT.night*.6);RIM.value.set(c.r*k,c.g*k,c.b*k)}/*rim light: colore del cielo (normalizzato), di notte luna fredda*/
  glowSet(hi,w1,w2);
@@ -1119,16 +1122,18 @@ function roadShP(m){m.onBeforeCompile=s=>{s.uniforms.ndWet=MTO.U;s.uniforms.ndSk
 // ---------- ombre di contatto (persone e veicoli) e pozze di luce dei lampioni ----------
 let BLOB=null,POOL=null;const blobO=new T.Object3D();
 function makeBlobTex(){const[a,g]=cvs(64,64),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(0,0,0,.62)');gr.addColorStop(.55,'rgba(0,0,0,.36)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return tex(a,0,1)}
+// Totonno 03/12: il colore d'istanza diventa la forza (alfa) della macchia: i segni delle gomme sfumano davvero. BLOB e POOL condividevano un programma e continuano a condividerlo (stessa modifica, stessa chiave)
+function decSh(m,n){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#ifdef USE_COLOR\ndiffuseColor.a*=vColor.r;\n#endif')};m.customProgramCacheKey=()=>'dec';return new T.BufferAttribute(new Float32Array(n*3).fill(1),3)}
 function buildDecals(){const pg=new T.PlaneGeometry(1,1);pg.rotateX(-PI/2);
- BLOB=new T.InstancedMesh(pg,new T.MeshBasicMaterial({map:makeBlobTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8,toneMapped:false}),NCH+260+SKN);BLOB.frustumCulled=false;BLOB.count=0;BLOB.renderOrder=2;scene.add(BLOB);
+ BLOB=new T.InstancedMesh(pg,new T.MeshBasicMaterial({map:makeBlobTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8,toneMapped:false}),NCH+260+SKN);BLOB.instanceColor=decSh(BLOB.material,BLOB.instanceMatrix.count);BLOB.frustumCulled=false;BLOB.count=0;BLOB.renderOrder=2;scene.add(BLOB);
  const lit=LAMPS.filter(l=>!l.wall);POOL=new T.InstancedMesh(pg,new T.MeshBasicMaterial({map:TX.glow,color:new T.Color(1,.62,.32),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),Math.max(1,lit.length));
- POOL.frustumCulled=false;POOL.renderOrder=3;POOL.userData.idx={};lit.forEach((l,i)=>{const i0=LAMPS.indexOf(l);POOL.userData.idx[i0]=i;const ox=l.cand?0:Math.sin(l.ry)*1.4,oz=l.cand?0:Math.cos(l.ry)*1.4,s=l.cand?9:13;blobO.position.set(l.x+ox,(l.y||0)+.06,l.z+oz);blobO.rotation.set(0,0,0);blobO.scale.set(s,1,s);blobO.updateMatrix();POOL.setMatrixAt(i,blobO.matrix)});POOL.count=lit.length;scene.add(POOL);buildShopFronts();buildCones()}
+ POOL.instanceColor=decSh(POOL.material,POOL.instanceMatrix.count);POOL.frustumCulled=false;POOL.renderOrder=3;POOL.userData.idx={};lit.forEach((l,i)=>{const i0=LAMPS.indexOf(l);POOL.userData.idx[i0]=i;const ox=l.cand?0:Math.sin(l.ry)*1.4,oz=l.cand?0:Math.cos(l.ry)*1.4,s=l.cand?9:13;blobO.position.set(l.x+ox,(l.y||0)+.06,l.z+oz);blobO.rotation.set(0,0,0);blobO.scale.set(s,1,s);blobO.updateMatrix();POOL.setMatrixAt(i,blobO.matrix)});POOL.count=lit.length;scene.add(POOL);buildShopFronts();buildCones()}
 function poolOff(i){if(!POOL)return;const k=POOL.userData.idx[i];if(k==null)return;POOL.setMatrixAt(k,ZERO);POOL.instanceMatrix.needsUpdate=true}
 function decalUpdate(){if(!BLOB)return;let n=0;const cx=cam.position.x,cz=cam.position.z,max=BLOB.instanceMatrix.count;
- const put=(x,y,z,sx,sz,h)=>{if(n>=max)return;blobO.position.set(x,y+.04,z);blobO.rotation.set(0,h||0,0);blobO.scale.set(sx,1,sz);blobO.updateMatrix();BLOB.setMatrixAt(n++,blobO.matrix)};
+ const ca=BLOB.instanceColor.array,put=(x,y,z,sx,sz,h,k)=>{if(n>=max)return;blobO.position.set(x,y+.04,z);blobO.rotation.set(0,h||0,0);blobO.scale.set(sx,1,sz);blobO.updateMatrix();ca[n*3]=k==null?1:k;BLOB.setMatrixAt(n++,blobO.matrix)};
  for(const c of CH){if(!c.vis||c.state==='incar')continue;const s=(c.state==='down'?1.5:.85)*(c.hs||1);put(c.x,groundY(c.x,c.z),c.z,s,s*(c.state==='down'?1.6:1),c.h)}
  for(const v of VEH){if(v.gone)continue;if(Math.abs(v.x-cx)+Math.abs(v.z-cz)>150)continue;const V=v.V;put(v.x,v.y,v.z,V.W*1.35,V.L*1.12,v.h)}
- skDraw(put,cx,cz);BLOB.count=n;BLOB.instanceMatrix.needsUpdate=true;
+ skDraw(put,cx,cz);BLOB.count=n;BLOB.instanceMatrix.needsUpdate=BLOB.instanceColor.needsUpdate=true;
  if(POOL)POOL.material.opacity=LT.night*.8;coneUpdate()}
 // coni di luce finti (Totonno, Media e Alta, sera e notte): fari del giocatore e dei veicoli vicini (VNEAR) e lampioni vicini alla telecamera. Un solo gruppo di istanze (1 chiamata), additivo, senza scrittura di profondità;
 // sfuma sui bordi (fresnel), lungo il cono, vicino al suolo, vicino alla telecamera e nella nebbia. instanceColor = (forza, tipo 0 faro/1 lampione, quota del suolo). Più denso con la foschia (nebbia più vicina)
@@ -1998,7 +2003,7 @@ const VTK=Object.keys(VT);
 // Ogni tipo = UNA mesh (carrozzeria + vetri + paraurti + fari + specchietti + targhe fusi, colori e ruvidezza per vertice); ruote = una mesh per tutti (gomma con spalla + cerchio a razze).
 // Lontano (oltre VNEAR) i veicoli passano a 3 sagome semplici condivise (auto, furgone, moto): le chiamate di disegno scendono e i triangoli restano bassi.
 // Classi di materiale: colore lineare r,g,b · quota di vernice (prende il colore del veicolo) · ruvidezza · metallo · trasparente (clearcoat)
-const VCL={p:[1,1,1,1,.42,.55,1],g:[.02,.025,.03,0,.03,0,1],t:[.03,.03,.033,0,.62,0,0],c:[.86,.86,.88,0,.16,1,0],u:[.012,.012,.012,0,.95,0,0],f:[.8,.82,.85,0,.06,1,1],r:[.42,.012,.01,0,.1,0,1],w:[.8,.8,.78,0,.5,0,0],y:[1,.66,.1,0,.35,0,1],k:[.008,.008,.01,0,.38,.3,0],n:[.9,.32,.04,0,.3,0,0],R:[.6,.03,.03,0,.35,0,1],m:[.55,.55,.57,0,.3,1,0],S:[.62,.03,.04,1,.42,.3,1],Z:[.03,.1,.5,1,.42,.3,1],W:[1,1,1,1,.25,1,0],I:[.11,.013,.016,0,.12,0,1],J:[.035,.035,.04,0,.15,0,1]}/*Nunzia: S e Z strisce della livrea (colore del veicolo x rosso/blu), W cerchio colorato per istanza, I e J interni visti dai vetri*/;
+const VCL={p:[1,1,1,1,.42,.55,1],g:[.02,.025,.03,0,.03,0,1],t:[.03,.03,.033,0,.62,0,0],c:[.86,.86,.88,0,.16,1,0],u:[.012,.012,.012,0,.95,0,0],f:[.8,.82,.85,0,.06,1,1],r:[.42,.012,.01,0,.1,0,1],w:[.8,.8,.78,0,.5,0,0],y:[1,.66,.1,0,.35,0,1],k:[.008,.008,.01,0,.38,.3,0],n:[.9,.32,.04,0,.3,0,0],R:[.6,.03,.03,0,.35,0,1],m:[.55,.55,.57,0,.3,1,0],S:[.62,.03,.04,1,.42,.3,1],Z:[.03,.1,.5,1,.42,.3,1],W:[1,1,1,1,.25,1,0],I:[.11,.013,.016,0,.12,0,1],J:[.035,.035,.04,0,.15,0,1],D:[.2,.2,.21,0,.34,1,0],B:[.42,.42,.44,1,.55,1,0]}/*Nunzia: S e Z strisce della livrea (colore del veicolo x rosso/blu), W cerchio colorato per istanza, I e J interni visti dai vetri*/;
 // Media e Alta (Totonno): paraurti e modanature satinati un filo più chiari, griglia nera lucida e metallica (contrasto col paraurti), gomme opache, cerchi metallici più chiari, vetri più scuri e specchiati; su Alta la vernice è più metallizzata. Bassa resta com'era (VCL sopra)
 const VCLHI={t:[.05,.05,.055,0,.5,.15,0],k:[.005,.005,.006,0,.26,.65,0],u:[.016,.016,.016,0,1,0,0],m:[.72,.72,.75,0,.2,1,0],g:[.01,.013,.017,0,.02,0,1]},VCLA={p:[1,1,1,1,.36,.62,1]};
 function VGB(y0){const P=[],N=[],Cc=[],M=[];const B={P,N,Cc,M,y0:y0||.3,
@@ -2012,10 +2017,10 @@ function VGB(y0){const P=[],N=[],Cc=[],M=[];const B={P,N,Cc,M,y0:y0||.3,
 function cl01(x){return x<0?0:x>1?1:x}
 // carrozzeria a sezioni. o: top=[[z,y]...] profilo alto dal muso alla coda, yb fondo, belt linea dei finestrini, W larghezza, tw rientro del tetto, rf/rr raggio degli spigoli in pianta, ra quanto si arrotondano,
 // arch=[[z,r]] passaruota, A..D parabrezza e lunotto (z), sg vetri laterali [da,a], pil montanti (z), fg/rg vetro sul muso/coda, ns stazioni in più, na stazioni per passaruota, sub anello ridotto (sagome lontane)
-function vLoft(B,o){const top=o.top,zf=top[0][0],zr=top[top.length-1][0],ra0=o.ra==null?.16:o.ra,belt=o.belt;
+function vLoft(B,o){const top=o.top,zf=top[0][0],zr=top[top.length-1][0],ra0=o.ra==null?.16:o.ra,belt=o.belt,bl=z=>o.bf?o.bf(z):belt;/*bf = linea di cintura che sale verso la coda, sc = scultura dell'anello (fianchi, passaruota), rAt = anello a una z qualsiasi*/
  const tY=z=>{for(let i=0;i<top.length-1;i++){const a=top[i],b=top[i+1];if(z<=a[0]&&z>=b[0])return a[1]+(b[1]-a[1])*((a[0]-z)/((a[0]-b[0])||1))}return z>zf?top[0][1]:top[top.length-1][1]};
  const hw=z=>{let k=1;const uf=(z-(zf-o.rf))/o.rf,ur=((zr+o.rr)-z)/o.rr;if(uf>0)k=1-ra0*(1-Math.sqrt(Math.max(0,1-uf*uf)));if(ur>0)k=Math.min(k,1-ra0*(1-Math.sqrt(Math.max(0,1-ur*ur))));return o.W/2*k};
- const bY=z=>{let b=o.yb;for(const a of o.arch||[]){const r2=a[1]+.07,dz=z-a[0];if(Math.abs(dz)<r2)b=Math.max(b,a[1]+Math.sqrt(r2*r2-dz*dz))}return Math.min(b,Math.min(tY(z),belt)-.14)};
+ const bY=z=>{let b=o.yb;for(const a of o.arch||[]){const r2=a[1]+.07,dz=z-a[0];if(Math.abs(dz)<r2)b=Math.max(b,a[1]+Math.sqrt(r2*r2-dz*dz))}return Math.min(b,Math.min(tY(z),bl(z))-.14)};
  o.tY=tY;o.hw=hw;o.zf=zf;o.zr=zr;
  let S=top.map(q=>q[0]);const add=z=>{if(z!=null&&z<zf&&z>zr)S.push(z)};
  for(let i=1;i<(o.ns||0);i++)add(zf+(zr-zf)*i/o.ns);
@@ -2023,8 +2028,9 @@ function vLoft(B,o){const top=o.top,zf=top[0][0],zr=top[top.length-1][0],ra0=o.r
  for(const a of o.arch||[]){const r2=a[1]+.07,n=o.na||6;for(let i=0;i<=n;i++)add(a[0]-r2+2*r2*i/n);if(o.ae){add(a[0]-r2-.03);add(a[0]+r2+.03)}}
  S.sort((a,b)=>b-a);S=S.filter((z,i)=>i===0||i===S.length-1||S[i-1]-z>.028);if(S.length>2&&S[S.length-2]-S[S.length-1]<.028)S.splice(S.length-2,1);
  const sub=o.sub||[0,1,2,3,4,5,6,7,8,9],ns=sub.length,RL=2*ns-2,G=[],L=(a,c,u)=>a+(c-a)*u;
- for(const z of S){const t=tY(z),w=hw(z),b=bY(z),yB=Math.min(t,belt),s=Math.max(0,t-yB),k=Math.min(1,s/.15),wr=w*(1-o.tw);
-  const r=[[0,b],[w*.84,b],[w*.97,b+.07],[w,b+(yB-b)*.42],[w*.985,yB-.05],[w*.95,yB],[w*.92,yB+.012],[L(w*.8,wr,k),L(yB+.018,t-.06,k)],[L(w*.55,wr*.84,k),L(yB+.024,t+.005,k)],[0,Math.max(t,yB)+.025]];
+ const mkR=z=>{const t=tY(z),w=hw(z),b=bY(z),yB=Math.min(t,bl(z)),s=Math.max(0,t-yB),k=Math.min(1,s/.15),wr=w*(1-o.tw);
+  const r=[[0,b],[w*.84,b],[w*.97,b+.07],[w,b+(yB-b)*.42],[w*.985,yB-.05],[w*.95,yB],[w*.92,yB+.012],[L(w*.8,wr,k),L(yB+.018,t-.06,k)],[L(w*.55,wr*.84,k),L(yB+.024,t+.005,k)],[0,Math.max(t,yB)+.025]];r.t=t;r.b=b;r.yB=yB;if(o.sc)o.sc(r,z,w);return r};o.rAt=mkR;
+ for(const z of S){const r=mkR(z),t=r.t,b=r.b,yB=r.yB;
   const rk=z===zf?-(o.rk||0):z===zr?(o.rkr||0):0,tt=Math.max(t,yB)+.025;for(const p of r)p[2]=z+rk*Math.pow(cl01((p[1]-b)/(tt-b)),2);if(z===zf)o.fz=y=>zf-(o.rk||0)*Math.pow(cl01((y-b)/(tt-b)),2);if(z===zr)o.rz=y=>zr+(o.rkr||0)*Math.pow(cl01((y-b)/(tt-b)),2);
   const ring=[];for(let i=0;i<ns;i++)ring.push(r[sub[i]]);for(let i=ns-2;i>0;i--){const q=r[sub[i]];ring.push([-q[0],q[1],q[2]])}G.push({z,ring,ym:(b+t)/2})}
  const band=e=>{const i=e<ns-1?e:RL-1-e;return sub[i+1]-1};
@@ -2044,14 +2050,14 @@ function vLoft(B,o){const top=o.top,zf=top[0][0],zr=top[top.length-1][0],ra0=o.r
  return o}
 // dettagli comuni delle auto: paraurti, mascherina, fari e fanali (alloggi), targhe, specchietti, maniglie, linee delle porte, tergicristalli, passaruota scuri, scarico
 function vDet(B,o,V,q){const zf=o.zf,zr=o.lrz!=null?o.lrz:o.zr,FZ=o.fz,RZ=y=>o.lrz!=null?o.lrz:o.rz(y),W=V.W,b=o.yb,hw=o.hw,bh=o.bh||.22,by=b+.13,bc=o.bp||'t',ex=.025;
- B.box(bc,2*hw(zf-.06)+ex,bh,.2,0,by,FZ(by)-.04);B.box(bc,2*hw(zr+.06)+ex,bh,.2,0,by,RZ(by)+.04);
- if(bc!=='t'){B.box('t',2*hw(zf-.06),.05,.21,0,b+.04,FZ(b)-.04);B.box('t',2*hw(zr+.06),.05,.21,0,b+.04,RZ(b)+.04)}
+ const pz=o.nb?.014:.075;if(!o.nb){B.box(bc,2*hw(zf-.06)+ex,bh,.2,0,by,FZ(by)-.04);B.box(bc,2*hw(zr+.06)+ex,bh,.2,0,by,RZ(by)+.04)}/*nb (Totonno): niente blocchi del paraurti, il muso è quello della carrozzeria*/
+ if(bc!=='t'){const lz=o.nb?.075:.04;B.box('t',2*hw(zf-.06),.05,.21,0,b+.04,FZ(b)-lz);B.box('t',2*hw(zr+.06),.05,.21,0,b+.04,RZ(b)+lz)}
  const gy=o.gy||V.lf[1];B.box('k',o.gw||W*.34,o.gh||.1,.03,0,gy,FZ(gy)+.008);if(o.shield)B.box('c',.15,.2,.03,0,V.lf[1]-.03,FZ(V.lf[1])+.02);
  const lf=o.lfS,lr=o.lrS,ef=hw(zf)-lf[0]/2-.03,er=hw(zr)-lr[0]/2-.03,fx=V.lf[2]?Math.min(V.lf[2],ef):0,rx=V.lr[2]?Math.min(V.lr[2],er):0,fz=FZ(V.lf[1]),rz=RZ(V.lr[1]);
  for(const s of fx?[-1,1]:[0]){B.box('k',lf[0]+.07,lf[1]+.06,.04,s*fx,V.lf[1],fz-.01);B.box('f',lf[0]+.02,lf[1]+.02,.02,s*fx,V.lf[1],fz+.015)}
  for(const s of rx?[-1,1]:[0])B.box('r',lr[0]+.05,lr[1]+.05,.05,s*rx,V.lr[1],rz-.005);
  V.lp={f:[fz+.03,V.lf[1],fx,lf[0],lf[1]],r:[rz-.035,V.lr[1],rx,lr[0],lr[1]]};
- const py=by+bh/2+.1;B.box('w',.5,.11,.02,0,by,FZ(by)+.075);B.box('w',.5,.11,.02,0,py,RZ(py)-.012);if(q){B.box('k',.06,.11,.021,-.22,by,FZ(by)+.076);B.box('k',.06,.11,.021,.22,py,RZ(py)-.013)}
+ const py=by+bh/2+.1;B.box('w',.5,.11,.02,0,by,FZ(by)+pz);B.box('w',.5,.11,.02,0,py,RZ(py)-.012);if(q){B.box('k',.06,.11,.021,-.22,by,FZ(by)+pz+.001);B.box('k',.06,.11,.021,.22,py,RZ(py)-.013)}
  if(o.A!=null&&!o.nomir){const mz=o.A-.16,mw=hw(mz),my=Math.min(o.belt,o.tY(mz))+.09;B.box2('p',.15,.11,.08,mw+.12,my,mz);if(q)B.box2('g',.12,.08,.012,mw+.12,my,mz-.04);B.box2('t',.12,.03,.04,mw+.03,my-.04,mz)}
  if(q&&o.A!=null&&o.sg){B.box2('t',.48,.016,.025,.24,o.tY(o.A)+.025,o.A-.07,0,0,.12)}
  if(q)for(const z of o.doors||[]){B.box2('t',.012,Math.max(.1,o.belt-b-.2),.012,hw(z)+.003,(o.belt+b+.1)/2,z)}
@@ -2070,18 +2076,25 @@ const VSP={
  van:{rk:.12,rkr:.02,top:[[2.5,.94],[2.32,1.12],[1.75,1.45],[1.45,2.2],[1.3,2.28],[-2.42,2.3],[-2.5,2.22]],yb:.35,belt:1.45,tw:.05,rf:.3,rr:.12,ra:.12,A:1.75,B:1.45,sg:[1.64,.55],bp:'t',doors:[1.9,.5,-.6],hand:[.62],lfS:[.36,.18],lrS:[.16,.4]},
  bus:{top:[[5.5,3.02],[5.38,3.2],[-5.4,3.2],[-5.5,3.02]],yb:.42,belt:1.7,tw:.03,rf:.25,rr:.25,ra:.1,sg:[5.25,-5.25],pil:[3.75,2.25,.75,-.75,-2.25,-3.75],fg:1,rg:1,bp:'t',bh:.3,nomir:1,gy:.6,gw:1.2,lfS:[.4,.18],lrS:[.2,.32]},
  ape:{lrz:-1.6,top:[[1.48,1.0],[1.44,1.08],[1.32,1.6],[1.2,1.66],[.08,1.68],[.02,1.6]],yb:.32,belt:1.08,tw:.08,rf:.3,rr:.06,ra:.12,A:1.44,B:1.32,sg:[1.2,.4],bp:'t',bh:.14,gy:.62,gw:.3,lfS:[.2,.14],lrS:[.12,.18]}};
-VSP.merc={rk:.08,rkr:.1,top:[[2.42,.72],[2.32,.8],[1.75,.9],[1.05,.98],[.32,1.4],[-.25,1.435],[-1.02,1.375],[-1.84,1.065],[-2.34,1.05],[-2.42,.96]],yb:.27,belt:.98,tw:.14,rf:.55,rr:.45,ra:.16,A:1.05,B:.32,C:-1.02,D:-1.84,sg:[.9,-1.16],pil:[-.22],bp:'p',bh:.18,doors:[.92,-.2,-1.0],hand:[-.05,-.86],gy:.6,gw:.9,gh:.27,lfS:[.34,.07],lrS:[.42,.07]};/*Nunzia: berlina sportiva (misure della C 63 S: 4,84 x 1,90 x 1,46 m, passo 2,875)*/
+// Totonno 03/12 (richiesta del capo: "sembra una berlina anni '80"): profilo da coupé a 4 porte. Cofano lungo e basso, parabrezza a 27 gradi, tetto filante, lunotto veloce, coda corta con labbro, cintura che sale verso la coda,
+// fianchi scolpiti (soglia rientrata, spalla sotto i vetri) e passaruota allargati. Misure vere della C 63 S: 4,84 x 1,90 x 1,46 m, passo 2,875. Griglia, stella e interni restano quelli di Nunzia (vehGeo)
+VSP.merc={rk:.08,rkr:.14,top:[[2.42,.745],[2.3,.8],[1.7,.895],[1.02,.955],[.12,1.405],[-.4,1.435],[-1.0,1.385],[-1.85,1.085],[-2.3,1.105],[-2.42,.99]],yb:.27,belt:.95,bf:z=>.975-.03*z,tw:.19,rf:.8,rr:.5,ra:.16,A:1.02,B:.12,C:-1.0,D:-1.85,sg:[.8,-1.32],pil:[-.22],bp:'p',nb:1,bh:.18,hand:[-.04,-.88],gy:.6,gw:.9,gh:.27,lfS:[.34,.07],lrS:[.42,.07],
+ sc(r,z,w){let f=0;for(const a of[1.55,-1.325]){const d=(z-a)/.5;f+=.038*Math.exp(-d*d)}const b=r.b,yB=r.yB;
+  r[2][0]=w*.95+f;r[3][0]=w+f;r[3][1]=b+(yB-b)*.5;r[4][0]=w*.965+f*.55;r[4][1]=yB-.075;
+  if(r.t-yB<.02&&z>1.1&&z<2.3){const u=Math.min(1,(2.3-z)/.5,(z-1.1)/.2);r[8][1]+=.016*u;r[7][1]+=.004*u}}};/*ultima riga: due nervature sul cofano*/
 VSP.pol=VSP.taxi=VSP.sedan;VSP.amb=Object.assign({},VSP.van,{top:[[2.5,.94],[2.32,1.12],[1.75,1.45],[1.45,2.25],[1.3,2.34],[-2.42,2.36],[-2.5,2.26]]});
+const VCAL={sedan:'R',sport:'y',merc:'R'};
 function vehGeo(k,V,q){const B=VGB(.3);
  if(V.two)return twoGeo(B,k,V,q);
  const o=Object.assign({W:V.W,arch:V.wh.map(w=>[w[0],w[1]]),ns:q?4:2,na:q?5:4,ae:q},VSP[k]);B.y0=o.yb;vLoft(B,o);vDet(B,o,V,q);
+ if(QI>=1&&VCAL[k])for(const w of V.wh){const r=w[1];B.box2(VCAL[k],.036,r*.46,r*.2,V.W/2-.068,r*1.1,w[0]+(w[0]>0?-1:1)*r*.4)}/*Totonno: pinze dei freni colorate, ferme dietro le razze (stanno nella carrozzeria: 0 chiamate)*/
  if(V.police)B.box('w',V.W+.03,.12,V.L*.62,0,.8,0);
  if(V.amb)B.box('R',V.W+.03,.28,V.L*.72,0,1.18,0);
  if(V.taxi){B.box('y',.6,.2,.3,0,1.54,-.2);B.box('t',.62,.04,.32,0,1.45,-.2)}
  if(k==='bus'){B.box('n',V.W*.62,.24,.02,0,2.9,o.zf+.012);B.box('g',.02,2.15,.95,-V.W/2-.006,1.55,4.55);B.box('g',.02,2.15,1.1,-V.W/2-.006,1.55,.0);B.box('p',1.4,.2,2.4,0,3.32,-1.2)}
  if(k==='van'||k==='amb'){B.box('t',.012,1.0,.02,-o.hw(-.55)-.004,.95,-.55);B.box('t',.015,1.75,.012,0,1.25,o.zr-.004);B.box2('g',.6,.5,.012,.36,1.85,o.zr-.004);B.box2('t',.04,.16,.03,.12,1.25,o.zr-.012)}
  if(V.ape){B.box('p',1.32,.12,1.5,0,.6,-.82);B.box2('p',.05,.3,1.5,.635,.8,-.82);B.box('p',1.32,.3,.05,0,.8,-1.55);B.box('u',.5,.2,1.45,0,.4,-.82);B.box('t',1.36,.05,.05,0,.97,-.08)}
- if(k==='merc'){const X=o.W/2,gz=o.fz(.6)+.035,bz=o.fz(.4)+.066,rb=o.rz(.4)-.066,LR2=[-1,1];
+ if(k==='merc'){const X=o.W/2,gz=o.fz(.6)+.035,bz=o.fz(.4)+.012,rb=o.rz(.4)-.012,LR2=[-1,1];
   // griglia Panamericana: listelli verticali cromati, cornice, stella (tabella LOGHI)
   for(let i=-6;i<=6;i++)flat(B,'c',[[-.008,-.115,.008,-.115,.008,.115,-.008,.115]],1,i*.062,.6,gz,0);
   flat(B,'c',[[-.44,.128,.44,.128,.44,.106,-.44,.106],[-.44,-.128,.44,-.128,.44,-.108,-.44,-.108]],1,0,.6,gz,0);
@@ -2092,12 +2105,14 @@ function vehGeo(k,V,q){const B=VGB(.3);
   flat(B,'c',[[.46,-.012,.78,-.012,.78,0,.46,0],[-.46,-.012,-.78,-.012,-.78,0,-.46,0]],1,0,.385,bz+.006,0);
   flat(B,'k',[[-.66,-.07,.66,-.07,.6,.05,-.6,.05]],1,0,.37,rb,PI);
   for(const x of[-.52,-.37,.37,.52]){flat(B,'c',[[-.06,-.03,.06,-.03,.06,.03,-.06,.03]],1,x,.355,rb-.006,PI);flat(B,'u',[[-.045,-.018,.045,-.018,.045,.018,-.045,.018]],1,x,.355,rb-.011,PI)}
-  flat(B,'c',logoP('mercedes'),.05,0,.9,o.rz(.9)-.02,PI);B.box('k',1.34,.022,.09,0,o.tY(-2.37)+.034,-2.37);
+  flat(B,'c',logoP('mercedes'),.05,0,.9,o.rz(.9)-.02,PI);B.box('k',1.3,.02,.07,0,o.tY(-2.3)+.033,-2.31);
   // profilo cromato dei finestrini, minigonne
-  B.box2('c',.012,.016,1.96,X*.95+.005,o.belt+.002,-.14);B.box2('k',.035,.07,2.15,o.hw(0)*.985,.3,.11);
+  B.box2('c',.012,.016,2.12,X*.95+.005,o.bf(-.26)+.002,-.26,.03);B.box2('k',.03,.06,2.0,X*.95+.012,.3,.11);
+  // Totonno: linee delle porte che seguono la fiancata scolpita (strisce piatte: meno triangoli delle barre di vDet)
+  for(const z of[.9,-.21,-.9]){const r=o.rAt(z);for(const s of LR2)for(let i=2;i<5;i++){const a=r[i],c=r[i+1];B.poly('t',[[s*(a[0]+.004),a[1],z-.007],[s*(a[0]+.004),a[1],z+.007],[s*(c[0]+.004),c[1],z+.007],[s*(c[0]+.004),c[1],z-.007]],[s,0,0])}}
   // interni visti dai vetri scuri (sedili in pelle rossa, plancia): sagome dipinte sul vetro, nessuna mesh in più
-  const gx=y=>X*.92-(y-o.belt-.012)*.155+.007,wy=z=>o.tY(z)+.034;
-  for(const s of LR2)for(const[c,P]of[['I',[[.12,1.0],[.14,1.2],[.1,1.33],[-.02,1.33],[-.06,1.2],[-.1,1.0]]],['I',[[-.72,1.0],[-.7,1.18],[-.74,1.29],[-.86,1.29],[-.92,1.16],[-.98,1.0]]],['J',[[.3,1.0],[.7,1.0],[.66,1.05],[.3,1.07]]]])B.poly(c,P.map(p=>[s*gx(p[1]),p[1],p[0]]),[s*.99,.15,0]);
+  const gx=(z,y)=>{const r=o.rAt(z),a=r[6],c=r[7];return a[0]+(c[0]-a[0])*(y-a[1])/(c[1]-a[1])+.007},wy=z=>o.tY(z)+.034;/*Totonno: il vetro segue il profilo nuovo*/
+  for(const s of LR2)for(const[c,P]of[['I',[[.12,1.0],[.14,1.2],[.1,1.33],[-.02,1.33],[-.06,1.2],[-.1,1.0]]],['I',[[-.72,1.0],[-.7,1.18],[-.74,1.29],[-.86,1.29],[-.92,1.16],[-.98,1.0]]],['J',[[.3,1.0],[.7,1.0],[.66,1.05],[.3,1.07]]]])B.poly(c,P.map(p=>{const y=Math.max(p[1],o.rAt(p[0])[6][1]+.004);return[s*gx(p[0],y),y,p[0]]}),[s*.97,.25,0]);
   B.poly('J',[[-.5,.92],[.5,.92],[.5,.84],[-.5,.84]].map(p=>[p[0],wy(p[1]),p[1]]),[0,.86,.5]);}
  return B.build()}
 // Nunzia 04/12: lastra = poligono di profilo [z,y,mezza larghezza] estruso in larghezza (4n-4 triangoli): carene, serbatoi, selle e parafanghi dei due ruote.
@@ -2200,10 +2215,11 @@ function twoGeo(B,k,V,q){B.y0=.35;const s=V.wh[0][0]/.7;
  V.lp={f:[Z(.86)+.025,1.1,0,.12,.05],r:[Z(-.95)-.03,.84,0,.11,.05]};return B.build()}
 // ruota: gomma con spalla e battistrada (tornio) + cerchio scuro con 5 razze chiare su entrambe le facce; asse lungo x, raggio 1, larghezza 1 (si scala per istanza)
 // k2 (Nunzia): seconda forma, cerchio multirazza/a raggi su fondo nero, colorato per istanza (classe W)
-function wheelGeo(q,k2){const B=VGB(-9),seg=q?12:9,pr=[[.001,-.33],[.62,-.29],[.7,-.42],[.8,-.48],[.95,-.47],[1,-.32],[1,.32],[.95,.47],[.8,.48],[.7,.42],[.62,.29],[.001,.33]].map(p=>new T.Vector2(p[0],p[1]));
- const g=new T.LatheGeometry(pr,seg);g.rotateZ(PI/2);B.geom(g,null,(p,i)=>{const r=Math.hypot(p[i+1]+p[i+4]+p[i+7],p[i+2]+p[i+5]+p[i+8])/3;return k2?(r<.6?'k':r<.72?'W':'u'):r<.5?'m':r<.72?'c':'u'});
- {const ns=k2?(q?12:10):5,sh=k2?[[.04,-.055],[.66,-.035],[.66,.035],[.04,.055]]:[[.1,-.06],[.64,-.08],[.64,.08],[.1,.06]];for(const sx of[-1,1])for(let k=0;k<ns;k++){const a=k*PI*2/ns,c=Math.cos(a),s=Math.sin(a),pc=-s,ps=c,x=sx*.35,q2=sh.map(v=>[x,c*v[0]+pc*v[1],s*v[0]+ps*v[1]]);
-  const t=(sx>0)===!k2?[0,2,1,0,3,2]:[0,1,2,0,2,3];/*k2: verso giusto (le 5 razze della prima forma guardano in dentro e non si vedono: lasciate come sono, vedi registro)*/for(const i of t)B.v(q2[i][0],q2[i][1],q2[i][2],sx,0,0,k2?'W':'c')}}
+function wheelGeo(q,k2){const B=VGB(-9),seg=q?12:9,pr=[[.001,-.14],[.6,-.12],[.69,-.44],[.8,-.48],[.95,-.46],[1,-.3],[1,.3],[.95,.46],[.8,.48],[.69,.44],[.6,.12],[.001,.14]].map(p=>new T.Vector2(p[0],p[1]));
+ // Totonno 03/12: disco del freno incassato (D), canale del cerchio col colore d'istanza (W), bordo cromato, gomma; razze concave davanti al disco, girate dal verso giusto (prima le 5 razze guardavano in dentro e non si vedevano)
+ const g=new T.LatheGeometry(pr,seg);g.rotateZ(PI/2);B.geom(g,null,(p,i)=>{const r=Math.max(Math.hypot(p[i+1],p[i+2]),Math.hypot(p[i+4],p[i+5]),Math.hypot(p[i+7],p[i+8]));return r<.61?(k2?'k':'D'):r<.7?'B':r<.81?'c':'u'});
+ {const ns=k2?(q?12:10):5,sh=k2?[[.04,-.055],[.67,-.035],[.67,.035],[.04,.055]]:[[0,-.11],[.68,-.065],[.68,.065],[0,.11]],xh=k2?.34:.3;for(const sx of[-1,1])for(let k=0;k<ns;k++){const a=k*PI*2/ns,c=Math.cos(a),s=Math.sin(a),q2=sh.map(v=>[sx*(v[0]<.3?xh:.42),c*v[0]-s*v[1],s*v[0]+c*v[1]]);
+  for(const i of sx>0?[0,1,2,0,2,3]:[0,2,1,0,3,2])B.v(q2[i][0],q2[i][1],q2[i][2],sx,0,0,'W')}}
  return B.build()}
 // sagome lontane condivise: 0 auto, 1 furgone/bus/ape, 2 due ruote (anello ridotto, niente dettagli; ruote = due blocchi scuri)
 const LODB=[['sedan',4.6,1.84,1.42],['van',5,2,2.3],[null,1.95,.7,1.17]];
@@ -2223,21 +2239,35 @@ function buildVEnv(){try{const[c,g]=cvs(512,256);let gr=g.createLinearGradient(0
   for(let yy=128-h+4;yy<124;yy+=6)for(let xx=x+3;xx<x+w-3;xx+=5)if(R()<.6)g.fillRect(xx,yy,2,3);x+=w}
  g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(372,46,9,0,PI*2);g.fill();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(90,30,60,6);g.fillRect(230,22,44,5);
  const t=tex(c);t.mapping=T.EquirectangularReflectionMapping;const pm=new T.PMREMGenerator(ren);VENV=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose()}catch(e){VENV=null}}
-function vehShader(m,k){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 vm;varying vec4 vRM;').replace('#include <color_vertex>','vColor=vec3(1.);\n#ifdef USE_COLOR\nvColor*=color;\n#endif\n#ifdef USE_INSTANCING_COLOR\nvColor*=mix(vec3(1.),instanceColor,vm.x);\n#endif\nvRM=vm;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vRM;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vRM.y*mix(1.,'+k+',vRM.x);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vRM.z;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef CLEARCOAT\nmaterial.clearcoat*=vRM.w;\n#endif')};m.customProgramCacheKey=()=>'veh'+k}
+// Totonno 03/12, stesso programma di prima (chiave invariata). iRM per istanza = (opaca, perlata, sporco): l'opaca alza la ruvidezza e toglie metallo e trasparente, la perlata è liscia con riflesso che vira al viola di taglio;
+// sporco sulle parti basse (altezza del vertice, più forte col bagnato); con MTO.wet tutto più scuro e lucido; solo su Alta gocce in rilievo sulla carrozzeria e battistrada disegnato sulla gomma. Su Lambert (ripiego) opaca e perlata sono solo una variazione di colore
+function vehShader(m,k){const hq=k==='1.';m.onBeforeCompile=s=>{s.uniforms.ndWet=MTO.U;
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 vm;attribute vec3 iRM;varying vec4 vRM;varying vec3 vFin;varying vec3 vOP;').replace('#include <color_vertex>','vColor=vec3(1.);\n#ifdef USE_COLOR\nvColor*=color;\n#endif\n#ifdef USE_INSTANCING_COLOR\nvColor*=mix(vec3(1.),instanceColor,vm.x);\n#endif\n#ifdef LAMBERT\nvColor*=1.-vm.x*(.22*iRM.x-.06*iRM.y);\n#endif\nvRM=vm;vFin=iRM;vOP=position;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vRM;varying vec3 vFin;varying vec3 vOP;uniform vec4 ndWet;float vhH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.55);}float vhN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vhH(vec3(i,0.)),vhH(vec3(i+vec2(1.,0.),0.)),f.x),mix(vhH(vec3(i+vec2(0.,1.),0.)),vhH(vec3(i+1.,0.)),f.x),f.y);}')
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=vRM.y*mix(1.,'+k+',vRM.x);float ndMt=vFin.x*vRM.x,ndPe=vFin.y*vRM.x,ndLo=1.-smoothstep(.3,1.05,vOP.y);float ndD=clamp(ndLo*ndLo*ndLo*vFin.z*(.16+.84*ndWet.x)*(.5+vhN(vOP.zy*vec2(4.,7.)+vOP.x*2.)),0.,.9);roughnessFactor=mix(mix(roughnessFactor,.8,ndMt),'+(hq?'.3':'.2')+',ndPe);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.09,.072),ndD*.85);roughnessFactor=mix(roughnessFactor,.92,ndD);diffuseColor.rgb*=1.-.15*ndWet.x;roughnessFactor=mix(roughnessFactor,max(.03,roughnessFactor*.45),ndWet.x*(1.-.7*ndD));'
+   +(hq?'if(vRM.y>.97&&vRM.x<.5&&vFin.z<.01){float tr=length(vOP.yz);if(tr>.9){float tg=step(.7,fract(atan(vOP.z,vOP.y)*4.7746+abs(vOP.x)*2.2))+step(abs(abs(vOP.x)-.15),.035);diffuseColor.rgb*=tg>0.?.45:1.9;}else if(tr>.8)diffuseColor.rgb*=1.+.8*step(abs(tr-.88),.012);}':''))
+  .replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(vRM.z*(1.-.9*ndMt),.28,ndPe)*(1.-ndD);')
+  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+(hq?'\n{float dk=max(ndWet.y,ndWet.x*.5)*(1.-smoothstep(8.,18.,length(vViewPosition)));if(dk>0.&&vRM.y<.9){vec3 q=vOP*15.,ci=floor(q),o3=vec3(vhH(ci),vhH(ci+17.3),vhH(ci+41.7)),d=fract(q)-.5-(o3-.5)*.5;float dR=.12+.2*o3.x,dm=step(fract(o3.y*7.+ndWet.w*.07),.2+.6*dk)*(1.-smoothstep(dR*.6,dR,length(d)))*(1.-ndD);if(dm>0.){normal=normalize(normal+d/dR*.8*dm);roughnessFactor=mix(roughnessFactor,.04,dm);diffuseColor.rgb*=1.-.2*dm;}}}':''))
+  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef CLEARCOAT\nmaterial.clearcoat*=vRM.w*(1.-ndMt)*(1.-.8*ndD);\n#endif\nif(ndPe>0.){float pf=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);pf*=pf;material.diffuseColor*=mix(vec3(1.),vec3(1.07,.95,1.13),pf*ndPe);material.specularColor+=ndPe*mix(vec3(0.,.035,.02),vec3(.13,.04,.16),pf);}')};m.customProgramCacheKey=()=>'veh'+k}
 const VR={};let VMATS=[];
+// Totonno 03/12: fari = striscia della luce diurna + due proiettori esagonali; fanali = cornice a LED. Stessa mesh e stesso materiale di prima (0 chiamate e 0 programmi in più); tra i pezzi si vede il vetro della carrozzeria
+function lampGeo(r){const P=[],z=r?-.016:.016,t=(a,b,c)=>{for(const p of r?[a,c,b]:[a,b,c])P.push(p[0],p[1],z)},qd=(x0,y0,x1,y1)=>{t([x0,y0],[x1,y0],[x1,y1]);t([x0,y0],[x1,y1],[x0,y1])};
+ if(r){qd(-.5,.2,.5,.5);qd(-.5,-.5,.5,-.2);qd(-.5,-.2,-.36,.2);qd(.36,-.2,.5,.2)}
+ else{qd(-.5,.24,.5,.5);for(const cx of[-.25,.25])for(let i=0;i<6;i++){const a=i*PI/3,b=a+PI/3;t([cx,-.16],[cx+Math.cos(a)*.2,-.16+Math.sin(a)*.32],[cx+Math.cos(b)*.2,-.16+Math.sin(b)*.32])}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));return g}
+const WHC={panda:0x8d9196,c500:0xdcdde0,sedan:0x9a9ea4,pol:0x4a4d52,taxi:0xb4b8bd,van:0xc9cacc,ape:0xbfc0c2,suv:0x1b1b1e,sport:0x2c2c31,bus:0xb9babc,amb:0xc9cacc,scoot:0x6f7276,bici:0xc4c6c9,mono:0x2a2a2c,msport:0x1d1d20,moto:0x8a8d91};/*colore dei cerchi per tipo (colore d'istanza della classe W)*/
 function buildVehicleRender(caps){
  buildVEnv();if(QI>=1)Object.assign(VCL,VCLHI,QI>=2?VCLA:{});const env=VENV||ENVMAP,q=QI>=2?1:0;
  VMAT=!env?new T.MeshLambertMaterial({vertexColors:true}):HQ?new T.MeshPhysicalMaterial({vertexColors:true,roughness:.5,metalness:.5,clearcoat:1,clearcoatRoughness:.04,envMap:env}):new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.5,envMap:env});
  vehShader(VMAT,HQ?'1.':'.6');rimSh(VMAT);VMATS.push(VMAT);
- let tot=0;const wc=new T.Color(1,1,1),mk=(geo,mat,cnt,sh,col)=>{const m=new T.InstancedMesh(geo,mat,cnt);m.frustumCulled=false;m.castShadow=!!sh;m.receiveShadow=true;if(col)for(let i=0;i<cnt;i++)m.setColorAt(i,wc);m.count=0;m.visible=false;scene.add(m);return m};
+ let tot=0;const wc=new T.Color(1,1,1),mk=(geo,mat,cnt,sh,col)=>{if(mat===VMAT)geo.setAttribute('iRM',new T.InstancedBufferAttribute(new Float32Array(cnt*3),3));/*Totonno: vernice opaca, perlata e sporco per istanza (le ruote e le sagome lontane restano a 0)*/const m=new T.InstancedMesh(geo,mat,cnt);m.frustumCulled=false;m.castShadow=!!sh;m.receiveShadow=true;if(col)for(let i=0;i<cnt;i++)m.setColorAt(i,wc);m.count=0;m.visible=false;scene.add(m);return m};
  for(const k of VTK){const V=VT[k],n=caps[k]||4;tot+=n;
   const R={n,used:0,free:[],nn:0,body:mk(vehGeo(k,V,q),VMAT,n,1,1)};
   if(V.police||V.amb){const bar=new T.BoxGeometry(1.1,.16,.34);bar.translate(0,V.amb?2.44:1.52,V.amb?1:-.3);R.bar=mk(bar,new T.MeshBasicMaterial({color:0xffffff}),n,0,1);for(let i=0;i<n;i++)R.bar.setColorAt(i,BLU0)}
   V.lodF=V.two?2:(k==='van'||k==='amb'||k==='bus'||V.ape)?1:0;const LB=LODB[V.lodF],sp=VSP[k];V.lodS=new T.Vector3(V.W/LB[2],(V.two?(V.pose?1:1.17):sp.top.reduce((m,p)=>Math.max(m,p[1]),0))/LB[3],V.L/LB[1]);
-  VR[k]=R}
+  R.irm=R.body.geometry.attributes.iRM;V.wr=C(WHC[k]||0xb8bcc0);VR[k]=R}
  VR.wheels=mk(wheelGeo(q),VMAT,tot*4,1,1);{let n2=0;for(const k of VTK)if(VT[k].w2)n2+=caps[k]||4;VR.wheels2=mk(wheelGeo(q,1),VMAT,n2*4,0,1)}VR.lod=[0,1,2].map(f=>mk(lodGeo(f),VMAT,tot,1,1));
- const lg=new T.BoxGeometry(1,1,.03);VR.lf=mk(lg,new T.MeshBasicMaterial({color:0xffffff}),tot*2,0,1);VR.lr=mk(lg,new T.MeshBasicMaterial({color:0xffffff}),tot*2,0,1)}
+ const lg=new T.BoxGeometry(1,1,.03),hi=QI>=1;VR.lf=mk(hi?lampGeo(0):lg,new T.MeshBasicMaterial({color:0xffffff}),tot*2,0,1);VR.lr=mk(hi?lampGeo(1):lg,new T.MeshBasicMaterial({color:0xffffff}),tot*2,0,1)}
 const VEH=[];
 const mA=new T.Matrix4(),mB=new T.Matrix4(),mC=new T.Matrix4(),mD=new T.Matrix4(),qA=new T.Quaternion(),vA=new T.Vector3(),vS=new T.Vector3(1,1,1),eA=new T.Euler(0,0,0,'YXZ'),ZERO=new T.Matrix4().makeScale(0,0,0);
 function addVeh(t,x,z,h,state,colHex){const R=VR[t];if(!R||R.used>=R.n)return null;const V=VT[t],slot=R.used++;for(const p of VPARTS)if(R[p])R[p].count=R.used;
@@ -2268,7 +2298,7 @@ function vstep(v,dt,thr,st,hb){
  else if(boOn){}else if(thr<0){if(vf>.6)vf-=26*wb*-thr*dt;else{vf-=V.acc*.55*-thr*dt;if(vf<-9)vf=-9}}
  else{const r=Math.min(Math.abs(vf),2.4*dt);vf-=Math.sign(vf)*r}
  if(hb){const r=Math.min(Math.abs(vf),(v.dead?14:boOn?11:7*wb)*dt);vf-=Math.sign(vf)*r}
- vf-=vf*.035*dt;
+ vf-=vf*.035*dt;v.brk=!v.dead&&(thr<0&&vf>.3||hb&&Math.abs(vf)>.5)?.25:Math.max(0,(v.brk||0)-dt);/*Totonno: luci di stop (lightsRender), restano accese .25 s*/
  vr*=Math.exp(-(hb&&!v.dead?1.5*(1-.2*wt):V.grip*(v.gb||1)*(1-.13*wt))*dt);
  const sp=Math.abs(vf),sk=v===P.veh?STEER.k:1,sf=v===P.veh?1-.25*cl((sp-14)/Math.max(8,V.max*.6),0,1):1;let tw=-st*V.steer*sk*sf*cl(sp/6,0,1)*Math.sign(vf||1)*(hb?1.35:1);
  const ymax=V.grip*(1-.13*wt)*(V.two?1.95:1.8)*sk/Math.max(sp,3.5)*(hb?1.7:1);if(sp>3.5)tw=cl(tw,-ymax,ymax);if(v.bo>.05)tw+=-st*(V.two?1.3:2.1)*v.bo;
@@ -2310,6 +2340,7 @@ function vehVsVeh(dt){VN.length=0;for(const v of VEH)if(!v.parked||v.moved||Math
 // rendering veicoli (Totonno 02/12): ogni fotogramma i veicoli vicini vanno nella mesh dettagliata del loro tipo (indici compatti 0..nn-1, colore dal veicolo), quelli lontani nelle 3 sagome condivise;
 // le mesh vuote non si disegnano (visible=false: niente chiamate inutili). Le auto parcheggiate lontane riusano la matrice già calcolata.
 const VPARTS=['body','bar'],Z1=[0],LR=[-1,1],BLU1=new T.Color(.15,.35,1),BLU0=new T.Color(.02,.05,.2);
+function vFinOf(v){const F=v.V.fin;if(F)for(let i=0;i<F.length;i++)if(v.col.equals(C(v.V.cols[i])))return F[i];return 0}/*finitura di serie del colore (traffico): 0 metallizzata, 1 opaca, 2 perlata*/
 function vehRender(){
  const cx=cam.position.x,cz=cam.position.z,nr=VNEAR[QI]||95,cap=VR.wheels.instanceMatrix.count,LD=VR.lod,lc=[0,0,0],blink=(G.t*6|0)%2,W2=VR.wheels2,cap2=W2.instanceMatrix.count;let wi=0,w2=0;
  for(const k of VTK)VR[k].nn=0;
@@ -2318,23 +2349,23 @@ function vehRender(){
    if(!(v.parked&&!v.moved)||!v.lm||v.lx!==v.x||v.lz!==v.z||v.lh!==v.h){eA.set(v.pitch||0,v.h,v.lean||0);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,V.lodS);if(!v.lm)v.lm=new Float32Array(16);v.lm.set(mA.elements);v.lx=v.x;v.lz=v.z;v.lh=v.h}
    m.instanceMatrix.array.set(v.lm,lc[f]*16);m.setColorAt(lc[f]++,v.col);continue}
   eA.set(v.pitch||0,v.h,v.lean||0);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,vS);const i=R.nn++;v.drawn=1;
-  R.body.setMatrixAt(i,mA);R.body.setColorAt(i,v.col);
+  R.body.setMatrixAt(i,mA);R.body.setColorAt(i,v.col);{const a=R.irm.array,j=i*3,f=v.fin==null?(v.fin=vFinOf(v)):v.fin;a[j]=f===1?1:0;a[j+1]=f===2?1:0;a[j+2]=v.dk||(v.dk=(.12+.88*((v.id*9973)%1))*(v.ref?.35:1))}
   if(R.bar){R.bar.setMatrixAt(i,mA);R.bar.setColorAt(i,((v.state==='cop'||v.state==='amb')&&blink)?BLU1:BLU0)}
   if(!V.two){eA.set(0,v.h,0);qA.setFromEuler(eA);mA.compose(vA.set(v.x,v.y,v.z),qA,vS)}
   for(const w of V.wh){const r=w[1],front=w[0]>0,sides=(V.two||w[2])?Z1:LR;
-   for(const s of sides){if(V.w2?w2>=cap2:wi>=cap)break;mB.makeRotationX(v.spin);if(front)mC.makeRotationY(v.st*(V.two?.6:1));else mC.identity();mD.multiplyMatrices(mC,mB);mD.scale(vA.set(V.two?(V.ww||.12):.24,r,r));mD.setPosition(s*(V.W/2-.13),r,w[0]);mB.multiplyMatrices(mA,mD);if(V.w2){W2.setMatrixAt(w2,mB);W2.setColorAt(w2++,v.wc||(v.wc=C(V.wc[v.col.equals(C(V.cols[0]))?0:V.wc.length-1])))}else{VR.wheels.setMatrixAt(wi,mB);wi++}}}}
- for(const k of VTK){const R=VR[k];for(const p of VPARTS){const m=R[p];if(!m)continue;m.count=R.nn;m.visible=R.nn>0;if(R.nn){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}}
+   for(const s of sides){if(V.w2?w2>=cap2:wi>=cap)break;mB.makeRotationX(v.spin);if(front)mC.makeRotationY(v.st*(V.two?.6:1));else mC.identity();mD.multiplyMatrices(mC,mB);mD.scale(vA.set(V.two?(V.ww||.12):.24,r,r));mD.setPosition(s*(V.W/2-.13),r,w[0]);mB.multiplyMatrices(mA,mD);if(V.w2){W2.setMatrixAt(w2,mB);W2.setColorAt(w2++,v.wc||(v.wc=C(V.wc[v.col.equals(C(V.cols[0]))?0:V.wc.length-1])))}else{VR.wheels.setMatrixAt(wi,mB);VR.wheels.setColorAt(wi++,V.wr)}}}}
+ for(const k of VTK){const R=VR[k];for(const p of VPARTS){const m=R[p];if(!m)continue;m.count=R.nn;m.visible=R.nn>0;if(R.nn){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;if(p==='body')R.irm.needsUpdate=true}}}
  LD.forEach((m,f)=>{m.count=lc[f];m.visible=lc[f]>0;if(lc[f]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}});
- VR.wheels.count=wi;VR.wheels.visible=wi>0;VR.wheels.instanceMatrix.needsUpdate=true;W2.count=w2;W2.visible=w2>0;if(w2){W2.instanceMatrix.needsUpdate=true;W2.instanceColor.needsUpdate=true}
+ VR.wheels.count=wi;VR.wheels.visible=wi>0;VR.wheels.instanceMatrix.needsUpdate=true;if(wi)VR.wheels.instanceColor.needsUpdate=true;W2.count=w2;W2.visible=w2>0;if(w2){W2.instanceMatrix.needsUpdate=true;W2.instanceColor.needsUpdate=true}
  lightsRender()}
 // fari e fanali: di giorno spenti (vetro e parabola), di notte accesi solo sui veicoli in moto; la vernice riflette meno l'ambiente di notte
-const LFD=new T.Color(.5,.52,.55),LFN=new T.Color(1.6,1.5,1.3),LRD=new T.Color(.26,.012,.01),LRN=new T.Color(1.3,.06,.04),LFC=new T.Color(),LRC=new T.Color(),LRB=new T.Color(2.4,.1,.06)/*stop in frenata (muso giù, Media e Alta): oltre la soglia del bloom, brillano anche di giorno*/;
-function lightsRender(){let a=0,b=0;const fmax=VR.lf.instanceMatrix.count,N=LT.night,cx=cam.position.x,cz=cam.position.z;LFC.copy(LFD).lerp(LFN,N);LRC.copy(LRD).lerp(LRN,N);
- if(VMAT&&VMAT.envMap)VMAT.envMapIntensity=(.16+.84*LT.day+.25*(1-N)*(1-LT.day))*(HQ?1.25:1);/*Alta: riflessi del cielo più netti sulla vernice lucida*/
+const LFD=new T.Color(.5,.52,.55),LFN=new T.Color(1.6,1.5,1.3),LRD=new T.Color(.26,.012,.01),LRN=new T.Color(1.3,.06,.04),LFC=new T.Color(),LRC=new T.Color(),LFR=new T.Color(.92,.94,1)/*Totonno: luce diurna dei veicoli in moto (Media e Alta), sotto la soglia del bloom*/,LRB=new T.Color(2.4,.1,.06)/*stop in frenata (muso giù, Media e Alta): oltre la soglia del bloom, brillano anche di giorno*/;
+function lightsRender(){let a=0,b=0;const fmax=VR.lf.instanceMatrix.count,N=LT.night,cx=cam.position.x,cz=cam.position.z;LFC.copy(QI>=1?LFR:LFD).lerp(LFN,N);LRC.copy(LRD).lerp(LRN,N);
+ if(VMAT&&VMAT.envMap)VMAT.envMapIntensity=(.16+.84*LT.day+.25*(1-N)*(1-LT.day))*(HQ?1.25:1)*(1-.3*LT.wet);/*Alta: riflessi del cielo più netti sulla vernice lucida; con la pioggia il cielo coperto si riflette meno*/
  for(const v of VEH){if(v.dead)continue;if(Math.abs(v.x-cx)+Math.abs(v.z-cz)>200)continue;const V=v.V,lp=V.lp;if(!lp)continue;eA.set(v.pitch||0,v.h,v.lean||0);qA.setFromEuler(eA);vA.set(v.x,v.y,v.z);mA.compose(vA,qA,vS);
   const off=v.parked&&!v.moved&&v!==P.veh,f=lp.f,r=lp.r;
   for(const s of f[2]?LR:Z1){if(a>=fmax)break;mD.makeScale(f[3],f[4],1);mD.setPosition(s*f[2],f[1],f[0]);mB.multiplyMatrices(mA,mD);VR.lf.setColorAt(a,off?LFD:LFC);VR.lf.setMatrixAt(a++,mB)}
-  for(const s of r[2]?LR:Z1){if(b>=fmax)break;mD.makeScale(r[3],r[4],1);mD.setPosition(s*r[2],r[1],r[0]);mB.multiplyMatrices(mA,mD);VR.lr.setColorAt(b,off?LRD:QI>=1&&v.pitch>.008?LRB:LRC);VR.lr.setMatrixAt(b++,mB)}}
+  for(const s of r[2]?LR:Z1){if(b>=fmax)break;mD.makeScale(r[3],r[4],1);mD.setPosition(s*r[2],r[1],r[0]);mB.multiplyMatrices(mA,mD);VR.lr.setColorAt(b,off?LRD:QI>=1&&(v.brk>0||v.pitch>.008)?LRB:LRC);VR.lr.setMatrixAt(b++,mB)}}
  VR.lf.count=a;VR.lr.count=b;VR.lf.visible=a>0;VR.lr.visible=b>0;VR.lf.instanceMatrix.needsUpdate=VR.lr.instanceMatrix.needsUpdate=true;if(a)VR.lf.instanceColor.needsUpdate=true;if(b)VR.lr.instanceColor.needsUpdate=true}
 // ---------- traffico ----------
 function laneOff(a,b,v){const w=edgeW(a,b);if(VICE[ekey(a,b)])return w/4-.1;if(w<L2W)return w/4+.3;if(v&&v.ln==null)v.ln=Math.random()<.5?1:0;return v&&v.ln?w/8+.4:Math.min(w*3/8-.2,w/2-3.75)}/*Salvatore: da L2W in su due corsie per senso; senza veicolo = corsia esterna*/
@@ -2777,7 +2808,7 @@ function tireFx(v,sl,dt){v.skT=(v.skT||0)-dt;if(v.skT>0)return;v.skT=QI===0?.14:
 // Ciro: segni delle gomme sull'asfalto dentro le ombre BLOB (stessa istanza: 0 chiamate in più). Anello fisso di SKN tratti, durano SKL s e si assottigliano negli ultimi 8
 const SKN=120,SKL=26,SKM=[];let SKi=0,TFN=0;for(let i=0;i<SKN;i++)SKM.push({on:0,x:0,y:0,z:0,h:0,l:0,t:0});
 function skAdd(v,i,x,z){const p=(v.skp||(v.skp=[null,null]))[i],s=SKM[SKi];SKi=(SKi+1)%SKN;let h=v.h,l=.4,cx=x,cz=z;if(p&&G.t-p.t<.3){const dx=x-p.x,dz=z-p.z,dd=hyp(dx,dz);if(dd>.05&&dd<5){h=Math.atan2(dx,dz);l=dd*1.5+.2;cx=(x+p.x)/2;cz=(z+p.z)/2}}s.on=1;s.x=cx;s.z=cz;s.y=v.y;s.h=h;s.l=l;s.t=G.t;v.skp[i]={x,z,t:G.t}}
-function skDraw(put,cx,cz){for(const s of SKM){if(!s.on)continue;const a=G.t-s.t;if(a>SKL||a<0){s.on=0;continue}if(Math.abs(s.x-cx)+Math.abs(s.z-cz)>160)continue;put(s.x,s.y,s.z,.3*Math.min(1,(SKL-a)/8),s.l,s.h)}}
+function skDraw(put,cx,cz){for(const s of SKM){if(!s.on)continue;const a=G.t-s.t;if(a>SKL||a<0){s.on=0;continue}if(Math.abs(s.x-cx)+Math.abs(s.z-cz)>160)continue;put(s.x,s.y,s.z,.3,s.l,s.h,Math.min(1,(SKL-a)/8))/*Totonno: sfumano (forza per istanza) invece di assottigliarsi*/}}
 function skReset(){for(const s of SKM)s.on=0;SKi=0}
 // Ciro: schizzi d'acqua dalle ruote posteriori sull'asfalto bagnato (k5, pool WFX fisso: niente allocazioni), più fitti con la velocità; su Bassa solo la tua auto e metà
 function wetFx(v,sp,dt){v.wsT=(v.wsT||0)-dt;if(v.wsT>0)return;v.wsT=(QI===0?.14:.07)/Math.min(2,.5+sp/20);if(onDirt(v.x,v.z))return;const fx=Math.sin(v.h),fz=Math.cos(v.h),L=v.V.L*.42,w=MTO.wet;for(const sg of v.V.two?[0]:LR){const wx=v.x-fx*L+fz*sg*.85,wz=v.z-fz*L-fx*sg*.85;wfx(5,wx,v.y+.15,wz,-fx*sp*.18+fz*sg*rnd(.5,1.5)+rnd(-.4,.4),rnd(1,2.2)*w,-fz*sp*.18-fx*sg*rnd(.5,1.5)+rnd(-.4,.4),rnd(.3,.5),.35+sp*.012)}}
