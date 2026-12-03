@@ -1032,12 +1032,13 @@ function ppRender(){if(!PP.on){ren.render(scene,cam);return}ppSize();ren.setRend
  ren.setRenderTarget(null);PP.quad.material=PP.comp;ren.render(PP.scene,PP.cam)}
 // ---------- look Media/Alta (Totonno): nebbia esponenziale, bloom solo sulle luci vere, riflessi del cielo sui veicoli, vetrine ----------
 // nebbia: con fogNear che finisce in .5 (solo Media e Alta, applyLight) la curva diventa esponenziale e normalizzata (a far vale 1 come prima: culling invariato); Bassa resta lineare, nessuno shader si ricompila al cambio di qualità
+// foschia altimetrica (Totonno, tutte le qualità: 1 pow a pixel): la nebbia è più densa e un filo più calda rasoterra (sotto la telecamera: vicoli, mare, la città vista dalla collina) e più limpida in alto (tetti, Vesuvio); quota dal punto in vista (viewMatrix, nessun varying in più). pow tiene 0 a near e 1 a far: culling invariato
 // foschia colorata (Totonno): verso il sole la nebbia prende il colore del sole (forte al tramonto, appena di giorno, zero di notte e su Bassa). FOGS.d = direzione del sole vista dalla telecamera, rifatta a ogni fotogramma
 for(const k in T.ShaderLib){const u=T.ShaderLib[k].uniforms;if(u&&u.fogColor){u.fogSD={value:FOGS.d};u.fogSC={value:FOGS.c}}}
 T.ShaderChunk.fog_pars_vertex=T.ShaderChunk.fog_pars_vertex.replace('varying float fogDepth;','varying float fogDepth;\n\tvarying vec3 vFogV;');
 T.ShaderChunk.fog_vertex=T.ShaderChunk.fog_vertex.replace('fogDepth = - mvPosition.z;','fogDepth = - mvPosition.z;\n\tvFogV = mvPosition.xyz;');
 T.ShaderChunk.fog_pars_fragment=T.ShaderChunk.fog_pars_fragment.replace('varying float fogDepth;','varying float fogDepth;\n\tvarying vec3 vFogV;\n\tuniform vec3 fogSD;\n\tuniform vec3 fogSC;');
-T.ShaderChunk.fog_fragment=T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );','float fogG = max( dot( normalize( vFogV ), fogSD ), 0.0 ); fogG *= fogG; fogG *= fogG;\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor + fogSC * ( fogG * 0.7 + fogG * fogG * fogG * 0.9 ), fogFactor );').replace('float fogFactor = smoothstep( fogNear, fogFar, fogDepth );','float fogFactor = smoothstep( fogNear, fogFar, fogDepth );\n\t\tif ( abs( fract( fogNear ) - 0.5 ) < 0.01 ) { float fT = clamp( ( fogDepth - fogNear ) / ( fogFar - fogNear ), 0.0, 1.0 ); fogFactor = ( 1.0 - exp( -2.2 * fT ) ) / 0.8892; }');
+T.ShaderChunk.fog_fragment=T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );','float fogU = clamp( ( dot( viewMatrix[ 1 ].xyz, vFogV ) + 4.0 ) * 0.02, -0.4, 1.0 ); fogFactor = pow( fogFactor, 0.72 + 0.98 * max( fogU, 0.0 ) + 0.45 * min( fogU, 0.0 ) );\n\tfloat fogG = max( dot( normalize( vFogV ), fogSD ), 0.0 ); fogG *= fogG; fogG *= fogG;\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * mix( vec3( 1.0 ), vec3( 1.05, 1.0, 0.9 ), 1.0 - smoothstep( 0.0, 0.6, fogU ) ) + fogSC * ( fogG * 0.7 + fogG * fogG * fogG * 0.9 ), fogFactor );').replace('float fogFactor = smoothstep( fogNear, fogFar, fogDepth );','float fogFactor = smoothstep( fogNear, fogFar, fogDepth );\n\t\tif ( abs( fract( fogNear ) - 0.5 ) < 0.01 ) { float fT = clamp( ( fogDepth - fogNear ) / ( fogFar - fogNear ), 0.0, 1.0 ); fogFactor = ( 1.0 - exp( -2.2 * fT ) ) / 0.8892; }');
 // soglia del bloom 1,45 su Media/Alta: solo ciò che è più luminoso del bianco brilla; qui le luci vere salgono oltre (insegne e croci di notte, lampioni, fari, scintille, spari)
 function glowSet(hi,w1,w2){const N=LT.night,k=hi?1:0;
  if(MAT.sgn)for(const m of MAT.sgn)m.color.setScalar(1+k*1.25*N);
@@ -1055,20 +1056,47 @@ function buildShopFronts(){const S=new Set(['ARMERIA ’O MALAMENTE']);for(const
   for(const c of[g,e]){c.fillStyle=c===g?'#3b3f44':'#000';c.fillRect(0,0,128,4);c.fillRect(0,60,128,4);c.fillRect(0,0,4,64);c.fillRect(124,0,4,64);c.fillRect(62,0,4,64);c.fillRect(0,14,128,3)}
   const m=LAM({color:0xffffff,map:tex(a),emissiveMap:tex(b),emissive:new T.Color(0,0,0)});m.userData.pbr={roughness:.08,metalness:.55};m.userData.ei=1.8;if(HQ)Object.assign(m,m.userData.pbr);MAT.vtr=m;
   const geo=new T.PlaneGeometry(1,1);inst(geo,m,L,(o,s)=>{const cr=s.k=='cross',y=s.y-(cr?5.3:/^ARMERIA/.test(s.t)?5.4:5.2);o.position.set(s.x-Math.sin(s.ry)*.08,y+1.8,s.z-Math.cos(s.ry)*.08);o.rotation.y=s.ry;o.scale.set(cr?3.6:Math.min(6,s.w*.8),2.5,1)})})}
+// asfalto e basolato su Alta (Totonno): macchie di umido (più scure, riflettono di più il cielo e le luci) e di asciutto consumato (più chiare e ruvide), toni di rattoppo a bassa frequenza; rumore nello shader, nessuna texture. Tutto dentro #ifdef STANDARD:
+// su Media e Bassa (Lambert) il codice non esiste e la chiave del programma resta quella del Lambert normale (nessun programma in più)
+const RDK0=T.Material.prototype.onBeforeCompile.toString();
+function roadSh(m){m.onBeforeCompile=s=>{const D='\n#ifdef STANDARD\n',E='\n#endif\n';
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>'+D+'varying vec2 vRW;'+E).replace('#include <worldpos_vertex>','#include <worldpos_vertex>'+D+'vRW=(modelMatrix*vec4(transformed,1.)).xz;'+E);
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>'+D+'varying vec2 vRW;float rdH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.55);}float rdN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rdH(i),rdH(i+vec2(1.,0.)),f.x),mix(rdH(i+vec2(0.,1.)),rdH(i+1.),f.x),f.y);}'+E)
+  .replace('#include <color_fragment>','#include <color_fragment>'+D+'float rdW=smoothstep(.55,.75,rdN(vRW*.04)*.7+rdN(vRW*.15)*.3),rdD=smoothstep(.56,.82,rdN(vRW*.09+17.))*(1.-rdW);diffuseColor.rgb*=(.86+.28*rdN(vRW*.017+5.))*(1.-.35*rdW)*(1.+.18*rdD);'+E)
+  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>'+D+'roughnessFactor=clamp(roughnessFactor*(1.-.2*rdW)*(1.+.06*rdD),.04,1.);'+E)
+  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>'+D+'reflectedLight.indirectSpecular*=1.+.9*rdW;reflectedLight.directSpecular*=1.+.4*rdW;'+E)};
+ m.customProgramCacheKey=function(){return this.isMeshStandardMaterial?'road':RDK0}}
 // ---------- ombre di contatto (persone e veicoli) e pozze di luce dei lampioni ----------
 let BLOB=null,POOL=null;const blobO=new T.Object3D();
 function makeBlobTex(){const[a,g]=cvs(64,64),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(0,0,0,.62)');gr.addColorStop(.55,'rgba(0,0,0,.36)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return tex(a,0,1)}
 function buildDecals(){const pg=new T.PlaneGeometry(1,1);pg.rotateX(-PI/2);
  BLOB=new T.InstancedMesh(pg,new T.MeshBasicMaterial({map:makeBlobTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8,toneMapped:false}),NCH+260);BLOB.frustumCulled=false;BLOB.count=0;BLOB.renderOrder=2;scene.add(BLOB);
  const lit=LAMPS.filter(l=>!l.wall);POOL=new T.InstancedMesh(pg,new T.MeshBasicMaterial({map:TX.glow,color:new T.Color(1,.62,.32),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),Math.max(1,lit.length));
- POOL.frustumCulled=false;POOL.renderOrder=3;POOL.userData.idx={};lit.forEach((l,i)=>{const i0=LAMPS.indexOf(l);POOL.userData.idx[i0]=i;const ox=l.cand?0:Math.sin(l.ry)*1.4,oz=l.cand?0:Math.cos(l.ry)*1.4,s=l.cand?9:13;blobO.position.set(l.x+ox,(l.y||0)+.06,l.z+oz);blobO.rotation.set(0,0,0);blobO.scale.set(s,1,s);blobO.updateMatrix();POOL.setMatrixAt(i,blobO.matrix)});POOL.count=lit.length;scene.add(POOL);buildShopFronts()}
+ POOL.frustumCulled=false;POOL.renderOrder=3;POOL.userData.idx={};lit.forEach((l,i)=>{const i0=LAMPS.indexOf(l);POOL.userData.idx[i0]=i;const ox=l.cand?0:Math.sin(l.ry)*1.4,oz=l.cand?0:Math.cos(l.ry)*1.4,s=l.cand?9:13;blobO.position.set(l.x+ox,(l.y||0)+.06,l.z+oz);blobO.rotation.set(0,0,0);blobO.scale.set(s,1,s);blobO.updateMatrix();POOL.setMatrixAt(i,blobO.matrix)});POOL.count=lit.length;scene.add(POOL);buildShopFronts();buildCones()}
 function poolOff(i){if(!POOL)return;const k=POOL.userData.idx[i];if(k==null)return;POOL.setMatrixAt(k,ZERO);POOL.instanceMatrix.needsUpdate=true}
 function decalUpdate(){if(!BLOB)return;let n=0;const cx=cam.position.x,cz=cam.position.z,max=BLOB.instanceMatrix.count;
  const put=(x,y,z,sx,sz,h)=>{if(n>=max)return;blobO.position.set(x,y+.04,z);blobO.rotation.set(0,h||0,0);blobO.scale.set(sx,1,sz);blobO.updateMatrix();BLOB.setMatrixAt(n++,blobO.matrix)};
  for(const c of CH){if(!c.vis||c.state==='incar')continue;const s=(c.state==='down'?1.5:.85)*(c.hs||1);put(c.x,groundY(c.x,c.z),c.z,s,s*(c.state==='down'?1.6:1),c.h)}
  for(const v of VEH){if(v.gone)continue;if(Math.abs(v.x-cx)+Math.abs(v.z-cz)>150)continue;const V=v.V;put(v.x,v.y,v.z,V.W*1.35,V.L*1.12,v.h)}
  BLOB.count=n;BLOB.instanceMatrix.needsUpdate=true;
- if(POOL)POOL.material.opacity=LT.night*.8}
+ if(POOL)POOL.material.opacity=LT.night*.8;coneUpdate()}
+// coni di luce finti (Totonno, Media e Alta, sera e notte): fari del giocatore e dei veicoli vicini (VNEAR) e lampioni vicini alla telecamera. Un solo gruppo di istanze (1 chiamata), additivo, senza scrittura di profondità;
+// sfuma sui bordi (fresnel), lungo il cono, vicino al suolo, vicino alla telecamera e nella nebbia. instanceColor = (forza, tipo 0 faro/1 lampione, quota del suolo). Più denso con la foschia (nebbia più vicina)
+let CONE=null;const coneO=noRnd(()=>new T.Object3D());coneO.rotation.order='YXZ';
+function buildCones(){noRnd(()=>{const g=new T.ConeGeometry(1,1,14,1,true);g.translate(0,-.5,0);g.rotateX(-PI/2);
+ const m=new T.ShaderMaterial({uniforms:{cH:{value:new T.Color(1,.9,.74)},cL:{value:new T.Color(1,.62,.32)},fN:{value:100},fF:{value:600}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,fog:false,
+  vertexShader:'varying vec3 vN;varying vec3 vV;varying vec4 vD;varying float vT;void main(){vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vec4 mv=viewMatrix*w;vT=position.z;vN=mat3(viewMatrix)*mat3(instanceMatrix)*normal;vV=-mv.xyz;vD=vec4(instanceColor,w.y);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform vec3 cH;uniform vec3 cL;uniform float fN;uniform float fF;varying vec3 vN;varying vec3 vV;varying vec4 vD;varying float vT;void main(){float d=length(vV),e=abs(dot(normalize(vN),vV/d)),l=1.-vT;'+
+   'float a=vD.x*e*e*pow(l,2.-.8*vD.y)*smoothstep(0.,.12,vT)*smoothstep(vD.z,vD.z+1.,vD.w)*smoothstep(.6,5.,d)*(1.-smoothstep(fN,fF,d));gl_FragColor=vec4(mix(cH,cL,vD.y),a);}'});
+ CONE=new T.InstancedMesh(g,m,28);CONE.setColorAt(0,new T.Color());CONE.frustumCulled=false;CONE.renderOrder=6;CONE.count=0;CONE.visible=false;scene.add(CONE)})}
+const CNL=[];function coneUpdate(){const C=CONE;if(!C)return;const N=LT.night,on=QI>=1&&N>.05;C.visible=on;if(!on)return;
+ const max=C.instanceMatrix.count,cx=cam.position.x,cz=cam.position.z,fz=N*cl(650/scene.fog.far,.75,1.6),u=C.material.uniforms,hi=QI>=2,col=C.instanceColor.array;let n=0;u.fN.value=scene.fog.near*.5;u.fF.value=scene.fog.far*.8;
+ const put=(x,y,z,yaw,pit,sx,sy,L,a,k,gy)=>{if(n>=max)return;coneO.position.set(x,y,z);coneO.rotation.set(pit,yaw,0);coneO.scale.set(sx,sy,L);coneO.updateMatrix();C.setMatrixAt(n,coneO.matrix);col[n*3]=a;col[n*3+1]=k;col[n*3+2]=gy;n++};
+ if(N>.25){const nr=VNEAR[QI]||95;let nv=0;for(const v of VEH){if(v.dead||v.gone||!v.V.lf||v.parked&&!v.moved&&v!==P.veh)continue;if(v!==P.veh&&(nv>=(hi?12:7)||Math.abs(v.x-cx)+Math.abs(v.z-cz)>nr))continue;nv++;
+  const V=v.V,f=V.lf,fx=Math.sin(v.h),fz2=Math.cos(v.h),me=v===P.veh,two=!f[2];put(v.x+fx*f[0],v.y+f[1],v.z+fz2*f[0],v.h,.035+(v.pitch||0),two?1.6:V.W*.5+1.9,two?.8:1.05,me?20:15,(me?.3:.22)*fz,0,v.y)}}
+ CNL.length=0;const LN=hi?10:6;for(const l of LAMPS){if(!l.alive||l.wall)continue;const dx=l.x-cx,dz=l.z-cz,d=dx*dx+dz*dz;if(d>4900)continue;if(CNL.length<LN){CNL.push([d,l]);CNL.sort((a,b)=>a[0]-b[0])}else if(d<CNL[LN-1][0]){CNL[LN-1]=[d,l];CNL.sort((a,b)=>a[0]-b[0])}}
+ for(const[,l]of CNL){const ly=l.y||0;if(l.cand)put(l.x,ly+4.4,l.z,0,PI/2,2.4,2.4,4.4,(hi?1.3:1)*fz,1,ly);else put(l.x+Math.sin(l.ry)*1.4,ly+6.7,l.z+Math.cos(l.ry)*1.4,0,PI/2,3.4,3.4,6.7,(hi?1.3:1)*fz,1,ly)}
+ C.count=n;C.visible=n>0;C.instanceMatrix.needsUpdate=true;C.instanceColor.needsUpdate=true}
 // ---------- particelle (luci soffuse, fumo, scintille) ----------
 const PT_VS='attribute vec3 pcol;attribute float psize;attribute float palpha;uniform float scale;uniform float fogN;uniform float fogF;varying vec4 vC;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);float d=-mv.z;float f=(1.0-smoothstep(fogN,fogF,d))*smoothstep(0.8,4.0,d);float ps=psize*scale/max(d,0.5);f*=clamp(ps*0.5,0.0,1.0);vC=vec4(pcol,palpha*f);gl_PointSize=clamp(ps,2.0,scale*0.22);gl_Position=projectionMatrix*mv;}';
 function ptFS(add){return 'uniform sampler2D map;uniform float hk;varying vec4 vC;void main(){float a=texture2D(map,gl_PointCoord).a*vC.a;if(a<0.004)discard;'+(add?'gl_FragColor=vec4(vC.rgb*a*(1.0+hk*a*a),1.0);':'gl_FragColor=vec4(vC.rgb,a);')+'}'}
@@ -1761,8 +1789,8 @@ function buildGround(){
  const po=f=>({polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f});
  GEO.grass.mesh([LAM(Object.assign({map:TX.grass,vertexColors:true},po(-1)))],false);
  GEO.field.mesh([LAM(Object.assign({map:TX.field,vertexColors:true},po(-2)))],false);
- const am=LAM(Object.assign({map:TX.asph,vertexColors:true},po(-3)));am.userData.pbr={roughness:.58,metalness:.05};am.userData.ei=.7;if(HQ)Object.assign(am,am.userData.pbr);MAT.asphM=GEO.asph.mesh([am],false);if(MAT.asphM){MAT.asphL=am;MAT.asphP=new T.MeshPhongMaterial(Object.assign({map:TX.asph,vertexColors:true,specular:new T.Color(.04,.04,.04),shininess:14},po(-3)))}
- GEO.bas.mesh([LAM(Object.assign({map:TX.bas,vertexColors:true},po(-4)))],false);
+ const am=LAM(Object.assign({map:TX.asph,vertexColors:true},po(-3)));roadSh(am);am.userData.pbr={roughness:.58,metalness:.05};am.userData.ei=.7;if(HQ)Object.assign(am,am.userData.pbr);MAT.asphM=GEO.asph.mesh([am],false);if(MAT.asphM){MAT.asphL=am;MAT.asphP=new T.MeshPhongMaterial(Object.assign({map:TX.asph,vertexColors:true,specular:new T.Color(.04,.04,.04),shininess:14},po(-3)))}
+ {const bm=LAM(Object.assign({map:TX.bas,vertexColors:true},po(-4)));roadSh(bm);GEO.bas.mesh([bm],false)}/*Totonno: variazione su Alta*/
  GEO.plat.mesh([LAM({map:TX.walk,vertexColors:true})],false);
  GEO.curb.mesh([LAM(Object.assign({map:TX.curb},po(-2)))],false);GEO.path.mesh([LAM(Object.assign({map:TX.path},po(-5)))],false);GEO.dirt.mesh([LAM(Object.assign({map:TX.dirt},po(-3)))],false);
  GEO.mark.mesh([LAM(Object.assign(TX.mark?{map:TX.mark,alphaTest:.45}:{color:C(0xeeeeea)},po(-6)))],false);
