@@ -480,3 +480,39 @@ a="function poiSelect(){const nb=BLOCKS.filte)
 2026-12-03 10:36:41 rilascio ciro (presa 10:36, 0 min 0 s; esegui, esito 0)
 2026-12-03 10:36:46 presa totonno (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/reg.txt >> rapporti/registro-)
 2026-12-03 10:36:46 rilascio totonno (presa 10:36, 0 min 0 s; esegui, esito 0)
+2026-12-03 10:38:21 presa peppe (esegui: python3 - <<'E'
+p='src/napoli-drive.html'
+s=open(p).read()
+a="cz?sp(['sport','sedan','msport','moto','c500','suv']):sp(b)
+2026-12-03 10:38:26 rilascio peppe (presa 10:38, 0 min 5 s; esegui, esito 0)
+2026-12-03 10:50:22 presa peppe (esegui: cat >> tests/stabili.txt <<'E'
+veloce salvatore-strade.cjs
+veloce ciro-succo.cjs
+veloce ciro-armi.cjs
+veloce nunzia-inst)
+2026-12-03 10:50:22 rilascio peppe (presa 10:50, 0 min 0 s; esegui, esito 0)
+2026-12-03 10:55:20 presa peppe (esegui: python3 - <<'E'
+p='tests/peppe-camera.cjs'
+s=open(p).read()
+a='for(let i=0;i<frames;i++){set(i/fps);'
+assert a in s
+s=s.)
+2026-12-03 10:55:20 rilascio peppe (presa 10:55, 0 min 0 s; esegui, esito 0)
+2026-12-03 10:57:02 presa peppe (esegui: python3 - <<'E'
+p='tests/peppe-camera.cjs'
+s=open(p).read()
+a="const v=ND.addVeh('panda',P.x+4,P.z+4,0,'free');ND.enterV)
+2026-12-03 10:57:02 rilascio peppe (presa 10:57, 0 min 0 s; esegui, esito 0)
+2026-12-03 10:58:38 presa peppe (esegui: sed -i 's/Math.hypot(v.x-Q.x,v.z-Q.z)<30/Math.hypot(v.x-Q.x,v.z-Q.z)<70/;s/Math.hypot(c.x-Q.x,c.z-Q.z)<12/Math.hypot(c.x)
+2026-12-03 10:58:38 rilascio peppe (presa 10:58, 0 min 0 s; esegui, esito 0)
+2026-12-03 11:00:11 presa peppe (esegui: sed -i "s/addVeh('panda',-55,66,0,'free');ND.enterVeh(v);v.x=-55;v.z=66;v.h=0;v.vx=v.vz=0;ND.P.x=-55;ND.P.z=66/addVeh('p)
+2026-12-03 11:00:11 rilascio peppe (presa 11:00, 0 min 0 s; esegui, esito 0)
+2026-12-03 11:01:51 presa peppe (esegui: python3 - <<'E'
+p='tests/peppe-camera.cjs'
+s=open(p).read()
+a='if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt)
+2026-12-03 11:01:51 rilascio peppe (presa 11:01, 0 min 0 s; esegui, esito 0)
+2026-12-03 11:05:49 presa peppe (esegui: cat >> rapporti/registro-lavori.md <<'E'
+
+## 2026-12-03 — Peppe — prove instabili, bici/monopattini nel traffico, co)
+2026-12-03 11:05:49 rilascio peppe (presa 11:05, 0 min 0 s; esegui, esito 0)

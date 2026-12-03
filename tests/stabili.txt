@@ -11,3 +11,10 @@ lucchetto-prova.sh
 veloce peppe-camera.cjs
 veloce ciro-borrelli.cjs
 veloce pasquale-scatti.cjs src 1 20
+veloce salvatore-strade.cjs
+veloce ciro-succo.cjs
+veloce ciro-armi.cjs
+veloce nunzia-instagram-nuovi.cjs
+carmela-bottega.cjs
+carmela-roulette.cjs
+totonno-veicoli-visibili.cjs

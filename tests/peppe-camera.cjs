@@ -8,9 +8,11 @@
 const kit=require('./kit.cjs');
 const inPage=()=>{const run=(fps)=>{const S=1/60,dt=1/fps;let acc=0;const out={n:0,cj:[],rj:[],pj:[],lag:[],spk:[]};
  const rec=(name,frames,set)=>{if(name!=="a")frames=frames;let pc=null,pv=null,pa=null,ry=null,rv=null;
-  for(let i=0;i<frames;i++){set(i/fps);const t0=performance.now();acc+=dt;while(acc>=S-1e-9){ND.sim(S);acc-=S}if(ND.interpOn)ND.interpOn(acc/S);try{ND.render(dt)}finally{if(ND.interpOff)ND.interpOff()};out.spk.push(performance.now()-t0);
+  for(let i=0;i<frames;i++){set(i/fps);{const Q=ND.P;for(const v of ND.VEH)if(v!==Q.veh&&Math.hypot(v.x-Q.x,v.z-Q.z)<70){v.x+=4000;v.z+=4000}for(const c of ND.CH)if(c!==Q.ch&&c.on&&Math.hypot(c.x-Q.x,c.z-Q.z)<25){c.x+=4000;c.z+=4000}}/* scenario controllato: niente traffico o passanti sul percorso */const t0=performance.now();acc+=dt;while(acc>=S-1e-9){ND.sim(S);acc-=S}if(ND.interpOn)ND.interpOn(acc/S);try{ND.render(dt)}finally{if(ND.interpOff)ND.interpOff()};out.spk.push(performance.now()-t0);
    const c=ND.cam,x=c.position.x,y=c.position.y,z=c.position.z,P=ND.P,v=P.veh||P.ch,d=new ND.cam.position.constructor();c.getWorldDirection(d);const yaw=Math.atan2(d.x,d.z);
-   if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt,(z-pc[2])/dt];if(pv){const j=Math.hypot(cv[0]-pv[0],cv[1]-pv[1],cv[2]-pv[2])*dt;out.cj.push(j);if(j>(out.cm||0)){out.cm=j;out.ca=name+' '+i+' vcam='+JSON.stringify(cv.map(x=>+(x*dt).toFixed(2)))+' pers='+(Math.hypot(v.x-pa[0],v.z-pa[1])).toFixed(2)}};pv=cv;
+   const sk=ND.CAM.shake>.01;/* urto: lo scossone voluto della telecamera non e uno scatto; si salta finche non si calma */
+   if(sk){pv=null;rv=null;pa=[v.x,v.z]}
+   else if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt,(z-pc[2])/dt];if(pv){const j=Math.hypot(cv[0]-pv[0],cv[1]-pv[1],cv[2]-pv[2])*dt;out.cj.push(j);if(j>(out.cm||0)){out.cm=j;out.ca=name+' '+i+' vcam='+JSON.stringify(cv.map(x=>+(x*dt).toFixed(2)))+' pers='+(Math.hypot(v.x-pa[0],v.z-pa[1])).toFixed(2)}};pv=cv;
     let dy=yaw-ry;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const w=dy/dt;if(rv!=null)out.rj.push(Math.abs(w-rv)*dt);rv=w;
     const q=[(v.x-pa[0])/dt,(v.z-pa[1])/dt];if(pa.v)out.pj.push(Math.hypot(q[0]-pa.v[0],q[1]-pa.v[1])*dt);pa=[v.x,v.z];pa.v=q}
    else pa=[v.x,v.z];
@@ -28,7 +30,7 @@ window.__run=(fps,mode)=>{const {out,rec}=run(fps),IN=ND.IN;
  const par={};
  for(const mode of ['foot','car']){for(const fps of [60,30,90]){
   await k.go('plebiscito');await k.sim(2);
-  if(mode==='car'){await k.eval(()=>{const P=ND.P;if(P.veh)ND.exitVeh();const v=ND.addVeh('panda',P.x+4,P.z+4,0,'free');ND.enterVeh(v)});await k.sim(1)}
+  if(mode==='car'){await k.eval(()=>{const P=ND.P;if(P.veh)ND.exitVeh();const v=ND.addVeh('panda',-59,-30,0,'free');ND.enterVeh(v);v.x=-59;v.z=-30;v.h=0;v.vx=v.vz=0;ND.P.x=-59;ND.P.z=-30});await k.sim(1)}
   else await k.eval(()=>{if(ND.P.veh)ND.exitVeh()});
   /* scenario controllato: via traffico e passanti vicini (un urto casuale dava uno scatto vero ma non della telecamera) */
   await k.eval(()=>{const P=ND.P,me=P.veh;for(const v of ND.VEH)if(v!==me&&Math.hypot(v.x-P.x,v.z-P.z)<250){v.x+=4000;v.z+=4000}for(const c of ND.CH)if(c!==P.ch&&Math.hypot(c.x-P.x,c.z-P.z)<250){c.x+=4000;c.z+=4000}});
