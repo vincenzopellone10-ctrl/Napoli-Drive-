@@ -540,3 +540,6 @@ a='if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt)
 2026-12-03 12:54:26 rilascio totonno (presa 12:52, 1 min 30 s)
 2026-12-03 13:03:04 presa totonno
 2026-12-03 13:03:04 rilascio totonno (presa 13:03, 0 min 0 s)
+2026-12-03 13:28:37 presa ciro (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/patch.cjs && node -e 'const )
+2026-12-03 13:28:43 rilascio ciro (presa 13:28, 0 min 6 s; esegui, esito 0)
+2026-12-03 13:33:07 presa totonno

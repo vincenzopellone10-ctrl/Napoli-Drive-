@@ -44,7 +44,7 @@ const kit=require('./kit.cjs');
  k.check('granata: danni scalano con la distanza',ex.lost[0]>ex.lost[1]&&ex.lost[1]>ex.lost[2]&&ex.lost[2]>0,ex.lost.join('/'));
  k.check('granata: lancio ad arco e scoppio col timer (~2,2 s)',ex.thrown===1&&ex.arc>.8&&ex.boomT>2&&ex.boomT<2.5,ex.arc+' '+ex.boomT);
  k.check('molotov: scoppia all’impatto e lascia fuoco',ex.molT>0&&ex.molT<1.6&&ex.fire,ex.molT);
- k.check('pool fisso (160 particelle, 4 proiettili, stessi oggetti)',ex.pool[0]===160&&ex.pool[1]===160&&ex.pool[2]===4&&ex.pool[3]===4&&ex.same);
+ k.check('pool fisso (224 particelle, 4 proiettili, stessi oggetti)',ex.pool[0]===224&&ex.pool[1]===224&&ex.pool[2]===4&&ex.pool[3]===4&&ex.same);
  // 4) sfide lampo e ND.reward
  const ch=await k.eval(()=>{const G=ND.G,out={};let m0=G.money,e0=G.stats.earn;out.rw=ND.reward(25,'prova');out.money=G.money-m0;out.earn=G.stats.earn-e0;
   m0=G.money;ND.chalStart('hit');const box=document.getElementById('chalBox');out.box=box&&box.style.display==='block';for(let i=0;i<5;i++)ND.chalUpdate&&0,ND.CHL.c&&ND.CHL.c.k==='hit'&&(window.__h=1);

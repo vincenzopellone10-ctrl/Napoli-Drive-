@@ -873,6 +873,11 @@ function cscSet(on){on=on&&CSC.ok?1:0;CSC.on=on;const c=sun.shadow.camera,h=on?C
  if(on){if(!sun2.parent)scene.add(sun2);sun2.shadow.needsUpdate=true}else{if(sun2.parent)scene.remove(sun2);if(sun2.shadow.map){sun2.shadow.map.dispose();sun2.shadow.map=null}}}
 const SC={nT:new T.Color(0x060a1c),nH:new T.Color(0x18203d),dT:new T.Color(0x2b2c6c),dH:new T.Color(0xff8a52),yT:new T.Color(0x0e4cb0),yH:new T.Color(0x6aa8e6)};
 const LT={night:0,day:1,sd:new T.Vector3(0,1,0),hor:new T.Color(),horLin:new T.Color()};
+// rim light (Totonno): contorno color cielo sui bordi di personaggi e veicoli (fresnel sui vertici: 1 varying, costo quasi nullo), forte di sera e di notte, appena di giorno, 0 su Bassa. RIM = colore x forza, aggiornato in applyLight: nessuna ricompilazione
+const RIM={value:new T.Vector3()};
+function rimSh(m){const pb=m.onBeforeCompile,pk=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{pb.call(m,s,r);s.uniforms.ndRim=RIM;
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vRim;').replace('#include <project_vertex>','#include <project_vertex>\n{vec3 rn=normalize(transformedNormal);float rd=1.-clamp(dot(rn,normalize(-mvPosition.xyz)),0.,1.);vRim=rd*rd*rd*(.7+.3*rn.y);}');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRim;uniform vec3 ndRim;').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','gl_FragColor = vec4( outgoingLight+ndRim*vRim*(.35+.65*diffuseColor.rgb), diffuseColor.a );')};m.customProgramCacheKey=()=>pk+'|rim'}
 const tmpC=new T.Color(),tmpC2=new T.Color();
 function applyLight(tod){if(CSC.on!==(HQ&&CSC.ok?1:0))cscSet(HQ);/*cascata d'ombra: segue Alta (prima di warmUp, che la compila)*/
  const a=(tod-6)/12*PI,s=Math.sin(a),w1=sm(-.2,.07,s),w2=sm(.07,.45,s);
@@ -896,6 +901,7 @@ function applyLight(tod){if(CSC.on!==(HQ&&CSC.ok?1:0))cscSet(HQ);/*cascata d'omb
  if(HQ){envSky();const ei=ENV.ph?.18+.82*w2+.25*w1*(1-w2):.4+.6*w1;for(const m of MSTD)m.envMapIntensity=ei*(m.userData.ei||1)}
  if(MAT.asphM&&MAT.asphP){const m=QI>=1&&!HQ?MAT.asphP:MAT.asphL;if(MAT.asphM.material!==m)MAT.asphM.material=m;if(m===MAT.asphP){m.specular.setScalar(.04+.1*LT.night);m.shininess=16+30*LT.night}else if(HQ&&m.isMeshStandardMaterial){const t=TX.asph;m.roughness=(t.pr?1:.58)*(.84-.1*LT.night);m.normalScale.setScalar(t.pn?.8:.6);m.envMapIntensity*=1.35}}/*asfalto (Totonno): su Alta più liscio (riflette il cielo a luce radente, il sole al tramonto e i fari di notte), rilievo un po' più basso contro lo sfarfallio; su Media un filo più lucido di notte*/
  if(MAT.lampHead)MAT.lampHead.color.setRGB(1,.86,.55).multiplyScalar(.25+LT.night*(hi?2.6:1.2));
+ {const k=hi?.05+.3*w1*(1-w2)+.45*LT.night:0,c=tmpC2.copy(LT.horLin),mx=Math.max(c.r,c.g,c.b,1e-4);c.multiplyScalar(1/mx).lerp(tmpC.setRGB(.42,.58,1),LT.night*.6);RIM.value.set(c.r*k,c.g*k,c.b*k)}/*rim light: colore del cielo (normalizzato), di notte luna fredda*/
  glowSet(hi,w1,w2);
 }
 // ---------- materiali condivisi ----------
@@ -2040,7 +2046,7 @@ const VR={};let VMATS=[];
 function buildVehicleRender(caps){
  buildVEnv();if(QI>=1)Object.assign(VCL,VCLHI,QI>=2?VCLA:{});const env=VENV||ENVMAP,q=QI>=2?1:0;
  VMAT=!env?new T.MeshLambertMaterial({vertexColors:true}):HQ?new T.MeshPhysicalMaterial({vertexColors:true,roughness:.5,metalness:.5,clearcoat:1,clearcoatRoughness:.04,envMap:env}):new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.5,envMap:env});
- vehShader(VMAT,HQ?'1.':'.6');VMATS.push(VMAT);
+ vehShader(VMAT,HQ?'1.':'.6');rimSh(VMAT);VMATS.push(VMAT);
  let tot=0;const wc=new T.Color(1,1,1),mk=(geo,mat,cnt,sh,col)=>{const m=new T.InstancedMesh(geo,mat,cnt);m.frustumCulled=false;m.castShadow=!!sh;m.receiveShadow=true;if(col)for(let i=0;i<cnt;i++)m.setColorAt(i,wc);m.count=0;m.visible=false;scene.add(m);return m};
  for(const k of VTK){const V=VT[k],n=caps[k]||4;tot+=n;
   const R={n,used:0,free:[],nn:0,body:mk(vehGeo(k,V,q),VMAT,n,1,1)};
@@ -2084,8 +2090,10 @@ function vstep(v,dt,thr,st,hb){
  v.x+=v.vx*dt;v.z+=v.vz*dt;
  const spd=hyp(v.vx,v.vz),hit=collide(v,V.r,lampHit(v,spd));
  if(hit){const imp=-(v.vx*hit.nx+v.vz*hit.nz);if(imp>0){v.vx+=hit.nx*imp*1.16;v.vz+=hit.nz*imp*1.16;v.vx*=.955;v.vz*=.955;
+  if(imp>2.5)sparks(v.x-hit.nx*V.r,v.y+.5,v.z-hit.nz*V.r,hit.nx,hit.nz,imp,fx*vf,fz*vf);
   if(imp>5){dmgVeh(v,(imp-5)*3*(V.two?1.5:1));if(v===P.veh){shake(Math.min(.8,imp*.05));AU.crash(Math.min(1,imp/22))}if(V.two&&imp>11&&v===P.veh){ejectPlayer(v,'Sei caduto dal motorino!')}}}}
  v.y+=(groundY(v.x,v.z)-v.y)*Math.min(1,dt*14);
+ {const sl=Math.max(Math.abs(vr)-2.5,hb&&sp>8?sp*.3:0,thr<0&&vf>6?3:0);if(sl>1.5&&!v.dead&&(v===P.veh||Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<70))tireFx(v,sl,dt);else if(v.skT>0)v.skT=0}
  v.st+=(st*.55-v.st)*Math.min(1,dt*10);v.spin+=vf*dt/.33;
  if(V.two)v.lean+=(cl(-v.w*vf*.05,-.6,.6)-v.lean)*Math.min(1,dt*8);else{const wf=v.t==='bus'?.45:v.t==='van'||v.t==='amb'?.65:v.t==='suv'||v.t==='ape'?.8:1,d2=Math.min(dt,.05),af=cl((vf-(v.pvf||0))/Math.max(dt,1e-3),-30,30);v.pvf=vf;
   // Ciro: molle smorzate solo per la carrozzeria (vehRender): rollio max 4 gradi, beccheggio max 2,5, scalati col peso
@@ -2107,6 +2115,7 @@ function vehVsVeh(dt){VN.length=0;for(const v of VEH)if(!v.parked||v.moved||Math
    A.x-=nx*p*ta;A.z-=nz*p*ta;B.x+=nx*p*tb;B.z+=nz*p*tb;
    const rel=(A.vx-B.vx)*nx+(A.vz-B.vz)*nz;if(rel>0){const j=1.35*rel/(1/ma+1/mb);A.vx-=j/ma*nx;A.vz-=j/ma*nz;B.vx+=j/mb*nx;B.vz+=j/mb*nz;
     if(B.parked){B.moved=1;B.state='free'}if(A.parked){A.moved=1;A.state='free'}
+    if(rel>3)sparks(A.x+nx*A.V.r,A.y+.5,A.z+nz*A.V.r,-nx,-nz,rel,(A.vx+B.vx)*.3,(A.vz+B.vz)*.3);
     if(rel>4){dmgVeh(A,(rel-4)*2.2*mb);dmgVeh(B,(rel-4)*2.2*ma);if(A===P.veh||B===P.veh){shake(Math.min(.8,rel*.04));AU.crash(Math.min(1,rel/20));
       const o=A===P.veh?B:A;if(o.parked)borMaybe(.3,'urto');if(o.t==='pol')crimeEvent(2,'ram');else if(o.drv==='ai'&&Math.random()<.5)driverYell(o)}
      if(A.state==='cop'&&B===P.veh||B.state==='cop'&&A===P.veh)dmgPlayer(rel*.6)}}}}}
@@ -2243,7 +2252,7 @@ function charGeo(lo){const n=(a,b)=>lo?b:a,F=R=>lo?R.filter(r=>!r[5]):R,sp=(r,a,
 function buildCharRender(){const mr=Math.random,rr=rng2(5150);Math.random=()=>rr(0,1);try{buildCharRender2()}finally{Math.random=mr}for(let i=0;i<612;i++)Math.random()}
 function buildCharRender2(){
  FABT=makeFab();CRG={};CRF={};CRLO=-1;
- const mk=(geo,n,sh,mat,fab)=>{if(fab){mat=LAM({color:0xffffff,vertexColors:true,map:FABT[0]});fabSh(mat)}const m=new T.InstancedMesh(geo,mat||LAM({color:0xffffff}),n);m.frustumCulled=false;m.castShadow=!!sh;m.receiveShadow=true;const w=new T.Color(1,1,1);for(let i=0;i<n;i++){m.setMatrixAt(i,ZERO);m.setColorAt(i,w)}
+ const mk=(geo,n,sh,mat,fab)=>{if(fab){mat=LAM({color:0xffffff,vertexColors:true,map:FABT[0]});fabSh(mat)}mat=mat||LAM({color:0xffffff});if((sh||fab)&&LAMS.includes(mat))rimSh(mat);/*Totonno: rim light sui pezzi grandi*/const m=new T.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.castShadow=!!sh;m.receiveShadow=true;const w=new T.Color(1,1,1);for(let i=0;i<n;i++){m.setMatrixAt(i,ZERO);m.setColorAt(i,w)}
   if(fab){m.fa=new T.InstancedBufferAttribute(new Float32Array(n),1);m.fa.setUsage(T.DynamicDrawUsage);geo.setAttribute('aFab',m.fa)}scene.add(m);return m};
  const A=charGeo(0),B=charGeo(1),skin=()=>LAM({color:0xffffff,vertexColors:true});
  const lips=mergeGeo([new T.BoxGeometry(.046,.011,.016).translate(0,1.577,.116),new T.BoxGeometry(.036,.008,.014).translate(0,1.566,.114)]);
@@ -2546,11 +2555,15 @@ function shotsFired(){if(copSees(P.x,P.z,70))crimeEvent(2,'shoot');else witness(
  for(const c of CH){if(c.on&&c.role==='civ'&&c.state!=='down'&&hyp(c.x-P.x,c.z-P.z)<35){c.flee=sr(4,7);c.panic=1;c.fx=c.x-P.x;c.fz=c.z-P.z;if(Math.random()<.08)say2(c,pick(LP))}}}
 // ---------- Ciro: mira, armi da lancio, fuoco e fumo (pool fissi creati a inizio partita: niente oggetti nuovi durante il gioco) ----------
 const WPN=WP,WPA=[1,2,4,3,6,5,0];Object.assign(PROPK,{pistola:[.04,.2,.1,0x1b1b1d],mitra:[.05,.34,.1,0x25262a],ak:[.055,.7,.1,0x5a3b22],pompa:[.06,.74,.08,0x3a2a1c],mazza:[.055,.82,.055,0xa77b4a],coltello:[.018,.24,.04,0xc9ccd2],granata:[.085,.1,.085,0x3f5a2a],molotov:[.07,.24,.07,0x2f6b3a]});
-const AIM={on:0,tg:null,tT:0,s:1,red:-1,el:null},PRJ=[],FIRES=[{t:0},{t:0},{t:0}],WFXN=160,WFX=[];let WFXi=0;
+const AIM={on:0,tg:null,tT:0,s:1,red:-1,el:null},PRJ=[],FIRES=[{t:0},{t:0},{t:0}],WFXN=224,WFX=[];let WFXi=0;
 function wInit(){if(PRJ.length)return;const gG=new T.SphereGeometry(.09,7,5),gM=new T.CylinderGeometry(.045,.05,.24,7),mG=LAM({color:0x3f5a2a}),mM=LAM({color:0x2f6b3a});
  for(let i=0;i<4;i++){const m=new T.Mesh(gG,mG);m.visible=false;m.frustumCulled=false;scene.add(m);PRJ.push({on:0,m,gG,gM,mG,mM,x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0,k:'',W:null})}
  for(let i=0;i<WFXN;i++)WFX.push({on:0,k:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0,life:1,s:1})}
 function wfx(k,x,y,z,vx,vy,vz,life,s){if(!WFX.length)return;const f=WFX[WFXi];WFXi=(WFXi+1)%WFXN;f.on=1;f.k=k;f.x=x;f.y=y;f.z=z;f.vx=vx;f.vy=vy;f.vz=vz;f.t=0;f.life=life;f.s=s}
+// Ciro: scintille (k3, additive, gravita), fumo gomme (k2, chiaro) e polvere (k4, sabbia). Stesso pool WFX, nessuna allocazione; su Bassa metà particelle.
+function onDirt(x,z){for(const A of ARTS)if(A.dirt){const P=A.pts,hw=A.w/2+1;for(let i=0;i<P.length-1;i++){const ax=P[i][0],az=P[i][1],bx=P[i+1][0],bz=P[i+1][1],dx=bx-ax,dz=bz-az,t=cl(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1),0,1);if(hyp(x-ax-dx*t,z-az-dz*t)<hw)return true}}return false}
+function sparks(x,y,z,nx,nz,imp,tx,tz){if(!WFX.length)return;const n=Math.min(QI===0?6:12,Math.ceil(imp*(QI===0?.4:.8)));for(let i=0;i<n;i++){const s=rnd(.4,1),u=rnd(-1,1);wfx(3,x,y,z,(nx*4+tx*.5+u*2)*s*(.6+imp*.05),rnd(1,4),(nz*4+tz*.5+rnd(-1,1)*2)*s*(.6+imp*.05),rnd(.15,.4),rnd(.16,.3))}}
+function tireFx(v,sl,dt){v.skT=(v.skT||0)-dt;if(v.skT>0)return;v.skT=QI===0?.14:.07;const fx=Math.sin(v.h),fz=Math.cos(v.h),L=v.V.L*.38,d=onDirt(v.x,v.z);for(const sg of v.V.two?[0]:LR){const wx=v.x-fx*L+fz*sg*.8,wz=v.z-fz*L-fx*sg*.8;wfx(d?4:2,wx,v.y+.2,wz,rnd(-.5,.5)-v.vx*.1,rnd(.4,1.1),rnd(-.5,.5)-v.vz*.1,rnd(.6,1.1),d?1.5:1.1)}}
 function wReset(){for(const p of PRJ){p.on=0;p.m.visible=false}for(const f of FIRES)f.t=0;for(const f of WFX)f.on=0;IN.aim=0;CAM.ak=0;AIM.tg=null;wheelClose();const ba=$('bAim');if(ba)ba.classList.remove('on')}
 function wProp(){const c=P.ch,w=WP[G.wp],k=w.id==='pugni'?null:w.id;if(c.propR&&!WPK[c.propR])return;if(c.propR!==k)propSet(c,'R',k)}
 const WPK={};for(const w of WP)WPK[w.id]=1;
@@ -2579,9 +2592,9 @@ function wUpdate(dt){
  for(const f of FIRES){if(f.t<=0)continue;f.t-=dt;f.e-=dt;f.k-=dt;
   if(f.e<=0){f.e=.06;const a=Math.random()*6.28,r=Math.random()*f.r;wfx(0,f.x+Math.sin(a)*r,f.y+.2,f.z+Math.cos(a)*r,rnd(-.3,.3),rnd(1.5,3),rnd(-.3,.3),rnd(.4,.7),rnd(.9,1.5));if(Math.random()<.4)wfx(1,f.x+Math.sin(a)*r,f.y+1,f.z+Math.cos(a)*r,rnd(-.3,.3),rnd(1,2),rnd(-.3,.3),rnd(1.5,2.5),1.6)}
   if(f.k<=0){f.k=.5;for(const c of CH){if(c.on&&!c.dead&&c!==P.ch&&c.role!=='player'&&c.state!=='off'&&c.state!=='incar'&&hyp(c.x-f.x,c.z-f.z)<f.r)hitChar(c,9,f.x,f.z,true)}if(!P.veh&&hyp(P.x-f.x,P.z-f.z)<f.r)dmgPlayer(6)}}
- for(const f of WFX){if(!f.on)continue;f.t+=dt;if(f.t>=f.life){f.on=0;continue}f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;if(f.k===0){f.vx*=.94;f.vz*=.94;f.vy=f.vy*.96+.6*dt}}
+ for(const f of WFX){if(!f.on)continue;f.t+=dt;if(f.t>=f.life){f.on=0;continue}f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;if(f.k===0){f.vx*=.94;f.vz*=.94;f.vy=f.vy*.96+.6*dt}else if(f.k===3){f.vx*=.96;f.vz*=.96;f.vy-=12*dt;if(f.y<.05){f.y=.05;f.vy=Math.abs(f.vy)*.3}}else if(f.k>=2){f.vx*=.95;f.vz*=.95;f.vy*=.96}}
  if(!P.veh)wProp();aimHud(dt)}
-function wfxDraw(gp,sp){cashDraw(gp);for(const f of WFX){if(!f.on)continue;const k=1-f.t/f.life;if(f.k===0)gp.add(f.x,f.y,f.z,1,.35+.45*k,.08*k,f.s*(.5+.5*k),k);else sp.add(f.x,f.y,f.z,.16,.15,.14,f.s*(1+f.t*1.2),k*.6)}}
+function wfxDraw(gp,sp){cashDraw(gp);for(const f of WFX){if(!f.on)continue;const k=1-f.t/f.life;if(f.k===3)gp.add(f.x,f.y,f.z,2.2,.8+.5*k,.25*k,f.s*(.4+.6*k),k);else if(f.k===0)gp.add(f.x,f.y,f.z,1,.35+.45*k,.08*k,f.s*(.5+.5*k),k);else if(f.k===2)sp.add(f.x,f.y,f.z,.62,.62,.64,f.s*(.7+f.t*1.6),k*.4);else if(f.k===4)sp.add(f.x,f.y,f.z,.5,.4,.27,f.s*(.8+f.t*1.8),k*.5);else sp.add(f.x,f.y,f.z,.16,.15,.14,f.s*(1+f.t*1.2),k*.6)}}
 function aimHud(dt){const on=!P.veh&&IN.aim&&G.state==='play'?1:0;if(!AIM.el)AIM.el=$('xhair');const el=AIM.el;if(!el)return;if(on!==AIM.on){AIM.on=on;el.classList.toggle('on',!!on);AIM.red=-1}if(!on){AIM.tg=null;return}
  AIM.tT-=dt;if(AIM.tT<=0){AIM.tT=.1;const w=WP[G.wp];AIM.tg=findTarget(CAM.yaw,w.melee?3:w.range,.25,true)}
  const s=1.5-.7*(CAM.ak||0)+(P.ch.spd>.5?.35:0)+(P.fireCD>0?.25:0);AIM.s+=(s-AIM.s)*(1-Math.exp(-10*dt));el.style.transform='translate(-50%,-50%) scale('+AIM.s.toFixed(2)+')';
