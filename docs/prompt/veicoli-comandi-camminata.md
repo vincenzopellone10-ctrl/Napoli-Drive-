@@ -247,3 +247,15 @@ Un solo agente alla volta tiene il lucchetto su `src/napoli-drive.html`.
 - Cosa è stato fatto, punto per punto, con le foto.
 - Tabella delle misure, e dove si sono usati Fable o Ultracode e perché.
 - Problemi trovati, cosa provare sull'iPhone e proposte per il passo successivo.
+
+## Aggiunte del capo (04/12, secondo prompt), da applicare insieme a quanto sopra
+- **Mercedes:** berlina o coupé sportiva di lusso tipo **Classe C AMG** (non Classe E): griglia Panamericana a listelli verticali, stella frontale originale (tabella `LOGHI`), cerchi in lega multirazza, interni visibili dai vetri (almeno per il veicolo del giocatore e per quelli vicini), fari LED. Suono: **V6 turbo sportivo** con scoppiettii in rilascio.
+- **Transalp 750:** cerchi a raggi, cupolino, paramani, scarico laterale, fari LED; livrea Transalp tra le colorazioni. Suono: bicilindrico profondo.
+- **T-Max:** carenatura aggressiva, doppio faro, parabrezza fumé, sella sagomata, trasmissione a cinghia. Suono: rombo continuo da scooter bicilindrico.
+- **Colorazioni realistiche** per ciascun veicolo (nero ossidiana, grigio opaco, bianco perla, blu metallizzato, rosso sportivo, livrea Transalp…), con un selettore in concessionaria e in officina.
+- **Comandi:** pedali e pulsanti con aspetto metallico o gommato, ombre, riflessi e animazione di pressione.
+- **Freno a mano e sgommata:** funziona ad alta velocità (derapata) e **da fermo con l'acceleratore premuto** (burnout): fumo denso dalle gomme (pool esistente), **segni scuri sull'asfalto** (skidmarks: istanze o decalcomanie riusate con limite fisso e dissolvenza, una chiamata di disegno), stridio realistico.
+- **Aderenza sul bagnato:** con `MTO.wet` alto, presa delle gomme ridotta del 10–15% e sgommate più facili (va bilanciato con `ciro-sterzo`).
+- **Atmosfera della pioggia:** sole più debole, ombre più morbide, meno riflesso del cielo sulle superfici asciutte; i riflessi restano sulle pozzanghere.
+- **Camminata:** voce "Stile di camminata" nelle Impostazioni, che cambia **in tempo reale**; la furtiva ha passi silenziosi.
+- **Checklist finale:** 3 veicoli guidabili, con più colori e audio dedicato; acceleratore solo alla guida; freno a mano con sgommata, fumo, segni e audio; comandi realistici; 4 stili di camminata e tasto unico; pioggia e post-processing intatti, con la fisica del bagnato e le luci della pioggia migliorate; controllo rapido tutto verde e versione compressa funzionante.
