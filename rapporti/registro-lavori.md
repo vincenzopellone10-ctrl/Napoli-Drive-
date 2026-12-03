@@ -790,3 +790,10 @@ Fatto in src/napoli-drive.html (solo Media/Alta; Bassa invariata): makeMark (TX.
 - Colori di riferimento NON riscritti: con la foschia Chiaia alto passa da 27,41,42 a 33,45,46 (entro la tolleranza). `rete-sicurezza.cjs` è instabile già PRIMA di questo lavoro (3 rossi su 5 con la copia di partenza): la telecamera non ha la direzione fissa e a volte guarda il mare (36,54,62). Segnalato a Peppe.
 - Foto (prima a sinistra, dopo a destra; vicolo dei Quartieri e Toledo alle 12, 19.30, 22): `rapporti/foto/totonno-fase3-media.jpg`, `totonno-fase3-alta.jpg`; `totonno-fase3-dettagli.jpg` = foschia sul lungomare (Alta, 12), asfalto di sera (Alta, 19.30), coni a Toledo (Alta, 22).
 - Aperto: nessuna misura su iPhone (i coni costano soprattutto riempimento additivo vicino ai lampioni: da guardare sul telefono); la variazione dell'asfalto è leggera, da giudicare a occhio sul telefono; il rim è calcolato sui vertici (sulle carrozzerie piatte può mostrare sfaccettature a distanza ravvicinata).
+
+## 2026-12-03 — Peppe — rete-sicurezza.cjs a caso (colori chiaia alto)
+- Chiesto: fissare la telecamera nei 3 punti e rendere stabile la prova, senza toccare tolleranza (12) né gioco.
+- Causa vera (provata con foto del fotogramma cattivo, 4 falliti su ~10): non era la direzione della telecamera. La misura "cattiva" (43,58,65) è senza alberi: la potatura delle istanze (`instCull`) in `perf()` è a tempo e a volte non ha ancora rimesso gli alberi; in più il ciclo vivo (rAF) rimette traffico e passanti fra una chiamata e l'altra.
+- Cambiato solo `tests/rete-sicurezza.cjs`: yaw=0 e pitch=.18 riscritti a ogni fotogramma (dopo il teletrasporto, 14 fotogrammi); `G.paused=true` durante la misura (poi false); traffico/passanti tolti a ogni fotogramma; `ND.drawFrame` (instCull(1)+render) al posto di `ND.render`. Riferimento colori NON riscritto, tolleranza invariata, gioco non toccato.
+- Prova: 20 giri su 20 OK (10 src + 10 index); prima ~4 su 10 fallivano. Scarti chiaia alto 5.
+- Aperto: nulla. Nota per Pasquale: la potatura a tempo di `instCull` fa dipendere la prima inquadratura dal tempo reale (alberi che compaiono dopo il teletrasporto).

@@ -37,15 +37,16 @@ function nomiUsati(){
  const mis={};
  for(const [p,h] of PUNTI){
   await k.go(p);
-  await k.eval(h=>{const G=ND.G;G.gh=Math.floor(G.gh/24)*24+h;G.tod=h;ND.applyLight(h);ND.CAM.init=0},h);
+  await k.eval(h=>{const G=ND.G;G.gh=Math.floor(G.gh/24)*24+h;G.tod=h;ND.applyLight(h);ND.CAM.init=0;ND.CAM.yaw=0;ND.CAM.pitch=.18},h);
   await k.sim(1,{offscreen:false});
   // solo il mondo fermo: via traffico e passanti (fari e posizioni a caso cambierebbero il colore medio)
-  await k.eval(()=>{for(const v of ND.VEH.slice())if(v!==ND.P.veh)ND.delVeh(v);for(const c of ND.CH)if(c!==ND.P.ch)c.on=false});
-  mis[p]=await k.eval(()=>{for(let i=0;i<3;i++)ND.render(1/60);
+  await k.eval(()=>{for(const v of ND.VEH.slice())if(v!==ND.P.veh)ND.delVeh(v);for(const c of ND.CH)if(c!==ND.P.ch)c.on=false;ND.G.paused=true});/* pausa: il ciclo vivo del gioco (rAF) non rimette traffico e passanti mentre misuro */
+  // telecamera con direzione fissa (a Chiaia a volte guardava il mare): 14 fotogrammi fermi, yaw e pitch rimessi a ogni giro
+  mis[p]=await k.eval(()=>{for(let i=0;i<14;i++){/* il ciclo vivo del gioco rimette traffico e passanti fra una chiamata e l'altra: tolti a ogni fotogramma */for(const v of ND.VEH.slice())if(v!==ND.P.veh)ND.delVeh(v);for(const c of ND.CH)if(c!==ND.P.ch)c.on=false;ND.CAM.yaw=0;ND.CAM.pitch=.18;ND.drawFrame(1/60)/* drawFrame = instCull(1)+render: la potatura degli alberi a tempo (perf) non conta */}
    const c=ND.ren.domElement,W=64,H=32,g=document.createElement('canvas');g.width=W;g.height=H;
    const x=g.getContext('2d');x.drawImage(c,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
    const med=(y0,y1)=>{let r=0,gg=0,b=0,n=0;for(let y=y0;y<y1;y++)for(let xx=0;xx<W;xx++){const i=(y*W+xx)*4;r+=d[i];gg+=d[i+1];b+=d[i+2];n++}return[r/n,gg/n,b/n].map(v=>Math.round(v))};
-   return{alto:med(0,H/2),basso:med(H/2,H)}});
+   const r={alto:med(0,H/2),basso:med(H/2,H)};ND.G.paused=false;return r});
  }
  const rif=fs.existsSync(RIF)?JSON.parse(fs.readFileSync(RIF,'utf8')):null;
  if(scrivi){
