@@ -1,4 +1,4 @@
-{"nota":"Colore medio RGB (0-255) in qualità Media, metà alta e metà bassa dello schermo 844x390. Si riscrive solo con --riferimento dopo un cambio di grafica voluto.","data":"2026-12-02","punti":{
- "quartieri":{"alto":[90,74,64],"basso":[92,83,70]},
- "plebiscito":{"alto":[108,96,86],"basso":[85,78,66]},
- "chiaia":{"alto":[26,47,44],"basso":[7,9,20]}}}
+{"nota":"Colore medio RGB (0-255) in qualità Media, metà alta e metà bassa dello schermo 844x390. Si riscrive solo con --riferimento dopo un cambio di grafica voluto.","data":"2026-12-03","punti":{
+ "quartieri":{"alto":[69,60,58],"basso":[86,80,73]},
+ "plebiscito":{"alto":[91,93,96],"basso":[82,77,71]},
+ "chiaia":{"alto":[28,45,48],"basso":[9,12,25]}}}

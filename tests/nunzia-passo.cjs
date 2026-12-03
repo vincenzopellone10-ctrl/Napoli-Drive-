@@ -13,8 +13,10 @@ const SOGLIA=n=>n.startsWith('corsa')?{slipMedio:1.2,slipMax:3,contatto:.5}:{sli
   const r=await k.eval(([jy,aux,nome])=>{const c=ND.P.ch;c.h=0;ND.CAM.yaw=0;ND.CAM.init=0;window.__offscreen=1;
    for(const v of ND.VEH)if(Math.hypot(v.x-c.x,v.z-c.z)<120){v.x+=4000;v.z+=4000} // via le auto vicine: la prova misura il passo, non gli investimenti
    const IN=ND.IN;IN.jx=0;IN.jy=jy;IN.aux=aux;
-   const cr=ND.CR(),sh=cr.shoe.instanceMatrix.array,dt=1/60,i=c.i,res=[];let prev=null,nb=0,pelv=[];
+   const cr=ND.CR(),sh=cr.shoe.instanceMatrix.array,dt=1/60,i=c.i,res=[];let prev=null,nb=0,pelv=[],h0=c.h;
    for(let f=0;f<300;f++){for(const v of ND.VEH)if(Math.hypot(v.x-c.x,v.z-c.z)<25){v.x+=4000;v.z+=4000}ND.sim(dt);ND.charRender();if(f<60)continue;
+    if(Math.abs(c.h-h0)>.02){h0=c.h;prev=null;continue} // urto contro un ostacolo (il personaggio gira di colpo): non e' passo, si salta il fotogramma
+    h0=c.h;
     const p=[0,1].map(s=>{const o=(i*2+s)*16+12;return[sh[o],sh[o+1]-c.y,sh[o+2]]});
     const s=p[0][1]<=p[1][1]?0:1,pe=p[s];
     if(prev&&prev.s===s&&pe[1]<.06)res.push(Math.hypot(pe[0]-prev.p[0],pe[2]-prev.p[2])/dt);

@@ -857,14 +857,14 @@ function buildSky(){
 const hemi=new T.HemisphereLight(0xffffff,0x3a3440,.6),sun=new T.DirectionalLight(0xffffff,1);
 sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.camera.near=10;sun.shadow.camera.far=420;sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;
 scene.add(hemi,sun,sun.target);
-const SC={nT:new T.Color(0x060a1c),nH:new T.Color(0x18203d),dT:new T.Color(0x2b2c6c),dH:new T.Color(0xff8a52),yT:new T.Color(0x3a7fd8),yH:new T.Color(0xc4def2)};
+const SC={nT:new T.Color(0x060a1c),nH:new T.Color(0x18203d),dT:new T.Color(0x2b2c6c),dH:new T.Color(0xff8a52),yT:new T.Color(0x0e4cb0),yH:new T.Color(0x6aa8e6)};
 const LT={night:0,day:1,sd:new T.Vector3(0,1,0),hor:new T.Color(),horLin:new T.Color()};
 const tmpC=new T.Color(),tmpC2=new T.Color();
 function applyLight(tod){
  const a=(tod-6)/12*PI,s=Math.sin(a),w1=sm(-.2,.07,s),w2=sm(.07,.45,s);
  LT.sd.set(Math.cos(a),s*.95,.42).normalize();
  const top=tmpC.copy(SC.nT).lerp(SC.dT,w1).lerp(SC.yT,w2),hor=LT.hor.copy(SC.nH).lerp(SC.dH,w1).lerp(SC.yH,w2),hi=QI>=1;
- if(hi)hor.lerp(tmpC2.setRGB(1,.84,.6),.13*w2);/*Media e Alta (Totonno): foschia del giorno azzurro-dorata, cielo all'orizzonte e nebbia insieme*/
+ if(hi)hor.lerp(tmpC2.setRGB(1,.84,.6),.13*w1*(1-w2)+.05*w2);/*Media e Alta (Totonno): foschia dorata all'alba/tramonto; di giorno solo un velo, il cielo resta azzurro mediterraneo (zenit intenso, orizzonte più chiaro)*/
  SKY.top.value.copy(top);SKY.hor.value.copy(hor);SKY.sd.value.copy(LT.sd);
  SKY.sunC.value.setRGB(1,.58,.28).multiplyScalar(w1*(1-w2*.55)*1.1).add(tmpC2.setRGB(1,.96,.86).multiplyScalar(w2*.55));
  LT.horLin.copy(hor).convertSRGBToLinear();scene.fog.color.copy(LT.horLin).lerp(SKY.sunC.value,.12*w1*(1-w2));
@@ -1084,7 +1084,7 @@ function inPoly(P,x,z){let ins=false;for(let i=0,j=P.length-1;i<P.length;j=i++){
 function onLand(x,z){if(z<coastZ(x)-.5)return true;if(x>BRIDGE[0]&&x<BRIDGE[1]&&z>BRIDGE[2]&&z<BRIDGE[3])return true;if(inPoly(ISLE,x,z))return true;for(const p of PIERS)if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])return true;return false}
 const WB={x0:-4300,x1:4800,z0:-4540,z1:900};
 // ---------- contenitori ----------
-const OB=[],NB=[],OC=[],PLAT=[],LOOPS=[],PARK=[],LAMPS=[],TREES=[],PALMS=[],BAL=[],ROOFX=[],PARKED=[],LAUNDRY=[],ROCKS=[],COLS=[],ENTS=[],MERL=[],CONT=[],SHRINES=[],GLOWS=[],BLOCKS=[],DISTRICTS=[],ARTS=[],RAMPS=[],ZSPEC=[],FARMS=[],BOATS=[],HB=[];
+const ZEBRA=[],OB=[],NB=[],OC=[],PLAT=[],LOOPS=[],PARK=[],LAMPS=[],TREES=[],PALMS=[],BAL=[],ROOFX=[],PARKED=[],LAUNDRY=[],ROCKS=[],COLS=[],ENTS=[],MERL=[],CONT=[],SHRINES=[],GLOWS=[],BLOCKS=[],DISTRICTS=[],ARTS=[],RAMPS=[],ZSPEC=[],FARMS=[],BOATS=[],HB=[];
 const POI={atm:[],arm:[],farm:[],hosp:null,quest:null,home:null,bar:null,covo:null,stadium:null};
 let VOM=null,FACK=null,GRAPHN=[];
 // ---------- hash spaziale ----------
@@ -1251,6 +1251,7 @@ function marksDistrict(D){if(D.bas||D.vic)return;const F=D.F,X=D.xl,Z=D.zl,y=(D.
  for(let i=0;i<X.length;i++)if(D.wx[i]>=GMIN)for(let j=0;j<Z.length-1;j++){if(!(D.N[i][j]&&D.N[i][j+1]))continue;for(const lo of D.wx[i]>=L2W?[0,-D.wx[i]/4,D.wx[i]/4]:[0])for(let s=Z[j]+D.wz[j]/2+6;s<Z[j+1]-D.wz[j+1]/2-6;s+=lo?12:9)tq(M,0,rectPts(F,X[i]+lo-.09,X[i]+lo+.09,s,s+3.5),y,WHITE,4)}
  for(let j=0;j<Z.length;j++)if(D.wz[j]>=GMIN)for(let i=0;i<X.length-1;i++){if(!(D.N[i][j]&&D.N[i+1][j]))continue;for(const lo of D.wz[j]>=L2W?[0,-D.wz[j]/4,D.wz[j]/4]:[0])for(let s=X[i]+D.wx[i]/2+6;s<X[i+1]-D.wx[i+1]/2-6;s+=lo?12:9)tq(M,0,rectPts(F,s,s+3.5,Z[j]+lo-.09,Z[j]+lo+.09),y,WHITE,4)}
  for(let i=0;i<X.length;i++)for(let j=0;j<Z.length;j++){const n=D.N[i][j];if(!n||n.nb.length<3||D.wx[i]<GMIN)continue;const hw=D.wx[i]/2,hh=D.wz[j]/2;
+  if(j>0)ZEBRA.push({F,x:X[i],z:Z[j]-hh-2.7,hw});if(j<Z.length-1)ZEBRA.push({F,x:X[i],z:Z[j]+hh+2.7,hw});
   for(let k=0;k<6;k++){const o=-hw+1+k*((2*hw-2)/5.5);if(j>0)tq(M,0,rectPts(F,X[i]+o,X[i]+o+.55,Z[j]-hh-4.2,Z[j]-hh-1.2),y,WHITE,4);if(j<Z.length-1)tq(M,0,rectPts(F,X[i]+o,X[i]+o+.55,Z[j]+hh+1.2,Z[j]+hh+4.2),y,WHITE,4)}}}
 // ---------- strade a percorso libero ----------
 // Salvatore: i guardrail si costruiscono dopo tutte le strade (railsBuild) e si aprono a ogni incrocio (nodo con un tratto di un'altra strada) e ai due capi
@@ -2373,7 +2374,7 @@ let LOOPC=[];
 function placeOnLoop(c,L){c.loop=L;c.d=L.d;if(L.plaza){c.state='wander';const q=loopRand(L);c.x=q[0];c.z=q[1];c.tx=c.x;c.tz=c.z;c.t=0}else{c.state='walk';c.s=Math.random()*loopLen(L);const p=loopPos(L,c.s);c.x=p[0];c.z=p[1];c.h=p[2];c.dir=Math.random()<.5?1:-1}
  c.y=groundY(c.x,c.z);c.base=c.base||sr(1.1,1.6);c.spd=c.state==='walk'?c.base:0}
 // Ciro: densità per quartiere (centro e piazze più gente, campagna meno) e nascita vicino al giocatore ma fuori dallo schermo
-const CROWD={toledo:2.6,qs:1.7,centro:2.2,gesu:2,orientale:1.6,garibaldi:2.2,corso:1.7,municipio:1.7,pleb:1.8,chiaia:1.5,lungo:1.4,mergellina:1.3,villa:1.1,vomero:1.4,sanita:1.4,vasto:1.1,aversa:1.7,frignano:1.4,stadio:1,ovo:.9,fill:.8,porto:.8,cdir:.8,capodimonte:.8,pozzi:.8,aversanord:.7,santanna:.6,fuori:.5,lago:.4},PCR={t:-9,x:0,z:0,L:[],cum:[],tot:0};
+const CROWD={toledo:2.6,qs:1.7,centro:2.2,gesu:2,orientale:1.6,garibaldi:2.2,corso:1.7,municipio:1.7,pleb:1.8,chiaia:1.5,lungo:1.4,bagnoli:1.1,gianturco:.5,ponticelli:.8,casoria:1,mergellina:1.3,villa:1.1,vomero:1.4,sanita:1.4,vasto:1.1,aversa:1.7,frignano:1.4,stadio:1,ovo:.9,fill:.8,porto:.8,cdir:.8,capodimonte:.8,pozzi:.8,aversanord:.7,santanna:.6,fuori:.5,lago:.4},PCR={t:-9,x:0,z:0,L:[],cum:[],tot:0};
 function pedCands(){if(G.t-PCR.t<.45&&hyp(P.x-PCR.x,P.z-PCR.z)<8)return PCR;PCR.t=G.t;PCR.x=P.x;PCR.z=P.z;PCR.L.length=0;PCR.cum.length=0;let s=0;
  for(const Q of LOOPC){const M=Q.L;if(hyp(Q.cx-P.x,Q.cz-P.z)-((M.x1-M.x0)+(M.z1-M.z0))*.5>115)continue;s+=(M.busy?3:1)*(CROWD[M.d]||1);PCR.L.push(M);PCR.cum.push(s)}PCR.tot=s;return PCR}
 function pedDens(){return cl(pedCands().tot/14,.2,1)}
@@ -2381,7 +2382,7 @@ function spawnPed(c,near){const R=pedCands();if(!R.L.length)return false;const r
  for(let t=0;t<10&&!L;t++){const u=Math.random()*R.tot;let i=0;while(i<R.cum.length-1&&R.cum[i]<u)i++;const M=R.L[i];
   if(M.plaza){const q=loopRand(M);x=q[0];z=q[1]}else{s=Math.random()*loopLen(M);const p=loopPos(M,s);x=p[0];z=p[1];h=p[2]}
   const d=hyp(x-P.x,z-P.z);if(d<r0||d>r1||Math.random()>Math.min(1,784/(d*d))||onScreen(x,1.2,z))continue;L=M}
- if(!L)return false;c.on=1;c.hp=100;c.dead=0;c.gang=0;c.busw=null;c.dizzy=0;c.bump=0;c.talk=0;c.flee=0;c.panic=0;c.wave=0;c.dance=0;c.aim=0;c.beg=0;c.parc=0;c.req=null;c.pose=null;c.drink=0;c.siu=0;c.fight=0;c.asked=0;c.base=0;
+ if(!L)return false;c.on=1;c.hp=100;c.dead=0;c.gang=0;c.busw=null;c.dizzy=0;c.bump=0;c.talk=0;c.flee=0;c.panic=0;c.wave=0;c.dance=0;c.aim=0;c.beg=0;c.parc=0;c.req=null;c.pose=null;c.drink=0;c.siu=0;c.fight=0;c.asked=0;c.base=0;c.vt=0;c.avx=c.avz=0;c.xz=null;
  dressCiv(c,L.d);placeOnLoop(c,L);if(L.plaza){c.x=x;c.z=z;c.tx=x;c.tz=z}else{c.s=s;c.x=x;c.z=z;c.h=h}c.y=groundY(x,z);ambAssign(c);c.und=Math.random()<.035;c.cd=0;reqAssign(c,L);return true}
 const LG=['Uè, guagliò! Tutt’ a posto?','Jamme, ca stasera se magna ’a pizza!','Oi ne’, che bella jurnata, eh?','Statte accorto, ca ’e guardie stanno giranno!','’O cafè ccà abbascio è ’o meglio ’e Napule, fidate!','Ma tu nun si’ ’o nipote d’ ’a signora Assunta?','Uè, saluta a zi’ Gennaro quanno ’o vide!','Uè, bell’ ’e mamma! Comme staje?','Jamm’ bell’, jamm’!','Guagliò, pigliate nu cafè cu’ mme!','’O Vesuvio sta sempe lloco, e pure je!','Statte buono, eh!','Uagliò, ’o Napule stasera vence, ’o saje?','Ma che tiempo ’e lupo, oggi!','Uè, salutame a mammà!'];
 const LF=['Uè uè uè! ’E piere, ’e piere!','Ma tu guide o fai ’e prove p’ ’o rally?','Maronna mia! Rallenta!','Ma chi t’ha dato ’a patente?!','Addó curre accussì, ’o pazzo?!','Mannaggia ’a miseria, guarda addó vaje!'];
@@ -2395,6 +2396,7 @@ function pedAI(c,dt){
  if(FG.run&&FG.run.c===c){c.spd=0;c.y=groundY(c.x,c.z);return}
  const dP=hyp(c.x-P.x,c.z-P.z),pv=P.veh,ps=pv?vehSpeed(pv):0;ambTick(c,dt,dP);
  if(pv&&dP<11&&ps>11&&c.flee<=0&&!c.client&&!c.pin){c.flee=2.5;c.fx=c.x-pv.x;c.fz=c.z-pv.z;if(c.cd<=0&&Math.random()<.4){say2(c,pick(LF))}}
+ if((c.vt-=dt)<=0){c.vt=.25;if(c.flee<=0&&!c.client&&!c.pin&&c.state!=='seat'&&c.state!=='incar')for(const v of VEH){if(v.dead||v===pv)continue;const s=hyp(v.vx,v.vz);if(s<7)continue;const rx=c.x-v.x,rz=c.z-v.z;if(rx>9||rx<-9||rz>9||rz<-9)continue;if((v.vx*rx+v.vz*rz)/s<1)continue;const lt=(v.vx*rz-v.vz*rx)/s;if(lt>2.4||lt<-2.4)continue;const q=lt>=0?1:-1;c.flee=1.3;c.fx=-v.vz/s*q;c.fz=v.vx/s*q;break}}
  if(c.flee>0){c.flee-=dt;c.pose=null;c.pin=0;const l=hyp(c.fx,c.fz)||1;c.h=Math.atan2(c.fx/l,c.fz/l);c.spd=c.panic?5.2:4.2;move(c,c.fx/l,c.fz/l,c.spd,dt);if(c.flee<=0){c.panic=0;reattach(c)}return}
  if(c.client){c.spd=0;c.wave=dP<60;c.h=Math.atan2(P.x-c.x,P.z-c.z);return}
  if(c.req&&reqAI(c,dt,dP))return;
@@ -2404,14 +2406,25 @@ function pedAI(c,dt){
  if(c.talk>0){c.spd=0;return}
  if(c.state==='walk'&&!c.loop){reattach(c);if(!c.loop)return}
  if(c.state==='walk'){const L=c.loop;c.spd=c.base;c.s+=c.dir*c.spd*dt;const p=loopPos(L,c.s);c.x=p[0];c.z=p[1];c.h=c.dir>0?p[2]:p[2]+PI;c.ph+=gaitW(c.spd,c.gf)*dt;
-  if(Math.random()<dt*.025)crossRoad(c)}
+  if((c.sv=(c.sv||0)-dt)<=0){c.sv=.2;c.avx=c.avz=0;for(const o of CH){if(o===c||!o.on||o.role!=='civ')continue;const dx=c.x-o.x,dz=c.z-o.z;if(dx>1||dx<-1||dz>1||dz<-1)continue;const d=hyp(dx,dz)||.01;if(d<.9){c.avx+=dx/d*(.9-d);c.avz+=dz/d*(.9-d)}}}
+  c.x+=c.avx*.6;c.z+=c.avz*.6;collide(c,.3);
+  if(Math.random()<dt*.04)crossRoad(c)}
  else if(c.state==='wander'){c.t-=dt;const dx=c.tx-c.x,dz=c.tz-c.z,d=hyp(dx,dz);if(d<.4){c.spd=0;if(c.t<=0){const L=c.loop;if(L.ring&&Math.random()<.6){const a=Math.random()*2*PI;c.tx=L.ring.cx+Math.cos(a)*(L.ring.rx+sr(3,7));c.tz=L.ring.cz+Math.sin(a)*(L.ring.rz+sr(3,7))}else{const q=loopRand(L);c.tx=q[0];c.tz=q[1]}c.t=sr(1,4)}}
   else{c.spd=c.base;c.h=Math.atan2(dx,dz);move(c,dx/d,dz/d,c.spd,dt)}}
- else if(c.state==='cross'){const dx=c.tx-c.x,dz=c.tz-c.z,d=hyp(dx,dz);if(d<.5){reattach(c);return}c.spd=c.base*1.25;c.h=Math.atan2(dx,dz);move(c,dx/d,dz/d,c.spd,dt)}
+ else if(c.state==='xgo'){c.t+=dt;const dx=c.ex-c.x,dz=c.ez-c.z,d=hyp(dx,dz);if(c.t>25){reattach(c);return}if(d<.7){c.state='xwait';c.t=0;c.spd=0;c.h=Math.atan2(c.tx-c.x,c.tz-c.z)}else{c.spd=c.base;c.h=Math.atan2(dx,dz);move(c,dx/d,dz/d,c.spd,dt)}}
+ else if(c.state==='xwait'){c.spd=0;c.t+=dt;if(c.t>.6&&(roadClear(c.xz[0],c.xz[1])||c.t>12)){c.state='cross';c.t=0}}
+ else if(c.state==='cross'){c.t+=dt;const dx=c.tx-c.x,dz=c.tz-c.z,d=hyp(dx,dz);if(d<.5||c.t>20){reattach(c);return}c.spd=c.base*1.5;c.h=Math.atan2(dx,dz);move(c,dx/d,dz/d,c.spd,dt)}
  c.y=groundY(c.x,c.z)}
 function move(c,ux,uz,s,dt){c.x+=ux*s*dt;c.z+=uz*s*dt;collide(c,.32);c.ph+=gaitW(s,c.gf)*dt;c.y+=(groundY(c.x,c.z)-c.y)*Math.min(1,dt*12)}
-function crossRoad(c){const L=c.loop;if(!L||L.plaza)return;const fx=Math.sin(c.h),fz=Math.cos(c.h),tx=c.x+fx*18,tz=c.z+fz*18;
- for(const Q of LOOPC){const M=Q.L;if(M===L||M.plaza)continue;if(Math.abs(Q.cx-c.x)>90||Math.abs(Q.cz-c.z)>90)continue;if(inLoop(M,tx,tz,2)){const l=M.F.l(tx,tz),q=M.F.w(cl(l[0],M.x0,M.x1),cl(l[1],M.z0,M.z1));c.state='cross';c.tx=q[0];c.tz=q[1];c.next=M;return}}}
+// Ciro: attraversa preferibilmente sulle strisce vicine (ZEBRA, da marksDistrict): va al bordo, aspetta che la strada sia libera, poi passa svelto. Senza strisce vicine: 30% attraversa in mezzo (sempre dopo aver guardato)
+function roadClear(x,z){for(const v of VEH){if(v.dead)continue;const s=hyp(v.vx,v.vz);if(s<1.5)continue;const dx=x-v.x,dz=z-v.z,d=hyp(dx,dz);if(d>40)continue;if(d<9)return false;if((v.vx*dx+v.vz*dz)/(s*d)>.5&&d/s<5)return false}return true}
+function xFind(L,x,z){let best=null,M2=null,bd=1e9;for(const Q of LOOPC){const M=Q.L;if(M===L||M.plaza||M.F!==L.F)continue;const l=M.F.l(x,z),d=hyp(l[0]-cl(l[0],M.x0,M.x1),l[1]-cl(l[1],M.z0,M.z1));if(d<bd){bd=d;best=M}}return bd<4.5?best:null}
+function crossRoad(c){const L=c.loop;if(!L||L.plaza)return;const l=L.F.l(c.x,c.z);let zb=null,bd=40;
+ for(const Z of ZEBRA){if(Z.F!==L.F)continue;const dx=Math.abs(Math.abs(l[0]-Z.x)-Z.hw);if(dx>6)continue;const d=hyp(l[1]-Z.z,dx);if(d<bd){bd=d;zb=Z}}
+ if(zb){const sg=l[0]<zb.x?-1:1,e=L.F.w(zb.x+sg*(zb.hw+.4),zb.z),t=L.F.w(zb.x-sg*(zb.hw+.4),zb.z),M=xFind(L,t[0],t[1]);if(!M)return;
+  c.state='xgo';c.t=0;c.ex=e[0];c.ez=e[1];c.tx=t[0];c.tz=t[1];c.xz=L.F.w(zb.x,zb.z);c.next=M;return}
+ if(Math.random()>.3)return;const fx=Math.sin(c.h),fz=Math.cos(c.h),tx=c.x+fx*18,tz=c.z+fz*18;
+ for(const Q of LOOPC){const M=Q.L;if(M===L||M.plaza)continue;if(Math.abs(Q.cx-c.x)>90||Math.abs(Q.cz-c.z)>90)continue;if(inLoop(M,tx,tz,2)){const m=M.F.l(tx,tz),q=M.F.w(cl(m[0],M.x0,M.x1),cl(m[1],M.z0,M.z1));c.state='xgo';c.t=0;c.ex=c.x;c.ez=c.z;c.tx=q[0];c.tz=q[1];c.xz=[(c.x+q[0])/2,(c.z+q[1])/2];c.next=M;return}}}
 function reattach(c){const M=c.next||c.loop;c.next=null;let best=M,bd=1e9;
  if(!M||hyp(M.cx-c.x,M.cz-c.z)>70){for(const Q of LOOPC){const d=hyp(Q.cx-c.x,Q.cz-c.z);if(d<bd){bd=d;best=Q.L}}}
  c.loop=best;if(!best)return;if(best.plaza){c.state='wander';c.tx=c.x;c.tz=c.z}else{c.state='walk';c.s=loopNearest(best,c.x,c.z);c.dir=Math.random()<.5?1:-1}}
@@ -5549,7 +5562,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,shGuard,SHF,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
+ window.ND={ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,shGuard,SHF,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();

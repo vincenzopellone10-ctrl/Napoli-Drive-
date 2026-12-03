@@ -30,6 +30,8 @@ window.__run=(fps,mode)=>{const {out,rec}=run(fps),IN=ND.IN;
   await k.go('plebiscito');await k.sim(2);
   if(mode==='car'){await k.eval(()=>{const P=ND.P;if(P.veh)ND.exitVeh();const v=ND.addVeh('panda',P.x+4,P.z+4,0,'free');ND.enterVeh(v)});await k.sim(1)}
   else await k.eval(()=>{if(ND.P.veh)ND.exitVeh()});
+  /* scenario controllato: via traffico e passanti vicini (un urto casuale dava uno scatto vero ma non della telecamera) */
+  await k.eval(()=>{const P=ND.P,me=P.veh;for(const v of ND.VEH)if(v!==me&&Math.hypot(v.x-P.x,v.z-P.z)<250){v.x+=4000;v.z+=4000}for(const c of ND.CH)if(c!==P.ch&&Math.hypot(c.x-P.x,c.z-P.z)<250){c.x+=4000;c.z+=4000}});
   await k.eval(()=>{ND.CAM.init=0});
   R[mode+fps]=await k.eval(([f,m])=>window.__run(f,m),[fps,mode])}}
  // inquadratura in orizzontale: dove sta l'auto sullo schermo (0=alto,1=basso)
