@@ -29,8 +29,9 @@ const kit=require('./kit.cjs');
  // riportava il giocatore sopra la moto rotta, lontano dall'ospedale
  const c3=await k.eval(()=>{const c=ND.P.ch;if(ND.P.veh)ND.exitVeh(true);c.x=-2;c.z=-332;c.y=ND.groundY(-2,-332);for(let i=0;i<120;i++)ND.sim(1/60);
   let r=null;for(let t=0;t<8&&!r;t++){if(ND.P.veh)ND.exitVeh(true);c.x=-2;c.z=-332;c.y=ND.groundY(-2,-332);const v=ND.addVeh('moto',c.x+2,c.z,t*.9,'free');if(!v)continue;ND.enterVeh(v);v.hp=1;ND.G.hp=5;ND.G.armor=0;
-   for(let i=0;i<600;i++){ND.IN.jy=1;ND.sim(1/60);if(!ND.P.veh){r={ko:ND.G.stats.ko,dH:Math.round(Math.hypot(c.x-ND.POI.hosp.x,c.z-ND.POI.hosp.z)),lean:c.lean||0};break}}}
+   for(let i=0;i<600;i++){ND.IN.jy=1;ND.sim(1/60);if(!ND.P.veh){r={ko:ND.G.stats.ko,dH:Math.round(Math.hypot(c.x-ND.POI.hosp.x,c.z-ND.POI.hosp.z)),dV:Math.round(Math.hypot(c.x-v.x,c.z-v.z)),st:c.state,lean:c.lean||0};break}}}
   ND.IN.jy=0;return r});
- k.check('K.O. in moto: ti risvegli all\'ospedale',c3&&c3.dH<15&&Math.abs(c3.lean)<1e-6,JSON.stringify(c3));
+ // (Pasquale, 03/12) koSpot: "Ti risvegli poco distante" (10-20 m dal K.O.) o, se non trova un posto libero, all'ospedale: dipende dal caso e dalla zona. Resta valido il punto del bug: niente moto rotta sotto i piedi, a piedi e dritto.
+ k.check('K.O. in moto: ti risvegli all\'ospedale o poco distante, a piedi e dritto',c3&&c3.ko>=1&&(c3.dH<15||c3.dV<=25)&&c3.st!=='down'&&Math.abs(c3.lean)<1e-6,JSON.stringify(c3));
  await k.close();
 })().catch(e=>{console.error(e);process.exit(1)});

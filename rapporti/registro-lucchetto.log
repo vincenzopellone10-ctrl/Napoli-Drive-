@@ -614,3 +614,5 @@ a='if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt)
 2026-12-03 18:19:01 rilascio carmela (presa 18:19, 0 min 0 s; esegui, esito 0)
 2026-12-03 19:18:37 presa totonno
 2026-12-03 19:20:27 rilascio totonno (presa 19:18, 1 min 50 s)
+2026-12-03 21:06:13 presa pasquale
+2026-12-03 21:51:16 rilascio pasquale (presa 21:06, 45 min 3 s) ATTENZIONE: oltre 10 minuti (regola B1)

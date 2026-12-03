@@ -269,7 +269,7 @@ RACCOMANDAZIONE: prima di ridurre la baseline a 600 fotogrammi, copiare gli scri
 6. Memoria e GPU: build Capacitor con `isInspectable`, Xcode Instruments (Metal System Trace, Allocations / Metal Resources), Alta con l'MSAA del canvas attivo e spento.
 7. Confronta con l'unica prova reale, che è vecchia: `rapporti/prova-telefono-capo-2026-11-30.md:11-31` (Plebiscito 250 chiamate e 34 ms, Partenope 173 chiamate e 17 ms, Bassa più lenta di Media, Alta 24 fps).
 
-Limite della procedura: il contatore mostra solo "peggiore" ogni 0,5 s, senza p95/p99 (N6/N10). Finché manca l'anello del §7, i percentili sul telefono si ricavano solo dalla Timeline di Safari.
+**Aggiornamento 03/12:** l'anello dei 600 tempi esiste (P0-3): il contatore mostra anche p95, p99 e fotogrammi oltre 33 ms, e `?bench=1` esegue il percorso fisso. La procedura breve per il capo è nel documento 07; la baseline è al §11.
 
 ## 10. Da misurare (nessun numero inventato)
 - fps, p95/p99 e frame oltre 50 ms sull'iPhone per le 3 qualità; durata di `warmUp` e di `hqSwap` (`PF.swapMs`).
@@ -279,3 +279,63 @@ Limite della procedura: il contatore mostra solo "peggiore" ogni 0,5 s, senza p9
 - Baseline Chromium con le texture caricate (HTTP locale) e con 600 o più fotogrammi per scenario.
 - `serialize` dopo una partita lunga; pressione sul GC dovuta alle allocazioni per fotogramma (N9).
 - Scenari 7-9 della matrice (§2.1): rotazione e riapertura, avvio con cache calda, sessione di 20 min con calo termico; fps medi e 1% low; orientamento verticale.
+
+## 11. Baseline con la rete di misura (commit 96a54d1 più la rete di misura P0-3, 03/12)
+
+**In breve.** Per la prima volta ogni numero esce dal gioco stesso, con lo stesso percorso che il capo farà sull'iPhone (`?bench=1`, documento 07). Qui è stato eseguito in Chromium senza scheda grafica, quindi **fps e ms non valgono per il telefono** (SwiftShader fa il disegno in software: 2-14 fps). Valgono per il confronto prima e dopo e per i conteggi (chiamate, triangoli, programmi, texture), che non dipendono dalla scheda.
+
+### 11.1 Come si è misurato (FATTO VERIFICATO)
+- Ambiente come il §1: Chromium 158 con SwiftShader, 844x390, DPR 1. File `index.html` aperto con `file://`, una prova per qualità, nessun seme sul tempo reale (il percorso usa il suo seme fisso 12345 dentro il gioco).
+- Percorso `ND.bench` (lo stesso di `?bench=1`): 5 scene, ognuna 4 s di assestamento (non contati) e 20 s di misura: Giorno (Via Toledo alle 11), Notte (Chiaia alle 22), Pioggia (Via Toledo alle 17, pioggia piena), Traffico (Garibaldi alle 18), Guida (sedan portata dal gioco da Plebiscito, 14 m/s di crociera).
+- Qualità fissa (la qualità automatica è spenta durante la misura).
+- fps e percentili vengono dal tempo tra due `requestAnimationFrame` (anello di 600 tempi); sim e rend sono ms di CPU dentro `frame()`.
+
+### 11.2 Risultati (una prova per qualità; i valori fps e ms sono solo di confronto)
+| Qualità | Scena | fps | p50 / p95 / p99 ms | 1% low fps | >33 ms | Chiamate | M tri | Prog. | Tex | sim ms | rend ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Bassa | Giorno | 11.9 | 83.3 / 100 / 100.1 | 9 | 238 | 155 (max 172) | 0.40 | 43 | 140 | 1.18 | 2.99 |
+| Bassa | Notte | 14.5 | 66.7 / 83.4 / 116.6 | 8.6 | 290 | 112 (max 126) | 0.28 | 43 | 140 | 1.03 | 2.64 |
+| Bassa | Pioggia | 12.6 | 83.3 / 100 / 116.7 | 8.6 | 253 | 148 (max 168) | 0.35 | 43 | 140 | 1.18 | 3.25 |
+| Bassa | Traffico | 13.9 | 66.7 / 83.4 / 100 | 10 | 278 | 121 (max 128) | 0.30 | 43 | 140 | 1.02 | 2.85 |
+| Bassa | Guida | 9.6 | 100.1 / 133.4 / 150 | 6.7 | 192 | 158 (max 172) | 0.37 | 43 | 140 | 1.75 | 3.25 |
+| Media | Giorno | 4.5 | 216.7 / 283.4 / 316.7 | 3 | 90 | 238 (max 272) | 0.96 | 48 | 148 | 2.77 | 5.04 |
+| Media | Notte | 5.6 | 166.7 / 250 / 266.7 | 3.7 | 112 | 186 (max 198) | 0.67 | 48 | 148 | 2.4 | 5.1 |
+| Media | Pioggia | 4.6 | 216.6 / 266.7 / 283.3 | 3.3 | 92 | 231 (max 255) | 0.83 | 48 | 148 | 2.61 | 5.32 |
+| Media | Traffico | 4.6 | 216.7 / 266.7 / 283.3 | 3.2 | 92 | 218 (max 253) | 0.85 | 48 | 148 | 1.98 | 5.7 |
+| Media | Guida | 4.3 | 233.3 / 266.7 / 283.4 | 3.5 | 87 | 243 (max 257) | 0.87 | 48 | 148 | 2.54 | 5.18 |
+| Alta | Giorno | 2.3 | 416.7 / 549.9 / 616.7 | 1.6 | 47 | 302 (max 413) | 1.11 | 55 | 165 | 2.64 | 6.24 |
+| Alta | Notte | 3.3 | 300 / 366.8 / 383.3 | 2.6 | 66 | 222 (max 287) | 0.78 | 55 | 165 | 2.37 | 5.85 |
+| Alta | Pioggia | 2.5 | 400 / 483.3 / 533.4 | 1.9 | 50 | 284 (max 380) | 1.05 | 55 | 165 | 1.87 | 5.21 |
+| Alta | Traffico | 2.4 | 416.6 / 550 / 583.3 | 1.7 | 48 | 277 (max 414) | 0.99 | 55 | 165 | 1.68 | 6.13 |
+| Alta | Guida | 2.3 | 433.2 / 483.4 / 533.3 | 1.9 | 48 | 334 (max 402) | 0.98 | 55 | 165 | 2.68 | 5.88 |
+
+- **Conteggi stabili:** i programmi (43 / 48 / 55) e le texture (140 / 148 / 165) sono uguali al §3.2 e **non cambiano da una scena all'altra**: il `warmUp` compila tutto in anticipo.
+- Le chiamate per scena (Bassa 112-158, Media 186-243, Alta 222-334) e i triangoli (Bassa 0,28-0,40 M, Media 0,67-0,96 M, Alta 0,78-1,11 M) sono nell'intervallo del §3.2.
+- **fps e percentili qui non dicono nulla sul telefono:** con 5 fps ogni fotogramma supera 33 ms. Le colonne ">33 ms" si leggono solo sull'iPhone.
+- sim 1-3 ms e rend 3-6 ms di CPU: la parte JS è piccola; il resto del fotogramma è disegno (GPU).
+
+### 11.3 Costo della rete di misura (FATTO VERIFICATO)
+| Voce | Misura |
+|---|---|
+| Per fotogramma (`ftPush` più 3 `performance.now()`) | 0,34 µs, cioè 0,00034 ms (soglia della prova: 0,05 ms) |
+| Allocazioni per fotogramma | nessuna: profilo di allocazione di V8, meno di 2 KB in totale per 300.000 chiamate (costi una tantum); 4 `Float32Array` fissi da 600 elementi (circa 10 KB) |
+| Calcolo a richiesta (`ND.stats().ft`) | 0,01 ms |
+| Contatore a schermo | calcolo 2 volte al secondo solo se acceso in Impostazioni (spento di default) |
+| Peso del file | sorgente +8,7 KB, `index.html` +7,4 KB (da 875.967 a 883.404 byte): rete di misura e modalità `?bench` |
+
+### 11.4 Soglie fissate nelle prove (tests/prestazioni.cjs, seme 12345)
+| Qualità | Chiamate max misurate (soglia) | Chiamate medie (soglia) | Triangoli max (soglia) | Programmi (soglia) |
+|---|---|---|---|---|
+| Bassa | 161 (195) | 112 (140) | 342 k (410 k) | 43 (48) |
+| Media | 221 (265) | 175 (215) | 697 k (840 k) | 48 (54) |
+| Alta | 259-313 (375) | 205-212 (250) | 0,79-1,05 M (1,3 M) | 55 (62) |
+
+Margine di circa il 20%: l'Alta cambia di una cinquantina di chiamate secondo la cascata d'ombra. Una soglia si alza solo con una misura nuova scritta nel registro dei lavori.
+
+### 11.5 Come si ripete
+- Qui: `node tests/prestazioni.cjs src <0|1|2>` (conteggi nei 10 punti fissi) e `node tests/pasquale-rete-misura.cjs [src|index]` (campionatore, contatore, percorso `?bench` con durate ridotte). Fanno parte di `npm run check`.
+- Percorso intero in Chromium: `ND.bench.start()` dopo `ND.startGame`, poi `ND.bench.BN.txt` e `ND.bench.BN.json` (circa 2 minuti).
+- Sull'iPhone: documento 07.
+
+### 11.6 Ancora DA MISURARE
+Tutto ciò che dipende dalla scheda grafica reale: fps, p95/p99, 1% low, scatti oltre 33 ms, calo termico. Vedi `docs/roadmap/07_TEST_IPHONE_E_VALIDAZIONE.md`.

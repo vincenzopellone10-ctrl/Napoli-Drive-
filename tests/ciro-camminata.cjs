@@ -49,7 +49,7 @@ const arg=process.argv[2]||process.env.ND_FILE||'src';
  k.check('furtiva: passi molto più bassi della gangster ('+st.furtiva.vol+' contro '+st.gangster.vol+')',st.furtiva.vol<st.gangster.vol*.5);
  k.check('passanti: ancora solo i loro 4 stili (0-3)',await k.eval(()=>ND.CH.every(c=>c.role==='player'||c.gst==null||c.gst<4)));
  // ---- 3) tasto unico ----
- const t=await k.eval(()=>{const c=ND.P.ch,o={},dt=1/60,run=s=>{for(let i=0;i<Math.round(s*60);i++)ND.sim(dt)};const[X,Z]=window.__XZ;c.x=X;c.z=Z;ND.IN.jy=0;run(.3);
+ const t=await k.eval(()=>{const c=ND.P.ch,o={},dt=1/60,[X,Z]=window.__XZ,away=()=>{for(const v of ND.VEH)if(v!==ND.P.veh&&Math.hypot(v.x-X,v.z-Z)<60){v.x+=4000;v.z+=4000}},run=s=>{for(let i=0;i<Math.round(s*60);i++){away();ND.sim(dt)}};/*Pasquale 03/12: il traffico non deve investire chi prova l'accovacciata (come away() del punto 1); dopo le sim a 1/60 anche i salti: stesso away a ogni passo*/ND.G.hp=100;c.x=X;c.z=Z;ND.IN.jy=0;run(.3);
   o.r1=ND.crouchTap();let tc=-1;for(let i=0;i<60;i++){ND.sim(dt);if(c.crouch>=1&&tc<0)tc=(i+1)*dt}o.tCrouch=+tc.toFixed(2);o.crT=c.crT;
   ND.IN.jy=1;run(1);o.spdCrouch=+c.spd.toFixed(2);o.crDopoJoy=c.crT;ND.IN.jy=0;run(.3);
   o.r2=ND.crouchTap();run(.5);o.crouch2=+c.crouch.toFixed(2);

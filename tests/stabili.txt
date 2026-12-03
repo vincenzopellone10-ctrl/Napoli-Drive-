@@ -1,7 +1,7 @@
 # Prove stabili lanciate da "npm run check" (tools/check.mjs). Custode: Peppe (regola C9); Rafele per il formato.
 # Una prova per riga, con i suoi argomenti. Entra qui solo dopo 5 passaggi verdi di fila, scritti nel registro.
 # "veloce" in testa = lanciata anche da "npm run check -- --veloce" (regola C3: meno di 2 minuti, prima di lasciare il lucchetto).
-# Fuori da qui: battute.cjs (scrive rapporti/battute-da-registrare.md), passanti.cjs e prestazioni.cjs (sono misure),
+# Fuori da qui: battute.cjs (scrive rapporti/battute-da-registrare.md), passanti.cjs (è una misura),
 # e le prove instabili finché Peppe non le sistema: ciro-popolazione.cjs, scommesse.cjs, ciro-scene.cjs index.
 veloce fumo.cjs
 veloce fumo.cjs index
@@ -19,3 +19,10 @@ carmela-bottega.cjs
 carmela-roulette.cjs
 totonno-veicoli-visibili.cjs
 totonno-veicoli-livello.cjs
+# Rete di misura (Pasquale, P0-3): 5/5 passaggi verdi di fila il 03/12. prestazioni.cjs ha soglie per qualità (chiamate, triangoli, programmi), vedi la testa del file.
+veloce pasquale-rete-misura.cjs
+veloce prestazioni.cjs src 1
+prestazioni.cjs src 0
+prestazioni.cjs src 2
+prestazioni.cjs index 1
+pasquale-rete-misura.cjs index
