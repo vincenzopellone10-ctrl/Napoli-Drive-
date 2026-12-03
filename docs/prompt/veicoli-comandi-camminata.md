@@ -28,10 +28,10 @@
 
 ### Immagini da Internet: come si usano
 Le foto reali servono **solo come riferimento**: si guardano e si misurano (proporzioni, linea di cintura, forma dei fari, prese d'aria, colori di serie), ma **non entrano nel gioco e non si salvano nel repository**.
-- Foto, loghi e disegni protetti non si possono incorporare. Così il gioco resta leggero (0 MB in più) e pronto per gli store.
+- Le foto non si incorporano: il gioco resta leggero (0 MB in più).
 - Nel report si mettono solo i link delle foto usate e le misure ricavate (lunghezza, passo, altezza, rapporti).
 - I modelli si costruiscono in modo procedurale con `vLoft`, `vDet`, `twoGeo` e i colori per vertice.
-- Niente loghi veri: al posto della stella Mercedes un emblema generico cromato (tondo con tre raggi stilizzati, non identico al marchio).
+- **Decisione del capo (04/12): per ora i loghi sono quelli originali delle marche** (stella Mercedes, ala Honda, diapason Yamaha e simili), per il massimo realismo. Si disegnano in modo procedurale (forme vettoriali su canvas o geometria), non si copiano immagini. Tutti i loghi stanno in un'unica tabella `LOGHI` accanto a `NOMI`, con per ognuno una versione generica già pronta: alla pubblicazione sugli store si passa ai loghi e nomi generici cambiando solo quella tabella.
 - I nomi di marca passano dalla tabella `NOMI`, sezione veicoli (~r.668), dove si cambieranno per gli store.
 
 ### Suoni
@@ -55,7 +55,7 @@ Solo sintesi Web Audio, nessun file scaricato. "Super realistico" vuol dire: tim
    - T-Max: frontale a "V" con doppio faro sottile, tunnel centrale, pedane da maxi-scooter, sella a gradino, forcellone, fanale posteriore a "T".
    - `VSP.merc` (~r.2045-2053) è obbligatorio, perché `lodS` legge `sp.top`.
      - Va impostato con top, A/B/C/D, sg, doors, hand, `bp:'p'`, shield, gy/gw/gh, lfS/lrS.
-     - Mascherina larga con listelli cromati (classe 'c') ed emblema generico, fari sottili, fanali orizzontali.
+     - Mascherina larga con listelli cromati (classe 'c') e logo originale dalla tabella `LOGHI`, fari sottili, fanali orizzontali.
      - Eventuali aggiunte vanno in `vehGeo`.
    - Triangoli: stesso `ns/na` degli altri tipi (q?5:3). Ogni nuovo veicolo vicino non deve superare di oltre il 30% i triangoli del tipo di riferimento (`sedan` per merc, `msport` per enduro, `scoot` per tmax). Il conteggio va nel report.
 4. `caps` (~r.5704): 3-4 posti per tipo. `VSMALL` (~r.1203): aggiungere `enduro` e `tmax`. `PKD` (~r.1315): ingombri dei tre.
