@@ -524,3 +524,19 @@ a='if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt)
 2026-12-03 11:15:27 rilascio salvatore (presa 11:15, 0 min 0 s; esegui, esito 0)
 2026-12-03 11:17:27 presa salvatore
 2026-12-03 11:19:40 rilascio salvatore (presa 11:17, 2 min 13 s)
+2026-12-03 12:29:02 presa pasquale (esegui: bash /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/e1.sh)
+2026-12-03 12:29:02 rilascio pasquale (presa 12:29, 0 min 0 s; esegui, esito 0)
+2026-12-03 12:30:06 presa pasquale (esegui: bash /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/e2.sh)
+2026-12-03 12:30:06 rilascio pasquale (presa 12:30, 0 min 0 s; esegui, esito 0)
+2026-12-03 12:32:39 presa pasquale (esegui: npm run build 2>&1 | tail -2)
+2026-12-03 12:32:44 rilascio pasquale (presa 12:32, 0 min 5 s; esegui, esito 0)
+2026-12-03 12:34:50 presa pasquale (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/reg.txt >> rapporti/registro-)
+2026-12-03 12:34:50 rilascio pasquale (presa 12:34, 0 min 0 s; esegui, esito 0)
+2026-12-03 12:35:39 presa salvatore
+2026-12-03 12:46:19 rilascio salvatore (presa 12:35, 10 min 40 s) ATTENZIONE: oltre 10 minuti (regola B1)
+2026-12-03 12:46:28 presa totonno
+2026-12-03 12:48:16 rilascio totonno (presa 12:46, 1 min 48 s)
+2026-12-03 12:52:56 presa totonno
+2026-12-03 12:54:26 rilascio totonno (presa 12:52, 1 min 30 s)
+2026-12-03 13:03:04 presa totonno
+2026-12-03 13:03:04 rilascio totonno (presa 13:03, 0 min 0 s)
