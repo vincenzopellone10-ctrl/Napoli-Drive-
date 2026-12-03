@@ -44,7 +44,11 @@ const effetto=sel=>{let e=document.querySelector(sel);if(!e)return null;const v=
    window.__g=[];for(const n of ['gesturestart','gesturechange','dblclick']){const ev=new Event(n,{bubbles:true,cancelable:true});b.dispatchEvent(ev);window.__g.push(n+':'+ev.defaultPrevented)}});
   const pos=id=>k.eval(id=>{const r=document.getElementById(id).getBoundingClientRect();return{x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)}},id);
   const tap=async(x,y)=>{await T('touchStart',[{x,y,id:1}]);await T('touchEnd',[])};
-  let b=await pos('__btn');await tap(b.x,b.y);await p.waitForTimeout(80);await tap(b.x,b.y);await p.waitForTimeout(300);
+  // Peppe 03/12: il gioco decide il "doppio tocco" con Date.now() (350 ms). Col computer carico i giri di CDP tra due tocchi superavano 350 ms e il secondo
+  // tocco passava: l'orologio della pagina qui è finto e avanza SOLO di 80 ms tra i due tocchi (prova identica con qualsiasi carico). Si ripristina subito dopo.
+  const dn=()=>k.eval(()=>{window.__dn=Date.now;let n=1e6;Date.now=()=>n;window.__adv=ms=>{n+=ms}}),dr=()=>k.eval(()=>{Date.now=window.__dn}),adv=ms=>k.eval(ms=>window.__adv(ms),ms);
+  const attesa=n=>p.waitForFunction(n=>window.__clic>=n&&window.__te.length>=n,n,{timeout:5000,polling:20}).catch(()=>{});
+  await dn();let b=await pos('__btn');await tap(b.x,b.y);await adv(80);await tap(b.x,b.y);await attesa(2);await dr();
   const d=await k.eval(()=>({clic:window.__clic,te:window.__te.splice(0),g:window.__g}));
   k.check(t+' doppio tocco su un pulsante: secondo tocco bloccato, nessun tap perso (2 click)',d.clic===2&&d.te.length===2&&d.te[0].endsWith('false')&&d.te[1].endsWith('true'),JSON.stringify(d));
   k.check(t+' gesti di Safari (gesturestart, gesturechange) e doppio click bloccati',d.g.every(x=>x.endsWith('true')),d.g.join(' '));
@@ -55,7 +59,7 @@ const effetto=sel=>{let e=document.querySelector(sel);if(!e)return null;const v=
     window.__tm=[];document.addEventListener('touchmove',e=>{if(e.touches.length>1)window.__tm.push(e.defaultPrevented)},{once:true});return{x:Math.round(x),y:Math.round(y)}},sel);
    await T('touchStart',[{x:q.x-20,y:q.y,id:1},{x:q.x+20,y:q.y,id:2}]);await T('touchMove',[{x:q.x-40,y:q.y,id:1},{x:q.x+40,y:q.y,id:2}]);await T('touchEnd',[]);await p.waitForTimeout(100);return k.eval(()=>window.__tm)};
   const tp=await due('#phS');k.check(t+' due dita nel telefono: bloccate',tp.length===1&&tp[0]===true,JSON.stringify(tp));
-  b=await pos('__campo');await tap(b.x,b.y);await p.waitForTimeout(80);await tap(b.x,b.y);await p.waitForTimeout(300);
+  await k.eval(()=>{window.__te.length=0});await dn();b=await pos('__campo');await tap(b.x,b.y);await adv(80);await tap(b.x,b.y);await attesa(2);await dr();
   const c=await k.eval(()=>({fuoco:document.activeElement&&document.activeElement.id,te:window.__te.splice(0)}));
   k.check(t+' campo di testo: prende il fuoco e il doppio tocco non viene bloccato',c.fuoco==='__campo'&&c.te.every(x=>x.endsWith('false')),JSON.stringify(c));
   await k.eval(()=>{document.activeElement&&document.activeElement.blur();document.getElementById('__btn').remove();document.getElementById('__campo').remove()});

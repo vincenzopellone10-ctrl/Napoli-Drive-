@@ -41,7 +41,7 @@ const arg=process.argv[2]||process.env.ND_FILE||'src';
  k.check('burnout: al rilascio del freno a mano parte con una spinta',b.s0.lancio>4,b.s0.lancio);
  k.check('burnout: segni sull\'asfalto nati',b.segni>=10,b.segni);
  const dc=await k.eval(()=>{const[X,Z]=window.__XZ,B=ND.BLOB(),o={};ND.P.x=X;ND.P.z=Z;ND.P.ch.x=X;ND.P.ch.z=Z;
-  const df=()=>{let c=0;for(let i=0;i<4;i++){ND.decalUpdate();c=ND.drawFrame(0).calls}return c};df();o.c1=df();o.n1=B.count;
+  /*Peppe 03/12: telecamera ferma (lo scuotimento usa il caso e con dt=0 non si spegne: spostava le istanze oltre la distanza di taglio di +-1) e 12 fotogrammi di assestamento (le chiamate cambiano a multipli di 12 di frameN: taglio dei pezzi di mappa), poi si misura a telecamera e pezzi identici*/ND.CAM.shake=0;const df=()=>{let c=0;for(let i=0;i<12;i++){ND.decalUpdate();c=ND.drawFrame(0).calls}return c};df();o.c1=df();o.n1=B.count;
   const keep=ND.SKM.map(s=>s.on);ND.SKM.forEach(s=>s.on=0);o.c0=df();o.n0=B.count;ND.SKM.forEach((s,i)=>s.on=keep[i]);return o});
  k.check('segni dentro i BLOB: chiamate di disegno uguali ('+dc.c0+' senza, '+dc.c1+' con), istanze '+dc.n0+' -> '+dc.n1,dc.c0===dc.c1&&dc.n1>dc.n0);
  // bagnato: frenata e presa laterale

@@ -9,7 +9,7 @@
 const kit=require('./kit.cjs');
 (async()=>{
  const a=process.argv[2];
- const k=await kit.open({file:a==='index'?'index':a||'src',gl:false});
+ const k=await kit.open({file:a==='index'?'index':a||'src',gl:false,seed:11});/*Peppe 03/12: seme fisso, il traffico casuale cambiava da un giro all'altro (a volte un mezzo restava incastrato >20 s)*/
  await k.start('story');await k.sim(1);
  const fp=await k.eval(()=>{let s=0;for(const o of ND.OB)s=(s*31+Math.round(o.cx*10)+Math.round(o.cz*7))%1e9;for(const l of ND.LAMPS)s=(s*31+Math.round(l.x*10))%1e9;return ND.OB.length+'/'+ND.LAMPS.length+'/'+s});
  k.log('impronta della città (palazzi/lampioni/somma): '+fp);
