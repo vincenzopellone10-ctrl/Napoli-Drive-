@@ -1077,12 +1077,12 @@ function tracer(x1,y1,z1,x2,y2,z2){if(tracers.length>=TRN)tracers.shift();tracer
 const sri=(a,b)=>Math.floor(sr(a,b+1));
 function FR(ox,oz,a){const c=Math.cos(a),s=Math.sin(a);return{ox,oz,a,c,s,w:(lx,lz)=>[ox+lx*c-lz*s,oz+lx*s+lz*c],l:(x,z)=>{const dx=x-ox,dz=z-oz;return[dx*c+dz*s,-dx*s+dz*c]},d:(dx,dz)=>[dx*c-dz*s,dx*s+dz*c]}}
 const F0=FR(0,0,0);
-const COAST=[[-2600,560],[-2050,540],[-1830,560],[-1700,640],[-1470,700],[-1260,560],[-1140,440],[-1010,380],[-820,335],[-560,305],[-380,300],[-250,252],[-120,205],[20,168],[150,150],[260,126],[420,96],[620,62],[880,-2],[1180,-80],[1500,-118],[1900,-110],[2600,-90]];
-const ISLE=[[-385,332],[-278,332],[-262,398],[-330,432],[-398,402]],BRIDGE=[-336,-324,268,336],PIERS=[[222,252,110,232],[540,640,40,150]];
+const COAST=[[-4750,330],[-4250,400],[-3900,470],[-3500,520],[-3050,585],[-2600,560],[-2050,540],[-1830,560],[-1700,640],[-1470,700],[-1260,560],[-1140,440],[-1010,380],[-820,335],[-560,305],[-380,300],[-250,252],[-120,205],[20,168],[150,150],[260,126],[420,96],[620,62],[880,-2],[1180,-80],[1500,-118],[1900,-110],[2600,-90],[3300,-70],[4000,-40],[5400,-20]];
+const ISLE=[[-385,332],[-278,332],[-262,398],[-330,432],[-398,402]],BRIDGE=[-336,-324,268,336],PIERS=[[222,252,110,232],[540,640,40,150],[-3011,-2999,570,880]];
 function coastZ(x){if(x<=COAST[0][0])return COAST[0][1];for(let i=0;i<COAST.length-1;i++){const a=COAST[i],b=COAST[i+1];if(x<=b[0]){const t=(x-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t}}return COAST[COAST.length-1][1]}
 function inPoly(P,x,z){let ins=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const xi=P[i][0],zi=P[i][1],xj=P[j][0],zj=P[j][1];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))ins=!ins}return ins}
 function onLand(x,z){if(z<coastZ(x)-.5)return true;if(x>BRIDGE[0]&&x<BRIDGE[1]&&z>BRIDGE[2]&&z<BRIDGE[3])return true;if(inPoly(ISLE,x,z))return true;for(const p of PIERS)if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])return true;return false}
-const WB={x0:-2560,x1:2500,z0:-4000,z1:760};
+const WB={x0:-4300,x1:4800,z0:-4540,z1:900};
 // ---------- contenitori ----------
 const OB=[],NB=[],OC=[],PLAT=[],LOOPS=[],PARK=[],LAMPS=[],TREES=[],PALMS=[],BAL=[],ROOFX=[],PARKED=[],LAUNDRY=[],ROCKS=[],COLS=[],ENTS=[],MERL=[],CONT=[],SHRINES=[],GLOWS=[],BLOCKS=[],DISTRICTS=[],ARTS=[],RAMPS=[],ZSPEC=[],FARMS=[],BOATS=[],HB=[];
 const POI={atm:[],arm:[],farm:[],hosp:null,quest:null,home:null,bar:null,covo:null,stadium:null};
@@ -1151,7 +1151,8 @@ const STY={
  est:{fl:[5,9],lw:[12,20],pal:[0xd8cbb5,0xc7b49b,0xe2d6bf,0xd5b89a]},
  porto:{fl:[1,3],lw:[18,30],pal:[0xa7a29a,0x8d8a85,0xb5aea2,0x9aa3a8],st:'ind'},
  cdir:{fl:[18,32],pal:[0x9fb7c9,0x8fb3a6,0x7f8f9c,0xb39b7a,0xaec6d8],st:'glass'},
- aversa:{fl:[2,4],lw:[8,14],pal:[0xe9c9a0,0xd8a777,0xe7b9a4,0xcfc0a8,0xf0dcb8,0xc7805a,0xbfb6a3]}};
+ aversa:{fl:[2,4],lw:[8,14],pal:[0xe9c9a0,0xd8a777,0xe7b9a4,0xcfc0a8,0xf0dcb8,0xc7805a,0xbfb6a3]},
+ bagnoli:{fl:[3,5],lw:[10,16],pal:[0xf1dcc0,0xe8c7a8,0xead8b4,0xe3a08c,0xeed9a8,0xd8b4a0,0xc9d3c8]}};
 // ---------- edifici ruotati ----------
 const rB=(()=>{const r=rng2(4711);return()=>r(0,1)})(),sp2=a=>a[Math.floor(rB()*a.length)];
 function building(F,lx0,lx1,lz0,lz1,fl,col,st,outMask,y0){y0=y0||0;const c=F.w((lx0+lx1)/2,(lz0+lz1)/2),B=chunkB(c[0],c[1]);
@@ -1192,9 +1193,9 @@ function addLamp(x,z,ry,o){const y=o&&o.y!=null?o.y:terrainH(x,z);LAMPS.push(Obj
 function addTree(x,z,s,o){TREES.push(Object.assign({x,z,s,y:terrainH(x,z)+.15},o||{}));if(!(o&&o.reed))oc(x,z,.45)}
 function loopF(F,x0,x1,z0,z1,o){const c=F.w((x0+x1)/2,(z0+z1)/2);const L=Object.assign({F,x0,x1,z0,z1,cx:c[0],cz:c[1]},o||{});LOOPS.push(L);return L}
 // ---------- quartiere generico (griglia ruotata) ----------
-const GMIN=9;
+const RW=1.5,GMIN=9*RW,L2W=21;/*Salvatore: strade +50% (RW); da L2W metri in su due corsie per senso*/
 function district(D){
- const F=FR(D.o[0],D.o[1],D.a),S=STY[D.st],y0=D.y0||0,side=D.side==null?3:D.side,X=D.xl,Z=D.zl,WX=D.wx,WZ=D.wz,nx=X.length,nz=Z.length;D.F=F;DISTRICTS.push(D);
+ D.wx=D.wx.map(w=>w*RW);D.wz=D.wz.map(w=>w*RW);const F=FR(D.o[0],D.o[1],D.a),S=STY[D.st],y0=D.y0||0,side=D.side==null?3:D.side,X=D.xl,Z=D.zl,WX=D.wx,WZ=D.wz,nx=X.length,nz=Z.length;D.F=F;DISTRICTS.push(D);
  D.ext=[X[0]-WX[0]/2,X[nx-1]+WX[nx-1]/2,Z[0]-WZ[0]/2,Z[nz-1]+WZ[nz-1]/2];
  const gq=rectPts(F,D.ext[0],D.ext[1],D.ext[2],D.ext[3]);if(D.bas)tq(GEO.bas,0,gq,y0+.012,WHITE,7);else if(y0>0||D.asph)tq(GEO.asph,0,gq,y0+.006,WHITE,14);
  const VX=i=>WX[i]>=GMIN||D.vx&&D.vx.indexOf(i)>=0,VZ=j=>WZ[j]>=GMIN||D.vz&&D.vz.indexOf(j)>=0;
@@ -1240,19 +1241,22 @@ function parkF(F,r,D,j){const types=D.st=='qs'||D.st=='centro'||D.st=='aversa'?[
 function vicCell(F,r,S,y0,D,i){const ix0=r[0]+.5,ix1=r[1]-.5,iz0=r[2]+.5,iz1=r[3]-.5;obF(F,ix0,ix1,iz0,iz1,30);
  if(ix1-ix0>=iz1-iz0)lots(F,ix0,ix1,iz0,iz1,'x',S,3,y0,[8,4]);else lots(F,iz0,iz1,ix0,ix1,'z',S,12,y0,[2,1]);
  loopF(F,ix0-.5,ix1+.5,iz0-.5,iz1+.5,{d:D.id});BLOCKS.push({F,r,b:[ix0,ix1,iz0,iz1],d:D.id,y0,vic:1});
- if(srnd()<.85)for(let k=0;k<2;k++){const z=sr(iz0+2,iz1-2),p=F.w(ix1+3,z);LAUNDRY.push({x:p[0],z:p[1],y:y0+sr(9,15),len:6.4,ry:-F.a+PI/2})}
- if(srnd()<.6)for(let k=0;k<2;k++){const x=sr(ix0+2,ix1-2),p=F.w(x,iz1+3);LAUNDRY.push({x:p[0],z:p[1],y:y0+sr(9,15),len:6.4,ry:-F.a})}
+ if(srnd()<.85)for(let k=0;k<2;k++){const z=sr(iz0+2,iz1-2),p=F.w(ix1+.5+3*RW,z);LAUNDRY.push({x:p[0],z:p[1],y:y0+sr(9,15),len:6*RW+.4,ry:-F.a+PI/2})}
+ if(srnd()<.6)for(let k=0;k<2;k++){const x=sr(ix0+2,ix1-2),p=F.w(x,iz1+.5+3*RW);LAUNDRY.push({x:p[0],z:p[1],y:y0+sr(9,15),len:6*RW+.4,ry:-F.a})}
  if(srnd()<.22){const p=F.w(ix1+.15,iz0+1.5),g=F.w(ix1+.5,iz0+1.5);SHRINES.push({x:p[0],z:p[1],ry:-F.a});GLOWS.push({x:g[0],y:y0+3.1,z:g[1],r:1,g:.35,b:.15,s:1.6,flick:1})}
  if(srnd()<.55){const p=F.w(ix1+.45,sr(iz0+2,iz1-2)),w=D.wx[i+1]||0,h=Math.atan2(-F.s,F.c);if((w<GMIN||w/2+.05>=w/4+2.9)&&parkOK(p[0],p[1],h,.95,.4))PARKED.push({x:p[0],z:p[1],h,t:'moto'})}
  if(srnd()<.3){const p=F.w(ix0-.4,iz0-.4);addLamp(p[0],p[1],-F.a-PI*.75,{wall:1,y:y0})}}
 const MKR=rng2(777),MKU=()=>{if(!QI)return[0,0,1,0,1,1,0,1];const u=MKR(0,.5),v=MKR(0,.5);return[u,v,u+.5,v,u+.5,v+.5,u,v+.5]};
 function marksDistrict(D){if(D.bas||D.vic)return;const F=D.F,X=D.xl,Z=D.zl,y=(D.y0||0)+.02,M=GEO.mark;
- for(let i=0;i<X.length;i++)if(D.wx[i]>=GMIN)for(let j=0;j<Z.length-1;j++){if(!(D.N[i][j]&&D.N[i][j+1]))continue;for(let s=Z[j]+10;s<Z[j+1]-10;s+=9)tq(M,0,rectPts(F,X[i]-.09,X[i]+.09,s,s+3.5),y,WHITE,4)}
- for(let j=0;j<Z.length;j++)if(D.wz[j]>=GMIN)for(let i=0;i<X.length-1;i++){if(!(D.N[i][j]&&D.N[i+1][j]))continue;for(let s=X[i]+10;s<X[i+1]-10;s+=9)tq(M,0,rectPts(F,s,s+3.5,Z[j]-.09,Z[j]+.09),y,WHITE,4)}
+ for(let i=0;i<X.length;i++)if(D.wx[i]>=GMIN)for(let j=0;j<Z.length-1;j++){if(!(D.N[i][j]&&D.N[i][j+1]))continue;for(const lo of D.wx[i]>=L2W?[0,-D.wx[i]/4,D.wx[i]/4]:[0])for(let s=Z[j]+D.wz[j]/2+6;s<Z[j+1]-D.wz[j+1]/2-6;s+=lo?12:9)tq(M,0,rectPts(F,X[i]+lo-.09,X[i]+lo+.09,s,s+3.5),y,WHITE,4)}
+ for(let j=0;j<Z.length;j++)if(D.wz[j]>=GMIN)for(let i=0;i<X.length-1;i++){if(!(D.N[i][j]&&D.N[i+1][j]))continue;for(const lo of D.wz[j]>=L2W?[0,-D.wz[j]/4,D.wz[j]/4]:[0])for(let s=X[i]+D.wx[i]/2+6;s<X[i+1]-D.wx[i+1]/2-6;s+=lo?12:9)tq(M,0,rectPts(F,s,s+3.5,Z[j]+lo-.09,Z[j]+lo+.09),y,WHITE,4)}
  for(let i=0;i<X.length;i++)for(let j=0;j<Z.length;j++){const n=D.N[i][j];if(!n||n.nb.length<3||D.wx[i]<GMIN)continue;const hw=D.wx[i]/2,hh=D.wz[j]/2;
   for(let k=0;k<6;k++){const o=-hw+1+k*((2*hw-2)/5.5);if(j>0)tq(M,0,rectPts(F,X[i]+o,X[i]+o+.55,Z[j]-hh-4.2,Z[j]-hh-1.2),y,WHITE,4);if(j<Z.length-1)tq(M,0,rectPts(F,X[i]+o,X[i]+o+.55,Z[j]+hh+1.2,Z[j]+hh+4.2),y,WHITE,4)}}}
 // ---------- strade a percorso libero ----------
-function arterial(A){ARTS.push(A);const P=A.pts,H=A.h||P.map(()=>0),w=A.w,R=A.dirt?GEO.dirt:GEO.asph,nodes=[],hw=w/2;
+// Salvatore: i guardrail si costruiscono dopo tutte le strade (railsBuild) e si aprono a ogni incrocio (nodo con un tratto di un'altra strada) e ai due capi
+const RAILQ=[];function railGap(A,i){const n=A.nodes[i];let g=i===0||i===A.nodes.length-1?18*RW:0;for(const id of n.nb){const m=NODE[id];if(A.nodes.indexOf(m)<0)g=Math.max(g,18*RW,edgeW(n,m)/2+10)}return g}
+function railsBuild(){for(const f of RAILQ)f();RAILQ.length=0}
+function arterial(A){ARTS.push(A);if(!A.fix)A.w*=RW;const P=A.pts,H=A.h||P.map(()=>0),w=A.w,R=A.dirt?GEO.dirt:GEO.asph,nodes=[],hw=w/2;
  if(A.h){const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);RAMPS.push({pts:P,h:H,w,bb:[Math.min(...xs)-w,Math.max(...xs)+w,Math.min(...zs)-w,Math.max(...zs)+w]})}
  for(let i=0;i<P.length;i++){const n=addNode(P[i][0],P[i][1],w,'art');n.y=H[i];n.main=1;nodes.push(n);if(i)link(nodes[i-1],n,w)}A.nodes=nodes;
  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=-uz,nz=ux,ya=H[i]+.03,yb=H[i+1]+.03,uvp=(x,z)=>[x/14,-z/14];
@@ -1261,21 +1265,22 @@ function arterial(A){ARTS.push(A);const P=A.pts,H=A.h||P.map(()=>0),w=A.w,R=A.di
   if(i>0){for(let k=0;k<8;k++){const t0=k/8*2*PI,t1=(k+1)/8*2*PI,q0=[a[0]+Math.cos(t0)*hw,a[1]+Math.sin(t0)*hw],q1=[a[0]+Math.cos(t1)*hw,a[1]+Math.sin(t1)*hw];R.quad(0,[a[0],ya-.005,a[1]],[q1[0],ya-.005,q1[1]],[q0[0],ya-.005,q0[1]],[a[0],ya-.005,a[1]],[0,1,0],[...uvp(a[0],a[1]),...uvp(...q1),...uvp(...q0),...uvp(a[0],a[1])],WHITE)}}
   nbSeg(a[0],a[1],b[0],b[1],w+2);
   const F=FR(a[0],a[1],Math.atan2(dz,dx));
-  if(w>=12&&!A.dirt)for(const sg of[-1,1]){const o=sg*(hw-.55),q1=F.w(2,o-.07),q2=F.w(L-2,o-.07),q3=F.w(L-2,o+.07),q4=F.w(2,o+.07);GEO.mark.quad(0,[q4[0],ya+.012,q4[1]],[q3[0],yb+.012,q3[1]],[q2[0],yb+.012,q2[1]],[q1[0],ya+.012,q1[1]],[0,1,0],MKU(),WHITE)}
-  if(!A.dirt)for(let s=8;s<L-8;s+=9){const t=s/L,t2=(s+3.5)/L,y1=ya+(yb-ya)*t+.01,y2=ya+(yb-ya)*t2+.01,p1=F.w(s,-.09),p2=F.w(s+3.5,-.09),p3=F.w(s+3.5,.09),p4=F.w(s,.09);GEO.mark.quad(0,[p4[0],y1,p4[1]],[p3[0],y2,p3[1]],[p2[0],y2,p2[1]],[p1[0],y1,p1[1]],[0,1,0],MKU(),WHITE)}
+  if(w>=12*RW&&!A.dirt)for(const sg of[-1,1]){const o=sg*(hw-.55),q1=F.w(2,o-.07),q2=F.w(L-2,o-.07),q3=F.w(L-2,o+.07),q4=F.w(2,o+.07);GEO.mark.quad(0,[q4[0],ya+.012,q4[1]],[q3[0],yb+.012,q3[1]],[q2[0],yb+.012,q2[1]],[q1[0],ya+.012,q1[1]],[0,1,0],MKU(),WHITE)}
+  if(!A.dirt)for(const lo of w>=L2W?[0,-w/4,w/4]:[0])for(let s=8;s<L-8;s+=lo?12:9){const t=s/L,t2=(s+3.5)/L,y1=ya+(yb-ya)*t+.01,y2=ya+(yb-ya)*t2+.01,p1=F.w(s,lo-.09),p2=F.w(s+3.5,lo-.09),p3=F.w(s+3.5,lo+.09),p4=F.w(s,lo+.09);GEO.mark.quad(0,[p4[0],y1,p4[1]],[p3[0],y2,p3[1]],[p2[0],y2,p2[1]],[p1[0],y1,p1[1]],[0,1,0],MKU(),WHITE)}
   if(A.lamps)for(let s=12;s<L;s+=A.lamps){const t=s/L,sd=(Math.floor(s/A.lamps)%2?1:-1),p=F.w(s,sd*(hw+1.2)),n=F.d(0,-sd);addLamp(p[0],p[1],Math.atan2(n[0],n[1]),{y:H[i]+(H[i+1]-H[i])*t})}
-  if(A.rail&&L>4){for(const sg of[-1,1]){const o=sg*(hw+.6),s0=(i===0?18:0),s1=L-(i===P.length-2?18:0);if(s1-s0<2)continue;const p0=F.w(s0,o),p1=F.w(s1,o);const ob1=mkBox((p0[0]+p1[0])/2,(p0[1]+p1[1])/2,(s1-s0)/2,.35,F.a);ob1.h=1.2;ob1.kind='rail';OB.push(ob1);hashRect(HOB,ob1.x0,ob1.x1,ob1.z0,ob1.z1,OB.length-1);
-    const y0=ya+(yb-ya)*(s0/L),y1=ya+(yb-ya)*(s1/L);GEO.rail.quad(0,[p0[0],y0,p0[1]],[p1[0],y1,p1[1]],[p1[0],y1+.9,p1[1]],[p0[0],y0+.9,p0[1]],[sg*nx,0,sg*nz],[0,0,(s1-s0)/4,0,(s1-s0)/4,1,0,1],WHITE)}}
+  if(A.rail&&L>4)RAILQ.push(()=>{for(const sg of[-1,1]){const o=sg*(hw+.6),s0=railGap(A,i),s1=L-railGap(A,i+1);if(s1-s0<2)continue;const p0=F.w(s0,o),p1=F.w(s1,o);const ob1=mkBox((p0[0]+p1[0])/2,(p0[1]+p1[1])/2,(s1-s0)/2,.35,F.a);ob1.h=1.2;ob1.kind='rail';OB.push(ob1);hashRect(HOB,ob1.x0,ob1.x1,ob1.z0,ob1.z1,OB.length-1);
+    const y0=ya+(yb-ya)*(s0/L),y1=ya+(yb-ya)*(s1/L);GEO.rail.quad(0,[p0[0],y0,p0[1]],[p1[0],y1,p1[1]],[p1[0],y1+.9,p1[1]],[p0[0],y0+.9,p0[1]],[sg*nx,0,sg*nz],[0,0,(s1-s0)/4,0,(s1-s0)/4,1,0,1],WHITE)}});
   if(A.trees)for(let s=10;s<L;s+=A.trees){for(const sg of[-1,1]){if(srnd()<.35)continue;const p=F.w(s+sr(-3,3),sg*(hw+sr(6,14)));if(!hitList(HNB,NB,p[0],p[1])&&!hitList(HOB,OB,p[0],p[1])&&onLand(p[0],p[1]))addTree(p[0],p[1],sr(.9,1.4),{dark:srnd()<.5,y:0})}}}
  return A}
 // ---------- costruzione della città ----------
 const FT=FR(30,-70,-.12),FK=FR(-1010,250,-.126),FD=FR(110,-720,-.12),FU=FR(352,-322,-.2),FV=FR(-820,-950,.12),FA=FR(-480,-2980,.03);
 function steps(a,b,st){const r=[];for(let v=a;v<=b+.01;v+=st)r.push(Math.round(v));return r}
+function cellR(D,i0,i1,j0,j1){return[D.xl[i0]+D.wx[i0]/2,D.xl[i1]-D.wx[i1]/2,D.zl[j0]+D.wz[j0]/2,D.zl[j1]-D.wz[j1]/2]}
 function wset(n,def,over){const r=[];for(let i=0;i<n;i++)r.push(over&&over[i]!=null?over[i]:def);return r}
 function buildCity(){
  FACK=TX.facK;
  MAT.water=new T.MeshPhongMaterial({color:C(0x0d3b5a),specular:new T.Color(.6,.5,.4),shininess:QI>=1?130:90,normalMap:TX.waterN,normalScale:QI>=1?new T.Vector2(.55,.55):new T.Vector2(.35,.35)});
- const cr=COAST.filter(p=>p[0]>=-1150&&p[0]<=1700),CR=cr.map((p,i)=>{const a=cr[Math.max(0,i-1)],b=cr[Math.min(cr.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);return[p[0]+dz/L*26,p[1]-dx/L*26]});CR[0]=[-1120,170];
+ const cr=COAST.filter(p=>p[0]>=-1150&&p[0]<=1700),CR=cr.map((p,i)=>{const a=cr[Math.max(0,i-1)],b=cr[Math.min(cr.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);return[p[0]+dz/L*29.5,p[1]-dx/L*29.5]});CR[0]=[-1120,170];
  arterial({name:'Lungomare',w:14,pts:CR,lamps:34});
  arterial({name:'Galleria Laziale',w:12,pts:[[-1120,170],[-1300,178],[-1500,182],[-1712,170]]});
  arterial({name:'Corso Vittorio Emanuele',w:10,pts:[[-1120,170],[-1100,40],[-1068,-110],[-1008,-245],[-945,-372],[-876,-483]],h:[0,4,11,19,27,34],rail:1,lamps:30});
@@ -1283,7 +1288,7 @@ function buildCity(){
  arterial({name:'Tangenziale',w:16,pts:[[-2110,-412],[-2010,-720],[-1720,-1060],[-1220,-1310],[-620,-1420],[-120,-1470],[170,-1480]],rail:1,lamps:60,trees:26});
  arterial({name:'Asse Mediano',w:18,pts:[[190,-1052],[240,-1160],[170,-1480],[60,-1900],[-80,-2260]],rail:1,lamps:60,trees:24});
  arterial({name:'Ingresso di Aversa',w:14,pts:[[-80,-2260],[-150,-2390],[-205,-2500],[-213.5,-2525.8]],lamps:40,trees:24});
- arterial({name:'Arco dell’Annunziata',w:8,pts:[[-213.5,-2525.8],[-212.6,-2551.4]]});
+ arterial({name:'Arco dell’Annunziata',w:8,fix:1,pts:[[-213.5,-2525.8],[-212.6,-2551.4]]});
  arterial({name:'Strada per Lago Patria',w:10,pts:[[-205,-2500],[-500,-2488],[-655,-2515.6],[-820,-2545],[-1150,-2700],[-1440,-2705]],trees:20,lamps:70});
  arterial({name:'Strada per Frignano',w:10,pts:[[-820,-2545],[-960,-2680],[-990,-2900],[-1000,-3100],[-1005,-3330]],trees:22,lamps:70});
  arterial({name:'Viale di Aversa Nord',w:10,pts:[[-655,-2515.6],[-620,-2560],[-620,-2650]],lamps:30});
@@ -1294,11 +1299,11 @@ function buildCity(){
   cell:(i,j,r,F)=>{if(i===1&&j===1){parco(F,r,0,'Parco Pozzi','pozzi',{dense:150});return false}}});
  castelOvo();plebiscito(FT);lagoPatria();
  district({id:'qs',name:'Quartieri Spagnoli',o:[30,-70],a:-.12,xl:steps(-228,0,38),wx:[9,6,6,6,6,6,16],zl:steps(-528,0,48),wz:wset(12,6,{0:10,11:12}),vx:[3],vz:[3,6,9],st:'qs',side:0,bas:1,vic:1,
-  cell:(i,j,r,F)=>{if(i===2&&j===6){loopF(F,r[0],r[1],r[2],r[3],{plaza:1,d:'qs'});const c=F.w((r[0]+r[1])/2,(r[2]+r[3])/2);POI.home={x:c[0],z:c[1],h:-F.a+PI};const m=F.w(r[0]-6+.06,(r[2]+r[3])/2);ENTS.push({k:'mural',x:m[0],z:m[1],ry:-F.a+PI/2,y:0});return false}}});
+  cell:(i,j,r,F)=>{if(i===2&&j===6){loopF(F,r[0],r[1],r[2],r[3],{plaza:1,d:'qs'});const c=F.w((r[0]+r[1])/2,(r[2]+r[3])/2);POI.home={x:c[0],z:c[1],h:-F.a+PI};const m=F.w(r[0]-6*RW+.06,(r[2]+r[3])/2);ENTS.push({k:'mural',x:m[0],z:m[1],ry:-F.a+PI/2,y:0});return false}}});
  district({id:'toledo',name:'Via Toledo',o:[30,-70],a:-.12,xl:[0,70],wx:[16,10],zl:steps(-528,0,66),wz:wset(9,8,{0:10,8:12}),st:'municipio',bas:1,side:2.4,
   cell:(i,j,r,F)=>{if(j===7){platF(F,r[0],r[1],r[2],r[3],0);galleria(F,r);return false}}});
  district({id:'municipio',name:'San Ferdinando',o:[30,-70],a:-.12,xl:[70,140,210,280,340],wx:[10,12,10,12,12],zl:[-264,-198,-132,-66,0,70,150],wz:[8,8,8,8,12,10,12],st:'municipio',side:2.4,bas:1,
-  cell:(i,j,r,F)=>{if((i===1||i===2)&&(j===3||j===4)){if(i===1&&j===3)municipio(F,[146,274,-62,65]);return false}if((i===2||i===3)&&j===5){if(i===2)maschio(F,[215,334,75,144]);return false}}});
+  cell:(i,j,r,F,D)=>{if((i===1||i===2)&&(j===3||j===4)){if(i===1&&j===3)municipio(F,cellR(D,1,3,3,5));return false}if((i===2||i===3)&&j===5){if(i===2)maschio(F,cellR(D,2,4,5,6));return false}}});
  district({id:'pizzofalcone',name:'Pizzofalcone',o:[30,-70],a:-.12,xl:[-330,-270,-210,-150,-104],wx:[10,8,8,8,10],zl:[0,60,120,190],wz:[12,8,8,12],st:'chiaia',side:2.4,bas:1});
  district({id:'corso',name:'Corso Umberto I',o:[352,-322],a:-.2,xl:steps(0,640,64),wx:wset(11,9,{0:12,10:14}),zl:[-70,0,110],wz:[10,18,12],st:'centro',side:3,lampStep:24,asph:1});
  district({id:'centro',name:'Centro Storico',o:[110,-720],a:-.12,xl:steps(0,660,60),wx:wset(12,7,{0:10,4:9,8:14,11:10}),zl:[0,75,150,225,300],wz:[10,9,9,9,12],st:'centro',side:2.2,bas:1,
@@ -1307,7 +1312,7 @@ function buildCity(){
  district({id:'porto',name:'Porto di Napoli',o:[352,-322],a:-.2,xl:steps(0,1280,80),wx:wset(17,10),zl:[110,200,290,380],wz:[12,10,10,10],st:'porto',side:2,asph:1,
   cell:(i,j,r,F)=>{if(j>=1&&(i+j)%3===0){if(claimedF(F,r))return false;contYard(F,r);return false}}});
  district({id:'garibaldi',name:'Piazza Garibaldi',o:[940.8,-573.4],a:-.3,xl:[0,90,180,250],wx:[14,12,12,12],zl:[-110,-30,50,130],wz:[12,10,10,12],st:'est',side:3,asph:1,
-  cell:(i,j,r,F)=>{if(i<=1&&j<=1){if(i===0&&j===0){platF(F,7,174,-104,45,0);loopF(F,9,170,-100,40,{plaza:1,d:'garibaldi',busy:1});ZSPEC.push({n:'Piazza Garibaldi',F,r:[0,250,-110,50]});for(let k=0;k<6;k++){const p=F.w(12+k*30,-100);addLamp(p[0],p[1],-F.a,{cand:1,y:.15})}}return false}if(i===2&&j<=1){if(j===0){platF(F,186,244,-104,45,0);station(F,[188,242,-100,40])}return false}}});
+  cell:(i,j,r,F,D)=>{if(i<=1&&j<=1){if(i===0&&j===0){const s=cellR(D,0,2,0,2);platF(F,s[0],s[1],s[2],s[3],0);loopF(F,s[0]+2,s[1]-4,s[2]+4,s[3]-5,{plaza:1,d:'garibaldi',busy:1});ZSPEC.push({n:'Piazza Garibaldi',F,r:[0,250,-110,50]});for(let k=0;k<6;k++){const p=F.w(14+k*30,-99);addLamp(p[0],p[1],-F.a,{cand:1,y:.15})}}return false}if(i===2&&j<=1){if(j===0){const s=cellR(D,2,3,0,2);platF(F,s[0],s[1],s[2],s[3],0);station(F,[s[0]+2,s[1]-2,s[2]+4,s[3]-5])}return false}}});
  district({id:'cdir',name:'Centro Direzionale',o:[1150,-760],a:-.3,xl:steps(0,360,90),wx:wset(5,12),zl:[-70,20,110,200],wz:wset(4,12),st:'cdir',asph:1,
   cell:(i,j,r,F)=>{if(claimedF(F,r))return false;platF(F,r[0],r[1],r[2],r[3],0);loopF(F,r[0]+1,r[1]-1,r[2]+1,r[3]-1,{plaza:1,d:'cdir'});const w=sr(18,26),dd=sr(18,24),cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,fl=sri(18,32);
    building(F,cx-w/2,cx+w/2,cz-dd/2,cz+dd/2,fl,C(sp(STY.cdir.pal)),'glass',0,.15);obF(F,cx-w/2,cx+w/2,cz-dd/2,cz+dd/2);const t=F.w(cx,cz);GLOWS.push({x:t[0],y:fl*3.6+1.5,z:t[1],r:1,g:.1,b:.05,s:4,blink:1});return false}});
@@ -1315,21 +1320,21 @@ function buildCity(){
  district({id:'chiaia',name:'Chiaia',o:[-1010,250],a:-.126,xl:steps(0,704,64),wx:wset(12,8,{0:10,4:12,8:12,11:12}),zl:[-280,-210,-140,-70,0],wz:[10,8,8,8,14],st:'chiaia',side:3,trees:18});
  district({id:'mergellina',name:'Mergellina',o:[-1010,250],a:-.126,xl:[-112,-56,0],wx:[10,8,10],zl:[-140,-70,0],wz:[10,8,14],st:'chiaia',side:3});
  villa(FK);
- VOM={F:FV,r:[-6,526,-6,476],H:34};
+ VOM={F:FV,r:[-6*RW,520+6*RW,-6*RW,469+6*RW+1],H:34};
  district({id:'vomero',name:'Vomero',o:[-820,-950],a:.12,xl:steps(0,520,65),wx:wset(9,10,{0:12,4:14,8:12}),zl:steps(0,469,67),wz:wset(8,10,{0:12,3:14,7:12}),st:'vomero',side:3,y0:34,trees:20,
   cell:(i,j,r,F)=>{if(i===7&&j===6){platF(F,r[0],r[1],r[2],r[3],34);santElmo(F,r);return false}if(i===2&&j===5){parco(F,r,34,'Villa Floridiana','vomero',{m:5,pw:3});return false}}});
  district({id:'fuori',name:'Fuorigrotta',o:[-2460,-400],a:0,xl:steps(0,760,76),wx:wset(11,10,{0:12,10:14,5:16}),zl:steps(0,760,76),wz:wset(11,10,{0:12,5:18,10:12}),st:'fuori',side:3,trees:22,asph:1,
-  cell:(i,j,r,F)=>{if((i===6||i===7)&&(j===7||j===8)){if(i===6&&j===7)stadium(F,[462,602,538,678]);return false}}});
+  cell:(i,j,r,F,D)=>{if((i===6||i===7)&&(j===7||j===8)){if(i===6&&j===7)stadium(F,cellR(D,6,8,7,9));return false}}});
  district({id:'aversa',name:'Aversa',o:[-480,-2980],a:.03,xl:steps(0,560,70),wx:wset(9,9,{0:10,4:12,8:10}),zl:steps(0,420,70),wz:wset(7,9,{0:10,3:10,6:12}),st:'aversa',side:2.6,asph:1,trees:28,
   cell:(i,j,r,F,D)=>{if(i===3&&j===3){platF(F,r[0],r[1],r[2],r[3],0);loopF(F,r[0]+1,r[1]-1,r[2]+1,r[3]-1,{plaza:1,d:'aversa',busy:1});const c=F.w((r[0]+r[1])/2,(r[2]+r[3])/2);fontana(c[0],c[1],.15);ZSPEC.push({n:'Piazza Municipio di Aversa',F,r});return false}
    if(i===2&&j===4){platF(F,r[0],r[1],r[2],r[3],0);duomo(F,r);return false}
    if(i===4&&j===2){platF(F,r[0],r[1],r[2],r[3],0);majNott(F,r);return false}
    if(i===7&&j===2){if(!claimedF(F,r)){const s=snapW();cellStd(F,r,D,STY[D.st],D.y0||0,D.side==null?3:D.side,j);undoW(s);abbascSces(F,r)}return false}if(i===7&&(j===4||j===5)){if(j===4){platF(F,r[0],r[1],r[2],r[3],0);santAnna(F,r)}else fuoriSantAnna(F,r);return false}
    if(i===1&&j===1){castelloAversa(F,r);return false}if(i===5&&j===4){teatroCimarosa(F,r);return false}if(i===3&&j===5){annunziataChiesa(F,r);return false}}});
- aversaWalls(FA);frignanoTown();
+ aversaWalls(FA);frignanoTown();espansione();railsBuild();
  ZSPEC.push({n:'Via Seggio',F:FA,r:[0,560,204,216]},{n:'Via Toledo',F:FT,r:[-8,8,-528,0]},{n:'Spaccanapoli',F:FD,r:[0,660,145,155]},{n:'Via dei Tribunali',F:FD,r:[0,660,70,80]},{n:'Corso Umberto I',F:FU,r:[0,640,-9,9]},{n:'Riviera di Chiaia',F:FK,r:[0,704,-7,7]});
  fillGaps();hills();portoCoast();lungomareProps();mergellinaBoats();countryside();poiSelect();
- stitchGraph();validateGraph();parkFix();
+ stitchGraph();validateGraph();roadSweep();parkFix();
  const fm=LAM({map:TX.fac,emissiveMap:TX.facE,emissive:new T.Color(1,1,1),vertexColors:true}),
   sm2=LAM({map:TX.shop,emissiveMap:TX.shopE,emissive:new T.Color(1,1,1),vertexColors:true}),
   rm=LAM({map:TX.roof,vertexColors:true}),
@@ -1347,9 +1352,9 @@ function fillGaps(){let n=0;const S=[STY.centro,STY.est,STY.qs,STY.chiaia];
 function poiSelect(){const SC=POI.sces,nb=BLOCKS.filter(b=>{if(b.vic||b.bar||!b.b||b.b[1]-b.b[0]<=20)return false;if(SC){const c=b.F.w((b.b[0]+b.b[1])/2,b.b[3]);if(Math.hypot(c[0]-SC.x,c[1]-SC.z)<SC.r+12)return false}return true});
  const take=(d,n)=>{const c=nb.filter(b=>b.d===d),out=[];for(let k=0;k<n&&c.length;k++){const b=c.splice(Math.floor(srnd()*c.length),1)[0];nb.splice(nb.indexOf(b),1);out.push(b)}return out};
  const face=(B,o)=>{const F=B.F,mx=(B.b[0]+B.b[1])/2+(o||0),p=F.w(mx,B.b[3]+.35),q=F.w(mx,B.b[3]+1.6),s=F.w(mx,B.b[3]+.13);return{x:p[0],z:p[1],px:q[0],pz:q[1],sx:s[0],sz:s[1],ry:-F.a,y:B.y0+.15}};
- for(const[d,n]of[['chiaia',2],['centro',2],['fuori',2],['vomero',2],['vasto',1],['corso',1],['sanita',1],['aversa',2],['municipio',1],['pizzofalcone',1],['toledo',1],['mergellina',1]]){for(const B of take(d,n)){const f=face(B,-6);POI.atm.push({x:f.px,z:f.pz,y:f.y});ENTS.push({k:'atm',x:f.x,z:f.z,ry:f.ry,y:f.y})}}
+ for(const[d,n]of[['chiaia',2],['centro',2],['fuori',2],['vomero',2],['vasto',1],['corso',1],['sanita',1],['aversa',2],['municipio',1],['pizzofalcone',1],['toledo',1],['mergellina',1],['bagnoli',1],['ponticelli',1],['casoria',1],['gianturco',1]]){for(const B of take(d,n)){const f=face(B,-6);POI.atm.push({x:f.px,z:f.pz,y:f.y});ENTS.push({k:'atm',x:f.x,z:f.z,ry:f.ry,y:f.y})}}
  for(const d of['fuori','vasto','aversa','sanita','frignano']){for(const B of take(d,1)){const f=face(B,6);POI.arm.push({x:f.px,z:f.pz});ENTS.push({k:'sign',x:f.sx,z:f.sz,ry:f.ry,y:f.y+5.4,t:'ARMERIA ’O MALAMENTE',bg:'#2a0e0e',fg:'#ff5a4a',w:9})}}
- for(const d of['chiaia','centro','vomero','fuori','aversa','sanita','vasto','frignano','aversanord','corso','mergellina']){for(const B of take(d,1)){const f=face(B,-6);POI.farm.push({x:f.px,z:f.pz,t:0});GLOWS.push({x:f.sx,y:f.y+5.3,z:f.sz,r:.1,g:1,b:.35,s:3.2,cross:1});ENTS.push({k:'cross',x:f.sx,z:f.sz,ry:f.ry,y:f.y+5.3})}}
+ for(const d of['chiaia','centro','vomero','fuori','aversa','sanita','vasto','frignano','aversanord','corso','mergellina','bagnoli','ponticelli','casoria']){for(const B of take(d,1)){const f=face(B,-6);POI.farm.push({x:f.px,z:f.pz,t:0});GLOWS.push({x:f.sx,y:f.y+5.3,z:f.sz,r:.1,g:1,b:.35,s:3.2,cross:1});ENTS.push({k:'cross',x:f.sx,z:f.sz,ry:f.ry,y:f.y+5.3})}}
  for(const B of take('toledo',1).concat(take('sanita',1)).slice(0,1)){const f=face(B,0);POI.hosp={x:f.px,z:f.pz+2,h:0};ENTS.push({k:'sign',x:f.sx,z:f.sz,ry:f.ry,y:f.y+5.8,t:'OSPEDALE DEI PELLEGRINI',bg:'#ffffff',fg:'#c0392b',w:14})}
  poiExtra(take,face);
  if(!POI.hosp)POI.hosp=Object.assign({},POI.home);if(!POI.quest)POI.quest=Object.assign({},POI.home)}
@@ -1358,7 +1363,7 @@ function segClear(a,b,m){const L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/2);fo
 function stitchGraph(){
  for(const n of NODES){if(!n.main)continue;const cand=[],k0=Math.round(n.x/60),k1=Math.round(n.z/60);
   for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const L=NH[(k0+a)+','+(k1+b)];if(L)for(const m of L){if(m===n||!m.main)continue;if(m.src===n.src&&n.src!=='art')continue;if(n.nb.indexOf(m.id)>=0)continue;const d=Math.hypot(m.x-n.x,m.z-n.z);if(d<(m.src===n.src?58:84)&&Math.abs(m.y-n.y)<1)cand.push([d,m])}}
-  cand.sort((p,q)=>p[0]-q[0]);let k=0;for(const c of cand){if(k>=2)break;if(segClear(n,c[1],1.5)){link(n,c[1],Math.min(n.w,c[1].w,12));k++}}}}
+  cand.sort((p,q)=>p[0]-q[0]);let k=0;for(const c of cand){if(k>=2)break;if(segClear(n,c[1],4.6)){link(n,c[1],Math.min(n.w,c[1].w,12));k++}}}}
 function validateGraph(){for(const n of NODES){for(const id of n.nb.slice()){if(id<n.id)continue;const m=NODE[id];if(Math.abs(m.y-n.y)>1)continue;if(n.src==='art'&&m.src==='art')continue;if(!segClear(n,m,0))unlink(n,m)}}
  const seen={};let best=[];for(const n of NODES){if(seen[n.id]||!n.nb.length)continue;const comp=[],st=[n];seen[n.id]=1;while(st.length){const c=st.pop();comp.push(c);for(const id of c.nb)if(!seen[id]){seen[id]=1;st.push(NODE[id])}}if(comp.length>best.length)best=comp}
  for(const n of NODES)n.main=0;for(const n of best)n.main=1;GRAPHN=best}
@@ -1393,7 +1398,7 @@ function plebiscito(F){
  const ang=[];for(let a=100;a<=165;a+=5)ang.push(a);for(let a=195;a<=260;a+=5)ang.push(a);const ccx=-43;
  for(const a of ang){const t=a*PI/180;for(const R of[30,27.4]){const p=F.w(ccx+R*Math.cos(t),cz+R*Math.sin(t));COLS.push({x:p[0],z:p[1]});oc(p[0],p[1],.8)}}
  for(let q=0;q<ang.length-1;q++){if(q===ang.length/2-1)continue;const a0=ang[q]*PI/180,a1=ang[q+1]*PI/180,t=(a0+a1)/2,R=28.7,p=F.w(ccx+R*Math.cos(t),cz+R*Math.sin(t));ENTS.push({k:'ent',x:p[0],z:p[1],ry:Math.atan2(-Math.cos(t),-Math.sin(t))-F.a,len:R*(a1-a0)+.6})}
- lots(F,10,176,24,64,'z',{fl:[4,4],lw:[166,166],pal:[HERO.reale[0][0]],st:'palace'},8,0);obF(F,24,64,10,176);
+ lots(F,12,178,21,61,'z',{fl:[4,4],lw:[166,166],pal:[HERO.reale[0][0]],st:'palace'},8,0);obF(F,21,61,12,178);
  const br=lam(0x3b3630);for(const z of[cz-18,cz+18]){ad(SL,new T.BoxGeometry(3.2,4.6,6.4),-15,2.3,z);const h=new T.Group();
   const body=new T.Mesh(new T.BoxGeometry(1.3,1.5,3.4),br);body.position.y=6;h.add(body);const nk=new T.Mesh(new T.BoxGeometry(.8,1.6,.8),br);nk.position.set(0,7.2,1.6);nk.rotation.x=-.5;h.add(nk);
   for(const[a,b]of[[-.45,1.2],[.45,1.2],[-.45,-1.2],[.45,-1.2]]){const l=new T.Mesh(new T.BoxGeometry(.3,1.6,.3),br);l.position.set(a,4.9,b);h.add(l)}
@@ -1441,7 +1446,7 @@ function castelOvo(){const rock=hero('castelOvo',0),tuff=hero('castelOvo',1),tuf
  for(let k=0;k<28;k++){MERL.push({x:x-34+k*2.5,y:13.2,z:z-19},{x:x-34+k*2.5,y:13.2,z:z+27})}ob(x-36,x+48,z-19,z+27,14);
  addMesh(new T.BoxGeometry(12,1.6,68),lam(0x8d867b),x,-.2,302,false);addMesh(new T.BoxGeometry(.6,1,68),lam(0xd8d1c4),x-6.3,1.1,302);addMesh(new T.BoxGeometry(.6,1,68),lam(0xd8d1c4),x+6.3,1.1,302);
  ob(x-7,x-6,284,336,1.4);ob(x+6,x+7,284,336,1.4);loopF(F0,x-34,x+40,z-30,z-21,{plaza:1,d:'ovo'})}
-function villa(F){const r=[20,640,8,70];platF(F,r[0],r[1],r[2],r[3],0,1);loopF(F,r[0]+2,r[1]-2,r[2]+2,r[3]-2,{plaza:1,d:'villa'});ZSPEC.push({n:'Villa Comunale',F,r});nbF(F,r[0],r[1],r[2],r[3]);
+function villa(F){const r=[20,640,12,70];platF(F,r[0],r[1],r[2],r[3],0,1);loopF(F,r[0]+2,r[1]-2,r[2]+2,r[3]-2,{plaza:1,d:'villa'});ZSPEC.push({n:'Villa Comunale',F,r});nbF(F,r[0],r[1],r[2],r[3]);
  for(let k=0;k<110;k++){const lx=sr(r[0]+4,r[1]-4),lz=sr(r[2]+4,r[3]-4);if(Math.abs(lx-330)<12&&Math.abs(lz-40)<12)continue;const p=F.w(lx,lz);addTree(p[0],p[1],sr(1,1.5),{dark:1,y:.15})}
  for(let lx=r[0]+10;lx<r[1];lx+=24){const p=F.w(lx,r[3]-3);PALMS.push({x:p[0],z:p[1],s:sr(.9,1.1),y:.15});oc(p[0],p[1],.4)}
  const c=F.w(330,40);addMesh(new T.CylinderGeometry(7,7,.6,24),lam(0xd8d0c2),c[0],.45,c[1]);addMesh(new T.ConeGeometry(8,3,24,1,true),lam(0x3d6b5a,{side:T.DoubleSide}),c[0],7.5,c[1]);
@@ -1518,7 +1523,7 @@ function lagoPatria(){const cx=-1610,cz=-2700;ZSPEC.push({n:'Lago Patria',F:F0,r
 function wallSeg(F,lx0,lz0,lx1,lz1,mat){const dx=lx1-lx0,dz=lz1-lz0,L=Math.hypot(dx,dz);if(L<1)return;const g=grp(F),m=addTo(g,new T.BoxGeometry(L,8,2.2),mat,(lx0+lx1)/2,4,(lz0+lz1)/2);m.rotation.y=-Math.atan2(dz,dx);
  const p0=F.w(lx0,lz0),p1=F.w(lx1,lz1),o=mkBox((p0[0]+p1[0])/2,(p0[1]+p1[1])/2,L/2,1.2,Math.atan2(p1[1]-p0[1],p1[0]-p0[0]));o.h=8;o.kind='wall';OB.push(o);hashRect(HOB,o.x0,o.x1,o.z0,o.z1,OB.length-1);
  for(let s=1.3;s<L;s+=2.7){const q=F.w(lx0+dx*s/L,lz0+dz*s/L);MERL.push({x:q[0],y:8.7,z:q[1]})}}
-function aversaWalls(F){const tuf=lam(0xb9a17c),N=432,W0=-8,E1=568,S0=-8,A0=272,A1=288;
+function aversaWalls(F){const tuf=lam(0xb9a17c),N=432,W0=-10,E1=570,S0=-10,A0=272,A1=288;
  wallSeg(F,W0,N,A0-6,N,tuf);wallSeg(F,A1,N,E1,N,tuf);wallSeg(F,W0,S0,W0,N,tuf);wallSeg(F,E1,S0,E1,N,tuf);wallSeg(F,W0,S0,E1,S0,tuf);
  for(const[x,z]of[[W0,S0],[E1,S0],[W0,N],[E1,N]]){const g=grp(F);addTo(g,new T.CylinderGeometry(4.2,4.8,12,14),tuf,x,6,z);const p=F.w(x,z);oc(p[0],p[1],4.6);for(let k=0;k<10;k++){const t=k/10*2*PI,q=F.w(x+Math.cos(t)*3.9,z+Math.sin(t)*3.9);MERL.push({x:q[0],y:12.6,z:q[1]})}}
  arcoAnnunziata(F,280,N)}
@@ -1565,12 +1570,64 @@ function frignanoTown(){const F=FR(-1140,-3560,.05);
  ENTS.push({k:'sign',x:s[0],z:s[1],ry:-F.a,y:2.4,t:'SERRA',bg:'#1f4a2a',fg:'#c8ffd0',w:3.6,post:1});
  for(let k=0;k<260;k++){const x=sr(-1500,-600),z=sr(-3950,-3150);if(hitList(HNB,NB,x,z)||hitList(HOB,OB,x,z))continue;addTree(x,z,sr(.9,1.5),{dark:srnd()<.4,y:0})}
  for(let k=0;k<40;k++){const x=sr(-1500,-500),z=sr(-3900,-3200),w=sr(9,15),d=sr(8,13),a=sr(0,3),F3=FR(x,z,a);if(claimedF(F3,[-w/2-3,w/2+3,-d/2-3,d/2+3],0))continue;FARMS.push({x,z,w,d,a,h:sr(5,8),c:sp([0xe9dcc6,0xd9c8a8,0xf0e6d2])});obF(F3,-w/2,w/2,-d/2,d/2,8)}}
+// ---------- Salvatore: espansione della mappa (mondo doppio) ----------
+// Ovest: Bagnoli (quartiere residenziale) con Via Diocleziano, Via Coroglio, lungomare e pontile; la Tangenziale prosegue fino a Bagnoli.
+// Est: zona industriale di Gianturco, Ponticelli (periferia, Parco De Filippo) con Via Argine. Nord-est: Casoria con l'Asse Mediano e la Statale 162.
+// Nord: strada sterrata dei campi tra Frignano e Casoria. Le strade finiscono sui nodi dei quartieri (stesso calcolo F.w), così il grafo resta unito.
+function espansione(){const FBG=FR(-3560,-180,0),FGI=FR(1820,-900,-.2),FPO=FR(2880,-1560,0),FCA=FR(1500,-2700,.1),FCD=FR(1150,-760,-.3),FF=FR(-1140,-3560,.05);
+ const cb=COAST.filter(p=>p[0]>=-3900&&p[0]<=-2050),CB=cb.map((p,i)=>{const a=cb[Math.max(0,i-1)],b=cb[Math.min(cb.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);return[p[0]+dz/L*30,p[1]-dx/L*30]});
+ arterial({name:'Lungomare di Bagnoli',w:12,pts:CB.concat([[-2080,360]]),lamps:36});
+ arterial({name:'Via Coroglio',w:10,pts:[FBG.w(140,490),[-3440,410],CB[1]],lamps:30,trees:20});
+ arterial({name:'Via Diocleziano',w:12,pts:[[-2460,-20],[-2700,-12],[-2860,30],FBG.w(560,210)],lamps:40,trees:22});
+ arterial({name:'Tangenziale',w:16,pts:[[-2110,-412],[-2400,-560],[-2900,-520],[-3180,-360],FBG.w(350,0)],lamps:60,trees:26});
+ arterial({name:'Via Galileo Ferraris',w:12,pts:[FU.w(1280,110),FGI.w(0,400)],lamps:40});
+ arterial({name:'Via Nuova Poggioreale',w:12,pts:[FCD.w(360,20),FGI.w(0,80)],lamps:40,trees:24});
+ arterial({name:'Via Argine',w:14,pts:[FGI.w(640,160),[2650,-960],[2790,-1110],FPO.w(0,400)],lamps:40,trees:24});
+ arterial({name:'Asse Mediano',w:18,pts:[[60,-1900],[480,-2130],[1000,-2400],FCA.w(0,210)],lamps:60,trees:24});
+ arterial({name:'Strada Statale 162',w:14,pts:[FCA.w(420,280),[2300,-2330],[2800,-2050],[3110,-1760],FPO.w(240,0)],lamps:70,trees:24});
+ arterial({name:'Strada dei campi',w:7,dirt:1,pts:[FF.w(140,0),[-1010,-3900],[-560,-4230],[250,-4290],[1050,-3900],[1480,-3250],FCA.w(210,0)],trees:30});
+ const piazza=(F,r,d,n)=>{platF(F,r[0],r[1],r[2],r[3],0);loopF(F,r[0]+1,r[1]-1,r[2]+1,r[3]-1,{plaza:1,d,busy:1});const c=F.w((r[0]+r[1])/2,(r[2]+r[3])/2);fontana(c[0],c[1],.15);ZSPEC.push({n,F,r});for(const[a,b]of[[4,4],[-4,4],[4,-4],[-4,-4]]){const p=F.w(a>0?r[0]+a:r[1]+a,b>0?r[2]+b:r[3]+b);addLamp(p[0],p[1],-F.a,{cand:1,y:.15})}};
+ district({id:'bagnoli',name:'Bagnoli',o:[-3560,-180],a:0,xl:steps(0,560,70),wx:wset(9,9,{0:10,4:12,8:10}),zl:steps(0,490,70),wz:wset(8,9,{0:10,3:12,7:10}),st:'bagnoli',side:2.6,asph:1,trees:24,
+  cell:(i,j,r,F)=>{if(i===3&&j===3){piazza(F,r,'bagnoli','Piazza Bagnoli');return false}}});
+ district({id:'gianturco',name:'Zona Industriale (Gianturco)',o:[1820,-900],a:-.2,xl:steps(0,640,80),wx:wset(9,10,{0:12,4:14,8:12}),zl:steps(0,640,80),wz:wset(9,10,{0:12,4:14,8:12}),st:'porto',side:2,asph:1,lampStep:34,
+  cell:(i,j,r,F)=>{if(i===6&&j===2){if(claimedF(F,r))return false;platF(F,r[0],r[1],r[2],r[3],0);const g=grp(F),cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,cm=lam(0xb9b2a6),rd=lam(0xb23a2e);building(F,cx-24,cx+24,cz-22,cz-4,3,C(0x8d8a85),'ind',0,.15);obF(F,cx-24,cx+24,cz-22,cz-4,14);
+    for(const[a,b]of[[-14,12],[10,16]]){addTo(g,new T.CylinderGeometry(1.9,3.2,56,12),cm,cx+a,28,cz+b);addTo(g,new T.CylinderGeometry(2.05,2.25,5,12),rd,cx+a,50,cz+b);const p=F.w(cx+a,cz+b);oc(p[0],p[1],3.4);GLOWS.push({x:p[0],y:57,z:p[1],r:1,g:.1,b:.05,s:4,blink:1})}return false}
+   if((i*3+j*5)%7===0){if(claimedF(F,r))return false;contYard(F,r);return false}}});
+ district({id:'ponticelli',name:'Ponticelli',o:[2880,-1560],a:0,xl:[0,80,160,240,400,480,560],wx:[12,10,10,12,12,10,12],zl:[0,80,160,240,400,480,560],wz:[12,10,10,12,12,10,12],st:'fuori',side:3,trees:22,asph:1,
+  cell:(i,j,r,F)=>{if(i===3&&j===3){parco(F,r,0,'Parco De Filippo','ponticelli',{dense:120});return false}}});
+ district({id:'casoria',name:'Casoria',o:[1500,-2700],a:.1,xl:steps(0,420,70),wx:wset(7,9,{0:10,3:12,6:10}),zl:steps(0,350,70),wz:wset(6,9,{0:10,3:12,5:10}),st:'est',side:2.6,asph:1,trees:26,
+  cell:(i,j,r,F)=>{if(i===3&&j===2){piazza(F,r,'casoria','Piazza Cirillo');return false}}});
+ pontile();
+ // piede del Vesuvio: il cono dello sfondo arriva a terra a est, non ci si entra (collina, come Posillipo; si vede sulla mappa)
+ for(let x=2800;x<WB.x1;x+=80)for(let z=-1040;z<0;z+=80){const cx=x+40,cz=z+40;if(Math.hypot(cx-4700,cz-1000)<1990&&onLand(cx,cz))addOB(cx,cz,40,40,0,40,'hill')}}
+// Pontile di Bagnoli: passerella sul mare (solo a piedi), parapetti, lampioni, panchine
+function pontile(){const x0=-3011,x1=-2999,z0=coastZ(-3005)-1.5,z1=880,L=z1-z0,st=lam(0x8d867b),G=[new T.BoxGeometry(12,2.4,L).translate(-3005,-1.35,(z0+z1)/2)];
+ for(let z=z0+24;z<z1;z+=36)for(const x of[x0+1.2,x1-1.2])G.push(new T.BoxGeometry(1.1,7,1.1).translate(x,-5.5,z));
+ const m=new T.Mesh(mergeGeo(G),st);m.receiveShadow=true;scene.add(m);platF(F0,x0,x1,z0,z1,0);
+ const rail=(ax,az,bx,bz,nx,nz)=>{const l=Math.hypot(bx-ax,bz-az),o=mkBox((ax+bx)/2,(az+bz)/2,l/2,.3,Math.atan2(bz-az,bx-ax));o.h=1.2;o.kind='rail';OB.push(o);hashRect(HOB,o.x0,o.x1,o.z0,o.z1,OB.length-1);GEO.rail.quad(0,[ax,.15,az],[bx,.15,bz],[bx,1.15,bz],[ax,1.15,az],[nx,0,nz],[0,0,l/2,0,l/2,1,0,1],WHITE)};
+ rail(x0+.2,z0+20,x0+.2,z1,1,0);rail(x1-.2,z0+20,x1-.2,z1,-1,0);rail(x0+.2,z1-.2,x1-.2,z1-.2,0,-1);
+ for(let z=z0+30,k=0;z<z1-6;z+=40,k++){const w=k%2;addLamp(w?x1-.9:x0+.9,z,w?-PI/2:PI/2,{y:.15,sea:1});const bx=w?x0+1.3:x1-1.3;FUR.bench.push({x:bx,z:z+8,y:.15,ry:w?PI/2:-PI/2,o:OC.length});oc(bx,z+8,.8)}
+ ZSPEC.unshift({n:'Pontile di Bagnoli',F:F0,r:[x0,x1,z0+16,z1]});loopF(F0,x0+2,x1-2,z0+8,z1-4,{d:'lungo',line:1})}
+// campi, casali e alberi nelle campagne nuove (est, ovest, nord)
+function campagnaNuova(){const fc=[0x8a7a3a,0x6f8a3a,0x9a8a50,0x7a6a3a],R=[[700,4700,-4450,-1650,70,90,330],[-4200,-2600,-4450,-650,40,50,200],[-2600,700,-4450,-3300,30,30,150],[-4200,-3620,-600,330,0,0,50],[-2960,-2590,-190,330,0,0,40],[2650,4700,-950,-170,0,12,70]];
+ for(const r of R){for(let k=0;k<r[4];k++){const x=sr(r[0],r[1]),z=sr(r[2],r[3]),w=sr(60,160),d=sr(60,140),F=FR(x,z,sr(-.3,.3));if(claimedF(F,[-w/2,w/2,-d/2,d/2],4))continue;nbF(F,-w/2,w/2,-d/2,d/2);const q=rectPts(F,-w/2,w/2,-d/2,d/2);GEO.field.quad(0,[q[0][0],.03,q[0][1]],[q[1][0],.03,q[1][1]],[q[2][0],.03,q[2][1]],[q[3][0],.03,q[3][1]],[0,1,0],[0,0,w/6,0,w/6,d/6,0,d/6],C(sp(fc)))}
+  for(let k=0;k<r[5];k++){const x=sr(r[0],r[1]),z=sr(r[2],r[3]),w=sr(9,16),d=sr(8,14),a=sr(0,3),F=FR(x,z,a);if(claimedF(F,[-w/2-3,w/2+3,-d/2-3,d/2+3],0))continue;FARMS.push({x,z,w,d,a,h:sr(5,9),c:sp([0xe9dcc6,0xd9c8a8,0xf0e6d2,0xcfb79a])});obF(F,-w/2,w/2,-d/2,d/2,8)}
+  for(let k=0;k<r[6];k++){const x=sr(r[0],r[1]),z=sr(r[2],r[3]);if(!onLand(x,z+8)||hitList(HNB,NB,x,z)||hitList(HOB,OB,x,z))continue;addTree(x,z,sr(.9,1.6),{dark:srnd()<.4,y:0})}}}
+// Dopo il grafo finale: lampioni, alberi e arredo finiti dentro una carreggiata (strade allargate, tratti cuciti, incroci) si tolgono, con la loro collisione
+function roadSweep(){const inR=(x,z)=>{const e=roadHit(x,z);return e&&Math.abs(e.d)<e.h-.25},kill=(x,z)=>{const c=hcell(x,z),A=c>=0&&HOC[c];if(A)for(const k of A){const o=OC[k];if(o.x===x&&o.z===z&&o.kind==='solid'){o.alive=0;o.r=0}}};
+ const map=[],keep=[];LAMPS.forEach((l,i)=>{if(inR(l.x,l.z))map[i]=-1;else{map[i]=keep.length;keep.push(l)}});
+ for(const c of OC)if(c.kind==='lamp'){const k=map[c.ref];if(k<0||k==null){c.alive=0;c.r=0}else c.ref=k}
+ const st={lamp:LAMPS.length-keep.length,tree:0,arredo:0};LAMPS.length=0;for(const l of keep)LAMPS.push(l);
+ for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(!t.reed&&inR(t.x,t.z)){kill(t.x,t.z);TREES.splice(i,1);st.tree++}}
+ for(const k of['boll','bin','bench'])FUR[k]=FUR[k].filter(t=>{if(!inR(t.x,t.z))return true;const c=OC[t.o];if(c){c.alive=0;c.r=0}st.arredo++;return false});
+ st.hill=0;for(const o of OB){if(o.kind!=='hill'||o.hx>8)continue;let k=0;for(let a=-1;a<=1&&!k;a++)for(let b=-1;b<=1;b++){const e=roadHit(o.cx+a*7.8,o.cz+b*7.8);if(e&&Math.abs(e.d)<e.h+.3){k=1;break}}if(k){o.h=0;o.hx=o.hz=0;o.x0=o.x1=o.z0=o.z1=1e9;st.hill++}}/*colline: i riquadri di collisione che toccano una carreggiata si spengono*/
+ roadSweep.st=st}
 // ---------- posizionamento negozi, garage e fermate ----------
 function poiExtra(take,face){POI.shops=[];let gi=0;
  for(const k in SHOPZ)for(const d of SHOPZ[k]){const B=take(d,1)[0];if(!B)continue;const f=face(B,4),n=B.F.d(0,1),K=SHOPK[k];const id=k==='garage'?d+(gi++):null;
   POI.shops.push({k,x:f.px,z:f.pz,fx:n[0],fz:n[1],zone:(DISTRICTS.find(D=>D.id===d)||{name:d}).name,id,price:k==='garage'?(GARP[d]||10000):0});
   ENTS.push({k:'sign',x:f.sx,z:f.sz,ry:f.ry,y:f.y+5.2,t:K.sign,bg:K.bg,fg:K.fg,w:Math.max(6,K.sign.length*.42)});GLOWS.push({x:f.sx+n[0]*.6,y:f.y+5.2,z:f.sz+n[1]*.6,r:1,g:.85,b:.6,s:4,night:1})}
- for(const d of['centro','chiaia','vomero','fuori','vasto','corso','sanita','municipio','toledo','aversa','frignano','garibaldi','cdir','mergellina','pizzofalcone','fuori','vomero','centro','chiaia']){const B=take(d,1)[0];if(!B)continue;const F=B.F,mx=(B.b[0]+B.b[1])/2+6,p=F.w(mx,B.r[3]-1.3),q=F.w(mx,B.r[3]+3.4),n=F.d(0,1);
+ for(const d of['centro','chiaia','vomero','fuori','vasto','corso','sanita','municipio','toledo','aversa','frignano','garibaldi','cdir','mergellina','pizzofalcone','fuori','vomero','centro','chiaia','bagnoli','ponticelli','casoria','gianturco']){const B=take(d,1)[0];if(!B)continue;const F=B.F,mx=(B.b[0]+B.b[1])/2+6,p=F.w(mx,B.r[3]-1.3),q=F.w(mx,B.r[3]+3.4),n=F.d(0,1);
   STOPS.push({x:p[0],z:p[1],rx:q[0],rz:q[1],fx:n[0],fz:n[1],ry:-F.a,y:B.y0+.15,next:17.3+Math.random()*.8,w:[],bus:null});ENTS.push({k:'bus',x:p[0],z:p[1],ry:-F.a,y:B.y0+.15})}}
 function buildStops(){if(BENCH.length){const sb=new T.BoxGeometry(1.8,.08,.45);sb.translate(0,.48,0);const bb=new T.BoxGeometry(1.8,.42,.06);bb.translate(0,.78,-.2);const lg=new T.BoxGeometry(.08,.48,.4);const l1=lg.clone().translate(-.8,.24,0),l2=lg.clone().translate(.8,.24,0);const pb=(o,b)=>{o.position.set(b.x,b.y,b.z);o.rotation.y=b.ry};inst(sb,lam(0x6b4a2e),BENCH,pb,true);inst(bb,lam(0x6b4a2e),BENCH,pb,true);inst(l1,lam(0x2b2b30),BENCH,pb);inst(l2,lam(0x2b2b30),BENCH,pb)}
  if(!STOPS.length)return;const roof=new T.BoxGeometry(3.6,.12,1.5);roof.translate(0,2.55,0);const back=new T.BoxGeometry(3.6,1.9,.06);back.translate(0,1.45,-.7);const post=new T.BoxGeometry(.08,2.5,.08);const p1=post.clone().translate(-1.7,1.25,-.65),p2=post.clone().translate(1.7,1.25,-.65),p3=post.clone().translate(-1.7,1.25,.6),p4=post.clone().translate(1.7,1.25,.6);
@@ -1622,9 +1679,9 @@ function hills(){
  hillMesh(PB,12,ph,0x56723f,0xd8ccb8);
  for(let k=0;k<160;k++){const x=sr(PB[0]+30,PB[1]-30),z=sr(PB[2]+30,PB[3]-30),h=ph(x,z);if(h<20||!onLand(x,z+20))continue;HB.push({x,z,y:h-2,w:sr(10,18),d:sr(10,16),h:sr(8,16)})}
  const tm=lam(0x4a4640,{side:T.BackSide}),tp=[[-1120,170],[-1300,178],[-1500,182],[-1712,170]];
- for(let i=0;i<tp.length-1;i++){const a=tp[i],b=tp[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),m=new T.Mesh(new T.BoxGeometry(L+1,9,14),tm);m.position.set((a[0]+b[0])/2,3.5,(a[1]+b[1])/2);m.rotation.y=-Math.atan2(dz,dx);scene.add(m);
+ for(let i=0;i<tp.length-1;i++){const a=tp[i],b=tp[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),m=new T.Mesh(new T.BoxGeometry(L+1,9,12*RW+2),tm);m.position.set((a[0]+b[0])/2,3.5,(a[1]+b[1])/2);m.rotation.y=-Math.atan2(dz,dx);scene.add(m);
   for(let s=10;s<L;s+=22)GLOWS.push({x:a[0]+dx*s/L,y:7.4,z:a[1]+dz*s/L,r:1,g:.78,b:.45,s:3.6})}
- for(const p of[tp[0],tp[3]]){const m=new T.Mesh(new T.BoxGeometry(3,12,20),lam(0x9a8f80));m.position.set(p[0]+(p===tp[0]?-2:2),6,p[1]);scene.add(m)}
+ for(const p of[tp[0],tp[3]]){const m=new T.Mesh(new T.BoxGeometry(3,12,12*RW+8),lam(0x9a8f80));m.position.set(p[0]+(p===tp[0]?-2:2),6,p[1]);scene.add(m)}
  ZSPEC.push({n:'Galleria Laziale',F:F0,r:[-1712,-1120,160,195]})}
 function hillMesh(Bx,st,hf,c1,c2){const w=Bx[1]-Bx[0],d=Bx[3]-Bx[2],nx=Math.round(w/st),nz=Math.round(d/st),g=new T.PlaneGeometry(w,d,nx,nz);g.rotateX(-PI/2);const p=g.attributes.position,cc=[],a=C(c1),b=C(c2),cx=(Bx[0]+Bx[1])/2,cz=(Bx[2]+Bx[3])/2,t2=new T.Color(),gr=new T.Color(.25,.25,.27);
  for(let k=0;k<p.count;k++){const x=p.getX(k)+cx,z=p.getZ(k)+cz,h=hf(x,z);p.setY(k,h);const t=cl(.5+.5*Math.sin(x*.03+z*.05)*Math.sin(x*.013-z*.021),0,1);t2.copy(a).lerp(b,t*.7);if(h<1)t2.lerp(gr,.5);cc.push(t2.r,t2.g,t2.b)}
@@ -1637,20 +1694,20 @@ function portoCoast(){for(let x=300;x<1550;x+=160){const z=coastZ(x),a=Math.atan
   if(big){addTo(g,new T.BoxGeometry(w*.3,4,9),lam(0xf4f4f2),-w*.12,15.5,0);addTo(g,new T.CylinderGeometry(1.8,2,6,12),lam(0xd23b2b),-w*.25,20,0);for(let k=0;k<8;k++){const p=FR(x,z,a).w(-L*.8+k*w*.1,-5.6);GLOWS.push({x:p[0],y:11.6,z:p[1],r:1,g:.85,b:.6,s:1.4,night:1})}}}
  for(let x=230;x<1600;x+=4){const z=coastZ(x),z2=coastZ(x+4),o=mkBox(x+2,(z+z2)/2-.6,2.3,1,Math.atan2(z2-z,4));o.h=1;o.kind='rail';OB.push(o);hashRect(HOB,o.x0,o.x1,o.z0,o.z1,OB.length-1)}}
 function lungomareProps(){
- for(let i=0;i<COAST.length-1;i++){const a=COAST[i],b=COAST[i+1];if(b[0]<-1140||a[0]>230)continue;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),F=FR(a[0],a[1],Math.atan2(dz,dx));
+ for(let i=0;i<COAST.length-1;i++){const a=COAST[i],b=COAST[i+1];if((b[0]<-1140||a[0]>230)&&!(a[0]>=-3900&&b[0]<=-2050))continue;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),F=FR(a[0],a[1],Math.atan2(dz,dx));
   platF(F,0,L,-18,-1.5,0);loopF(F,2,L-2,-16,-3,{d:'lungo',line:1});
-  const gap=(a[0]<-330&&b[0]>-330),segs=gap?[[0,(-337-a[0])/dx*L],[(-323-a[0])/dx*L,L]]:[[0,L]];
+  const gx=a[0]<-330&&b[0]>-330?-330:a[0]<-3005&&b[0]>-3005?-3005:null,gap=gx!=null,segs=gap?[[0,(gx-7-a[0])/dx*L],[(gx+7-a[0])/dx*L,L]]:[[0,L]];
   for(const[q0,q1]of segs){if(q1-q0<1)continue;const p0=F.w(q0,-1.3),p1=F.w(q1,-1.3),o=mkBox((p0[0]+p1[0])/2,(p0[1]+p1[1])/2,(q1-q0)/2,.4,F.a);o.h=1.2;o.kind='rail';OB.push(o);hashRect(HOB,o.x0,o.x1,o.z0,o.z1,OB.length-1);
    GEO.rail.quad(0,[p0[0],.15,p0[1]],[p1[0],.15,p1[1]],[p1[0],1.15,p1[1]],[p0[0],1.15,p0[1]],[F.s,0,-F.c],[0,0,(q1-q0)/2,0,(q1-q0)/2,1,0,1],WHITE)}
-  for(let s=3;s<L;s+=sr(2.5,5)){const p=F.w(s,sr(1,8));if(Math.abs(p[0]+330)>9)ROCKS.push({x:p[0],z:p[1],s:sr(1.4,3.4)})}
+  for(let s=3;s<L;s+=sr(2.5,5)){const p=F.w(s,sr(1,8));if(Math.abs(p[0]+330)>9&&Math.abs(p[0]+3005)>9)ROCKS.push({x:p[0],z:p[1],s:sr(1.4,3.4)})}
   for(let s=40+(i%3)*20;s<L;s+=150){const p=F.w(s,-8.5);if(!hitList(HOB,OB,p[0],p[1]))PARKED.push({x:p[0],z:p[1],h:-F.a+PI/2+sr(-.3,.3),t:(s/150|0)%2?'mono':'bici',keep:1})}
   for(let s=14;s<L;s+=32){const p=F.w(s,-12);if(!hitList(HOB,OB,p[0],p[1])){PALMS.push({x:p[0],z:p[1],s:sr(.9,1.15),y:.15});oc(p[0],p[1],.4)}}
   if(QI>=1)for(let s=30+(i%2)*16;s<L-6;s+=64){const p=F.w(s,-5.5);if(Math.abs(p[0]+330)>12&&!hitList(HOB,OB,p[0],p[1])){FUR.bench.push({x:p[0],z:p[1],y:.15,ry:-F.a,o:OC.length});oc(p[0],p[1],.8)}}
-  for(let s=10;s<L;s+=26){const p=F.w(s,-2.4);addLamp(p[0],p[1],Math.atan2(F.s,-F.c)+PI,{y:.15,sea:1})}}}
+  for(let s=10;s<L;s+=26){const p=F.w(s,-2.4);if(Math.abs(p[0]+3005)<8)continue;addLamp(p[0],p[1],Math.atan2(F.s,-F.c)+PI,{y:.15,sea:1})}}}
 function mergellinaBoats(){for(let k=0;k<26;k++){const x=sr(-1135,-1015),z=coastZ(x)+sr(8,40);BOATS.push({x,z,ry:sr(-.4,.4)+PI/2,s:sr(.8,1.3),c:sp([0xffffff,0xf4f4f2,0x2e86de,0xc0392b])})}{const rb=rng2(3301),bc=[0xffffff,0xf4f4f2,0x2e86de,0xc0392b,0xf1c40f];for(let k=QI?24:8;k>0;k--){const x=rb(-980,1300);BOATS.push({x,z:coastZ(x)+rb(70,480),ry:rb(0,6.28),s:rb(.9,1.8),c:bc[Math.floor(rb(0,5))]})}}/*Salvatore: barche ferme al largo, stessa istanza*/ZSPEC.push({n:'Mergellina',F:F0,r:[-1150,-1000,120,460]})}
 function countryside(){
- tq(GEO.grass,0,[[-2560,-1000],[2500,-1000],[2500,-4100],[-2560,-4100]],.008,WHITE,9);
- tq(GEO.grass,0,[[-2560,-430],[-1700,-430],[-1700,-1000],[-2560,-1000]],.008,WHITE,9);tq(GEO.grass,0,[[-1700,-200],[-1150,-200],[-1150,-1000],[-1700,-1000]],.008,WHITE,9);
+ for(const q of[[-4750,5250,-5000,-1000],[2620,5250,-1000,-150],[-4750,-3600,-1000,300],[-3600,-2560,-1000,-200],[-2975,-2580,-200,340]])tq(GEO.grass,0,[[q[0],q[3]],[q[1],q[3]],[q[1],q[2]],[q[0],q[2]]],.008,WHITE,9);campagnaNuova();
+ tq(GEO.grass,0,[[-2580,-430],[-1700,-430],[-1700,-1000],[-2580,-1000]],.008,WHITE,9);tq(GEO.grass,0,[[-1700,-200],[-1150,-200],[-1150,-1000],[-1700,-1000]],.008,WHITE,9);
  const fc=[0x8a7a3a,0x6f8a3a,0x9a8a50,0x7a6a3a];
  for(let k=0;k<90;k++){const x=sr(-1500,700),z=sr(-2900,-1150),w=sr(60,160),d=sr(60,140),a=sr(-.3,.3),F=FR(x,z,a);if(claimedF(F,[-w/2,w/2,-d/2,d/2],4))continue;nbF(F,-w/2,w/2,-d/2,d/2);const q=rectPts(F,-w/2,w/2,-d/2,d/2),col=C(sp(fc));GEO.field.quad(0,[q[0][0],.03,q[0][1]],[q[1][0],.03,q[1][1]],[q[2][0],.03,q[2][1]],[q[3][0],.03,q[3][1]],[0,1,0],[0,0,w/6,0,w/6,d/6,0,d/6],col)}
  for(let k=0;k<160;k++){const x=sr(-1600,800),z=sr(-2950,-1100),w=sr(9,16),d=sr(8,14),a=sr(0,3),F=FR(x,z,a);if(distRect(VOM.F,VOM.r,x,z)<170)continue;if(claimedF(F,[-w/2-3,w/2+3,-d/2-3,d/2+3],0))continue;FARMS.push({x,z,w,d,a,h:sr(5,9),c:sp([0xe9dcc6,0xd9c8a8,0xf0e6d2,0xcfb79a])});obF(F,-w/2,w/2,-d/2,d/2,8)}
@@ -1789,9 +1846,9 @@ function freeSpot(x,z,r){const o={x,z};collide(o,r);return!solidAt(o.x,o.z)}
 function zoneAt(x,z){for(const Z of ZSPEC){const l=Z.F.l(x,z);if(l[0]>=Z.r[0]&&l[0]<=Z.r[1]&&l[1]>=Z.r[2]&&l[1]<=Z.r[3])return Z.n}
  for(const A of ARTS){if(A.name==='Lungomare')continue;for(let i=0;i<A.pts.length-1;i++){const a=A.pts[i],b=A.pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz,t=cl(((x-a[0])*dx+(z-a[1])*dz)/L2,0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<A.w/2+3)return A.name}}
  for(const D of DISTRICTS){const l=D.F.l(x,z);if(l[0]>=D.ext[0]&&l[0]<=D.ext[1]&&l[1]>=D.ext[2]&&l[1]<=D.ext[3])return D.name}
- if(z>coastZ(x)-60)return x<-380?'Lungomare Caracciolo':x<130?'Via Partenope':'Via Marina';
+ if(z>coastZ(x)-60)return x<-2000?'Lungomare di Bagnoli':x<-380?'Lungomare Caracciolo':x<130?'Via Partenope':x<1700?'Via Marina':'San Giovanni a Teduccio';
  if(x>-1760&&x<-1120&&z>-320)return 'Posillipo';if(VOM&&distRect(VOM.F,VOM.r,x,z)<160)return 'Collina del Vomero';
- return z<-1000?'Campagna verso Aversa':'Napoli'}
+ return x<-2560?'Campi Flegrei':x>2600?'Campagna vesuviana':z<-1000?(x>900?'Campagna verso Casoria':'Campagna verso Aversa'):'Napoli'}
 // ================= VEICOLI =================
 const SED=[[-2.3,.32],[2.3,.32],[2.34,.68],[2.15,.86],[1.0,.98],[.35,1.42],[-1.05,1.44],[-1.75,1.04],[-2.32,.98]];
 const VT={
@@ -2047,7 +2104,7 @@ function lightsRender(){let a=0,b=0;const fmax=VR.lf.instanceMatrix.count,N=LT.n
   for(const s of r[2]?LR:Z1){if(b>=fmax)break;mD.makeScale(r[3],r[4],1);mD.setPosition(s*r[2],r[1],r[0]);mB.multiplyMatrices(mA,mD);VR.lr.setColorAt(b,off?LRD:QI>=1&&v.pitch>.008?LRB:LRC);VR.lr.setMatrixAt(b++,mB)}}
  VR.lf.count=a;VR.lr.count=b;VR.lf.visible=a>0;VR.lr.visible=b>0;VR.lf.instanceMatrix.needsUpdate=VR.lr.instanceMatrix.needsUpdate=true;if(a)VR.lf.instanceColor.needsUpdate=true;if(b)VR.lr.instanceColor.needsUpdate=true}
 // ---------- traffico ----------
-function laneOff(a,b){const w=edgeW(a,b);return VICE[ekey(a,b)]?w/4-.1:w/4+.3}
+function laneOff(a,b,v){const w=edgeW(a,b);if(VICE[ekey(a,b)])return w/4-.1;if(w<L2W)return w/4+.3;if(v&&v.ln==null)v.ln=Math.random()<.5?1:0;return v&&v.ln?w/8+.4:Math.min(w*3/8-.2,w/2-3.75)}/*Salvatore: da L2W in su due corsie per senso; senza veicolo = corsia esterna*/
 function nodesNear(x,z,r0,r1){const out=[],k0=Math.round(x/60),k1=Math.round(z/60),n=Math.ceil(r1/60)+1;
  for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const L=NH[(k0+a)+','+(k1+b)];if(L)for(const m of L){if(!m.main||!m.nb.length)continue;const d=hyp(m.x-x,m.z-z);if(d>=r0&&d<=r1)out.push(m)}}return out}
 function aiPoint(v,s){const A=NODE[v.ai.a],B=NODE[v.ai.b],dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,o=v.ai.lo;return{x:A.x+ux*s+(-uz)*o,z:A.z+uz*s+ux*o,L,ux,uz}}
@@ -2056,8 +2113,8 @@ function spawnTraffic(){const C=nodesNear(P.x,P.z,0,300);if(!C.length)return nul
  for(let tries=0;tries<14;tries++){let n=pick(C),m=NODE[pick(n.nb)];if(!m||!m.main)continue;
   // Ciro: punto lungo la strada tra 40 e 135 m, più spesso vicino (anche sulle strade lunghe con nodi radi)
   const eL=p0L(n,m);if(Math.random()<.6&&hyp(m.x-P.x,m.z-P.z)>hyp(n.x-P.x,n.z-P.z)){const t0=n;n=m;m=t0}let s0=-1,d=0;for(let k=0;k<4;k++){const ss=sr(4,Math.max(5,eL-4)),x=n.x+(m.x-n.x)*ss/eL,z=n.z+(m.z-n.z)*ss/eL;d=hyp(x-P.x,z-P.z);if(d>=40&&d<=135&&Math.random()<Math.min(1,50/d)){s0=ss;break}}if(s0<0)continue;
-  const vc=!!VICE[ekey(n,m)],cz=!vc&&Math.random()<.07,big=edgeW(n,m)>=12,t=vc?sp(['moto','moto','scoot','moto','c500','panda','ape']):cz?sp(['sport','sedan','msport','moto','c500','suv']):sp(big?['panda','c500','sedan','sedan','taxi','van','moto','panda','sedan','suv','scoot']:['panda','panda','c500','moto','moto','ape','c500','taxi','scoot']);
-  const v=addVeh(t,0,0,0,'traffic');if(!v)return null;v.drv='ai';v.ai={crazy:cz?1:0,a:n.id,b:m.id,lo:0,s:sr(8,20),cruise:cz?sr(28,36):(big?sr(13,19):sr(9,13))*(t==='ape'?.6:1),wait:0};v.ai.lo=laneOff(n,m);
+  const vc=!!VICE[ekey(n,m)],cz=!vc&&Math.random()<.07,big=edgeW(n,m)>=12*RW,t=vc?sp(['moto','moto','scoot','moto','c500','panda','ape']):cz?sp(['sport','sedan','msport','moto','c500','suv']):sp(big?['panda','c500','sedan','sedan','taxi','van','moto','panda','sedan','suv','scoot']:['panda','panda','c500','moto','moto','ape','c500','taxi','scoot']);
+  const v=addVeh(t,0,0,0,'traffic');if(!v)return null;v.drv='ai';v.ai={crazy:cz?1:0,a:n.id,b:m.id,lo:0,s:sr(8,20),cruise:cz?sr(28,36):(big?sr(13,19):sr(9,13))*(t==='ape'?.6:1),wait:0};v.ai.lo=laneOff(n,m,v);
   v.ai.s=s0;const p=aiPoint(v,s0);v.x=p.x;v.z=p.z;v.h=Math.atan2(p.ux,p.uz);v.y=groundY(v.x,v.z);const sp0=v.ai.cruise*.8;v.vx=p.ux*sp0;v.vz=p.uz*sp0;
   if(onScreen(v.x,1,v.z)&&d<140||solidAt(v.x,v.z)){delVeh(v);continue}return v}return null}
 function p0L(a,b){return hyp(b.x-a.x,b.z-a.z)}
@@ -2065,7 +2122,7 @@ function onScreen(x,y,z){if(window.__offscreen)return false;vA.set(x,y,z).projec
 function aiDrive(v,dt){
  const ai=v.ai;if(!ai||!NODE[ai.a]||!NODE[ai.b]){v.state='free';v.drv=null;return}
  let p=aiPoint(v,0);const s=(v.x-NODE[ai.a].x)*p.ux+(v.z-NODE[ai.a].z)*p.uz;
- if(s>p.L-Math.min(9,NODE[ai.b].w*.5)){const B=NODE[ai.b],nx=pickNext(B,ai.a,v);ai.a=B.id;ai.b=nx.id;ai.lo=laneOff(B,nx);p=aiPoint(v,0)}
+ if(s>p.L-Math.min(9,NODE[ai.b].w*.5)){const B=NODE[ai.b],nx=pickNext(B,ai.a,v);ai.a=B.id;ai.b=nx.id;ai.lo=laneOff(B,nx,v);p=aiPoint(v,0)}
  const s2=Math.max(0,(v.x-NODE[ai.a].x)*p.ux+(v.z-NODE[ai.a].z)*p.uz),la=6+vehSpeed(v)*.45,tp=aiPoint(v,Math.min(s2+la,p.L+4));
  const hd=Math.atan2(tp.x-v.x,tp.z-v.z),diff=wrapA(hd-v.h);let stI=cl(-diff*2.4,-1,1);
  let target=ai.cruise*(Math.abs(diff)>(ai.crazy?.75:.5)?(ai.crazy?.65:.5):1);if(p.L-s2<14)target=Math.min(target,ai.crazy?17:8.5);
@@ -3371,6 +3428,9 @@ function resetRun(){CAS.sess=0;NOS.on=0;NOS.t=0;NOS.cd=0;clearCops();wReset();ch
 function roadHit(x,z){let best=null;const k0=Math.round(x/60),k1=Math.round(z/60);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const L=NH[(k0+a)+','+(k1+b)];if(L)for(const A of L)for(const id of A.nb){const B=NODE[id];if(!B)continue;
  const dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz);if(l<1)continue;const ux=dx/l,uz=dz/l,px=x-A.x,pz=z-A.z,t=cl(px*ux+pz*uz,0,l),d=-px*uz+pz*ux,h=edgeW(A,B)/2,q=Math.abs(d)/h;
  if(Math.abs(px*ux+pz*uz-t)<2&&Math.abs(d)<h+.6&&(!best||q<best.q))best={q,d,h,ux,uz,px:A.x+ux*t,pz:A.z+uz*t}}}return best}
+// Salvatore: posizione salvata in un mondo più vecchio. Dentro un palazzo (o un ostacolo) -> punto libero più vicino; a piedi in carreggiata -> marciapiede (footSafe); in auto fuori strada -> sul nodo vicino
+function safeSpot(x,z,car){let p={x,z},mv=0;if(hitList(HOB,OB,x,z)){p=null;mv=1;for(let r=2;r<=90&&!p;r+=2)for(let i=0;i<16;i++){const a=i*Math.PI/8,qx=x+Math.sin(a)*r,qz=z+Math.cos(a)*r;if(onLand(qx,qz)&&!hitList(HOB,OB,qx,qz)){p={x:qx,z:qz};break}}}
+ const nn=nearNode(p?p.x:x,p?p.z:z);if(!nn)return null;const far=!p||hyp(nn.x-p.x,nn.z-p.z)>=80;if(car)return mv||far||!roadHit(p.x,p.z)&&hyp(nn.x-p.x,nn.z-p.z)>30?{x:nn.x,z:nn.z}:p;return footSafe(far?{x:nn.x,z:nn.z}:p)}
 function footSafe(p){if(!roadHit(p.x,p.z))return p;for(let r=2;r<=16;r+=1.5)for(let i=0;i<16;i++){const a=i*Math.PI/8,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;if(!solidAt(x,z)&&onLand(x,z)&&!roadHit(x,z))return{x,z}}return p}
 function startGame(d,mode){
  AU.init();AU.resume();voxUnlock();resetRun();
@@ -3379,7 +3439,7 @@ function startGame(d,mode){
  G.gh=17.3;G.inv={Amnesia:8,Mousse:15};G.sup={};G.msgs={};G.unread=0;G.mis=null;G.pick=null;G.prem=null;G.premOk=0;G.premNext=0;G.rep=50;G.plants=[];G.lab=[];G.cars=[];G.gar={};G.ward=[];G.outfit={};G.fb=null;G.slip=[];G.bets=[];G.betWin=[];G.betWS=null;G.betN=0;G.dep={};G.pc={};G.prop=null;G.supMood={};G.deal=null;G.depOwn=0;G.cristNext=0;G.dk={samRow:0,vod:0,dem:0};G.rat=0;G.ratR=0;G.sleep=0;G.vomQ=0;G.vomSpree=0;G.dtalk=null;G.goodDrive=0;G.drunkT=0;MIC.ruota=0;SCU.bump=0;FBX=null;
  G.socks=0;if(d){const ob=(v,f)=>v&&typeof v==='object'&&!Array.isArray(v)?v:f,ar=v=>Array.isArray(v)?v:[];if(d.gh!=null&&isFinite(d.gh))G.gh=+d.gh;else if(d.tod!=null)G.gh=+d.tod||17.3;if(d.inv)G.inv=ob(d.inv,{});G.sup=ob(d.sup,{});G.msgs=ob(d.msgs,{});G.mis=d.mis||null;G.pick=d.pick||null;G.prem=d.prem||null;G.premOk=d.premOk?1:(G.sup.iron?1:0);G.premNext=+d.premNext||0;G.rep=isFinite(d.rep)?+d.rep:50;G.plants=ar(d.plants);G.lab=ar(d.lab);G.cars=ar(d.cars).filter(c=>c&&VT[c.t]);G.gar=ob(d.gar,{});G.ward=ar(d.ward);G.outfit=ob(d.outfit,{});G.fb=d.fb&&d.fb.sa?d.fb:null;G.bets=ar(d.bets);G.betWin=ar(d.betWin);G.betWS=d.betWS&&typeof d.betWS==='object'?d.betWS:null;G.betWS=betWS();G.betWin=G.betWin.slice(-BWMAX);G.betN=d.betN|0;G.dep=ob(d.dep,{});G.pc=ob(d.pc,{});G.prop=d.prop||null;G.supMood=ob(d.supMood,{});G.depOwn=d.depOwn?1:0;G.cristNext=+d.cristNext||0;for(const B of[G.inv,G.dep])if(B.Skunk){B['Skunk Vesuvio']=(B['Skunk Vesuvio']|0)+B.Skunk;delete B.Skunk}if(G.prem&&!G.prem.id)G.prem.id='sarno';MIC.ruota=cl(+d.ruota||0,0,99);SCU.bump=cl(+d.scuB||0,0,1);G.money=Math.max(0,+d.money||0);G.bank=Math.max(0,+d.bank||0);G.socks=d.socks|0;G.delivered=d.delivered|0;G.caught=d.caught|0;G.known=d.known?1:0;G.hp=cl(d.hp||100,40,100);G.safeT=4;G.armor=cl(d.armor|0,0,100);
   if(d.own)Object.assign(G.own,d.own);if(d.ammo)Object.assign(G.ammo,d.ammo);if(d.stats)Object.assign(G.stats,d.stats);G.wp=cl(d.wp|0,0,WP.length-1);
-  if(d.v>=3&&d.px!=null&&isFinite(d.px)&&isFinite(d.pz)&&d.px>WB.x0+30&&d.px<WB.x1-30&&d.pz>WB.z0+30&&onLand(d.px,d.pz)&&!hitList(HOB,OB,d.px,d.pz)){const nn=nearNode(d.px,d.pz);if(nn&&hyp(nn.x-d.px,nn.z-d.pz)<80){sp={x:+d.px,z:+d.pz};h=+d.ph||0;vt=VT[d.veh]?d.veh:null;if(!vt)sp=footSafe(sp)}}}
+  if(d.v>=3&&d.px!=null&&isFinite(d.px)&&isFinite(d.pz)&&d.px>WB.x0+30&&d.px<WB.x1-30&&d.pz>WB.z0+30&&onLand(d.px,d.pz)){const q=safeSpot(+d.px,+d.pz,VT[d.veh]?1:0);if(q){sp=q;h=+d.ph||0;vt=VT[d.veh]?d.veh:null}}}
  G.bor=borNorm(d&&d.bor);borSync();igLoad(d&&d.ig);G.ci=ciNorm(d&&d.ci);G.wa=waNorm(d&&d.wa);G.cons=consNorm(d&&d.cons);vapeSync();G.tod=G.gh%24;if(!G.fb)G.fb=fbNew();if(!G.msgs.quartiere)msg('quartiere','Uè guagliò, so’ ’o fornitore d’ ’o quartiere. Quanno te serve roba scrivime ccà ’ncopp’ a Telegram (tocca 📱).');G.unread=0;outfitApply();hudPhone();
  G.mode=mode;c.x=sp.x;c.z=sp.z;c.h=h;c.y=groundY(c.x,c.z);c.on=1;c.state='foot';c.spd=0;plPos();
  if(vt){const v=addVeh(vt,c.x,c.z,h,'free');if(v)enterVeh(v)}else{const v=addVeh('moto',c.x+2.5,c.z+1.5,h+PI/2,'free',0xd6362b);if(v){v.parked=1}const v2=addVeh('panda',c.x-4,c.z+3,h,'free');if(v2)v2.parked=1}
@@ -4806,7 +4866,7 @@ function phoneDraw(){$('phClock').textContent=hhmm(G.tod);const S=$('phS');S.tex
  if(PH.app==='stats'){head('Statistiche',home);const L=[['Consegne',G.delivered],['Reputazione',Math.round(G.rep)+'/100'],['Guadagni',eur(G.stats.earn)],['Catture di Michele',G.caught],['Fughe dalla polizia',G.stats.esc],['Arresti',G.stats.bust],['K.O.',G.stats.ko],['Persone uccise',G.stats.kill|0],['Bollette vinte',G.bets.filter(b=>b.s===1).length],['Truffe di Hitman',G.stats.scam|0],['Contanti',eur(G.money)],['Banca',eur(G.bank)]];for(const r of L){const d=el('div','match');d.append(el('span',null,r[0]),el('b',null,String(r[1])));S.appendChild(d)}}}
 function eur(v){return'€'+fmt(v)}
 // ================= MAPPA GRANDE =================
-const BM={c:null,base:null,s:1,ox:0,oz:0,ptr:new Map(),moved:0,X0:-2600,Z0:-4000,X1:2560,Z1:820,res:2.6};
+const BM={c:null,base:null,s:1,ox:0,oz:0,ptr:new Map(),moved:0,X0:-4340,Z0:-4580,X1:4840,Z1:920,res:3.6};
 function bigMapBuild(){if(BM.base)return;try{const w=Math.ceil((BM.X1-BM.X0)/BM.res),h=Math.ceil((BM.Z1-BM.Z0)/BM.res),[cv,g]=cvs(w,h);g.scale(1/BM.res,1/BM.res);g.translate(-BM.X0,-BM.Z0);
  g.fillStyle='#174a6e';g.fillRect(BM.X0,BM.Z0,BM.X1-BM.X0,BM.Z1-BM.Z0);g.fillStyle='#2b302b';g.beginPath();g.moveTo(BM.X0,BM.Z0);g.lineTo(BM.X1,BM.Z0);g.lineTo(BM.X1,COAST[COAST.length-1][1]);for(let i=COAST.length-1;i>=0;i--)g.lineTo(COAST[i][0],COAST[i][1]);g.lineTo(BM.X0,COAST[0][1]);g.closePath();g.fill();
  g.beginPath();ISLE.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.fillStyle='#174a6e';g.beginPath();g.ellipse(-1610,-2700,70,130,0,0,7);g.fill();
@@ -5489,7 +5549,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,shGuard,SHF,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
+ window.ND={calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,shGuard,SHF,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();

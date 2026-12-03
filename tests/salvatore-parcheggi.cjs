@@ -22,7 +22,7 @@ const kit=require('./kit.cjs');
   const lane=[],solid=[],lamp=[],par=ND.VEH.filter(v=>v.parked&&v.state==='parked');
   for(const v of par){let best=null;
    for(const [A,B,w] of E){const dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz);if(L<1)continue;const ux=dx/L,uz=dz/L,px=v.x-A.x,pz=v.z-A.z,t=px*ux+pz*uz;if(t<2||t>L-2)continue;
-    const d=-px*uz+pz*ux;if(Math.abs(d)>w/2+3)continue;const lo=w/4+.3,s=Math.min(Math.abs(d-lo),Math.abs(d+lo));if(!best||s<best.s)best={s,w}}
+    const d=-px*uz+pz*ux;if(Math.abs(d)>w/2+3)continue;let s=1e9;for(const lo of w>=21?[w/8+.4,Math.min(w*3/8-.2,w/2-3.75)]:[w/4+.3])s=Math.min(s,Math.abs(d-lo),Math.abs(d+lo));if(!best||s<best.s)best={s,w}}
    if(best&&best.s<2.4)lane.push(v.t+' a '+v.x.toFixed(0)+','+v.z.toFixed(0)+' scarto '+best.s.toFixed(2)+' m (strada '+best.w+' m)');
    const fx=Math.sin(v.h),fz=Math.cos(v.h),hl=v.V.L/2-.1,hw=v.V.W/2-.1;let ins=ND.solidAt(v.x,v.z);
    for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]])if(ND.solidAt(v.x+fx*hl*a+fz*hw*b,v.z+fz*hl*a-fx*hw*b))ins=true;

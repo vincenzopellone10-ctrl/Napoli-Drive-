@@ -459,3 +459,7 @@ a="function poiSelect(){const nb=BLOCKS.filte)
 2026-12-02 22:05:04 rilascio nunzia (presa 22:05, 0 min 0 s; esegui, esito 0)
 2026-12-03 10:18:16 presa totonno
 2026-12-03 10:21:29 rilascio totonno (presa 10:18, 3 min 13 s)
+2026-12-03 10:24:31 presa salvatore (esegui: bash /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/sal/applica.sh)
+2026-12-03 10:25:31 rilascio salvatore (presa 10:24, 1 min 0 s; esegui, esito 0)
+2026-12-03 10:28:05 presa salvatore (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/sal/voce.md >> rapporti/regis)
+2026-12-03 10:28:05 rilascio salvatore (presa 10:28, 0 min 0 s; esegui, esito 0)
