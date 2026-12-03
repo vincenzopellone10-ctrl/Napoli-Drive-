@@ -1111,7 +1111,7 @@ function roadShP(m){m.onBeforeCompile=s=>{s.uniforms.ndWet=MTO.U;s.uniforms.ndSk
 let BLOB=null,POOL=null;const blobO=new T.Object3D();
 function makeBlobTex(){const[a,g]=cvs(64,64),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(0,0,0,.62)');gr.addColorStop(.55,'rgba(0,0,0,.36)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return tex(a,0,1)}
 function buildDecals(){const pg=new T.PlaneGeometry(1,1);pg.rotateX(-PI/2);
- BLOB=new T.InstancedMesh(pg,new T.MeshBasicMaterial({map:makeBlobTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8,toneMapped:false}),NCH+260);BLOB.frustumCulled=false;BLOB.count=0;BLOB.renderOrder=2;scene.add(BLOB);
+ BLOB=new T.InstancedMesh(pg,new T.MeshBasicMaterial({map:makeBlobTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8,toneMapped:false}),NCH+260+SKN);BLOB.frustumCulled=false;BLOB.count=0;BLOB.renderOrder=2;scene.add(BLOB);
  const lit=LAMPS.filter(l=>!l.wall);POOL=new T.InstancedMesh(pg,new T.MeshBasicMaterial({map:TX.glow,color:new T.Color(1,.62,.32),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),Math.max(1,lit.length));
  POOL.frustumCulled=false;POOL.renderOrder=3;POOL.userData.idx={};lit.forEach((l,i)=>{const i0=LAMPS.indexOf(l);POOL.userData.idx[i0]=i;const ox=l.cand?0:Math.sin(l.ry)*1.4,oz=l.cand?0:Math.cos(l.ry)*1.4,s=l.cand?9:13;blobO.position.set(l.x+ox,(l.y||0)+.06,l.z+oz);blobO.rotation.set(0,0,0);blobO.scale.set(s,1,s);blobO.updateMatrix();POOL.setMatrixAt(i,blobO.matrix)});POOL.count=lit.length;scene.add(POOL);buildShopFronts();buildCones()}
 function poolOff(i){if(!POOL)return;const k=POOL.userData.idx[i];if(k==null)return;POOL.setMatrixAt(k,ZERO);POOL.instanceMatrix.needsUpdate=true}
@@ -1119,7 +1119,7 @@ function decalUpdate(){if(!BLOB)return;let n=0;const cx=cam.position.x,cz=cam.po
  const put=(x,y,z,sx,sz,h)=>{if(n>=max)return;blobO.position.set(x,y+.04,z);blobO.rotation.set(0,h||0,0);blobO.scale.set(sx,1,sz);blobO.updateMatrix();BLOB.setMatrixAt(n++,blobO.matrix)};
  for(const c of CH){if(!c.vis||c.state==='incar')continue;const s=(c.state==='down'?1.5:.85)*(c.hs||1);put(c.x,groundY(c.x,c.z),c.z,s,s*(c.state==='down'?1.6:1),c.h)}
  for(const v of VEH){if(v.gone)continue;if(Math.abs(v.x-cx)+Math.abs(v.z-cz)>150)continue;const V=v.V;put(v.x,v.y,v.z,V.W*1.35,V.L*1.12,v.h)}
- BLOB.count=n;BLOB.instanceMatrix.needsUpdate=true;
+ skDraw(put,cx,cz);BLOB.count=n;BLOB.instanceMatrix.needsUpdate=true;
  if(POOL)POOL.material.opacity=LT.night*.8;coneUpdate()}
 // coni di luce finti (Totonno, Media e Alta, sera e notte): fari del giocatore e dei veicoli vicini (VNEAR) e lampioni vicini alla telecamera. Un solo gruppo di istanze (1 chiamata), additivo, senza scrittura di profondità;
 // sfuma sui bordi (fresnel), lungo il cono, vicino al suolo, vicino alla telecamera e nella nebbia. instanceColor = (forza, tipo 0 faro/1 lampione, quota del suolo). Più denso con la foschia (nebbia più vicina)
@@ -2251,14 +2251,18 @@ const STEER={k:1.1};
 function vstep(v,dt,thr,st,hb){
  const V=v.V;let fx=Math.sin(v.h),fz=Math.cos(v.h);let vf=v.vx*fx+v.vz*fz,vr=-v.vx*fz+v.vz*fx;
  if(v.dead){thr=0;st=0;hb=1}
- if(thr>0){if(vf<-.6)vf+=24*thr*dt;else vf+=V.acc*(v.gb||1)*thr*dt*cl(1.15-vf/V.max,0,1)}
- else if(thr<0){if(vf>.6)vf-=26*-thr*dt;else{vf-=V.acc*.55*-thr*dt;if(vf<-9)vf=-9}}
+ /*Ciro: bagnato (MTO.wet) = frenata -18%, presa laterale -13%, pattina di più in partenza. Burnout (solo giocatore): gas + freno a mano sotto 8 m/s = ruote che pattinano sul posto, al rilascio spinta breve*/
+ const wt=MTO.wet,wb=1-.18*wt,bo0=v.bo||0,boOn=v===P.veh&&hb&&!v.dead&&thr>(wt>.5?.22:.35)&&Math.abs(vf)<8&&engProf(v.t).v>0;
+ if(boOn)v.bo=Math.min(1,bo0+dt*(3+2*wt));else{if(bo0>.35&&!hb&&thr>.2&&v===P.veh){vf+=(V.two?3:4.5)*bo0*(1-.4*wt);v.bo=0}else v.bo=Math.max(0,bo0-dt*4)}
+ v.wsp=v===P.veh&&wt>.3&&thr>.8&&!hb&&vf>-1&&vf<6?wt*.6*(1-Math.max(0,vf)/6):0;
+ if(thr>0&&!boOn){if(vf<-.6)vf+=24*thr*dt;else vf+=V.acc*(v.gb||1)*thr*dt*cl(1.15-vf/V.max,0,1)*(1-.35*v.wsp)}
+ else if(boOn){}else if(thr<0){if(vf>.6)vf-=26*wb*-thr*dt;else{vf-=V.acc*.55*-thr*dt;if(vf<-9)vf=-9}}
  else{const r=Math.min(Math.abs(vf),2.4*dt);vf-=Math.sign(vf)*r}
- if(hb){const r=Math.min(Math.abs(vf),(v.dead?14:7)*dt);vf-=Math.sign(vf)*r}
+ if(hb){const r=Math.min(Math.abs(vf),(v.dead?14:boOn?11:7*wb)*dt);vf-=Math.sign(vf)*r}
  vf-=vf*.035*dt;
- vr*=Math.exp(-(hb&&!v.dead?1.5:V.grip*(v.gb||1))*dt);
+ vr*=Math.exp(-(hb&&!v.dead?1.5*(1-.2*wt):V.grip*(v.gb||1)*(1-.13*wt))*dt);
  const sp=Math.abs(vf),sk=v===P.veh?STEER.k:1,sf=v===P.veh?1-.25*cl((sp-14)/Math.max(8,V.max*.6),0,1):1;let tw=-st*V.steer*sk*sf*cl(sp/6,0,1)*Math.sign(vf||1)*(hb?1.35:1);
- const ymax=V.grip*(V.two?1.95:1.8)*sk/Math.max(sp,3.5)*(hb?1.7:1);if(sp>3.5)tw=cl(tw,-ymax,ymax);
+ const ymax=V.grip*(1-.13*wt)*(V.two?1.95:1.8)*sk/Math.max(sp,3.5)*(hb?1.7:1);if(sp>3.5)tw=cl(tw,-ymax,ymax);if(v.bo>.05)tw+=-st*(V.two?1.3:2.1)*v.bo;
  v.w+=(tw-v.w)*(1-Math.exp(-(st?8.5:12)*dt));v.h=wrapA(v.h+v.w*dt);
  fx=Math.sin(v.h);fz=Math.cos(v.h);v.vx=fx*vf-fz*vr;v.vz=fz*vf+fx*vr;
  v.x+=v.vx*dt;v.z+=v.vz*dt;
@@ -2267,9 +2271,9 @@ function vstep(v,dt,thr,st,hb){
   if(imp>2.5)sparks(v.x-hit.nx*V.r,v.y+.5,v.z-hit.nz*V.r,hit.nx,hit.nz,imp,fx*vf,fz*vf);
   if(imp>5){dmgVeh(v,(imp-5)*3*(V.two?1.5:1));if(v===P.veh){shake(Math.min(.8,imp*.05));AU.crash(Math.min(1,imp/22))}if(V.two&&imp>11&&v===P.veh){ejectPlayer(v,'Sei caduto dal motorino!')}}}}
  v.y+=(groundY(v.x,v.z)-v.y)*Math.min(1,dt*14);
- {const sl=Math.max(Math.abs(vr)-2.5,hb&&sp>8?sp*.3:0,thr<0&&vf>6?3:0);if(sl>1.5&&!v.dead&&(v===P.veh||Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<70))tireFx(v,sl,dt);else if(v.skT>0)v.skT=0}
+ {const sl=Math.max(Math.abs(vr)-2.5,hb&&sp>8?sp*.3:0,thr<0&&vf>6?3:0,v.bo>.3?4:0);if(sl>1.5&&!v.dead&&(v===P.veh||Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<70))tireFx(v,sl,dt);else if(v.skT>0)v.skT=0}
  if(MTO.wet>.2&&sp>5&&!v.dead&&(v===P.veh||QI>0&&Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<50))wetFx(v,sp,dt);/*Ciro: schizzi sull'asfalto bagnato*/
- v.st+=(st*.55-v.st)*Math.min(1,dt*10);v.spin+=vf*dt/.33;
+ v.st+=(st*.55-v.st)*Math.min(1,dt*10);v.spin+=vf*dt/.33+((v.bo||0)+(v.wsp||0))*dt*45;
  if(V.two)v.lean+=(cl(-v.w*vf*.05,-.6,.6)-v.lean)*Math.min(1,dt*8);else{const wf=v.t==='bus'?.45:v.t==='van'||v.t==='amb'?.65:v.t==='suv'||v.t==='ape'?.8:1,d2=Math.min(dt,.05),af=cl((vf-(v.pvf||0))/Math.max(dt,1e-3),-30,30);v.pvf=vf;
   // Ciro: molle smorzate solo per la carrozzeria (vehRender): rollio max 4 gradi, beccheggio max 2,5, scalati col peso
   const tl=cl(-v.w*vf*.009,-.0698,.0698)*wf,tp=cl(-af*.0022,-.0436,.0436)*wf;const lv0=v.lv||0,pv0=v.pv||0;v.lean=v.lean||0;v.pitch=v.pitch||0;/*Totonno: ||0 anche sul valore vecchio (prima undefined*13 = NaN = carrozzeria invisibile)*/v.lv=lv0+((tl-v.lean)*150-lv0*13)*d2;v.lean=cl(v.lean+v.lv*d2,-.0698,.0698);v.pv=pv0+((tp-v.pitch)*110-pv0*11)*d2;v.pitch=cl(v.pitch+v.pv*d2,-.0436,.0436)}
@@ -2665,7 +2669,7 @@ function enterVeh(v){
  if(v.state==='cop'){const C2=COPS.find(q=>q.v===v);if(C2){deployCops(C2,true);C2.lost=1}crimeEvent(2,'polcar')}
  if(v.roof&&MIC.c&&MIC.roofV===v){}
  if(v.hot){v.hot=0;setTimeout(()=>{if(G.state==='play'){setStars(Math.max(W.stars,2));notify('Lo scooter di Hitman era rubato!')}},2500)}
- onPlayerEnter(v);v.parked=0;v.moved=1;v.ai=null;v.drv='player';v.state='player';P.veh=v;P.lastVeh=v;P.ch.state=v.V.two?'seat':'incar';if(v.ci&&CI.cur)ciBoard(v);
+ onPlayerEnter(v);v.parked=0;v.moved=1;v.ai=null;v.drv='player';v.state='player';P.veh=v;P.lastVeh=v;P.ch.state=v.V.two?'seat':'incar';AU.ign(v);if(v.ci&&CI.cur)ciBoard(v);
  $('bCar').textContent='Scendi';$('vehName').textContent=v.V.n;notify(v.V.n);AU.door();hudAux();if(RADIO.st>=0&&!v.V.two){if(!RADIO.song)radioNext(0);else setTimeout(()=>notify('📻 '+STATIONS[RADIO.st].n),1200)}}
 function exitVeh(force){const v=P.veh;if(!v)return;const sp=vehSpeed(v);
  if(!force&&sp>8&&!v.V.two){notify('Rallenta per scendere');return}
@@ -2738,7 +2742,12 @@ function wfx(k,x,y,z,vx,vy,vz,life,s){if(!WFX.length)return;const f=WFX[WFXi];WF
 // Ciro: scintille (k3, additive, gravita), fumo gomme (k2, chiaro) e polvere (k4, sabbia). Stesso pool WFX, nessuna allocazione; su Bassa metà particelle.
 function onDirt(x,z){for(const A of ARTS)if(A.dirt){const P=A.pts,hw=A.w/2+1;for(let i=0;i<P.length-1;i++){const ax=P[i][0],az=P[i][1],bx=P[i+1][0],bz=P[i+1][1],dx=bx-ax,dz=bz-az,t=cl(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1),0,1);if(hyp(x-ax-dx*t,z-az-dz*t)<hw)return true}}return false}
 function sparks(x,y,z,nx,nz,imp,tx,tz){if(!WFX.length)return;const n=Math.min(QI===0?6:12,Math.ceil(imp*(QI===0?.4:.8)));for(let i=0;i<n;i++){const s=rnd(.4,1),u=rnd(-1,1);wfx(3,x,y,z,(nx*4+tx*.5+u*2)*s*(.6+imp*.05),rnd(1,4),(nz*4+tz*.5+rnd(-1,1)*2)*s*(.6+imp*.05),rnd(.15,.4),rnd(.16,.3))}}
-function tireFx(v,sl,dt){v.skT=(v.skT||0)-dt;if(v.skT>0)return;v.skT=QI===0?.14:.07;const fx=Math.sin(v.h),fz=Math.cos(v.h),L=v.V.L*.38,d=onDirt(v.x,v.z);for(const sg of v.V.two?[0]:LR){const wx=v.x-fx*L+fz*sg*.8,wz=v.z-fz*L-fx*sg*.8;wfx(d?4:2,wx,v.y+.2,wz,rnd(-.5,.5)-v.vx*.1,rnd(.4,1.1),rnd(-.5,.5)-v.vz*.1,rnd(.6,1.1),d?1.5:1.1)}}
+function tireFx(v,sl,dt){v.skT=(v.skT||0)-dt;if(v.skT>0)return;v.skT=QI===0?.14:.07;TFN++;const fx=Math.sin(v.h),fz=Math.cos(v.h),L=v.V.L*.38,d=onDirt(v.x,v.z),bo=v.bo||0,nb=bo>.5&&QI>0?2:1;let i=0;for(const sg of v.V.two?[0]:LR){const wx=v.x-fx*L+fz*sg*.8,wz=v.z-fz*L-fx*sg*.8;for(let k=0;k<nb;k++)wfx(d?4:2,wx+rnd(-.2,.2),v.y+.2,wz+rnd(-.2,.2),rnd(-.5,.5)*(1+bo*1.5)-v.vx*.1,rnd(.4,1.1)+bo*.5,rnd(-.5,.5)*(1+bo*1.5)-v.vz*.1,rnd(.6,1.1)+bo*1.2,(d?1.5:1.1)+bo*.9);if(!d)skAdd(v,i,wx,wz);i++}}
+// Ciro: segni delle gomme sull'asfalto dentro le ombre BLOB (stessa istanza: 0 chiamate in più). Anello fisso di SKN tratti, durano SKL s e si assottigliano negli ultimi 8
+const SKN=120,SKL=26,SKM=[];let SKi=0,TFN=0;for(let i=0;i<SKN;i++)SKM.push({on:0,x:0,y:0,z:0,h:0,l:0,t:0});
+function skAdd(v,i,x,z){const p=(v.skp||(v.skp=[null,null]))[i],s=SKM[SKi];SKi=(SKi+1)%SKN;let h=v.h,l=.4,cx=x,cz=z;if(p&&G.t-p.t<.3){const dx=x-p.x,dz=z-p.z,dd=hyp(dx,dz);if(dd>.05&&dd<5){h=Math.atan2(dx,dz);l=dd*1.5+.2;cx=(x+p.x)/2;cz=(z+p.z)/2}}s.on=1;s.x=cx;s.z=cz;s.y=v.y;s.h=h;s.l=l;s.t=G.t;v.skp[i]={x,z,t:G.t}}
+function skDraw(put,cx,cz){for(const s of SKM){if(!s.on)continue;const a=G.t-s.t;if(a>SKL||a<0){s.on=0;continue}if(Math.abs(s.x-cx)+Math.abs(s.z-cz)>160)continue;put(s.x,s.y,s.z,.3*Math.min(1,(SKL-a)/8),s.l,s.h)}}
+function skReset(){for(const s of SKM)s.on=0;SKi=0}
 // Ciro: schizzi d'acqua dalle ruote posteriori sull'asfalto bagnato (k5, pool WFX fisso: niente allocazioni), più fitti con la velocità; su Bassa solo la tua auto e metà
 function wetFx(v,sp,dt){v.wsT=(v.wsT||0)-dt;if(v.wsT>0)return;v.wsT=(QI===0?.14:.07)/Math.min(2,.5+sp/20);if(onDirt(v.x,v.z))return;const fx=Math.sin(v.h),fz=Math.cos(v.h),L=v.V.L*.42,w=MTO.wet;for(const sg of v.V.two?[0]:LR){const wx=v.x-fx*L+fz*sg*.85,wz=v.z-fz*L-fx*sg*.85;wfx(5,wx,v.y+.15,wz,-fx*sp*.18+fz*sg*rnd(.5,1.5)+rnd(-.4,.4),rnd(1,2.2)*w,-fz*sp*.18-fx*sg*rnd(.5,1.5)+rnd(-.4,.4),rnd(.3,.5),.35+sp*.012)}}
 function wReset(){for(const p of PRJ){p.on=0;p.m.visible=false}for(const f of FIRES)f.t=0;for(const f of WFX)f.on=0;IN.aim=0;CAM.ak=0;AIM.tg=null;wheelClose();const ba=$('bAim');if(ba)ba.classList.remove('on')}
@@ -3290,10 +3299,10 @@ function spdBg(vm){const c=document.createElement('canvas');c.width=c.height=240
  g.textAlign='center';g.textBaseline='middle';g.font='700 15px sans-serif';
  for(let v=0;v<=vm;v+=10){const a=A0+SW*v/vm,mj=v%st===0,r0=mj?96:101,cs=Math.cos(a),sn=Math.sin(a);g.strokeStyle=v>vm*.85?'#ff5a4a':'rgba(255,255,255,'+(mj?.95:.5)+')';g.lineWidth=mj?3:2;g.beginPath();g.moveTo(120+cs*r0,120+sn*r0);g.lineTo(120+cs*108,120+sn*108);g.stroke();if(mj){g.fillStyle=v>vm*.85?'#ff8d80':'#e6ebf5';g.fillText(String(v),120+cs*84,120+sn*84)}}
  g.strokeStyle='rgba(255,255,255,.09)';g.lineWidth=7;g.beginPath();g.arc(120,120,70,A0,A0+SW);g.stroke();g.lineWidth=3;g.beginPath();g.arc(120,120,60,A0,A0+SW);g.stroke();return c}
-function spdRpm(v,sp,thr){const t=v.t;if(t==='scoot'||t==='moto'||t==='ape')return(1600+Math.min(1,sp/(t==='ape'?9:14))*5200+thr*1400)/8200;
+function spdRpm(v,sp,thr){const t=v.t;if(GBX[t])return gbx(v,sp,thr).rpm/GBX[t].mx;if(t==='tmax')return tmaxRpm(sp,thr)/7500;if(t==='scoot'||t==='moto'||t==='ape')return(1600+Math.min(1,sp/(t==='ape'?9:14))*5200+thr*1400)/8200;
  const G2=t==='msport'?[0,9,17,26,36,47,99]:t==='sport'?[0,11,21,32,44,99]:t==='van'||t==='bus'?[0,6,12,19,99]:[0,7,14,22,31,99],mx=t==='msport'?10500:t==='sport'?7200:t==='van'||t==='bus'?3800:5600;
  let gi=1;while(gi<G2.length-1&&sp>G2[gi])gi++;const lo=G2[gi-1],hi=Math.min(G2[gi],lo+14),fr=Math.max(0,Math.min(1,(sp-lo)/(hi-lo)));return(gi===1&&sp<1.5?850+thr*2200:1300+fr*(mx-1600)+thr*300)/mx}
-function spdUpd(dt){const v=P.veh;if(!v)return;const f=vehFwd(v),sp=Math.abs(f),kmh=Math.round(sp*3.6),two=v.t==='scoot'||v.t==='moto'||v.t==='ape'||!!v.V.pose;
+function spdUpd(dt){const v=P.veh;if(!v)return;const f=vehFwd(v),sp=Math.abs(f),kmh=Math.round(sp*3.6),two=v.t==='scoot'||v.t==='moto'||v.t==='ape'||v.t==='tmax'||!!v.V.pose;
  SPD.km+=sp*Math.min(dt||0,.1)/1000;const vm=Math.min(260,Math.max(60,Math.ceil(v.V.max*3.6/20)*20)),rp=Math.round(Math.min(1,spdRpm(v,sp,Math.abs(IN.jy)||0))*50),gr=sp<.4?'N':f<-.4?'R':two?'D':String(v.gi||1),
   ok=Math.round(SPD.km*10),k=kmh+'|'+rp+'|'+gr+'|'+vm,s=String(kmh);if($('spdV').textContent!==s)$('spdV').textContent=s;
  const od=$('odoV');if(od&&SPD.o!==ok){SPD.o=ok;od.textContent='Viaggio '+(ok/10).toFixed(1).replace('.',',')+' km'}
@@ -3394,13 +3403,27 @@ function gpsUpdate(dt){GPS.t-=dt;if(GPS.t>0)return;GPS.t=1;if(G.wpt&&hyp(P.x-G.w
  GPS.pts=[{x:P.x,z:P.z}].concat(path.map(n=>({x:n.x,z:n.z})),[{x:tg.x,z:tg.z}])}
 // ================= AUDIO =================
 // Ciro: giri del motore con le marce (auto), variatore (scooter, Ape) e marce corte (moto sportiva). f = frequenza degli scoppi
+/* Ciro: cambio vero per i tipi nuovi. K = giri per m/s in ogni marcia; sale di marcia sopra u0+thr*u1 giri (gas leggero = cambia presto), scala solo se il motore si "siede" o col gas a fondo (kickdown).
+   Transalp: 6 marce, 1300 al minimo, limitatore 9500. Mercedes C AMG V6: automatico a 7 rapporti, 750 al minimo, 6800 massimo. */
+const GBX={enduro:{K:[560,400,310,250,210,180],id:1300,mx:9500,u0:5000,u1:3800,cv:3000,d:45},merc:{K:[520,330,240,190,160,138,120],id:750,mx:6800,u0:2600,u1:3700,cv:1800,d:20}};
+function gbx(v,sp,thr){const B=GBX[v.t],K=B.K,up=B.u0+thr*B.u1;let g=v.gi>=1&&v.gi<=K.length?v.gi-1:0,tg=K.length-1;for(let i=0;i<K.length;i++)if(sp*K[i]<=up){tg=i;break}
+ if(tg>g||tg<g&&(sp*K[g]<B.u0*.62||thr>.85))g=tg;return{g:g+1,rpm:Math.min(B.mx,Math.max(sp*K[g]+thr*150,B.id+thr*B.cv*cl(1-sp/6,0,1)))}}
+// T-Max: variatore (CVT), sotto gas i giri salgono subito a ~5000 e restano quasi fermi mentre la velocita' cresce
+function tmaxRpm(sp,thr){return 1500+Math.min(1,sp/45)*3200*(1-thr)+thr*(4700+sp*28)}
 function engRpm(v,sp,thr){const t=v.t,R={two:!!v.V.two,sh:0};
- if(t==='scoot'||t==='moto'||t==='ape'){R.rpm=1600+Math.min(1,sp/(t==='ape'?9:14))*5200+thr*1400;R.f=R.rpm/(t==='ape'?55:42);return R}
+ if(GBX[t]){const B=GBX[t],q=gbx(v,sp,thr);R.rpm=q.rpm;if(q.rpm>=B.mx*.99)R.rpm-=Math.random()*300;if(v.gi!==q.g){R.sh=v.gi>0?1:0;v.gi=q.g}R.f=R.rpm/B.d;return engSpin(v,R,B.mx)}
+ if(t==='tmax'){R.rpm=tmaxRpm(sp,thr);R.f=R.rpm/40;return engSpin(v,R,7500)}
+ if(t==='scoot'||t==='moto'||t==='ape'){R.rpm=1600+Math.min(1,sp/(t==='ape'?9:14))*5200+thr*1400;R.f=R.rpm/(t==='ape'?55:42);return engSpin(v,R,8200)}
  const G2=t==='msport'?[0,9,17,26,36,47,99]:t==='sport'?[0,11,21,32,44,99]:t==='van'||t==='bus'?[0,6,12,19,99]:[0,7,14,22,31,99],mx=t==='msport'?10500:t==='sport'?7200:t==='van'||t==='bus'?3800:5600;
  let gi=1;while(gi<G2.length-1&&sp>G2[gi])gi++;const lo=G2[gi-1],hi=Math.min(G2[gi],lo+14),fr=cl((sp-lo)/(hi-lo),0,1);
- R.rpm=gi===1&&sp<1.5?850+thr*2200:1300+fr*(mx-1600)+thr*300;if(v.gi!==gi){R.sh=1;v.gi=gi}R.f=R.rpm/(t==='msport'?30:t==='van'||t==='bus'?40:30);return R}
+ R.rpm=gi===1&&sp<1.5?850+thr*2200:1300+fr*(mx-1600)+thr*300;if(v.gi!==gi){R.sh=1;v.gi=gi}R.f=R.rpm/(t==='msport'?30:t==='van'||t==='bus'?40:30);return engSpin(v,R,mx)}
+// Ciro: ruote che pattinano (burnout, partenza sul bagnato): i giri salgono anche da fermo
+function engSpin(v,R,mx){const s=Math.max(v.bo||0,(v.wsp||0)*.6);if(s>.02){const k=R.f/R.rpm;R.rpm=Math.max(R.rpm,mx*.74*s);R.f=R.rpm*k}return R}
 // Ciro: timbro per tipo di veicolo. c=apertura del filtro, h=seconda armonica, v=volume, am=irregolarita' dei cilindri (diesel/Ape), w=onda
-const PRF={panda:{c:1.1,h:.14,v:1,am:.12},c500:{c:1.2,h:.16,v:.9,am:.1},sedan:{c:.9,h:.1,v:1,am:.06},suv:{c:.8,h:.08,v:1.1,am:.06},taxi:{c:.9,h:.1,v:1,am:.14},van:{c:.7,h:.1,v:1.2,am:.22},bus:{c:.6,h:.06,v:1.4,am:.28},amb:{c:.7,h:.1,v:1.2,am:.2},ape:{c:1.3,h:.3,v:1,am:.4,w:'square'},bici:{c:1,h:0,v:0,am:0},mono:{c:1,h:0,v:0,am:0},scoot:{c:1.7,h:.35,v:.8,am:.1,w:'square'},moto:{c:1.5,h:.25,v:.9,am:.08},msport:{c:1.9,h:.3,v:1,am:.03},sport:{c:1.4,h:.22,v:1.1,am:.04}};
+const PRF={panda:{c:1.1,h:.14,v:1,am:.12},c500:{c:1.2,h:.16,v:.9,am:.1},sedan:{c:.9,h:.1,v:1,am:.06},suv:{c:.8,h:.08,v:1.1,am:.06},taxi:{c:.9,h:.1,v:1,am:.14},van:{c:.7,h:.1,v:1.2,am:.22},bus:{c:.6,h:.06,v:1.4,am:.28},amb:{c:.7,h:.1,v:1.2,am:.2},ape:{c:1.3,h:.3,v:1,am:.4,w:'square'},bici:{c:1,h:0,v:0,am:0},mono:{c:1,h:0,v:0,am:0},scoot:{c:1.7,h:.35,v:.8,am:.1,w:'square'},moto:{c:1.5,h:.25,v:.9,am:.08},msport:{c:1.9,h:.3,v:1,am:.03},sport:{c:1.4,h:.22,v:1.1,am:.04},
+ /*Ciro: lr = LFO/scoppi (irregolarita' a ogni ciclo), lw = forma dell'LFO, s = sub (meta' giri), tb = turbo, pop = scoppiettii in rilascio, sd/st = calo e durata al cambio, ck = avviamento (s).
+   Transalp: bicilindrico 270 gradi, scoppi a coppie irregolari (LFO a dente di sega a meta' frequenza, am alto). T-Max: rombo liscio e continuo. Classe C AMG: V6 biturbo cupo al minimo, fischio della turbina, cambio morbido*/
+ enduro:{c:1.25,h:.2,v:1.05,am:.34,lr:.5,lw:'sawtooth',s:.95,pop:1,sd:.22,st:.09,ck:.45},tmax:{c:1.1,h:.12,v:.95,am:.07,lr:.5,s:.75,ck:.3},merc:{c:.75,h:.18,v:1.2,am:.05,lr:1/3,s:.5,tb:1,pop:.6,sd:.72,st:.24,ck:.55}};
 function engProf(t){return PRF[t]||PRF.sedan}
 const AU={ctx:null,m:null,
  init(){if(this.ctx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=this.ctx=new AC();try{c.onstatechange=()=>{if(c.state!=='running'&&!document.hidden&&G.state==='play')setTimeout(()=>AU.wake(),250)}}catch(e){}this.m=c.createGain();this.m.gain.value=SET.audio?.55:0;this.m.connect(c.destination);
@@ -3409,10 +3432,12 @@ const AU={ctx:null,m:null,
   o1.connect(f);o3.connect(g3);g3.connect(f);o4.connect(g4);g4.connect(f);o2.connect(g2);g2.connect(ag);f.connect(ag);ag.connect(g);g.connect(this.m);
   const lf=mo('sine'),lg=c.createGain();lf.frequency.value=12;lg.gain.value=0;lf.connect(lg);lg.connect(ag.gain);const wl=mo('sine'),wg=c.createGain();wl.frequency.value=.27;wg.gain.value=7;wl.connect(wg);wg.connect(o1.detune);wg.connect(o3.detune);
   const ns=(ty,fq,q)=>{const s=c.createBufferSource();s.buffer=nb;s.loop=true;const fl=c.createBiquadFilter();fl.type=ty;fl.frequency.value=fq;fl.Q.value=q;const gg=c.createGain();gg.gain.value=0;s.connect(fl);fl.connect(gg);gg.connect(this.m);s.start();return{f:fl,g:gg}},sq=mo('triangle'),sqg=c.createGain();sqg.gain.value=0;sq.connect(sqg);sqg.connect(this.m);
-  this.eng={o1,o2,o3,o4,f,g,ag,lf,lg,g4,sq,sqg,take:ns('bandpass',700,.8),road:ns('lowpass',500,.3),sk:ns('bandpass',2200,7),wt:'sawtooth',fT:0};
+  this.eng={o1,o2,o3,o4,f,g,ag,lf,lg,g4,g2,sq,sqg,take:ns('bandpass',700,.8),road:ns('lowpass',500,.3),sk:ns('bandpass',2200,7),wt:'sawtooth',fT:0};
   const s=c.createOscillator(),sf=c.createBiquadFilter(),sg=c.createGain();s.type='triangle';sf.type='bandpass';sf.frequency.value=900;sf.Q.value=.6;sg.gain.value=0;s.connect(sf);sf.connect(sg);sg.connect(this.m);s.start();this.sir={o:s,g:sg,t:0};
   const a2=c.createOscillator(),a2f=c.createBiquadFilter(),a2g=c.createGain();a2.type='square';a2f.type='bandpass';a2f.frequency.value=1100;a2f.Q.value=.7;a2g.gain.value=0;a2.connect(a2f);a2f.connect(a2g);a2g.connect(this.m);a2.start();this.amb2={o:a2,g:a2g,t:0}}catch(e){this.ctx=null}},
  resume(){try{if(this.ctx&&this.ctx.state!=='running')this.ctx.resume()}catch(e){}},
+ // Ciro: avviamento (motorino che gira, primo scoppio, sgasata a freddo che ricade al minimo) per i tipi con ck nel profilo
+ ign(v){const pr=engProf(v.t);this.ig=0;if(!pr.ck)return;this.ig=pr.ck;this.igT=0;this.igB=0;this.nz(pr.ck,v.V.two?1500:1100,4,.05)},
  vol(){if(this.m)this.m.gain.value=SET.audio?.55:0},
  // Ciro: dopo una telefonata o un'uscita dall'app il contesto resta 'suspended' (Android) o 'interrupted' (iOS): si fa ripartire alla ripresa e al primo tocco
  wake(){const c=this.ctx;if(c){try{if(c.state!=='running'&&c.state!=='closed'){const p=c.resume();if(p&&p.catch)p.catch(()=>{})}}catch(e){}this.vol()}
@@ -3443,16 +3468,21 @@ const AU={ctx:null,m:null,
  whistle(){if(!this.ctx||!SET.audio)return;try{const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.frequency.setValueAtTime(2300,t);o.frequency.linearRampToValueAtTime(2900,t+.5);l.frequency.value=28;lg.gain.value=90;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.04);g.gain.setValueAtTime(.08,t+.7);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(this.m);o.start(t);l.start(t);o.stop(t+.95);l.stop(t+.95)}catch(e){}},
  update(dt){if(!this.ctx)return;const c=this.ctx,t=c.currentTime,e=this.eng;
   if(G.state==='play'&&!G.paused&&P.veh&&!P.veh.dead){const v=P.veh,vf=vehFwd(v),sp=Math.abs(vf),thr=Math.abs(IN.jy),R=engRpm(v,sp,thr),pr=engProf(v.t);
+   if(e.pk!==v.t){e.pk=v.t;try{e.lf.type=pr.lw||'sine'}catch(x){}e.take.f.Q.value=pr.tb?9:.8;e.g2.gain.setTargetAtTime(pr.s||.55,t,.05)}
+   if(this.ig){this.igT+=dt;const a=this.igT,k=R.f/R.rpm,id=R.rpm;if(a<this.ig){R.rpm=240+70*Math.sin(a*38);R.f=R.rpm*k}else if(a<this.ig+1.6){if(!this.igB){this.igB=1;this.nz(.14,180,.6,.22*pr.v,'lowpass')}R.rpm=id*(1+(pr.tb?1.4:v.V.two?.9:.6)*Math.exp(-(a-this.ig)*3.2));R.f=R.rpm*k}else this.ig=0}
    // Ciro: lenta deriva casuale dei giri (+-0.6%) e rollio dei cilindri: il motore non e' mai un loop identico. Al cambio marcia il suono cala per 0.14 s, al rilascio si chiude il filtro
-   this.wd=(this.wd||0)+((Math.random()*2-1)*.006-(this.wd||0))*Math.min(1,dt*1.5);if(R.sh)this.dip=.14;this.dip=(this.dip||0)-dt;const dk=this.dip>0?.3:1,lo=thr>.15?1:.7,f=R.f*(1+this.wd);e.fT=f;
+   this.wd=(this.wd||0)+((Math.random()*2-1)*.006-(this.wd||0))*Math.min(1,dt*1.5);if(R.sh)this.dip=pr.st||.14;this.dip=(this.dip||0)-dt;const dk=this.dip>0?(pr.sd||.3):1,lo=thr>.15?1:.7,f=R.f*(1+this.wd);e.fT=f;
    const w=pr.w||'sawtooth';if(e.wt!==w){e.wt=w;e.o1.type=w;e.o3.type=w}
    e.o1.frequency.setTargetAtTime(f,t,R.sh?.02:.06);e.o3.frequency.setTargetAtTime(f*1.006,t,.06);e.o2.frequency.setTargetAtTime(f*.5,t,.06);e.o4.frequency.setTargetAtTime(f*2,t,.06);e.g4.gain.setTargetAtTime(pr.h,t,.1);
    e.f.frequency.setTargetAtTime((R.two?380+R.rpm*.2+thr*900:160+R.rpm*.12+thr*650)*pr.c*lo*(dk<1?.6:1),t,.08);e.g.gain.setTargetAtTime(((R.two?.016:.02)+thr*.028)*pr.v*(thr>.15?1:.8)*dk,t,R.sh?.03:.08);
-   e.lf.frequency.setTargetAtTime(Math.min(60,f*.25),t,.1);e.lg.gain.setTargetAtTime(pr.am*(1.2-thr*.5),t,.2);
-   e.take.g.gain.setTargetAtTime((.004+thr*.014)*pr.v,t,.1);e.take.f.frequency.setTargetAtTime(500+R.rpm*.25,t,.1);e.road.g.gain.setTargetAtTime(Math.min(.05,sp*.0018),t,.15);e.road.f.frequency.setTargetAtTime(300+sp*25,t,.2);
+   e.lf.frequency.setTargetAtTime(Math.min(pr.lr?140:60,f*(pr.lr||.25)),t,.1);e.lg.gain.setTargetAtTime(pr.am*(1.2-thr*.5),t,.2);
+   if(pr.tb){/*Ciro: turbina = rumore in banda stretta (Q 9) che sale con la pressione; si carica in ~0,6 s, al rilascio soffia la valvola*/const b0=this.bst||0,bt=this.bst=b0+(thr*R.rpm/6800-b0)*Math.min(1,dt*(thr*R.rpm/6800>b0?1.6:4));e.take.g.gain.setTargetAtTime(.003+bt*.022,t,.06);e.take.f.frequency.setTargetAtTime(2200+bt*5200,t,.08);if(thr<.15&&(this.pt||0)>.5&&b0>.3)this.nz(.34,3200,.7,.07*b0,'highpass')}
+   else{e.take.g.gain.setTargetAtTime((.004+thr*.014)*pr.v,t,.1);e.take.f.frequency.setTargetAtTime(500+R.rpm*.25,t,.1)}
+   if(pr.pop){if(thr<.15&&(this.pt||0)>.5&&sp>6)this.popT=.9;if(thr>.3)this.popT=0;if(this.popT>0){this.popT-=dt;if(Math.random()<dt*16*pr.pop)this.nz(rnd(.025,.07),rnd(350,1300),.9,rnd(.05,.13)*pr.pop,Math.random()<.3?'lowpass':'bandpass')}}e.road.g.gain.setTargetAtTime(Math.min(.05,sp*.0018),t,.15);e.road.f.frequency.setTargetAtTime(300+sp*25,t,.2);
    // frenata e slittamento: scivolata laterale (componente del moto perpendicolare al muso) o frenata decisa; fruscio filtrato piu' stridio che sale con la velocita'
-   const lat=Math.abs(v.vx*Math.cos(v.h)-v.vz*Math.sin(v.h)),brk=sp>6&&IN.jy*vf<-.2?Math.min(1,sp/25):0,sl=this.skid=cl(Math.max((lat-2.5)/7,brk*.55),0,1);
-   e.sk.g.gain.setTargetAtTime(sl*.09,t,.05);e.sk.f.frequency.setTargetAtTime(1600+sp*45+lat*80,t,.1);e.sqg.gain.setTargetAtTime(sl>.35?(sl-.35)*.05:0,t,.06);e.sq.frequency.setTargetAtTime(780+sp*18+sl*120,t,.1);
+   const lat=Math.abs(v.vx*Math.cos(v.h)-v.vz*Math.sin(v.h)),brk=sp>6&&IN.jy*vf<-.2?Math.min(1,sp/25):0,bo=v.bo||0,wt=MTO.wet,sl=this.skid=cl(Math.max((lat-2.5)/7,brk*.55,bo,(v.wsp||0)*.8),0,1);
+   /*Ciro: stridio con piccole oscillazioni casuali (la gomma "salta"); nel burnout piu' basso e rauco, sul bagnato piu' fruscio e meno fischio*/
+   e.sk.g.gain.setTargetAtTime(sl*.09*(1+wt*.3),t,.05);e.sk.f.frequency.setTargetAtTime(1600+sp*45+lat*80-bo*500+wt*600,t,.1);e.sqg.gain.setTargetAtTime(sl>.35?(sl-.35)*.05*(1-.7*wt):0,t,.06);e.sq.frequency.setTargetAtTime(780+sp*18+sl*120-bo*140+(Math.random()-.5)*170*sl,t,.03);
    if((v.t==='sport'||v.t==='msport')&&thr<.15&&(this.pt||0)>.5&&sp>8&&Math.random()<.6)this.nz(.06,900,.9,.12);this.pt=thr}
   else{e.g.gain.setTargetAtTime(0,t,.1);for(const k of [e.take.g,e.road.g,e.sk.g,e.sqg])k.gain.setTargetAtTime(0,t,.1);this.skid=0}
   this.trafEng(t,dt);this.ambUpdate(dt,t);
@@ -3661,7 +3691,7 @@ function wireMenu(){
  [...$('sVb').children].forEach(b=>b.onclick=()=>{SET.vib=+b.dataset.vb;store.set('nd_set',SET);selQ();if(SET.vib)gpRumble(80,.4,.4)});
  [...$('sO').children].forEach(b=>b.onclick=()=>{SET.ori=b.dataset.o;store.set('nd_set',SET);ORI.skip=0;oriLock();oriCheck();selQ()});
  $('oriAuto').onclick=()=>{SET.ori='auto';store.set('nd_set',SET);oriLock();oriCheck();selQ()};$('oriSkip').onclick=()=>{ORI.skip=1;oriCheck()};oriLock();oriCheck()}
-function resetRun(){CAS.sess=0;NOS.on=0;NOS.t=0;NOS.cd=0;clearCops();wReset();chalReset();juiceReset();borReset();HORN.gNext=0;VOX.ambT=0;VOX.q=0;pushOff();SBR.t=rnd(30,60);SBR.q.length=0;$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;LATER.length=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
+function resetRun(){skReset();CAS.sess=0;NOS.on=0;NOS.t=0;NOS.cd=0;clearCops();wReset();chalReset();juiceReset();borReset();HORN.gNext=0;VOX.ambT=0;VOX.q=0;pushOff();SBR.t=rnd(30,60);SBR.q.length=0;$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;LATER.length=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
  for(const c of CH)if(c.role==='ag'||c.role==='bar'){c.on=0;c.state='off';c.fight=0}AG.t=40;
  if(CI.cur)ciRelease();P.pas=0;WA.typing=null;WA.pend=0;
  for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(!v.parked||v.moved)delVeh(v)}
@@ -4314,7 +4344,7 @@ function betSettle(){for(const B of G.bets){if(B.s)continue;let all=1,ok=1;for(c
 const HORN={on:0};
 // Ciro: clacson per tipo di veicolo (utilitaria, auto grande, moto, furgone, Ape) e limite ai clacson degli NPC
 const HK={small:{f:[452,538],bp:1750,q:1.1,g:.13},big:{f:[352,440],bp:1250,q:.9,g:.15},van:{f:[286,358,429],bp:950,q:.8,g:.16},moto:{f:[610],bp:2300,q:1.4,g:.11},ape:{f:[720],bp:2600,q:1.6,g:.1}};
-function hornKind(t){return t==='moto'||t==='bici'||t==='mono'||t==='scoot'||t==='msport'?'moto':t==='ape'?'ape':t==='panda'||t==='c500'?'small':t==='van'||t==='bus'||t==='amb'?'van':'big'}
+function hornKind(t){return t==='moto'||t==='bici'||t==='mono'||t==='scoot'||t==='msport'||t==='enduro'||t==='tmax'?'moto':t==='ape'?'ape':t==='panda'||t==='c500'?'small':t==='van'||t==='bus'||t==='amb'?'van':'big'}
 function hornVoice(c,t,k,out,dur){const H=HK[k]||HK.big,ws=c.createWaveShaper(),cv=new Float32Array(256),bp=c.createBiquadFilter(),pk=c.createBiquadFilter(),lp=c.createBiquadFilter();for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*2.6)}ws.curve=cv;
  bp.type='bandpass';bp.frequency.value=H.bp;bp.Q.value=H.q;pk.type='peaking';pk.frequency.value=H.f[0]*2;pk.gain.value=5;pk.Q.value=2;lp.type='lowpass';lp.frequency.value=k==='moto'||k==='ape'?5200:3800;ws.connect(bp);bp.connect(pk);pk.connect(lp);lp.connect(out);
  const os=H.f.map((f,i)=>{const o=c.createOscillator();o.type=i===2?'sawtooth':'square';const f0=f*(.995+Math.random()*.01);o.frequency.setValueAtTime(f0*.95,t);o.frequency.exponentialRampToValueAtTime(f0,t+.045);o.detune.value=(i?6:-4);o.connect(ws);o.start(t);if(dur)o.stop(t+dur);return o});return os}
@@ -5830,7 +5860,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);
- window.ND={LOGHI,VT,DEAL,MTO,RAIN,LT,rain:mtoSet,mtoSave,OC,ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,shGuard,SHF,ppWeather,ppGuard,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
+ window.ND={engRpm,engProf,spdRpm,SKM,decalUpdate,BLOB:()=>BLOB,tireN:()=>TFN,LOGHI,VT,DEAL,MTO,RAIN,LT,rain:mtoSet,mtoSave,OC,ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,MSTD,shGuard,SHF,ppWeather,ppGuard,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
