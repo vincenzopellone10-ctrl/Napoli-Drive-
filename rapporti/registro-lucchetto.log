@@ -622,3 +622,5 @@ a='if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt)
 2026-12-04 09:06:05 rilascio totonno (presa 22:41, 624 min 49 s) ATTENZIONE: oltre 10 minuti (regola B1)
 2026-12-06 00:26:30 presa totonno
 2026-12-06 00:31:45 rilascio totonno (presa 00:26, 5 min 15 s)
+2026-12-06 01:14:45 presa totonno
+2026-12-06 01:20:41 rilascio totonno (presa 01:14, 5 min 56 s)
