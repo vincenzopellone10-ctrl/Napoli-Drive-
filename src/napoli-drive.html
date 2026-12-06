@@ -1853,7 +1853,7 @@ function buildGround(){
  const shp=new T.Shape();shp.moveTo(WB.x0-400,-(WB.z0-400));shp.lineTo(WB.x1+400,-(WB.z0-400));for(let i=COAST.length-1;i>=0;i--)shp.lineTo(COAST[i][0],-COAST[i][1]);shp.lineTo(WB.x0-400,-(WB.z0-400));
  const lg=new T.ShapeGeometry(shp);lg.rotateX(-PI/2);const uv=lg.attributes.uv,pp=lg.attributes.position;for(let k=0;k<uv.count;k++)uv.setXY(k,pp.getX(k)/14,-pp.getZ(k)/14);
  const land=new T.Mesh(lg,LAM({map:TX.asph}));land.receiveShadow=true;scene.add(land);
- const po=f=>({polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f});
+ const po=f=>({polygonOffset:true,polygonOffsetFactor:f/3,polygonOffsetUnits:f});/*Totonno 06/12 (veicoli invisibili): il fattore sposta il piano di |f| righe di schermo di profondità; con f fino a -6 asfalto, strisce e basolato coprivano la parte bassa di veicoli e persone (a 80-100 m metà berlina, su Bassa anche a 60 m). f/3: stesso ordine fra i piani a terra, veicoli interi*/
  GEO.grass.mesh([LAM(Object.assign({map:TX.grass,vertexColors:true},po(-1)))],false);
  GEO.field.mesh([LAM(Object.assign({map:TX.field,vertexColors:true},po(-2)))],false);
  const am=LAM(Object.assign({map:TX.asph,vertexColors:true},po(-3)));roadSh(am);am.userData.pbr={roughness:.58,metalness:.05};am.userData.ei=.7;if(HQ)Object.assign(am,am.userData.pbr);MAT.asphM=GEO.asph.mesh([am],false);if(MAT.asphM){MAT.asphL=am;MAT.asphP=new T.MeshPhongMaterial(Object.assign({map:TX.asph,vertexColors:true,specular:new T.Color(.04,.04,.04),shininess:14},po(-3)));roadShP(MAT.asphP)}
