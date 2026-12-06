@@ -492,7 +492,7 @@ body.gp #bGas::after{content:var(--gR2,'R2');position:absolute;top:-6px;right:-4
 <div class="ov" id="num"><div class="panel"><h2 id="numT">Antonio Green</h2><p id="numX"></p><input id="numI" type="number" inputmode="numeric" min="0" step="5"><div class="row" id="numQ"><button data-v="10">€10</button><button data-v="50">€50</button><button data-v="100">€100</button></div><div class="mb"><button class="pri" id="numOk">Paga</button><button id="numNo">Rifiuta</button></div></div></div>
 <div class="ov" id="pan"><div class="panel"><h2 id="panT"></h2><p id="panS"></p><div id="panL"></div><div class="mb" style="margin-top:12px"><button class="pri" id="panX">Esci</button></div></div></div>
 <div class="ov" id="phone"><div class="ph"><div class="phTop"><span id="phClock">18:30</span><span class="phSt"><svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><path d="M1 10h2v1H1zM5 7h2v4H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor"/></svg><b>5G</b><svg viewBox="0 0 28 12" width="28" height="12" aria-hidden="true"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".6"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="25" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".6"/></svg></span></div><div id="phS"></div><div class="phBot"><button id="phX" aria-label="Chiudi il telefono"></button></div></div></div>
-<div class="ov" id="bigmap"><canvas id="bmC"></canvas><div id="bmBar"><button id="bmX">✕ Chiudi</button><button id="bmZi">＋</button><button id="bmZo">－</button><button id="bmC2">◎ Io</button><button id="bmR">Togli segnaposto</button></div><div id="bmLeg">Tocca un punto per il segnaposto · trascina per spostare · due dita per lo zoom<br>€ bancomat · A armeria · + farmacia · $ SISAL · ✂ barbiere · P pizzeria · C bar · V vestiti · U auto · G garage · D deposito · S serra · B Maj Nott</div></div>
+<div class="ov" id="bigmap"><canvas id="bmC"></canvas><div id="bmBar"><button id="bmX">✕ Chiudi</button><button id="bmZi">＋</button><button id="bmZo">－</button><button id="bmC2">◎ Io</button><button id="bmR">Togli segnaposto</button></div><div id="bmLeg">Tocca un punto per il segnaposto · trascina per spostare · due dita per lo zoom<br>€ bancomat · A armeria · + farmacia · $ SISAL · ✂ barbiere · P pizzeria · C bar · V vestiti · U auto · G garage · D deposito · S serra · B Maj Nott · F distributore</div></div>
 <div class="ov" id="sis"><div class="sisP"><div class="sisH"><h2>SISAL Scommesse</h2><span id="sisM"></span><button id="sisX">Esci</button></div><div id="sisTabs"></div><div id="sisS"></div></div></div>
 <div id="sleep"><span id="sleepT">Zzz…</span></div>
 <div id="err"><span id="errT"></span><button id="errX">Chiudi</button></div>
@@ -689,6 +689,7 @@ const NOMI={
  sisal:'SISAL',sisalCasino:'Sisal Casinò',grattaVinci:'Gratta e Vinci',telegram:'Telegram',whatsapp:'WhatsApp',instagram:'Instagram',scalapay:'Scalapay',
  redbull:'Redbull',demon:'Demon',jackCola:'Jack e Cola',cocaCola:'Coca-Cola',dadoStar:'Dado Star',rolex:'Rolex',ferrari:'Ferrari',
  dragonBall:'Dragon Ball',anm:'ANM',circumvesuviana:'Circumvesuviana',ratiopharm:'Ratiopharm',lorazepam:'Lorazepam',
+ distIp:'IP',distQ8:'Q8',distEni:'Eni',distTamoil:'Tamoil',distEsso:'Esso',distGenerico:'Pompa Vesuvio',
  // veicoli
  fiat500:'Fiat 500',fiatPanda:'Fiat Panda',alfaGiulia:'Alfa Giulia',apePiaggio:'Ape Piaggio',autobusAnm:'Autobus ANM',volantePolizia:'Volante Polizia',hondaTransalp:'Honda Transalp 750',yamahaTmax:'Yamaha T-Max',mercedesClasseC:'Mercedes Classe C AMG',
  // calcio
@@ -1405,7 +1406,7 @@ function arterial(A){ARTS.push(A);if(!A.fix)A.w*=RW;const P=A.pts,H=A.h||P.map((
   if(w>=12*RW&&!A.dirt)for(const sg of[-1,1]){const o=sg*(hw-.55),q1=F.w(2,o-.07),q2=F.w(L-2,o-.07),q3=F.w(L-2,o+.07),q4=F.w(2,o+.07);GEO.mark.quad(0,[q4[0],ya+.012,q4[1]],[q3[0],yb+.012,q3[1]],[q2[0],yb+.012,q2[1]],[q1[0],ya+.012,q1[1]],[0,1,0],MKU(),WHITE)}
   if(!A.dirt)for(const lo of w>=L2W?[0,-w/4,w/4]:[0])for(let s=8;s<L-8;s+=lo?12:9){const t=s/L,t2=(s+3.5)/L,y1=ya+(yb-ya)*t+.01,y2=ya+(yb-ya)*t2+.01,p1=F.w(s,lo-.09),p2=F.w(s+3.5,lo-.09),p3=F.w(s+3.5,lo+.09),p4=F.w(s,lo+.09);GEO.mark.quad(0,[p4[0],y1,p4[1]],[p3[0],y2,p3[1]],[p2[0],y2,p2[1]],[p1[0],y1,p1[1]],[0,1,0],MKU(),WHITE)}
   if(A.lamps)for(let s=12;s<L;s+=A.lamps){const t=s/L,sd=(Math.floor(s/A.lamps)%2?1:-1),p=F.w(s,sd*(hw+1.2)),n=F.d(0,-sd);addLamp(p[0],p[1],Math.atan2(n[0],n[1]),{y:H[i]+(H[i+1]-H[i])*t})}
-  if(A.rail&&L>4)RAILQ.push(()=>{for(const sg of[-1,1]){const o=sg*(hw+.6),s0=railGap(A,i),s1=L-railGap(A,i+1);if(s1-s0<2)continue;const p0=F.w(s0,o),p1=F.w(s1,o);const ob1=mkBox((p0[0]+p1[0])/2,(p0[1]+p1[1])/2,(s1-s0)/2,.35,F.a);ob1.h=1.2;ob1.kind='rail';OB.push(ob1);hashRect(HOB,ob1.x0,ob1.x1,ob1.z0,ob1.z1,OB.length-1);
+  if(A.rail&&L>4)RAILQ.push(()=>{for(const sg of[-1,1])for(const[s0,s1]of railCut(F,sg*(hw+.6),railGap(A,i),L-railGap(A,i+1))){const o=sg*(hw+.6);if(s1-s0<2)continue;/*Ciro: varco davanti ai distributori (railCut)*/const p0=F.w(s0,o),p1=F.w(s1,o);const ob1=mkBox((p0[0]+p1[0])/2,(p0[1]+p1[1])/2,(s1-s0)/2,.35,F.a);ob1.h=1.2;ob1.kind='rail';OB.push(ob1);hashRect(HOB,ob1.x0,ob1.x1,ob1.z0,ob1.z1,OB.length-1);
     const y0=ya+(yb-ya)*(s0/L),y1=ya+(yb-ya)*(s1/L);GEO.rail.quad(0,[p0[0],y0,p0[1]],[p1[0],y1,p1[1]],[p1[0],y1+.9,p1[1]],[p0[0],y0+.9,p0[1]],[sg*nx,0,sg*nz],[0,0,(s1-s0)/4,0,(s1-s0)/4,1,0,1],WHITE)}});
   if(A.trees)for(let s=10;s<L;s+=A.trees){for(const sg of[-1,1]){if(srnd()<.35)continue;const p=F.w(s+sr(-3,3),sg*(hw+sr(6,14)));if(!hitList(HNB,NB,p[0],p[1])&&!hitList(HOB,OB,p[0],p[1])&&onLand(p[0],p[1]))addTree(p[0],p[1],sr(.9,1.4),{dark:srnd()<.5,y:0})}}}
  return A}
@@ -1485,7 +1486,7 @@ function buildCity(){
  aversaWalls(FA);frignanoTown();espansione();railsBuild();
  ZSPEC.push({n:'Via Seggio',F:FA,r:[0,560,204,216]},{n:'Via Toledo',F:FT,r:[-8,8,-528,0]},{n:'Spaccanapoli',F:FD,r:[0,660,145,155]},{n:'Via dei Tribunali',F:FD,r:[0,660,70,80]},{n:'Corso Umberto I',F:FU,r:[0,640,-9,9]},{n:'Riviera di Chiaia',F:FK,r:[0,704,-7,7]});
  fillGaps();hills();portoCoast();lungomareProps();mergellinaBoats();countryside();poiSelect();
- stitchGraph();validateGraph();roadSweep();parkFix();
+ stitchGraph();validateGraph();roadSweep();parkFix();stazBuild();
  const fm=LAM({map:TX.fac,emissiveMap:TX.facE,emissive:new T.Color(1,1,1),vertexColors:true}),
   sm2=LAM({map:TX.shop,emissiveMap:TX.shopE,emissive:new T.Color(1,1,1),vertexColors:true}),
   rm=LAM({map:TX.roof,vertexColors:true}),
@@ -3021,7 +3022,7 @@ function dmgPlayer(d){if(G.state!=='play'||G.safeT>0)return;if(G.armor>0){const 
  Auto da 32 km: tranquilla 12 m/s gas .5 = 12,8 m/s equivalenti, ~42 min; svelta 16 m/s gas .8 = 20,5, ~26 min; a tavoletta 22 m/s = 30,4, ~17,5 min.
  Scooter da 24 km: tranquilla 11 m/s gas .5 = 11,9, ~34 min; svelto 15 m/s gas .8 = 19,4, ~21 min. Sotto sput (3%) il motore va a singhiozzo; a secco niente gas né retromarcia, freni e sterzo sì.
  Livelli iniziali (fuelInit, solo in addVeh = nuova istanza): 8% quasi a secco 5-12%, 12% tra 12 e 30, 70% tra 30 e 90, 10% tra 90 e 100; nessuna vuota. Servizi (polizia, ambulanza, bus, gang) 50-100%, veicoli delle missioni pieni. */
-const FUEL={prezzoLitro:1.89,base:.6,gas:.6,rev:4,idle:0,sput:.03,low:.15,crit:.05,
+const FUEL={prezzoLitro:1.89,pieno:4,base:.6,gas:.6,rev:4,idle:0,sput:.03,low:.15,crit:.05,
  T:{panda:[35,32],c500:[35,30],sedan:[52,32],pol:[60,32],taxi:[55,32],merc:[66,32],van:[70,28],ape:[9,20],suv:[65,26],sport:[80,22],bus:[250,34],amb:[80,30],scoot:[13,24],tmax:[15,26],moto:[7,20],enduro:[18,28],msport:[17,22]},
  rnd:rng2(60606),
  W:[null,['Benzina in riserva',['Uè, s’è appicciata ’a riserva…','Riserva. Comme ’o portafoglio mio a fine mese.']],['Benzina quasi finita!',['Ce stanno sulo ’e vapori, jamme bello…','Si se ferma mo’, ’o spengo a mmano.']],['Sei rimasto a secco! Frena e scendi',['E mo’? A secco ’mmiez’ â via… Mannaggia!','S’è fermata: nun tene manco na goccia.']]]};
@@ -3040,8 +3041,98 @@ function fuelThr(v,thr){v.fuCut=1;if(!(v.fc>0))return thr;if(v.fu<=0){v.fuCut=0;
 function fuelUse(v,thr,dt){if(!(v.fc>0)||v.fu<=0||v.dead)return;const tp=thr>0?thr:thr<0&&vehFwd(v)<.6?-thr:0;
  v.fu=Math.max(0,v.fu-v.fc/(FUEL.T[v.t][1]*1000)*(hyp(v.vx,v.vz)*dt*(FUEL.base+FUEL.gas*tp)+(tp*FUEL.rev+FUEL.idle)*dt));if(v.ref)v.ref.fu=v.fu;
  const w=fuelLv(v);if(w>(v.fuW||0))fuelWarn(w);v.fuW=w}
-function fuelWarn(w){const M=FUEL.W[w];if(!M)return;notify(M[0]);if(bubFree())bubble('Tu',pick(M[1]));if(w===3)AU.nz(.5,140,.6,.18,'lowpass')}
+function fuelWarn(w){const M=FUEL.W[w];if(!M)return;notify(M[0]+stazHint());if(bubFree())bubble('Tu',pick(M[1]));if(w===3)AU.nz(.5,140,.6,.18,'lowpass')}
 function fuelEnter(v){v.fuCut=1;if(!(v.fc>0))return;const w=v.fuW=fuelLv(v);if(w>=2)later(1.3,()=>{if(P.veh===v)notify(w===3?'Serbatoio vuoto: questo non parte':'Benzina quasi finita!')})}
+// ---------- DISTRIBUTORI (Ciro, fasi C3-C4): 10 stazioni, pompe, rifornimento a pagamento, casi limite ----------
+/* Ciro 06/12. Posti di Salvatore (docs/gameplay/distributori-c3.md): il centro si rimette a mezza carreggiata + 8,3 m dalla strada più vicina (ARTS), il fronte guarda la strada.
+ Stazione in coordinate locali (lx lungo la strada, lz verso l'esterno; carreggiata a lz < -8): piazzale 18,4 x 16,6 (nell'asfalto delle strade, nessuna chiamata in più),
+ pensilina 15,2 x 9,4 a 5,2-6 m su 4 pali, 2 isole (lx 1-6 e -6..-1, lz ±0,6) con 4 pompe (lx ±2,6 e ±4,4), due corsie (lz -2,6 lato strada e +2,6), minimarket dietro, totem col marchio e il prezzo.
+ Grafica: una texture 512x512 (8 righe: 6 marchi, prezzo, luci) creata in stzRnd; per stazione 2 mesh (pezzi pieni LAM con colori ai vertici, insegne e luci MeshBasic), più 1 InstancedMesh di pozze di luce per tutte (stesso programma delle pozze dei lampioni). Niente srnd, niente Math.random della partita.
+ Rifornimento: fermo (sotto 1 m/s) a meno di 3,6 m da una pompa, col veicolo guidato che ha un serbatoio. Eroga capienza/FUEL.pieno litri al secondo (pieno da vuoto in 4 s, sempre), dopo 0,6 s di scatto della pistola.
+ Paga mentre eroga, al centesimo: centesimi pagati = round(litri x prezzo x 100), prima i contanti poi la banca (come pay()); se i soldi non bastano si ferma all'ultimo centesimo pagabile.
+ Si ferma al pieno, ai soldi finiti, se tocchi di nuovo, se riparti (sopra 1,2 m/s), se scendi o cambi mezzo, se il veicolo si rompe o sparisce, se arriva la polizia (con le stelle non si comincia proprio).
+ In pausa o col telefono aperto si congela (la simulazione è ferma) e riprende alla chiusura. Il rifornimento non si salva: soldi e litri sono già allineati a ogni passo, al caricamento resetRun lo azzera. */
+const STAZ=[{n:'Bagnoli',x:-2572,z:512,b:'distIp'},{n:'Tangenziale ovest',x:-2235,z:-498,b:'distQ8'},{n:'Mergellina',x:-1063,z:310,b:'distEni'},{n:'Porto',x:1242,z:-136,b:'distEsso'},{n:'Via Argine',x:2585,z:-905,b:'distTamoil'},
+ {n:'Casoria',x:2475,z:-2253,b:'distEni'},{n:'Asse Mediano',x:1104,z:-2442,b:'distIp'},{n:'Lago Patria',x:-354,z:-2478,b:'distGenerico'},{n:'Frignano',x:-1016,z:-3130,b:'distIp'},{n:'Tangenziale nord',x:-997,z:-1371,b:'distQ8',rail:1}];
+const STZB={distIp:['#0b3d91','#ffd200',0x0b3d91],distQ8:['#0a2a66','#f7941d',0x0a2a66],distEni:['#ffd400','#141414',0xf2c500],distTamoil:['#e8501c','#ffffff',0xe8501c],distEsso:['#ffffff','#d0102a',0xd0102a],distGenerico:['#8e1b1b','#ffe7b0',0x8e1b1b]},STZK=Object.keys(STZB);
+const STZP=[[-4.4,0],[-2.6,0],[2.6,0],[4.4,0]],PUMP={on:0,v:null,s:null,L:0,c:0,t:0,snd:0,hm:0,lab:'',last:null,pool:null};
+const STZW={pieno:['Pieno fatto! Jate cu ’a Maronna.','Pieno! Mo’ nun ve fermate ’mmiez’ â Tangenziale.','Manco ’na goccia ’e cchiù: è pieno ’e verità.'],
+ soldi:['’O resto? Quale resto, nun ce sta manco ’o resto.','Cu sti sorde ce faje ’a benzina pe’ ’o motorino d’’o nipote mio.'],
+ partito:['Uè! Aspietta ca stacco ’a pistola!','Neh! Te ne vaje cu ’a pistola dint’ ô serbatoio?'],
+ pula:['’A pula! Stacca e fuje, ca io nun t’aggio visto.'],nopula:['Cu ’a pula appriesso? Primma ’e semine, po’ fai benzina.'],
+ povero:['Senza sorde nun se cammina, guagliò.','Ccà se paga, nun è ’a fontana d’’o paese.']};
+// Three usa Math.random per gli uuid: tutto ciò che nasce qui usa un generatore suo (come noRnd, ma senza spostare URND): la sequenza della partita non cambia
+function stzRnd(f){const mr=Math.random,R=rng2(70707);Math.random=()=>R(0,1);try{return f()}finally{Math.random=mr}}
+// guardrail (railsBuild): un varco di 26 m davanti alle stazioni con rail:1, solo sul loro lato. Restituisce i tratti [s0,s1] da costruire
+function railCut(F,o,s0,s1){let iv=[[s0,s1]];for(const s of STAZ){if(!s.rail)continue;const l=F.l(s.x,s.z);if(l[1]*o<=0||Math.abs(l[1]-o)>12||l[0]<s0-14||l[0]>s1+14)continue;const a=l[0]-13,b=l[0]+13,n=[];for(const[p,q]of iv){if(b<=p||a>=q){n.push([p,q]);continue}if(a>p)n.push([p,a]);if(b<q)n.push([b,q])}iv=n}return iv}
+function stazBuild(){stzRnd(()=>{const[cv,g]=cvs(512,512),RH=64;g.textAlign='center';g.textBaseline='middle';
+ STZK.forEach((k,i)=>{const B=STZB[k],y=i*RH,t=String(NOMI[k]||k);g.fillStyle=B[0];g.fillRect(0,y,512,RH);if(k==='distEsso'){g.strokeStyle='#1a3c8f';g.lineWidth=6;g.beginPath();g.ellipse(256,y+RH/2,150,25,0,0,7);g.stroke()}
+  g.fillStyle=B[1];g.font=(k==='distIp'||k==='distQ8'?'italic ':'')+'900 '+(t.length>8?34:46)+'px Arial Black,Arial,sans-serif';g.fillText(k==='distEni'?t.toLowerCase():t.toUpperCase(),256,y+RH/2+2,470)});
+ g.fillStyle='#121212';g.fillRect(0,6*RH,512,RH);g.fillStyle='#4cff7a';g.font='bold 38px Arial,sans-serif';g.fillText('BENZINA  '+FUEL.prezzoLitro.toFixed(2).replace('.',',')+' €/L',256,6*RH+RH/2+2,480);
+ g.fillStyle='#ffffff';g.fillRect(0,7*RH,171,RH);g.fillStyle='#ffe2a6';g.fillRect(171,7*RH,170,RH);g.fillStyle='#8fe3ff';g.fillRect(341,7*RH,171,RH);
+ const at=tex(cv);at.wrapS=T.RepeatWrapping;at.anisotropy=Math.min(MAXANI,4);
+ const row=r=>[1-(r+1)/8+.004,1-r/8-.004],RW7=row(7),R6=row(6),UDK=[.004,.03,R6[0],R6[1]],UW=[.08,.25,RW7[0],RW7[1]],UL=[.4,.6,RW7[0],RW7[1]],US=[.72,.92,RW7[0],RW7[1]],UB=(k,u)=>{const r=row(STZK.indexOf(k));return[0,u||1,r[0],r[1]]},UP=()=>{const r=row(6);return[0,1,r[0],r[1]]};
+ const mS=LAM({map:at,vertexColors:true}),mL=new T.MeshBasicMaterial({map:at,toneMapped:false});mS.userData.pbr={roughness:.5,metalness:.1};if(HQ)Object.assign(mS,mS.userData.pbr);
+ const pg=new T.PlaneGeometry(1,1);pg.rotateX(-PI/2);
+ const pool=new T.InstancedMesh(pg,new T.MeshBasicMaterial({map:makePoolTex(),color:new T.Color(0,0,0),transparent:true,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.DstColorFactor,blendDst:T.OneFactor,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),STAZ.length*2);
+ pool.instanceColor=decSh(pool.material,STAZ.length*2);pool.frustumCulled=false;pool.renderOrder=3;pool.visible=false;const po=new T.Object3D();let pn=0;
+ for(const s of STAZ){let best=null;for(const A of ARTS){const Pp=A.pts;for(let i=0;i<Pp.length-1;i++){const a=Pp[i],b=Pp[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1,t=cl(((s.x-a[0])*dx+(s.z-a[1])*dz)/L2,0,1),px=a[0]+dx*t,pz=a[1]+dz*t,d=Math.hypot(s.x-px,s.z-pz);if(!best||d<best.d)best={d,px,pz,hw:A.w/2}}}
+  if(!best||best.d<1)continue;const nx=(s.x-best.px)/best.d,nz=(s.z-best.pz)/best.d,D=best.hw+8.3;s.cx=best.px+nx*D;s.cz=best.pz+nz*D;const F=s.F=FR(s.cx,s.cz,Math.atan2(-nx,nz)),y=s.y=terrainH(s.cx,s.cz);
+  const S=new GB(),Lg=new GB(),bc=C(STZB[s.b][2]),cw=C(0xeeeeea),cg=C(0xb9b5ac),cd=C(0x3a3d42),cp=C(0xd6d8da);
+  const box=(B,x0,x1,z0,z1,h0,h1,col,uS,uT,bot)=>{const c=[F.w(x0,z0),F.w(x0,z1),F.w(x1,z1),F.w(x1,z0)];for(let i=0;i<4;i++){const u=uS?uS(i):UW;vq(B,0,c[i],c[(i+1)%4],y+h0,y+h1,u[0],u[1],u[2],u[3],col)}
+   const t=uT||UW,q=k=>[c[k][0],y+h1,c[k][1]];B.quad(0,q(0),q(1),q(2),q(3),[0,1,0],[t[0],t[2],t[0],t[3],t[1],t[3],t[1],t[2]],col);
+   if(bot){const b2=k=>[c[k][0],y+h0,c[k][1]],u=bot[1];bot[0].quad(0,b2(0),b2(3),b2(2),b2(1),[0,-1,0],[u[0],u[2],u[1],u[2],u[1],u[3],u[0],u[3]],bot[2])}};
+  const dn=(B,x0,x1,z0,z1,h,u,col)=>{const c=[F.w(x0,z0),F.w(x1,z0),F.w(x1,z1),F.w(x0,z1)],q=k=>[c[k][0],y+h,c[k][1]];B.quad(0,q(0),q(1),q(2),q(3),[0,-1,0],[u[0],u[2],u[1],u[2],u[1],u[3],u[0],u[3]],col)};
+  tq(GEO.asph,0,rectPts(F,-9.2,9.2,-8.3,8.3),y+.035,new T.Color(.8,.8,.82),14);
+  for(const sx of[-1,1]){box(S,sx>0?1:-6,sx>0?6:-1,-.6,.6,0,.22,cg);obF(F,sx>0?.9:-6.1,sx>0?6.1:-.9,-.72,.72,1.1,'staz');for(const lx of[1.5,5.5])box(S,sx*lx-.17,sx*lx+.17,-.17,.17,.22,5.2,cp)}
+  for(const p of STZP){const x=p[0];box(S,x-.42,x+.42,-.3,.3,.22,1.75,bc);box(S,x-.46,x+.46,-.33,.33,1.75,1.95,cd);box(S,x-.5,x-.42,-.12,.12,.8,1.3,cd);
+   for(const sz of[-1,1]){const z=sz*.31,a=F.w(sz>0?x-.26:x+.26,z),b=F.w(sz>0?x+.26:x-.26,z);vq(Lg,0,a,b,y+1.2,y+1.5,US[0],US[1],US[2],US[3],WHITE);const a2=F.w(sz>0?x-.4:x+.4,z),b2=F.w(sz>0?x+.4:x-.4,z),u=UB(s.b,.35);vq(Lg,0,a2,b2,y+1.56,y+1.72,u[0],u[1],u[2],u[3],WHITE)}}
+  box(Lg,-7.6,7.6,-4.7,4.7,5.2,6,WHITE,i=>UB(s.b,i%2?2:1),UDK);dn(S,-7.6,7.6,-4.7,4.7,5.199,UW,cw);for(const lz of[-2.6,2.6])dn(Lg,-6.6,6.6,lz-.35,lz+.35,5.17,UW,WHITE);
+  box(S,-8.8,-2.6,5.4,8,0,3.2,cw);box(S,-8.9,-2.5,5.3,8.1,3.2,3.4,bc);{const a=F.w(-3.2,5.39),b=F.w(-8.2,5.39),u=UB(s.b,1.5);vq(Lg,0,a,b,y+.9,y+2.5,UL[0],UL[1],UL[2],UL[3],WHITE);vq(Lg,0,a,b,y+2.62,y+3.12,u[0],u[1],u[2],u[3],WHITE)}
+  obF(F,-8.8,-2.6,5.4,8,3.4,'staz');
+  box(S,8.68,8.92,-7.32,-7.08,0,4.7,cd);box(Lg,8.58,9.02,-8.1,-6.3,5.95,7.1,WHITE,i=>i%2?UW:UB(s.b),UB(s.b));box(Lg,8.58,9.02,-8.1,-6.3,4.7,5.95,WHITE,i=>i%2?UW:UP(),UW);
+  S.mesh([mS],true);Lg.mesh([mL],false);
+  for(const lx of[-3.6,3.6]){const p=F.w(lx,0);GLOWS.push({x:p[0],y:y+5,z:p[1],r:1,g:.95,b:.85,s:5.5,night:1});po.position.set(p[0],y+.06,p[1]);po.scale.set(13,1,13);po.updateMatrix();pool.setMatrixAt(pn++,po.matrix)}
+  {const p=F.w(8.8,-7.2);GLOWS.push({x:p[0],y:y+6.5,z:p[1],r:1,g:.9,b:.7,s:3,night:1})}
+  ZSPEC.push({n:NOMI[s.b]+' · '+s.n,F,r:[-9.2,9.2,-8.3,8.3]});
+  // alberi, palme e arredo rimasti sul piazzale: tolti con la loro collisione (come roadSweep); i lampioni restano (stanno sul bordo della strada).
+  // Non si tolgono dagli elenchi ma si interrano (y -80): buildProps estrae un numero a caso per ognuno, e le estrazioni del generatore della città non devono cambiare
+  const inS=(x,z)=>{const l=F.l(x,z);return Math.abs(l[0])<10.5&&l[1]>-8.6&&l[1]<9.5};
+  for(const L of[TREES,PALMS,FUR.boll,FUR.bin,FUR.bench])for(const t of L)if(inS(t.x,t.z))t.y=-80;for(const o of OC)if(o.kind==='solid'&&o.alive&&o.r<1.5&&inS(o.x,o.z)){o.alive=0;o.r=0}{const p=F.w(8.8,-7.2);oc(p[0],p[1],.35)}}
+ pool.count=pn;scene.add(pool);PUMP.pool=pool})}
+// pozze di luce delle pensiline: solo di notte e con una stazione entro 500 m (ogni 0,5 s, con zoneCheck)
+function stazTick(){const p=PUMP.pool;if(!p)return;const n=LT.night,s=n>.03&&stazNear(P.x,P.z);p.visible=!!(s&&s.d<500);if(p.visible)p.material.color.setRGB(1,.93,.8).multiplyScalar(n*7)}
+function stazNear(x,z){let b=null,bd=1e9;for(const s of STAZ){if(!s.F)continue;const d=hyp(s.cx-x,s.cz-z);if(d<bd){bd=d;b=s}}return b?{s:b,d:bd}:null}
+function pumpAt(v){if(!v)return null;for(const s of STAZ){if(!s.F||Math.abs(s.cx-v.x)+Math.abs(s.cz-v.z)>30)continue;const l=s.F.l(v.x,v.z);if(Math.abs(l[0])>8.5||Math.abs(l[1])>5.2)continue;for(const p of STZP)if(hyp(l[0]-p[0],l[1]-p[1])<3.6)return s}return null}
+function pumpCan(v){return!!v&&v===P.veh&&!P.pas&&v.fc>0&&!v.dead&&!v.gone&&vehSpeed(v)<1&&!!pumpAt(v)}
+const fmtL=x=>x.toFixed(1).replace('.',','),fmtC=c=>(c/100).toFixed(2).replace('.',',');
+function pumpLab(){return'⛽ Ferma · '+fmtL(PUMP.L)+' L · €'+fmtC(PUMP.c)}
+function pumpStart(){if(PUMP.on){pumpEnd('tap');return}const v=P.veh;if(G.state!=='play'||G.paused||!pumpCan(v))return;const s=pumpAt(v);
+ if(W.stars>0){notify('Con la polizia appresso non si fa benzina');if(bubFree())bubble('Benzinaio',pick(STZW.nopula));return}
+ if(v.fu>=v.fc-.05){notify('Il serbatoio è già pieno');return}
+ if(G.money+G.bank<FUEL.prezzoLitro){notify('Non hai i soldi per la benzina: €'+fmtC(Math.round(FUEL.prezzoLitro*100))+' al litro');if(bubFree())bubble('Benzinaio',pick(STZW.povero));return}
+ Object.assign(PUMP,{on:1,v,s,L:0,c:0,t:-.6,snd:0,hm:0,lab:''});AU.nz(.06,2600,2,.22,'highpass');AU.nz(.12,480,1,.12,'lowpass');notify(NOMI[s.b]+' · '+s.n+': self service');ctxT=0}
+function pumpStop(){if(PUMP.on)pumpEnd('tap')}
+function pumpReset(){PUMP.on=0;PUMP.v=null;PUMP.s=null;PUMP.lab=''}
+// a ogni passo di simulazione: eroga, paga al centesimo, controlla le condizioni
+function pumpStep(dt){if(!PUMP.on||G.paused)return;const v=PUMP.v;
+ if(G.state!=='play'||!v||P.veh!==v||P.pas||v.dead||v.gone){pumpEnd(v&&(v.dead||v.gone)?'rotta':'scesa');return}
+ if(W.stars>0){pumpEnd('pula');return}if(vehSpeed(v)>1.2){pumpEnd('partito');return}
+ PUMP.t+=dt;if(PUMP.t<0)return;
+ const pr=FUEL.prezzoLitro*100,av=Math.max(0,Math.floor((G.money+G.bank)*100+1e-6));let L2=PUMP.L+Math.max(0,Math.min(v.fc/FUEL.pieno*dt,v.fc-v.fu)),c2=Math.round(L2*pr),out=0;
+ if(c2-PUMP.c>av){out=1;L2=Math.max(PUMP.L,Math.min(L2,(PUMP.c+av+.49)/pr));c2=Math.round(L2*pr)}
+ v.fu=Math.min(v.fc,v.fu+(L2-PUMP.L));if(v.ref)v.ref.fu=v.fu;PUMP.L=L2;const dc=c2-PUMP.c;if(dc>0){const e=dc/100,a=cl(G.money,0,e);G.money-=a;G.bank-=e-a}PUMP.c=c2;
+ PUMP.hm-=dt;if(PUMP.hm<=0){PUMP.hm=.1;hudMoney()}
+ PUMP.snd-=dt;if(PUMP.snd<=0){PUMP.snd=.24;AU.nz(.3,1100,.7,.05,'bandpass');AU.nz(.28,260,1,.05,'lowpass')}
+ const lb=pumpLab();if(lb!==PUMP.lab){PUMP.lab=CTX.lab=lb;CTX.fn=pumpStop;const b=$('bCtx');b.textContent=lb;b.style.display='block'}
+ if(v.fu>=v.fc-1e-6){v.fu=v.fc;if(v.ref)v.ref.fu=v.fu;pumpEnd('pieno')}else if(out)pumpEnd('soldi')}
+function pumpEnd(why){if(!PUMP.on)return;const v=PUMP.v,L=PUMP.L,c=PUMP.c;pumpReset();G.money=Math.round(G.money*100)/100;G.bank=Math.round(G.bank*100)/100;hudMoney();
+ if(v&&v.fc>0){v.fuW=fuelLv(v);if(v.ref)v.ref.fu=v.fu}PUMP.last={L,c,why};AU.nz(.07,2200,1.5,.2,'highpass');
+ const pre={pieno:'Pieno! ',soldi:'Soldi finiti. ',partito:'Sei ripartito: pompa staccata. ',pula:'Arriva la polizia! ',rotta:'Veicolo distrutto. '}[why]||'';
+ if(L>.005){notify(pre+'Scontrino: '+fmtL(L)+' L · €'+fmtC(c));AU.tone([1320,990],.12,'sine',.1,.1);if(c>=100&&G.state==='play')juice('spend',c/100,null,1)}else notify(pre+'Rifornimento annullato');
+ const M=STZW[why];if(M&&bubFree())bubble('Benzinaio',pick(M));ctxT=0}
+// riserva e quasi a secco: distanza dal distributore più vicino e, se il navigatore è libero, il segnaposto lì
+function stazHint(){const n=stazNear(P.x,P.z);if(!n||n.d<25)return'';const s=n.s,d=n.d,t=d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km';if(G.state==='play'&&!gpsTarget()){G.wpt={x:s.cx,z:s.cz,n:'Distributore '+NOMI[s.b]+' · '+s.n};gpsNow();hudObj()}return' · distributore a '+t}
 // ================= POLIZIA E RICERCATO =================
 const COPS=[];
 function freeCop(){return CH.find(c=>c.role==='cop'&&!c.on)}
@@ -3506,7 +3597,7 @@ function radarDraw(){
   g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.arc(a+1,b+1.5,r+1,0,7);g.fill();g.fillStyle=col;g.beginPath();g.arc(a,b,r,0,7);g.fill();if(ring||r>=6){g.strokeStyle=ring?'#fff':'rgba(255,255,255,.75)';g.lineWidth=ring?2:1.2;g.stroke()}if(txt){g.fillStyle='#fff';g.font='bold '+Math.round(r*1.4)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,a,b+1)}};
  for(const a of POI.atm)blip(a.x,a.z,'#1f63c9',7,'€');
  for(const a of POI.arm)blip(a.x,a.z,'#c62828',8,'A');
- for(const f of POI.farm)blip(f.x,f.z,'#20b25a',7,'+');if(POI.home)blip(POI.home.x,POI.home.z,'#8a6a3a',6.5,'D');
+ for(const f of POI.farm)blip(f.x,f.z,'#20b25a',7,'+');for(const s of STAZ)if(s.F)blip(s.cx,s.cz,'#ffb02e',6,'F');if(POI.home)blip(POI.home.x,POI.home.z,'#8a6a3a',6.5,'D');
  const hc=HIT.c;if(HIT.st!=='off'&&hc&&hc.on&&!hc.dead)blip(hc.x,hc.z,'#111111',5,'H',0,1);const ic=INTU.c;if(ic&&ic.on&&!ic.dead)blip(ic.x,ic.z,'#a0522d',4.5,'');
  if(POI.bar)blip(POI.bar.x,POI.bar.z,'#b0127a',8,'B');
  for(const s2 of POI.shops){const K=SHOPK[s2.k];blip(s2.x,s2.z,s2.k==='garage'&&G.gar[s2.id]?'#2ecc71':K.col,6.5,K.ico)}
@@ -3722,8 +3813,9 @@ function ctxUpdate(){let lab='',fn=null;const slow=!P.veh||vehSpeed(P.veh)<2.4;
   if(!P.veh){for(const st of STOPS)if(hyp(st.x-P.x,st.z-P.z)<4.5){lab='Fermata del bus';fn=()=>notify(busInfo(st))}}
   for(const pc of PUSH.list)if(!P.veh&&pc.on&&!pc.dead&&!pc.fight&&pc.state!=='down'&&!(pc.flee>0)&&hyp(pc.x-P.x,pc.z-P.z)<3.4){lab='Senti a '+pc.name;fn=()=>pushTalk(pc)}
   const sc=SCU.c;if(!P.veh&&sc&&sc.on&&!sc.dead&&sc.state!=='down'&&hyp(sc.x-P.x,sc.z-P.z)<3.4){lab='Parla con ’O Chiù Scucciat';fn=scuTalk}}
+ if(!PUMP.on&&pumpCan(P.veh)){lab='⛽ Fai benzina · €'+fmtC(Math.round(FUEL.prezzoLitro*100))+'/L';fn=pumpStart}
  if(MIC.st==='captured'&&P.veh){lab=MIC.smokeT>0?'Bombolone acceso… 💨':'Accendi il bombolone 💨';fn=micSmoke}
- {const q=ciCtx();if(q){lab=q[0];fn=q[1]}}CTX.fn=fn;if(lab!==CTX.lab){CTX.lab=lab;const b=$('bCtx');b.textContent=lab;b.style.display=lab?'block':'none'}
+ {const q=ciCtx();if(q){lab=q[0];fn=q[1]}}if(PUMP.on){lab=pumpLab();fn=pumpStop}CTX.fn=fn;if(lab!==CTX.lab){CTX.lab=lab;const b=$('bCtx');b.textContent=lab;b.style.display=lab?'block':'none'}
  {const b=$('bCar'),vis=P.veh||nearestVeh(3.9)?'':'hidden';if(!P.veh&&b.textContent!=='Entra')b.textContent='Entra';if(b.style.visibility!==vis)b.style.visibility=vis}hudDist()}
 // distanza dalla meta del GPS sotto il radar: lungo il percorso se c'è, altrimenti in linea d'aria; il DOM cambia solo se cambia il testo
 let GDs=null;function hudDist(){const tg=G.state==='play'?gpsTarget():null;let s='';if(tg){const q=GPS.pts,L=q.length?q[q.length-1]:null;let d;if(q.length>=2&&hyp(L.x-tg.x,L.z-tg.z)<1){d=hyp(q[1].x-P.x,q[1].z-P.z);for(let i=1;i<q.length-1;i++)d+=hyp(q[i+1].x-q[i].x,q[i+1].z-q[i].z)}else d=hyp(tg.x-P.x,tg.z-P.z);const r10=Math.round(d/10)*10;s=d<10?Math.max(1,Math.round(d))+' m':r10<1000?r10+' m':(d/1000).toFixed(1).replace('.',',')+' km'}if(s!==GDs){GDs=s;const e=$('gpsD');e.textContent=s;e.style.display=s?'block':'none'}}
@@ -3850,7 +3942,7 @@ function wireMenu(){
  [...$('sVb').children].forEach(b=>b.onclick=()=>{SET.vib=+b.dataset.vb;store.set('nd_set',SET);selQ();if(SET.vib)gpRumble(80,.4,.4)});
  [...$('sO').children].forEach(b=>b.onclick=()=>{SET.ori=b.dataset.o;store.set('nd_set',SET);ORI.skip=0;oriLock();oriCheck();selQ()});
  $('oriAuto').onclick=()=>{SET.ori='auto';store.set('nd_set',SET);oriLock();oriCheck();selQ()};$('oriSkip').onclick=()=>{ORI.skip=1;oriCheck()};oriLock();oriCheck()}
-function resetRun(){skReset();IN.thr=0;IN.brk=0;swKill();CRT.t=-9;if(P.ch){const c=P.ch;c.crT=0;c.crouch=0;c.crE=0;c.jy=0;c.vy=0;c.land=0;c.jc=0;c.vs=0}CAS.sess=0;NOS.on=0;NOS.t=0;NOS.cd=0;clearCops();wReset();chalReset();juiceReset();borReset();HORN.gNext=0;VOX.ambT=0;VOX.q=0;pushOff();SBR.t=rnd(30,60);SBR.q.length=0;$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;LATER.length=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
+function resetRun(){skReset();IN.thr=0;IN.brk=0;swKill();pumpReset();CRT.t=-9;if(P.ch){const c=P.ch;c.crT=0;c.crouch=0;c.crE=0;c.jy=0;c.vy=0;c.land=0;c.jc=0;c.vs=0}CAS.sess=0;NOS.on=0;NOS.t=0;NOS.cd=0;clearCops();wReset();chalReset();juiceReset();borReset();HORN.gNext=0;VOX.ambT=0;VOX.q=0;pushOff();SBR.t=rnd(30,60);SBR.q.length=0;$('sleep').classList.remove('on');ov('sis',0);P.ch.vomit=0;P.ch.nod=0;P.ch.lean=0;if(HIT.v&&!HIT.v.gone)delVeh(HIT.v);HIT.v=null;HIT.st='off';HIT.t=sr(90,160);if(HIT.c){HIT.c.on=0;HIT.c.state='off'}if(INTU.c){INTU.c.on=0;INTU.c.state='off'}gangClear();ambClear();hornStop();IN.mgrab=0;MIC.smokeT=0;MIC.crazy=0;PP.smk=0;DLG.on=0;LATER.length=0;ov('dlg',0);ov('pan',0);ov('num',0);ov('phone',0);ov('bigmap',0);for(const st of STOPS){if(st.bus&&!st.bus.v.gone)delVeh(st.bus.v);st.bus=null;st.w=[];st.next=0}if(SCU.c){SCU.c.on=0;SCU.c.state='off'}SCU.t=60;BLOODS.length=0;W.stars=0;W.call=null;W.bust=0;hudStars();G.ord=null;G.paused=0;G.cut=null;G.drunk=0;G.drunkT=0;G.units=0;G.nDr=0;G.wpt=null;REQ.a=null;REQ.scratch=null;FG.run=null;askHide();ov('agCut',0);ov('barDlg',0);$('c').style.filter='none';drShown=-1;
  for(const c of CH)if(c.role==='ag'||c.role==='bar'){c.on=0;c.state='off';c.fight=0}AG.t=40;
  if(CI.cur)ciRelease();P.pas=0;WA.typing=null;WA.pend=0;
  for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(!v.parked||v.moved)delVeh(v)}
@@ -4011,7 +4103,7 @@ function sim(dt){
  for(const v of VEH){v.ox=v.x;v.oz=v.z;v.oh=v.h}for(const c of CH){c.ox=c.x;c.oz=c.z;c.oh=c.h}IP.x=P.x;IP.z=P.z;IP.h=P.h;
  if(JU.hs>0){JU.hs-=dt;return}/* Ciro: micro-pausa di 50 ms sui colpi decisivi */
  G.t+=dt;G.gh+=dt/50;G.tod=G.gh%24;keysToInput();swStep(dt);
- if(P.veh){if(P.pas)pasDrive(dt);else playerDrive(dt)}else playerFoot(dt);plPos();
+ if(P.veh){if(P.pas)pasDrive(dt);else playerDrive(dt)}else playerFoot(dt);plPos();if(PUMP.on)pumpStep(dt);
  P.fireCD-=dt;if(IN.fire&&P.fireCD<=0&&!P.pas)playerFire();
  for(const v of VEH){if(v===P.veh)continue;if(v.state==='traffic'){if(v.V.two&&!(v.rider&&v.rider.on&&v.rider.ride===v)){v.vx=v.vz=0;continue}aiDrive(v,dt)}else if(v.state==='free'&&(v.moved||!v.parked)){if(Math.abs(v.vx)+Math.abs(v.vz)>.05||v.dead)vstep(v,dt,0,0,1)}else if(v.dead&&v.state!=='cop')vstep(v,dt,0,0,1)}
  for(const C2 of COPS)copDrive(C2,dt);
@@ -4025,7 +4117,7 @@ function sim(dt){
  popT-=dt;if(popT<=0){popT=.5;population()}
  ctxT-=dt;if(ctxT<=0){ctxT=.2;ctxUpdate();fbUpdate()}
  misT-=dt;if(misT<=0){misT=2;misCheck();hudRadio();cristCheck();waTick()}
- zoneT-=dt;if(zoneT<=0){zoneT=.5;zoneCheck()}
+ zoneT-=dt;if(zoneT<=0){zoneT=.5;zoneCheck();stazTick()}
  gpsUpdate(dt);if(P.hurt>0)P.hurt-=dt;offUpdate(dt);if(LATER.length)laterRun()}
 // ================= RENDER =================
 let OBJM,HL,lightT=0,frameN=0,hpShown=-1,vigShown=-1,drShown=-1;
@@ -5394,7 +5486,7 @@ function bmDraw(){const c=BM.c,g=c.getContext('2d'),k=Math.min(2,DPR);g.setTrans
  if(GPS.pts.length>1){g.strokeStyle='#b977ff';g.lineWidth=5*k;g.beginPath();GPS.pts.forEach((p,i)=>{const q=bmW2S(p.x,p.z);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke()}
  const ic=(x,z,col,t,r)=>{const[u,v]=bmW2S(x,z);r=(r||9)*k;g.fillStyle=col;g.beginPath();g.arc(u,v,r,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5*k;g.stroke();if(t){g.fillStyle='#fff';g.font='bold '+Math.round(r*1.2)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,u,v+1)}};
  for(const s of STOPS)ic(s.x,s.z,'#e67e22','',4);for(const a2 of POI.atm)ic(a2.x,a2.z,'#1f63c9','€',7);for(const a2 of POI.arm)ic(a2.x,a2.z,'#c62828','A');for(const s of POI.shops){const K=SHOPK[s.k];ic(s.x,s.z,s.k==='garage'&&G.gar[s.id]?'#2ecc71':K.col,K.ico,8)}
- if(POI.serra)ic(POI.serra.x,POI.serra.z,'#27ae60','S');if(POI.bar)ic(POI.bar.x,POI.bar.z,'#b0127a','B');
+ if(POI.serra)ic(POI.serra.x,POI.serra.z,'#27ae60','S');for(const s of STAZ)if(s.F)ic(s.cx,s.cz,'#ffb02e','F',8);if(POI.bar)ic(POI.bar.x,POI.bar.z,'#b0127a','B');
  const tg=gpsTarget();if(tg)ic(tg.x,tg.z,'#ffc24a','★',11);if(G.wpt)ic(G.wpt.x,G.wpt.z,'#b977ff','⚑',10);
  const m=MIC.c;if(m&&m.on&&(MIC.rev>0||MIC.st==='bar'||MIC.st==='covo')&&MIC.st!=='captured'&&MIC.st!=='dead')ic(m.x,m.z,'#ff4fa0',G.known?'M':'?',10);
  const[px,pz]=bmW2S(P.x,P.z);g.save();g.translate(px,pz);g.rotate(-P.h+PI);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2*k;g.beginPath();g.moveTo(0,-13*k);g.lineTo(9*k,10*k);g.lineTo(0,5*k);g.lineTo(-9*k,10*k);g.closePath();g.fill();g.stroke();g.restore()}
@@ -6055,7 +6147,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);if(BN.want)setTimeout(bnIntro,400);
- window.ND={SW,swSync,ft:{push:ftPush,calc:ftStats,FQ,calcRaw:ftCalc},bench:{BN,BS,start:bnStart,intro:bnIntro},crouchTap,jumpGo,GST,GAITK,thrIn,engRpm,engProf,spdRpm,SKM,decalUpdate,BLOB:()=>BLOB,tireN:()=>TFN,LOGHI,VT,DEAL,MTO,RAIN,LT,rain:mtoSet,mtoSave,OC,ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,FUEL,fuelPct,fuelSet,fuelLv,fuelLoad,fuelInit,fuelUse,fuelThr,carSpawnAt,spdUpd,SPD,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,QV,PF,VMAT:()=>VMAT,LAMS,TXL,MSTD,shGuard,SHF,ppWeather,ppGuard,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
+ window.ND={STAZ,PUMP,pumpStart,pumpStop,pumpStep,pumpAt,pumpCan,stazNear,stazHint,ctxUpdate,CTX,pauseGame,fuelWarn,SW,swSync,ft:{push:ftPush,calc:ftStats,FQ,calcRaw:ftCalc},bench:{BN,BS,start:bnStart,intro:bnIntro},crouchTap,jumpGo,GST,GAITK,thrIn,engRpm,engProf,spdRpm,SKM,decalUpdate,BLOB:()=>BLOB,tireN:()=>TFN,LOGHI,VT,DEAL,MTO,RAIN,LT,rain:mtoSet,mtoSave,OC,ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,FUEL,fuelPct,fuelSet,fuelLv,fuelLoad,fuelInit,fuelUse,fuelThr,carSpawnAt,spdUpd,SPD,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,QV,PF,VMAT:()=>VMAT,LAMS,TXL,MSTD,shGuard,SHF,ppWeather,ppGuard,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();

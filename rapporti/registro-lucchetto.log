@@ -628,3 +628,5 @@ a='if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt)
 2026-12-06 10:21:23 rilascio ciro (presa 10:11, 10 min 7 s) ATTENZIONE: oltre 10 minuti (regola B1)
 2026-12-06 10:28:02 presa carmela
 2026-12-06 10:42:37 rilascio carmela (presa 10:28, 14 min 35 s) ATTENZIONE: oltre 10 minuti (regola B1)
+2026-12-06 10:56:40 presa ciro
+2026-12-06 11:15:01 rilascio ciro (presa 10:56, 18 min 21 s) ATTENZIONE: oltre 10 minuti (regola B1)
