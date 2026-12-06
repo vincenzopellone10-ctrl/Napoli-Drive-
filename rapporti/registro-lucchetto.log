@@ -630,3 +630,9 @@ a='if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt)
 2026-12-06 10:42:37 rilascio carmela (presa 10:28, 14 min 35 s) ATTENZIONE: oltre 10 minuti (regola B1)
 2026-12-06 10:56:40 presa ciro
 2026-12-06 11:15:01 rilascio ciro (presa 10:56, 18 min 21 s) ATTENZIONE: oltre 10 minuti (regola B1)
+2026-12-06 11:28:40 presa ciro
+2026-12-06 11:31:23 rilascio ciro (presa 11:28, 2 min 43 s)
+2026-12-06 11:32:27 presa ciro (esegui: sed -i 's/await E(()=>{ND.blkSet(0);ND.hudAux&&ND.hudAux()});/await E(()=>{ND.blkSet(0)});/' tests/ciro-dualsense-frecce)
+2026-12-06 11:32:27 rilascio ciro (presa 11:32, 0 min 0 s; esegui, esito 0)
+2026-12-06 11:42:51 presa ciro
+2026-12-06 11:47:30 rilascio ciro (presa 11:42, 4 min 39 s)

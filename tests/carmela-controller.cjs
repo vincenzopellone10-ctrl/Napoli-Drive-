@@ -1,5 +1,5 @@
 /* Controller DualSense (Carmela): Gamepad API simulata (navigator.getGamepads) con un pad finto "Wireless Controller (054c)".
- * Controlla: stick sinistro e destro, R2 spara, L2 a piedi mira e in auto è il freno a mano, ✕ azione, △ entra/scendi, menu con croce e ✕, ○ indietro, simboli sui pulsanti, vibrazione, scollegamento. uso: node tests/carmela-controller.cjs [src|index] */
+ * Controlla: stick sinistro e destro, R2 spara, L2 a piedi mira e in auto frena (Ciro, B2: R2 gas, L2 freno, R1 spara, □ freno a mano; dettagli in ciro-dualsense-frecce.cjs), ✕ azione, △ entra/scendi, menu con croce e ✕, ○ indietro, simboli sui pulsanti, vibrazione, scollegamento. uso: node tests/carmela-controller.cjs [src|index] */
 const kit=require('./kit.cjs');
 (async()=>{const k=await kit.open({file:process.argv[2]||'src',q:0,w:844,h:390,init:()=>{window.__rum=[];window.__pad={id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)',index:0,connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:18},()=>({pressed:false,value:0})),vibrationActuator:{playEffect:(t,o)=>{window.__rum.push(o.duration);return Promise.resolve('complete')}}};navigator.getGamepads=()=>window.__pad.connected?[window.__pad]:[null,null,null,null]}});const p=k.page;
 const press=async(i,v=1)=>{await k.eval(([i,v])=>{__pad.buttons[i]={pressed:!!v,value:v}},[i,v]);await p.waitForTimeout(90)};
@@ -27,8 +27,8 @@ k.check('vibrazione mentre si spara',await k.eval(()=>__rum.length)>=1,String(aw
 // triangolo: sali sulla macchina vicina
 await k.eval(()=>{const P=ND.P;const v=ND.addVeh('panda',P.x+2,P.z,Math.PI/2,'free');window.__v=v});await tap(3);
 k.check('△ sale in macchina',await k.eval(()=>!!ND.P.veh));
-await press(6);const ca=await k.eval(()=>[ND.IN.aux,ND.IN.aim]);await press(6,0);const ca0=await k.eval(()=>ND.IN.aux);
-k.check('in auto L2 è il freno a mano (non mira)',ca[0]===1&&ca[1]===0&&ca0===0,[ca,ca0].join());await tap(3);k.check('△ scende',await k.eval(()=>!ND.P.veh));
+await press(6);const ca=await k.eval(()=>[ND.IN.gpb,ND.IN.aim,ND.IN.aux]);await press(6,0);const ca0=await k.eval(()=>ND.IN.gpb);
+k.check('in auto L2 è il freno (decisione del capo, B2): non mira e non è più il freno a mano',ca[0]>.9&&ca[1]===0&&ca[2]===0&&ca0===0,[ca,ca0].join());await tap(3);k.check('△ scende',await k.eval(()=>!ND.P.veh));
 // danno: vibrazione forte
 await k.eval(()=>{__rum.length=0;ND.G.hp-=20});await p.waitForTimeout(100);k.check('vibrazione quando prendi un colpo',await k.eval(()=>__rum.some(d=>d>=120)),JSON.stringify(await k.eval(()=>__rum)));
 // Options = pausa, poi menu di pausa con croce e ✕; ○ torna al gioco
