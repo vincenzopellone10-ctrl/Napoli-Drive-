@@ -677,3 +677,13 @@ def r(a,b):
 2026-12-16 16:31:47 rilascio pasquale (presa 16:31, 0 min 0 s)
 2026-12-16 16:52:20 presa pasquale
 2026-12-16 16:52:20 rilascio pasquale (presa 16:52, 0 min 0 s)
+2026-12-16 17:13:59 presa nunzia (esegui: python3 /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/n/patch.py && node -e 'co)
+2026-12-16 17:13:59 rilascio nunzia (presa 17:13, 0 min 0 s; esegui, esito 1)
+2026-12-16 17:14:03 presa nunzia (esegui: python3 /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/n/patch.py && node -e 'co)
+2026-12-16 17:14:03 rilascio nunzia (presa 17:14, 0 min 0 s; esegui, esito 1)
+2026-12-16 17:14:06 presa nunzia (esegui: python3 /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/n/patch.py && node -e 'co)
+2026-12-16 17:14:11 rilascio nunzia (presa 17:14, 0 min 5 s; esegui, esito 0)
+2026-12-16 17:15:37 presa nunzia (esegui: sed -i "s/g.fillStyle='#a5a39d';f(0,0,N,N)/g.fillStyle='#8c8a85';f(0,0,N,N)/; s/R(9,26),'14,12,10',R(.25,.5)/R(12,34),'1)
+2026-12-16 17:15:42 rilascio nunzia (presa 17:15, 0 min 5 s; esegui, esito 0)
+2026-12-16 17:25:02 presa nunzia (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/n/reg.md >> rapporti/registro)
+2026-12-16 17:25:02 rilascio nunzia (presa 17:25, 0 min 0 s; esegui, esito 0)
