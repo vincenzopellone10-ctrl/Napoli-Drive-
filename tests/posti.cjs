@@ -3,7 +3,7 @@
 'use strict';
 const kit=require('./kit.cjs');
 (async()=>{
- const k=await kit.open({file:process.argv[2]||'src',q:1});await k.start('story');await k.go('toledo');await k.sim(5,{offscreen:false});await k.render(2);
+ const k=await kit.open({file:process.argv[2]||'src',q:1});await k.start('story');await k.eval(()=>{ND.QL[ND.QI()].cl=1e9});/*Pasquale fase D2: LOD lontano spento, qui si prova il percorso a pezzi interi (il LOD ha tests/pasquale-lod.cjs)*/await k.go('toledo');await k.sim(5,{offscreen:false});await k.render(2);
  const a=await k.eval(()=>{const CR=ND.CR(),vis=ND.CH.filter(c=>c.vis).length,z=m=>{let n=0;const A=m.instanceMatrix.array;for(let i=0;i<m.count;i++)if(A[i*16]===0&&A[i*16+5]===0&&A[i*16+10]===0)n++;return n};
   let zeri=0;for(const k in CR)zeri+=z(CR[k]);return{vis,torso:CR.torso.count,thigh:CR.thigh.count,glasses:CR.glasses.count,hat:CR.hat.count,beard:CR.beard.count,zeri}});
  k.check('personaggi: un busto e due gambe per ogni visibile',a.vis>0&&a.torso===a.vis&&a.thigh===2*a.vis,JSON.stringify(a));

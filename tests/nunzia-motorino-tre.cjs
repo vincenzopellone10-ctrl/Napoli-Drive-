@@ -97,7 +97,7 @@ const kit=require('./kit.cjs'),fs=require('fs'),path=require('path'),{execSync}=
  k.check('traffico: decisioni in tre/in due/da soli uguali nei due giri ('+g.TRC.join('/')+' = '+g2b.TRC.join('/')+') e mezzi uguali',JSON.stringify(g.TRC)===JSON.stringify(g2b.TRC)&&g.pax===g2b.pax&&g.TRC.reduce((a,b)=>a+b,0)>=8,JSON.stringify([g,g2b]));
  k.check('traffico: passeggeri in sella coerenti e la folla a piedi resta ('+g.pc+' a piedi)',g.ok&&g2b.ok&&g.pc>=15&&g.err===0&&g2b.err===0,JSON.stringify(g));
  // ---- 7. LOD lontano e costo grafico ----
- const k2=await kit.open({file,q:2,seed:4242,log:false});await k2.start('story');await k2.go('toledo');await k2.sim(8,{offscreen:false});
+ const k2=await kit.open({file,q:2,seed:4242,log:false});await k2.start('story');await k2.eval(()=>{ND.QL[ND.QI()].cl=1e9});/*Pasquale fase D2: LOD dei corpi lontani spento (qui si contano i pezzi di tutti i visibili); lo prova tests/pasquale-lod.cjs*/await k2.go('toledo');await k2.sim(8,{offscreen:false});
  const lod=await k2.eval(([SETUP])=>{const P=ND.P,cam=ND.cam,free=()=>ND.CH.find(q=>q.role==='civ'&&!q.res&&!q.on),CR=ND.CR(),vs=[];
   const place=(x,z,t,tre)=>{const v=ND.addVeh(t,x,z,.7,'free',0x2e86de);v.parked=1;const d=free();d.on=1;ND.dressCiv(d);d.state='seat';d.ride=v;v.rider=d;d.loop=null;if(tre){const a=free();ND.dressCiv(a);ND.paxAdd(v,a,0);const kd=free();ND.dressKid(kd);ND.paxAdd(v,kd,1)}for(const c of [d,...(v.pax||[])]){c.x=v.x;c.z=v.z;c.y=v.y+.2;c.h=v.h;c.lean=0;c.spd=0}vs.push(v);return v};
   const out={};ND.render(1/60);const f0=ND.drawFrame(0).calls;
