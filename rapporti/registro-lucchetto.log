@@ -646,3 +646,5 @@ a='if(pc&&out.n++>fps/2){const cv=[(x-pc[0])/dt,(y-pc[1])/dt)
 2026-12-16 14:21:30 rilascio ciro (presa 14:21, 0 min 0 s; esegui, esito 0)
 2026-12-16 14:28:47 presa nunzia
 2026-12-16 14:59:51 rilascio nunzia (presa 14:28, 31 min 4 s) ATTENZIONE: oltre 10 minuti (regola B1)
+2026-12-16 15:04:50 presa pasquale
+2026-12-16 15:11:14 rilascio pasquale (presa 15:04, 6 min 24 s)
