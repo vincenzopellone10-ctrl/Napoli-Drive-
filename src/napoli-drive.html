@@ -67,7 +67,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 #bCar{right:104px;bottom:6px;width:70px;height:70px}
 #bAux{right:10px;bottom:104px;width:70px;height:70px}
 #bHorn{right:96px;bottom:92px;width:56px;height:56px;font-size:14px}
-#bAim{right:96px;bottom:92px;width:62px;height:62px;font-size:15px;border-color:rgba(255,194,74,.8)}#bAim.on{background:rgba(255,194,74,.85);color:#1a1206;box-shadow:0 0 12px rgba(255,194,74,.7)}body.gp #bAim::after{content:var(--gL2,'L2')}
+#bAim{right:96px;bottom:92px;width:62px;height:62px;font-size:15px;border-color:rgba(255,194,74,.8)}#bAim.on{background:rgba(255,194,74,.85);color:#1a1206;box-shadow:0 0 12px rgba(255,194,74,.7)}body.gp #bAim::after{content:var(--gL2,'L2')}body.inV #bAim{right:96px;bottom:156px;width:56px;height:56px;font-size:13px}#btns.c4 #bAim{right:84px;bottom:146px}#btns.sw #bAim{right:180px;bottom:130px}@media (max-width:520px){#btns.sw #bAim{position:fixed;right:auto;left:calc(var(--sl) + 14px);bottom:calc(var(--sb) + 246px)}}body.gp.inV #bAim::after{content:var(--gL1,'L1')}/* Ciro: Mira sui veicoli (drive-by) */
 #xhair{position:absolute;left:50%;top:50%;width:30px;height:30px;border:2px solid rgba(255,246,232,.9);border-radius:50%;transform:translate(-50%,-50%);display:none;pointer-events:none;box-shadow:0 0 4px rgba(0,0,0,.6)}#xhair::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(255,246,232,.95)}#xhair.on{display:block}#xhair.hit{border-color:#ff3b30}#xhair.hit::after{background:#ff3b30}
 #bCtx{position:absolute;right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 232px);pointer-events:auto;display:none;background:var(--sun);color:#241634;border:0;border-radius:24px;padding:12px 20px;font-size:18px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #bPause{position:absolute;right:calc(var(--sr) + 162px);top:calc(var(--st) + 10px);pointer-events:auto;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--hud);font-size:16px;font-weight:800}
@@ -2663,7 +2663,7 @@ function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t;for(const 
   if(c.beg&&c.state!=='flee'){aR=-1.15+Math.sin(t*2+i)*.08;eR=-.35;zR=.05}
   if(c.parc&&c.state!=='flee'&&c.spd<.5){aR=-1.5+Math.sin(t*5+i)*.45;eR=-.7+Math.sin(t*5+i)*.4;zR=.3}
   if(c.drink){const p=(t*.33+i*.17)%1,lift=sm(0,.12,p)*(1-sm(.3,.42,p)),p2=(t*.21+.5)%1,l2=sm(0,.1,p2)*(1-sm(.28,.4,p2));aR=-.55-.35*lift;eR=-1.1-1.15*lift;zR=.12-.1*lift;aL=-.55-.3*l2;eL=-1.0-1.25*l2;zL=-.12+.1*l2}
-  if(c.aim>0){aR=-1.55;eR=0;zR=0}
+  if(c.aim>0){aR=-1.55-(c.ap||0);eR=0;zR=0}/* Ciro: braccio alzato o abbassato col pitch della mira (solo il giocatore ha c.ap) */
   if(c.pun>0){const k=Math.sin(cl(1-c.pun/.22,0,1)*PI);aR=-.9-.7*k;eR=-1.7*(1-k);zR=.06;aL=-.85;eL=-1.7;zL=-.22}/* Ciro: pugno veloce, l'altro braccio in guardia */
   if(c.wave){aR=-2.75+Math.sin(t*9)*.3;eR=-.35;zR=.2}
   if(c.dance){const g=Math.sin(t*12+i);aL=-2.8+g*.5;aR=-2.8-g*.5;eL=eR=-.3;zL=-.25;zR=.25}
@@ -2784,7 +2784,7 @@ function playerFoot(dt){const c=P.ch;c.lean=0;IN.thr=0;gaitPl(c,dt);
  if(c.state==='down'){c.t-=dt;c.spd=0;c.vs=0;if(c.t<=0)c.state='foot';return}
  const cy=CAM.yaw,fx=Math.sin(cy),fz=Math.cos(cy);let mx=-fz*IN.jx+fx*IN.jy,mz=fx*IN.jx+fz*IN.jy;if(G.drunk>0){const k=G.drunk,a=Math.sin(G.t*1.1)*.7*k+Math.sin(G.t*2.9)*.25*k,ca=Math.cos(a),sa=Math.sin(a),nx=mx*ca-mz*sa;mz=mx*sa+mz*ca;mx=nx}const m=hyp(mx,mz);
  const aimF=IN.aim?1:0,run=(IN.aux||m>.93)&&!(G.rat>2)&&!aimF&&!(c.crT&&!IN.aux);if(run&&c.crT)c.crT=0;if(G.sleep>0||c.vomit>0){c.spd=0;c.vs=0;collide(c,.34);return}
- if(aimF){c.h+=wrapA(CAM.yaw-c.h)*(1-Math.exp(-16*dt));c.aim=Math.max(c.aim,.15)}/* Ciro: mirando il personaggio guarda dove guarda la telecamera e cammina piano */
+ if(aimF){c.h+=wrapA(CAM.yaw-c.h)*(1-Math.exp(-16*dt));c.aim=Math.max(c.aim,.15)}c.ap=aimF?CAM.ap:0;/* Ciro: mirando il personaggio guarda dove guarda la telecamera e cammina piano */
  /* Ciro: velocita' smussata (1-exp(-12dt)) anche tra passo e corsa; la fase del passo usa la velocita' vera e la frequenza dello stile (c.gf), come charRender: il piede non scivola */
  let s=0;if(m>.08){s=(run?6.6*(SMK.run>0?1.08:1):3.1*(c.gwk||1))*(aimF?.55:1)*(c.crT?.45:1)*Math.min(1,m)*(1-.07*G.rat);const th=Math.atan2(mx,mz);if(c.aim<=0)c.h=c.h+wrapA(th-c.h)*(1-Math.exp(-14*dt));c.mdx=mx/m;c.mdz=mz/m}
  c.vs=(c.vs||0)+(s-(c.vs||0))*(1-Math.exp(-12*dt));if(c.vs<.05&&!s)c.vs=0;
@@ -2823,12 +2823,20 @@ const WP=[{id:'pugni',n:'Pugni',dmg:16,rate:.45,range:2,melee:1},{id:'pistola',n
 function canUse(n){const w=WP[n];if(!w)return false;if(w.melee)return!P.veh&&(w.id==='pugni'||!!G.own[w.id]);if(w.thr)return!P.veh&&G.ammo[w.id]>0;if(!G.own[w.id])return false;if(P.veh&&w.id==='pompa')return false;return G.ammo[w.id]>0}
 function cycleWP(){const L=WP.length;for(let k=1;k<=L;k++){const n=(G.wp+k)%L;if(canUse(n)){G.wp=n;break}}hudWP()}
 function ensureWP(){if(!canUse(G.wp)){for(const n of WPA)if(canUse(n)){G.wp=n;break}hudWP()}}
-function findTarget(ah,range,cone,civOk){let best=null,bs=9;
- const consider=(o,x,z,pri)=>{const dx=x-P.x,dz=z-P.z,d=hyp(dx,dz);if(d>range||d<.3)return;const a=Math.abs(wrapA(Math.atan2(dx,dz)-ah));if(a>cone)return;const s=a/cone+d/range+pri;if(s<bs&&los(P.x,P.z,x,z)){bs=s;best={o,x,z,d}}};
- for(const c of CH){if(!c.on||c.state==='down'||c.state==='incar'||c.state==='off'||c.role==='player')continue;if(c.role==='cop'||c.gang)consider(c,c.x,c.z,c.gang?.1:0);else if(c.role==='mic')consider(c,c.x,c.z,.6);else if(civOk)consider(c,c.x,c.z,1.4)}
- for(const v of VEH){if(v.dead||v===P.veh||v.gone)continue;if(v.state==='cop')consider(v,v.x,v.z,.4);else if(v.state==='gang')consider(v,v.x,v.z,.3);else if(civOk&&v.state==='traffic')consider(v,v.x,v.z,1.6)}
- if(HELI.on)consider(HELI,HELI.x,HELI.z,.8);
+function findTarget(ah,range,cone,civOk,A){let best=null,bs=9;
+ const consider=(o,x,z,pri,y)=>{if(A){const dx=x-A.x,dy=y-A.y,dz=z-A.z,d=Math.hypot(dx,dy,dz);if(d>range||d<.3)return;const t=dx*A.dx+dy*A.dy+dz*A.dz;if(t<=0)return;const a=Math.acos(Math.min(1,t/d));if(a>cone)return;const s=a/cone+d/range+pri;if(s<bs&&los(P.x,P.z,x,z)){bs=s;best={o,x,y,z,d}}return}/* Ciro (mira 360): angolo visto dal perno della mira, anche in alto e in basso */
+  const dx=x-P.x,dz=z-P.z,d=hyp(dx,dz);if(d>range||d<.3)return;const a=Math.abs(wrapA(Math.atan2(dx,dz)-ah));if(a>cone)return;const s=a/cone+d/range+pri;if(s<bs&&los(P.x,P.z,x,z)){bs=s;best={o,x,z,d}}};
+ for(const c of CH){if(!c.on||c.state==='down'||c.state==='incar'||c.state==='off'||c.role==='player')continue;const y=c.y+1.1;if(c.role==='cop'||c.gang)consider(c,c.x,c.z,c.gang?.1:0,y);else if(c.role==='mic')consider(c,c.x,c.z,.6,y);else if(civOk)consider(c,c.x,c.z,1.4,y)}
+ for(const v of VEH){if(v.dead||v===P.veh||v.gone)continue;const y=v.y+.8;if(v.state==='cop')consider(v,v.x,v.z,.4,y);else if(v.state==='gang')consider(v,v.x,v.z,.3,y);else if(civOk&&v.state==='traffic')consider(v,v.x,v.z,1.6,y)}
+ if(HELI.on)consider(HELI,HELI.x,HELI.z,.8,HELI.y);
  return best}
+/* Ciro (mira 360): il colpo va dove punta il mirino al centro dello schermo. Raggio dal perno (spalla destra a piedi, sopra il mezzo nel drive-by) con direzione da CAM.yaw e dal pitch CAM.ap (-35°..+60°); camUpdate mette la telecamera su questo raggio. */
+const AIMP={lo:-.61,hi:1.05,va:180},AR={x:0,y:0,z:0,dx:0,dy:0,dz:1};
+function vehGun(){for(const n of WPA){const w=WP[n];if(!w.melee&&!w.thr&&canUse(n))return true}return false}
+function aimOk(){if(!IN.aim||G.state!=='play')return false;return!P.veh||!P.pas&&vehGun()}
+function aimRay(){const v=P.veh,p=CAM.ap,c=Math.cos(p),fx=Math.sin(CAM.yaw),fz=Math.cos(CAM.yaw);AR.dx=fx*c;AR.dy=Math.sin(p);AR.dz=fz*c;if(v){AR.x=v.x;AR.z=v.z;AR.y=v.y+(v.V.two?1.75:2.1)}else{AR.x=P.x-fz*.9;AR.z=P.z+fx*.9;AR.y=P.ch.y+1.55}return AR}
+function rayHit(x,y,z){const g=groundY(x,z);if(y<g)return true;const c=hcell(x,z);if(c<0)return true;const L=HOB[c];if(!L)return false;for(let q=0;q<L.length;q++){const b=OB[L[q]];if(b.h>2.5&&y<g+b.h&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&inBox(b,x,z))return true}return false}
+function aimBtn(){const b=$('bAim');if(!b)return;const iv=!!P.veh;if(AIM.pv!==iv){AIM.pv=iv;if(IN.aim){IN.aim=0;b.classList.remove('on')}GP.va=0}const bv=!iv||!P.pas&&vehGun();if(bv!==AIM.bv){AIM.bv=bv;b.style.display=bv?'flex':'none';if(!bv&&IN.aim){IN.aim=0;b.classList.remove('on')}}}/* Mira visibile sui veicoli solo con un'arma da fuoco usabile; salire o scendere toglie la mira */
 function playerFire(){
  ensureWP();const Wp=WP[G.wp];
  if(Wp.melee){if(P.veh)return;P.fireCD=Wp.rate*(FRZ.on>0?.75:1);let best=null,bd=Wp.range+.1;for(const c of CH){if(!c.on||c.dead||c.role==='player'||c.state==='incar'||c.state==='off')continue;const d=hyp(c.x-P.ch.x,c.z-P.ch.z);if(d<bd){bd=d;best=c}}
@@ -2837,12 +2845,15 @@ function playerFire(){
  if(G.ammo[Wp.id]<=0){ensureWP();return}
  if(Wp.thr){if(!P.veh)wThrow(Wp);return}
  G.ammo[Wp.id]--;P.fireCD=Wp.rate*(FRZ.on>0?.75:1);hudWP();
- const aimOn=!P.veh&&IN.aim,ah=aimOn?CAM.yaw:P.veh?P.h:P.ch.h,tg=findTarget(ah,Wp.range,P.veh?.55:aimOn?.25:.8,!P.veh);/* Ciro: mirando cono stretto, +22% di precisione e rosa dimezzata */
- const ox=P.x+Math.sin(ah)*(P.veh?1.2:.5),oz=P.z+Math.cos(ah)*(P.veh?1.2:.5),oy=P.veh?1.5:1.42;
- if(!P.veh){if(tg)P.ch.h=Math.atan2(tg.x-P.ch.x,tg.z-P.ch.z);P.ch.aim=.5}
+ const aimOn=aimOk(),A=aimOn?aimRay():null,ah=aimOn?CAM.yaw:P.veh?P.h:P.ch.h,tg=aimOn?findTarget(ah,Wp.range,P.veh?.3:.25,true,A):findTarget(ah,Wp.range,P.veh?.55:.8,!P.veh);/* Ciro: mirando cono stretto (3D, sul mirino), +22% di precisione e rosa dimezzata; senza mira dal veicolo resta il cono davanti */
+ const V0=P.veh;let ox=P.x+Math.sin(ah)*(V0?1.2:.5),oz=P.z+Math.cos(ah)*(V0?1.2:.5),oy=V0?1.5:1.42;
+ if(A){if(V0){const sd=V0.V.two?0:.4;ox=V0.x+Math.cos(V0.h)*sd+A.dx*.7;oz=V0.z-Math.sin(V0.h)*sd+A.dz*.7;oy=V0.y+(V0.V.two?1.45:1.3)+A.dy*.5}else{oy=P.ch.y+1.42+A.dy*.4}}/* drive-by: dal finestrino del guidatore (a sinistra) o dal motorino, verso la mira */
+ if(!P.veh){if(tg&&!aimOn)P.ch.h=Math.atan2(tg.x-P.ch.x,tg.z-P.ch.z);P.ch.aim=.5}
  const n=Wp.pel||1;let hitAny=0;
  for(let k=0;k<n;k++){const acc=tg?cl(1-tg.d/Wp.range*.55-(P.veh?.12:0)+(aimOn?.22:0),.25,aimOn?.98:.95):0;let ex,ez,ey=1.2;
-  if(tg&&Math.random()<acc){ex=tg.x+rnd(-.3,.3);ez=tg.z+rnd(-.3,.3);hitAny=1;applyHit(tg.o,Wp.dmg*frMul(),Wp)}
+  if(tg&&Math.random()<acc){ex=tg.x+rnd(-.3,.3);ez=tg.z+rnd(-.3,.3);if(A)ey=tg.y;hitAny=1;applyHit(tg.o,Wp.dmg*frMul(),Wp)}
+  else if(A){let dx=A.dx,dy=A.dy,dz=A.dz;if(tg){dx=tg.x-A.x;dy=tg.y-A.y;dz=tg.z-A.z}const s=Wp.spr*(tg?1:.5),ya=Math.atan2(dx,dz)+rnd(-s,s),pa=Math.atan2(dy,hyp(dx,dz))+rnd(-s,s)*.6,c=Math.cos(pa);dx=Math.sin(ya)*c;dz=Math.cos(ya)*c;dy=Math.sin(pa);
+   let d=Wp.range;for(let q=1.5;q<Wp.range;q+=1.5){if(rayHit(A.x+dx*q,A.y+dy*q,A.z+dz*q)){d=q;break}}ex=A.x+dx*d;ey=A.y+dy*d;ez=A.z+dz*d;burst(ex,ey,ez,3,1,.8,.5,1.5,.25,.25)}/* colpo a vuoto in 3D: si ferma su muro, tetto o terreno */
   else{const a=(tg?Math.atan2(tg.x-ox,tg.z-oz):ah)+rnd(-Wp.spr,Wp.spr)*(tg?2:1)*(aimOn?.5:1);let d=Wp.range;for(let s=2;s<Wp.range;s+=2){if(solidAt(ox+Math.sin(a)*s,oz+Math.cos(a)*s)){d=s;break}}ex=ox+Math.sin(a)*d;ez=oz+Math.cos(a)*d;ey=rnd(.5,2.5);burst(ex,ey,ez,3,1,.8,.5,1.5,.25,.25)}
   tracer(ox,oy,oz,ex,ey,ez)}
  fx(2,ox,oy,oz,0,0,0,.06,2.2,1,.8,.4);AU.shot(Wp.id);shake(Wp.id==='pompa'?.25:Wp.id==='ak'?.09:.06);if(hitAny){chalHit();hitMark(0);fren(6)}
@@ -2867,7 +2878,7 @@ function skDraw(put,cx,cz){for(const s of SKM){if(!s.on)continue;const a=G.t-s.t
 function skReset(){for(const s of SKM)s.on=0;SKi=0}
 // Ciro: schizzi d'acqua dalle ruote posteriori sull'asfalto bagnato (k5, pool WFX fisso: niente allocazioni), più fitti con la velocità; su Bassa solo la tua auto e metà
 function wetFx(v,sp,dt){v.wsT=(v.wsT||0)-dt;if(v.wsT>0)return;v.wsT=(QI===0?.14:.07)/Math.min(2,.5+sp/20);if(onDirt(v.x,v.z))return;const fx=Math.sin(v.h),fz=Math.cos(v.h),L=v.V.L*.42,w=MTO.wet;for(const sg of v.V.two?[0]:LR){const wx=v.x-fx*L+fz*sg*.85,wz=v.z-fz*L-fx*sg*.85;wfx(5,wx,v.y+.15,wz,-fx*sp*.18+fz*sg*rnd(.5,1.5)+rnd(-.4,.4),rnd(1,2.2)*w,-fz*sp*.18-fx*sg*rnd(.5,1.5)+rnd(-.4,.4),rnd(.3,.5),.35+sp*.012)}}
-function wReset(){for(const p of PRJ){p.on=0;p.m.visible=false}for(const f of FIRES)f.t=0;for(const f of WFX)f.on=0;IN.aim=0;CAM.ak=0;AIM.tg=null;wheelClose();const ba=$('bAim');if(ba)ba.classList.remove('on')}
+function wReset(){for(const p of PRJ){p.on=0;p.m.visible=false}for(const f of FIRES)f.t=0;for(const f of WFX)f.on=0;IN.aim=0;CAM.ak=0;CAM.ap=0;AIM.tg=null;wheelClose();const ba=$('bAim');if(ba)ba.classList.remove('on')}
 function wProp(){const c=P.ch,w=WP[G.wp],k=w.id==='pugni'?null:w.id;if(c.propR&&!WPK[c.propR])return;if(c.propR!==k)propSet(c,'R',k)}
 const WPK={};for(const w of WP)WPK[w.id]=1;
 function wThrow(Wp){const p=PRJ.find(q=>!q.on);if(!p)return;G.ammo[Wp.id]--;P.fireCD=Wp.rate;hudWP();
@@ -2898,9 +2909,9 @@ function wUpdate(dt){
  for(const f of WFX){if(!f.on)continue;f.t+=dt;if(f.t>=f.life){f.on=0;continue}f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;if(f.k===0){f.vx*=.94;f.vz*=.94;f.vy=f.vy*.96+.6*dt}else if(f.k===3){f.vx*=.96;f.vz*=.96;f.vy-=12*dt;if(f.y<.05){f.y=.05;f.vy=Math.abs(f.vy)*.3}}else if(f.k===5){f.vx*=.95;f.vz*=.95;f.vy-=7*dt}else if(f.k>=2){f.vx*=.95;f.vz*=.95;f.vy*=.96}}
  if(!P.veh)wProp();aimHud(dt)}
 function wfxDraw(gp,sp){cashDraw(gp);for(const f of WFX){if(!f.on)continue;const k=1-f.t/f.life;if(f.k===3)gp.add(f.x,f.y,f.z,2.2,.8+.5*k,.25*k,f.s*(.4+.6*k),k);else if(f.k===0)gp.add(f.x,f.y,f.z,1,.35+.45*k,.08*k,f.s*(.5+.5*k),k);else if(f.k===2)sp.add(f.x,f.y,f.z,.62,.62,.64,f.s*(.7+f.t*1.6),k*.4);else if(f.k===4)sp.add(f.x,f.y,f.z,.5,.4,.27,f.s*(.8+f.t*1.8),k*.5);else if(f.k===5)sp.add(f.x,f.y,f.z,.7,.74,.78,f.s*(.6+f.t*1.6),k*.3);else sp.add(f.x,f.y,f.z,.16,.15,.14,f.s*(1+f.t*1.2),k*.6)}}
-function aimHud(dt){const on=!P.veh&&IN.aim&&G.state==='play'?1:0;if(!AIM.el)AIM.el=$('xhair');const el=AIM.el;if(!el)return;if(on!==AIM.on){AIM.on=on;el.classList.toggle('on',!!on);AIM.red=-1}if(!on){AIM.tg=null;return}
- AIM.tT-=dt;if(AIM.tT<=0){AIM.tT=.1;const w=WP[G.wp];AIM.tg=findTarget(CAM.yaw,w.melee?3:w.range,.25,true)}
- const s=1.5-.7*(CAM.ak||0)+(P.ch.spd>.5?.35:0)+(P.fireCD>0?.25:0);AIM.s+=(s-AIM.s)*(1-Math.exp(-10*dt));el.style.transform='translate(-50%,-50%) scale('+AIM.s.toFixed(2)+')';
+function aimHud(dt){aimBtn();const on=aimOk()?1:0;if(!AIM.el)AIM.el=$('xhair');const el=AIM.el;if(!el)return;if(on!==AIM.on){if(on){CAM.ap=cl(.05-CAM.pitch*.5,AIMP.lo,AIMP.hi);AIM.tT=0;if(P.veh)ensureWP()}AIM.on=on;el.classList.toggle('on',!!on);AIM.red=-1}if(!on){AIM.tg=null;return}
+ AIM.tT-=dt;if(AIM.tT<=0){AIM.tT=.1;const w=WP[G.wp];AIM.tg=findTarget(CAM.yaw,w.melee?3:w.range,P.veh?.3:.25,true,aimRay())}
+ const s=1.5-.7*(CAM.ak||0)+(!P.veh&&P.ch.spd>.5?.35:0)+(P.fireCD>0?.25:0);AIM.s+=(s-AIM.s)*(1-Math.exp(-10*dt));el.style.transform='translate(-50%,-50%) scale('+AIM.s.toFixed(2)+')';
  const red=AIM.tg?1:0;if(red!==AIM.red){AIM.red=red;el.classList.toggle('hit',!!red)}}
 // ---------- ruota delle armi (pressione lunga sul selettore: niente pausa, un tocco fuori la chiude) ----------
 const WHL={el:null,t:0,lp:0};
@@ -3005,9 +3016,9 @@ function juiceUpdate(dt){if(JU.hmT>0){JU.hmT-=dt;if(JU.hmT<=0&&JU.hm)JU.hm.style
  cashUpdate(dt);smokeUpdate(dt);trunkUpdate(dt);driveJuice(dt);qkHud()}
 function juiceReset(){JU.hs=0;JU.hmT=0;if(JU.hm)JU.hm.style.opacity='0';FRZ.v=0;FRZ.on=0;FRZ.idle=0;frHud();for(const o of CASH)o.on=0;SMK.k=null;SMK.t=0;SMK.run=0;SMK.high=0;if(P.ch&&P.ch.propL==='cig')propSet(P.ch,'L',null);TRK.v=null;if(TRK.p)TRK.p.visible=false;DR.n=0;DR.sum=0;DR.t=0;DR.drT=0;DR.pend=null;DR.py=null;drHud();if(WHL)WHL.gp=0}
 /* L1 sul controller: tocco = arma successiva; tenuto (0,4 s) = ruota delle armi, lo stick sinistro sceglie, al rilascio si prende */
-function gpL1(on,was,now,sx,sy){if(on){if(!was){WHL.l1=now;return}if(!WHL.gp&&now-WHL.l1>400&&G.state==='play'&&!G.paused){wheelOpen();WHL.gp=1;WHL.sel=-1}
+function gpL1(on,was,now,sx,sy){if(on){if(!was){WHL.l1=now;return}if(!WHL.gp&&!P.veh&&now-WHL.l1>400&&G.state==='play'&&!G.paused){wheelOpen();WHL.gp=1;WHL.sel=-1}
   if(WHL.gp){IN.jx=IN.jy=0;if(Math.hypot(sx,sy)>.5){const n=WP.length;let i=Math.round((Math.atan2(sy,sx)+1.5708)/6.283*n);i=((i%n)+n)%n;if(i!==WHL.sel){WHL.sel=i;wheelHi(i)}}}return}
- if(!was)return;if(WHL.gp){WHL.gp=0;if(WHL.sel>=0&&canUse(WHL.sel)){G.wp=WHL.sel;hudWP();AU.punch()}wheelClose()}else cycleWP()}
+ if(!was)return;if(WHL.gp){WHL.gp=0;if(WHL.sel>=0&&canUse(WHL.sel)){G.wp=WHL.sel;hudWP();AU.punch()}wheelClose()}else if(!(P.veh&&now-WHL.l1>AIMP.va))cycleWP()}/* Ciro: sui veicoli L1 tenuto = mira (drive-by), tocco breve = arma successiva */
 function wheelHi(i){if(!WHL.el)return;[...WHL.el.children].forEach((b,j)=>{b.style.borderColor=j===i?'#fff':j===G.wp?'#ffc24a':'rgba(255,246,232,.5)';b.style.transform='translate(-50%,-50%) scale('+(j===i?1.15:1)+')'})}
 // ================= SFIDE LAMPO (Ciro): ogni tanto una prova breve con premio immediato, pagato da reward() =================
 function reward(eur,why){eur=Math.round(eur*100)/100;if(!(eur>0))return 0;G.money+=eur;G.stats.earn+=eur;hudMoney();if(why!==null){notify('+€'+fmt(eur)+(why?' · '+why:''));juice('eur',eur,null,1)}AU.cash();save(1);return eur}
@@ -3476,29 +3487,32 @@ function baristaUpdate(dt){const c=CH.find(q=>q.role==='bar');if(!c||!POI.bar)re
 // ---------- navigatore verso i posti di Michele ----------
 function setWpt(k){const p=k==='bar'?POI.bar:POI.covo;if(!p)return;G.wpt={x:p.x,z:p.z,n:k==='bar'?'Maj Nott':'Fuori Sant’Anna'};notify('Navigatore: '+G.wpt.n);gpsNow()}
 // ================= TELECAMERA =================
-const CAM={yaw:0,pitch:.18,dragT:0,shake:0,fov:62,menuT:0,px:0,py:0,pz:0,init:0,ak:0};
+const CAM={ap:0,yaw:0,pitch:.18,dragT:0,shake:0,fov:62,menuT:0,px:0,py:0,pz:0,init:0,ak:0};
 function shake(a){CAM.shake=Math.max(CAM.shake,a)}
 function camUpdate(dt){
  if(G.cut){cutCam(dt);return}
  if(G.state!=='play'){menuCam(dt);return}
  const v=P.veh;CAM.dragT-=dt;
- if(v){const vf=vehFwd(v),sp=vehSpeed(v),th=sp>4&&vf>0?Math.atan2(v.vx,v.vz):v.h;if(CAM.dragT<=0)CAM.yaw+=wrapA(th-CAM.yaw)*(1-Math.exp(-(sp>2?3.2:1.4)*dt))}
+ if(v){const vf=vehFwd(v),sp=vehSpeed(v),th=sp>4&&vf>0?Math.atan2(v.vx,v.vz):v.h;if(CAM.dragT<=0&&!aimOk())CAM.yaw+=wrapA(th-CAM.yaw)*(1-Math.exp(-(sp>2?3.2:1.4)*dt))}
  /* Ciro: ak = quanto si sta mirando (0-1), morbido; a 0 la telecamera è identica a prima */
- const ak=CAM.ak+=((!v&&IN.aim?1:0)-CAM.ak)*(1-Math.exp(-9*dt));
+ const ak=CAM.ak+=((aimOk()?1:0)-CAM.ak)*(1-Math.exp(-9*dt));
  if(!v&&ak<=.1&&CAM.dragT<=0&&P.ch.spd>.5)CAM.yaw+=wrapA(P.ch.h-CAM.yaw)*(1-Math.exp(-.9*dt));
  CAM.yaw=wrapA(CAM.yaw);
  const pas=v&&P.pas,dist=v?(pas?6.2:v.V.two?5.4:v.t==='van'?10.5:8):4.4-2.3*ak,hgt=(v?(pas?2:v.V.two?1.9:2.5):1.25-.3*ak)+CAM.pitch*dist; /* Ciro: da passeggero la telecamera sta più vicina e sul lato destro */
- const fx=Math.sin(CAM.yaw),fz=Math.cos(CAM.yaw),rx=-fz,rz=fx,tx=P.x+(v?(pas?rx*.9:0):rx*(.55+.35*ak)),tz=P.z+(v?(pas?rz*.9:0):rz*(.55+.35*ak)),ty=v?v.y+1.25:P.ch.y+1.55;
- let cx=tx-fx*dist,cz=tz-fz*dist,cy=ty+hgt;
+ let fx=Math.sin(CAM.yaw),fz=Math.cos(CAM.yaw),rx=-fz,rz=fx,tx=P.x+(v?(pas?rx*.9:0):rx*(.55+.35*ak)),tz=P.z+(v?(pas?rz*.9:0):rz*(.55+.35*ak)),ty=v?v.y+1.25:P.ch.y+1.55;
+ let cx=tx-fx*dist,cz=tz-fz*dist,cy=ty+hgt,lx=tx+fx*(v?4:1.6+6*ak),ly=ty+.2-cl((cam.aspect-1.2)/.9,0,1)*.2*dist,lz=tz+fz*(v?4:1.6+6*ak);
+ /* Ciro (mira 360): mirando, la telecamera va sul raggio della mira (perno - dir*d) e guarda lungo di esso: il centro dello schermo e' dove va il colpo; a ak=0 tutto come prima */
+ if(ak>.001){const A=aimRay();let d=v?(v.V.two?4.2:v.t==='van'?8:6):2.1;if(A.dy>.05)d=Math.min(d,Math.max(.6,(A.y-groundY(A.x-A.dx*d,A.z-A.dz*d)-.35)/A.dy));
+  cx+=(A.x-A.dx*d-cx)*ak;cy+=(A.y-A.dy*d-cy)*ak;cz+=(A.z-A.dz*d-cz)*ak;lx+=(A.x+A.dx*8-lx)*ak;ly+=(A.y+A.dy*8-ly)*ak;lz+=(A.z+A.dz*8-lz)*ak;tx+=(A.x-tx)*ak;ty+=(A.y-ty)*ak;tz+=(A.z-tz)*ak}
  /* Peppe: la lunghezza del braccio (u) si accorcia in fretta davanti a un ostacolo e si riallunga piano: prima la telecamera scattava di 0,7 m a ogni colonna o lampione */
  let uh=1;const n=Math.ceil(dist/.7);for(let k=1;k<=n;k++){const t=k/n;if(solidAt(tx+(cx-tx)*t,tz+(cz-tz)*t)){uh=Math.max(.2,(k-1.5)/n);break}}
  if(CAM.u==null||!CAM.init)CAM.u=uh;else CAM.u+=(uh-CAM.u)*(1-Math.exp(-(uh<CAM.u?18:2.5)*dt));
- if(CAM.u<.999){const u=CAM.u;cx=tx+(cx-tx)*u;cz=tz+(cz-tz)*u;cy=ty+(cy-ty)*u+.5*(1-u)}
+ if(CAM.u<.999){const u=CAM.u;cx=tx+(cx-tx)*u;cz=tz+(cz-tz)*u;cy=ty+(cy-ty)*u+.5*(1-u)*(1-ak)}
  if(!CAM.init){CAM.px=cx;CAM.py=cy;CAM.pz=cz;CAM.init=1}
- const r=1-Math.exp(-12*dt);CAM.px+=(cx-CAM.px)*r;CAM.py+=(cy-CAM.py)*r;CAM.pz+=(cz-CAM.pz)*r;
+ const r=1-Math.exp(-(12+30*ak)*dt);CAM.px+=(cx-CAM.px)*r;CAM.py+=(cy-CAM.py)*r;CAM.pz+=(cz-CAM.pz)*r;
  const s=CAM.shake;CAM.shake=Math.max(0,s-dt*1.6);
  cam.position.set(CAM.px+rnd(-s,s)*.3,CAM.py+rnd(-s,s)*.3,CAM.pz+rnd(-s,s)*.3);
- const la=v?4:1.6+6*ak;cam.lookAt(tx+fx*la,ty+.2-cl((cam.aspect-1.2)/.9,0,1)*.2*dist,tz+fz*la);
+ cam.lookAt(lx,ly,lz);
  const dk=G.drunk;if(dk>0){cam.rotateZ(Math.sin(G.t*.8)*.075*dk+Math.sin(G.t*2.1)*.02*dk);cam.rotateX(Math.sin(G.t*.6)*.03*dk)}
  const f=62-12*ak+(v?Math.min(17,vehSpeed(v)*.36):0)+(dk>0?Math.sin(G.t*1.1)*6*dk+4*dk:0);if(Math.abs(f-CAM.fov)>.05||cam.fov!==CAM.fov){CAM.fov+=(f-CAM.fov)*(1-Math.exp(-3*dt));cam.fov=CAM.fov;cam.updateProjectionMatrix();updPtScale()}}
 function menuCam(dt){CAM.menuT+=dt;const t=CAM.menuT*.04;cam.position.set(-300+Math.sin(t)*190,52+Math.sin(t*1.3)*10,590+Math.cos(t*.7)*40);cam.lookAt(-190+Math.sin(t)*110,14,250);CAM.init=0;
@@ -3551,7 +3565,7 @@ function spdUpd(dt){const v=P.veh;if(!v)return;const f=vehFwd(v),sp=Math.abs(f),
  if(BLK.s){const d=BLK.s,x=d<0?64:176;g.fillStyle=BLK.on?'#3ee07a':'#1f4a2c';if(BLK.on){g.shadowColor='#3ee07a';g.shadowBlur=12}g.beginPath();g.moveTo(x+d*15,214);g.lineTo(x-d*3,199);g.lineTo(x-d*3,207);g.lineTo(x-d*15,207);g.lineTo(x-d*15,221);g.lineTo(x-d*3,221);g.lineTo(x-d*3,229);g.closePath();g.fill();g.shadowBlur=0}/*Ciro: spia delle frecce ai lati della marcia*/
  /*Ciro: carburante, barretta sotto le cifre con la pompa: verde, ambra sotto il 15%, rossa lampeggiante sotto il 5%*/
  if(fq>=0){const c2=fp<FUEL.crit?(fb?'#ff4a3a':'#8a2a20'):fp<FUEL.low?'#ffb02e':'#7be3a0';g.fillStyle='rgba(255,255,255,.2)';g.fillRect(98,173,62,12);g.fillStyle=c2;if(fq>0)g.fillRect(98,173,Math.max(3,62*fq/50),12);g.fillRect(79,170,11,16);g.fillRect(90,173,4,3);g.fillRect(92,173,3,9);g.fillStyle='rgba(8,10,16,.9)';g.fillRect(81,172,7,5)}}
-function hudAux(){hudRadio();$('bAim').style.display=P.veh?'none':'flex';if(P.veh&&IN.aim){IN.aim=0;$('bAim').classList.remove('on')};$('bAux').textContent=P.veh?'Freno a mano':'Corri';$('bHorn').style.display=P.veh?'flex':'none';swSync();{const c4=!!(P.veh&&!P.veh.V.two);$('btns').classList.toggle('c4',c4);if(!c4&&!SW.on){IN.thr=0;$('bGas').classList.remove('dn');$('bGas').style.setProperty('--p',0)}$('bJump').style.display=P.veh?'none':'flex'}$('speedo').style.display=P.veh?'block':'none';document.body.classList.toggle('inV',!!P.veh);if(BLK.s&&BLK.v!==P.veh)blkSet(0);else blkHud();$('bCar').style.visibility=P.veh||nearestVeh(3.9)?'':'hidden'}
+function hudAux(){hudRadio();aimBtn();$('bAux').textContent=P.veh?'Freno a mano':'Corri';$('bHorn').style.display=P.veh?'flex':'none';swSync();{const c4=!!(P.veh&&!P.veh.V.two);$('btns').classList.toggle('c4',c4);if(!c4&&!SW.on){IN.thr=0;$('bGas').classList.remove('dn');$('bGas').style.setProperty('--p',0)}$('bJump').style.display=P.veh?'none':'flex'}$('speedo').style.display=P.veh?'block':'none';document.body.classList.toggle('inV',!!P.veh);if(BLK.s&&BLK.v!==P.veh)blkSet(0);else blkHud();$('bCar').style.visibility=P.veh||nearestVeh(3.9)?'':'hidden'}
 function hudObj(){const o=G.ord;let h='';
  if(G.mode==='free')h='Esplora Napoli liberamente';
  else if(!o)h='In attesa di un nuovo ordine…';
@@ -3804,14 +3818,14 @@ function wireInput(){
  $('bCar').addEventListener('click',()=>carBtn());$('bCtx').addEventListener('click',()=>{if(CTX.fn)CTX.fn()});$('obj').addEventListener('pointerdown',e=>{e.stopPropagation();objBig(4)});
  $('bPause').addEventListener('click',()=>pauseGame(1));$('askY').addEventListener('click',()=>reqYes());$('askNo').addEventListener('click',()=>reqNo());$('barX').addEventListener('click',()=>closeBar());$('wpBox').addEventListener('click',()=>{if(WHL.lp){WHL.lp=0;return}cycleWP()});{const wb=$('wpBox'),st=()=>clearTimeout(WHL.t);wb.addEventListener('pointerdown',()=>{st();WHL.lp=0;WHL.t=setTimeout(()=>{WHL.lp=1;wheelOpen()},450)});['pointerup','pointercancel','pointerleave'].forEach(n=>wb.addEventListener(n,st))}
  const cv=$('c');let drag=null;
- cv.addEventListener('pointerdown',e=>{if(G.state!=='play'||drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
- cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;CAM.yaw=wrapA(CAM.yaw-dx*.0065);CAM.pitch=cl(CAM.pitch+dy*.003,-.05,.55);CAM.dragT=1.6});
- const du=e=>{if(drag&&e.pointerId===drag.id)drag=null};cv.addEventListener('pointerup',du);cv.addEventListener('pointercancel',du);
+ cv.addEventListener('pointerdown',e=>{if(e.button===2&&G.state==='play'){IN.aim=1;AIM.rm=1;$('bAim').classList.add('on')}if(G.state!=='play'||drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;CAM.yaw=wrapA(CAM.yaw-dx*.0065);if(aimOk())CAM.ap=cl(CAM.ap-dy*.0045,AIMP.lo,AIMP.hi);else CAM.pitch=cl(CAM.pitch+dy*.003,-.05,.55);CAM.dragT=1.6});/* Ciro: mirando, su e giu' muovono il mirino (-35°..+60°) */
+ const du=e=>{if(e.button===2&&AIM.rm){AIM.rm=0;IN.aim=0;$('bAim').classList.remove('on')}if(drag&&e.pointerId===drag.id)drag=null};cv.addEventListener('pointerup',du);cv.addEventListener('pointercancel',du);
  const map={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
  addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.repeat&&!map[e.code])return;if(map[e.code]){K[map[e.code]]=1;e.preventDefault()}
   if(G.state!=='play'||G.cut)return;if(e.code==='Space'){IN.fire=1;e.preventDefault()}if(e.code==='ShiftLeft'||e.code==='ShiftRight')IN.aux=1;
-  if(e.code==='KeyF')carBtn();if(e.code==='KeyE'&&CTX.fn)CTX.fn();if(e.code==='KeyQ')cycleWP();if(e.code==='KeyV')punchBtn();if(e.code==='KeyG')smokeCons('sig');if(e.code==='KeyJ')smokeCons('jnt');if(e.code==='KeyC'){if(P.veh)blkSet(1);else IN.aim=1}if(e.code==='KeyX'&&!P.veh)crouchTap();if(e.code==='KeyZ'){if(P.veh)blkSet(-1);else jumpGo()}if(P.veh&&(e.code==='Comma'||e.code==='Period'))blkSet(e.code==='Comma'?-1:1);/* Ciro: frecce in auto Z/C o , e . */if(e.code==='KeyH'&&P.veh&&!e.repeat)hornStart(P.veh);if(e.code==='KeyM')bigMapOpen();if(e.code==='KeyT')phoneOpen();if(e.code==='KeyR'&&P.veh)radioCycle();if(e.code==='KeyP'||e.code==='Escape')pauseGame(!G.paused)});
- addEventListener('keyup',e=>{if(map[e.code])K[map[e.code]]=0;if(e.code==='KeyH')hornStop();if(e.code==='Space')IN.fire=0;if(e.code==='KeyC')IN.aim=0;if(e.code==='ShiftLeft'||e.code==='ShiftRight')IN.aux=0});
+  if(e.code==='KeyF')carBtn();if(e.code==='KeyE'&&CTX.fn)CTX.fn();if(e.code==='KeyQ')cycleWP();if(e.code==='KeyV')punchBtn();if(e.code==='KeyG')smokeCons('sig');if(e.code==='KeyJ')smokeCons('jnt');if(e.code==='KeyC'){if(P.veh)blkSet(1);else IN.aim=1}if(e.code==='KeyB')IN.aim=1;if(e.code==='KeyX'&&!P.veh)crouchTap();if(e.code==='KeyZ'){if(P.veh)blkSet(-1);else jumpGo()}if(P.veh&&(e.code==='Comma'||e.code==='Period'))blkSet(e.code==='Comma'?-1:1);/* Ciro: frecce in auto Z/C o , e . */if(e.code==='KeyH'&&P.veh&&!e.repeat)hornStart(P.veh);if(e.code==='KeyM')bigMapOpen();if(e.code==='KeyT')phoneOpen();if(e.code==='KeyR'&&P.veh)radioCycle();if(e.code==='KeyP'||e.code==='Escape')pauseGame(!G.paused)});
+ addEventListener('keyup',e=>{if(map[e.code])K[map[e.code]]=0;if(e.code==='KeyH')hornStop();if(e.code==='Space')IN.fire=0;if(e.code==='KeyC'||e.code==='KeyB')IN.aim=0;if(e.code==='ShiftLeft'||e.code==='ShiftRight')IN.aux=0});
  document.addEventListener('contextmenu',e=>e.preventDefault())}
 function keysToInput(){if(JOY.id!==null)return;const kx=(K.r?1:0)-(K.l?1:0),ky=(K.u?1:0)-(K.d?1:0);if(kx||ky||IN._k){IN.jx=kx;IN.jy=ky;IN._k=kx||ky?1:0}}
 function carBtn(){if(G.state!=='play'||G.paused)return;if(P.veh){exitVeh();return}const v=nearestVeh(3.9);if(v)enterVeh(v);else notify('Nessun veicolo vicino')}
@@ -3890,24 +3904,24 @@ function backBtn(){if(G.state!=='play')return 0;const on=id=>$(id).classList.con
  if(on('bigmap')){bigMapClose();return 1}if(on('sis')){sisClose();return 1}if(on('shop')){closeShop();return 1}if(on('barDlg')){closeBar();return 1}if(on('pan')){panelClose();return 1}if(on('num')){$('numNo').onclick();return 1}
  if(on('dlg')||G.cut)return 1;pauseGame(on('pause')?0:1);return 1}
 // Controller (Carmela): Gamepad API, pensato per il DualSense. A piedi: stick sinistro muove, destro gira la telecamera, R2 (o □) spara, L2 mira, ✕ azione, △ entra, ○ accovacciata, R3 salto.
-// Sui veicoli (Ciro, B2): R2 gas analogico, L2 freno analogico e retromarcia, R1 spara, □ freno a mano, ○ clacson, croce ◀ ▶ frecce, R3 radio, L3 NOS, △ scendi.
+// Sui veicoli (Ciro, B2): R2 gas analogico, L2 freno analogico e retromarcia, R1 spara, L1 tenuto mira (drive-by a 360°, tocco breve = arma successiva), □ freno a mano, ○ clacson, croce ◀ ▶ frecce, R3 radio, L3 NOS, △ scendi.
 // Sempre: L1 armi (tenuto = ruota), Create o croce giù mappa, touchpad o croce su telefono, Options pausa. Menu e pannelli: croce o stick per spostarsi, ✕ conferma, ○ indietro (come il tasto indietro). Vibrazione con playEffect se c'è.
-const GP={on:0,raf:0,sx:0,sy:0,p:[],f:null,mv:0,fire:0,hrn:0,t:0,hp:null,vt:0,ui:null,xb:0};
-const GL={ps:{a:'✕',b:'○',x:'□',y:'△',l2:'L2',r2:'R2',r1:'R1',l3:'L3',r3:'R3'},xb:{a:'A',b:'B',x:'X',y:'Y',l2:'LT',r2:'RT',r1:'RB',l3:'LS',r3:'RS'}};
+const GP={va:0,on:0,raf:0,sx:0,sy:0,p:[],f:null,mv:0,fire:0,hrn:0,t:0,hp:null,vt:0,ui:null,xb:0};
+const GL={ps:{a:'✕',b:'○',x:'□',y:'△',l2:'L2',r2:'R2',r1:'R1',l3:'L3',r3:'R3',l1:'L1'},xb:{a:'A',b:'B',x:'X',y:'Y',l2:'LT',r2:'RT',r1:'RB',l3:'LS',r3:'RS',l1:'LB'}};
 function gpPad(){const L=navigator.getGamepads?navigator.getGamepads():[];for(const g of L)if(g&&g.connected)return g;return null}
 function gpRumble(ms,s,w){if(SET.vib===0)return;const g=gpPad(),a=g&&g.vibrationActuator;if(!a||!a.playEffect)return;try{const r=a.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:s,weakMagnitude:w});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-function gpGlyphs(g){GP.xb=/xbox|045e/i.test(g.id)&&!/054c/i.test(g.id)?1:0;const T=GL[GP.xb?'xb':'ps'],s=document.body.style;s.setProperty('--gA',"'"+T.a+"'");s.setProperty('--gB',"'"+T.b+"'");s.setProperty('--gX',"'"+T.x+"'");s.setProperty('--gY',"'"+T.y+"'");s.setProperty('--gL2',"'"+T.l2+"'");s.setProperty('--gR2',"'"+T.r2+"'");for(const q of['r1','l3','r3'])s.setProperty('--g'+q.toUpperCase(),"'"+T[q]+"'")}
+function gpGlyphs(g){GP.xb=/xbox|045e/i.test(g.id)&&!/054c/i.test(g.id)?1:0;const T=GL[GP.xb?'xb':'ps'],s=document.body.style;s.setProperty('--gA',"'"+T.a+"'");s.setProperty('--gB',"'"+T.b+"'");s.setProperty('--gX',"'"+T.x+"'");s.setProperty('--gY',"'"+T.y+"'");s.setProperty('--gL2',"'"+T.l2+"'");s.setProperty('--gR2',"'"+T.r2+"'");for(const q of['r1','l3','r3','l1'])s.setProperty('--g'+q.toUpperCase(),"'"+T[q]+"'")}
 function gpUiList(){let best=null,bz=-1;for(const o of document.querySelectorAll('.ov.on')){if(o.id==='big'||o.id==='cap'||o.id==='agCut')continue;const z=+getComputedStyle(o).zIndex||0;if(z>=bz&&o.querySelector('button,input')){best=o;bz=z}}
  if(!best)return null;const L=[];for(const e of best.querySelectorAll('button,input,.tgRow,.waRow')){const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(r.width<4||r.height<4||cs.visibility==='hidden'||e.disabled||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;L.push(e)}return{o:best,L}}
 function gpMove(L,dx,dy){let cur=GP.f&&L.includes(GP.f)?GP.f:null;if(!cur){GP.f=L[0];return L[0]}const c=cur.getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;let best=null,bs=1e9;
  for(const e of L){if(e===cur)continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2-cx,y=r.top+r.height/2-cy,a=x*dx+y*dy,p=Math.abs(x*dy)+Math.abs(y*dx);if(a<=2)continue;const s=a+p*2.2;if(s<bs){bs=s;best=e}}return best||cur}
 function gpFocus(e){if(GP.f&&GP.f!==e)GP.f.classList.remove('gpf');GP.f=e;if(e){e.classList.add('gpf');try{e.scrollIntoView({block:'nearest',inline:'nearest'})}catch(x){}}}
-function gpTick(){const g=gpPad();if(!g){GP.raf=0;if(GP.on){GP.on=0;document.body.classList.remove('gp');if(GP.mv){IN.jx=IN.jy=0;GP.mv=0}if(GP.fire){IN.fire=IN.aux=0;GP.fire=0}if(GP.hrn){hornStop();GP.hrn=0}IN.gpt=IN.gpb=0;blkSet(0);gpFocus(null)}return}
+function gpTick(){const g=gpPad();if(!g){GP.raf=0;if(GP.on){GP.on=0;document.body.classList.remove('gp');if(GP.mv){IN.jx=IN.jy=0;GP.mv=0}if(GP.fire){IN.fire=IN.aux=0;GP.fire=0}if(GP.hrn){hornStop();GP.hrn=0}if(GP.va){GP.va=0;IN.aim=0}IN.gpt=IN.gpb=0;blkSet(0);gpFocus(null)}return}
  GP.raf=requestAnimationFrame(gpTick);const now=performance.now(),dt=Math.min(.1,(now-GP.t)/1000||.016);GP.t=now;
  if(!GP.on){GP.on=1;document.body.classList.add('gp');gpGlyphs(g);try{notify('🎮 Controller collegato')}catch(e){}}
  const B=i=>{const b=g.buttons[i];return!!b&&(b.pressed||b.value>.5)},E=i=>B(i)&&!GP.p[i],ax=i=>{const v=g.axes[i]||0;return Math.abs(v)<.16?0:v};
  const ui=gpUiList(),menu=ui||G.state!=='play'||G.paused;
- if(menu){IN.gpt=IN.gpb=0;if(GP.mv){IN.jx=IN.jy=0;GP.mv=0}if(GP.fire){IN.fire=IN.aux=0;GP.fire=0}if(GP.hrn){hornStop();GP.hrn=0}
+ if(menu){IN.gpt=IN.gpb=0;if(GP.va){GP.va=0;IN.aim=0}if(GP.mv){IN.jx=IN.jy=0;GP.mv=0}if(GP.fire){IN.fire=IN.aux=0;GP.fire=0}if(GP.hrn){hornStop();GP.hrn=0}
   if(ui){const L=ui.L;if(!L.length){GP.f=null}else{if(!GP.f||!L.includes(GP.f)||GP.ui!==ui.o){GP.ui=ui.o;gpFocus(L.includes(GP.f)?GP.f:L[0])}
    const sx=ax(0),sy=ax(1);let dx=E(15)||GP.sx<.5&&sx>.5?1:E(14)||GP.sx>-.5&&sx<-.5?-1:0,dy=E(13)||GP.sy<.5&&sy>.5?1:E(12)||GP.sy>-.5&&sy<-.5?-1:0;GP.sx=sx;GP.sy=sy;
    if(dx||dy){const n=gpMove(L,dx,dy);if(n)gpFocus(n);gpRumble(15,.1,.2)}
@@ -3918,11 +3932,11 @@ function gpTick(){const g=gpPad();if(!g){GP.raf=0;if(GP.on){GP.on=0;document.bod
   GP.p=g.buttons.map((b,i)=>B(i));return}
  GP.ui=null;if(GP.f)gpFocus(null);
  const lx=ax(0),ly=ax(1);if(JOY.id===null){if(lx||ly){const m=Math.min(1,Math.hypot(lx,ly));IN.jx=lx;IN.jy=-ly;if(m>1){IN.jx/=m;IN.jy/=m}GP.mv=1}else if(GP.mv){IN.jx=IN.jy=0;GP.mv=0}}
- const rx=ax(2),ry=ax(3);if(rx||ry){CAM.yaw=wrapA(CAM.yaw-rx*dt*2.8);CAM.pitch=cl(CAM.pitch+ry*dt*1.2,-.05,.55);CAM.dragT=1.6}
+ const rx=ax(2),ry=ax(3);if(rx||ry){CAM.yaw=wrapA(CAM.yaw-rx*dt*2.8);if(aimOk())CAM.ap=cl(CAM.ap-ry*dt*1.6,AIMP.lo,AIMP.hi);else CAM.pitch=cl(CAM.pitch+ry*dt*1.2,-.05,.55);CAM.dragT=1.6}/* Ciro: mirando lo stick destro muove anche il pitch */
  const inV=!!P.veh,tv=i=>{const b=g.buttons[i];if(!b)return 0;const x=b.value>0?b.value:b.pressed?1:0;return x<.04?0:Math.min(1,(x-.04)/.92)};IN.gpt=inV?tv(7):0;IN.gpb=inV?tv(6):0;
- const fr=inV?B(5):B(7)||B(2),au=inV?B(2):B(6)||g.buttons[6]&&g.buttons[6].value>.3;if(fr||au||GP.fire){IN.fire=fr?1:0;IN.aux=au&&inV?1:0;IN.aim=au&&!inV?1:0;GP.fire=fr||au?1:0}/* Ciro (B2, decisione del capo): a piedi R2/□ spara e L2 mira; sui veicoli R2 gas e L2 freno analogici (IN.gpt/gpb), R1 spara, □ freno a mano */
+ const fr=inV?B(5):B(7)||B(2),au=inV?B(2):B(6)||g.buttons[6]&&g.buttons[6].value>.3;if(fr||au||GP.fire){IN.fire=fr?1:0;IN.aux=au&&inV?1:0;if(!inV)IN.aim=au?1:0;GP.fire=fr||au?1:0}/* Ciro (B2, decisione del capo): a piedi R2/□ spara e L2 mira; sui veicoli R2 gas e L2 freno analogici (IN.gpt/gpb), R1 spara, □ freno a mano */
  if(fr&&now-GP.vt>120){GP.vt=now;gpRumble(45,.25,.45)}
- if(E(0)&&CTX.fn)CTX.fn();if(E(3))carBtn();gpL1(B(4),GP.p[4],now,ax(0),ax(1));if(P.veh){if(E(11))radioCycle();if(E(10))nosGo();if(E(14))blkSet(-1);if(E(15))blkSet(1)}/* Ciro: sui veicoli croce ◀ ▶ frecce, R3 radio, L3 NOS */if(E(8)||E(13))bigMapOpen();if(E(17)||E(12))phoneOpen();if(E(9))pauseGame(1);
+ if(E(0)&&CTX.fn)CTX.fn();if(E(3))carBtn();gpL1(B(4),GP.p[4],now,ax(0),ax(1));{const va=inV&&B(4)&&GP.p[4]&&now-WHL.l1>AIMP.va?1:0;if(va!==GP.va){GP.va=va;IN.aim=va;$('bAim').classList.toggle('on',!!va)}}/* Ciro: sui veicoli L1 tenuto (da 180 ms) = mira drive-by; stick destro gira la mira, R1 spara, R2/L2 e stick sinistro guidano */if(P.veh){if(E(11))radioCycle();if(E(10))nosGo();if(E(14))blkSet(-1);if(E(15))blkSet(1)}/* Ciro: sui veicoli croce ◀ ▶ frecce, R3 radio, L3 NOS */if(E(8)||E(13))bigMapOpen();if(E(17)||E(12))phoneOpen();if(E(9))pauseGame(1);
  if(!P.veh){if(E(1))crouchTap();if(E(11))jumpGo()}/* Ciro: a piedi ○ = accovacciata (2 tocchi = salto), R3 = salto */
  if(B(1)&&P.veh&&!GP.hrn){GP.hrn=1;hornStart(P.veh)}else if(!B(1)&&GP.hrn){GP.hrn=0;hornStop()}
  if(GP.hp!=null&&G.hp<GP.hp-.5)gpRumble(Math.min(450,120+(GP.hp-G.hp)*9),.9,.6);GP.hp=G.hp;
@@ -6166,7 +6180,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);if(BN.want)setTimeout(bnIntro,400);
- window.ND={BLK,blkSet,STAZ,PUMP,pumpStart,pumpStop,pumpStep,pumpAt,pumpCan,stazNear,stazHint,ctxUpdate,CTX,pauseGame,fuelWarn,SW,swSync,ft:{push:ftPush,calc:ftStats,FQ,calcRaw:ftCalc},bench:{BN,BS,start:bnStart,intro:bnIntro},crouchTap,jumpGo,GST,GAITK,thrIn,engRpm,engProf,spdRpm,SKM,decalUpdate,BLOB:()=>BLOB,tireN:()=>TFN,LOGHI,VT,DEAL,MTO,RAIN,LT,rain:mtoSet,mtoSave,OC,ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,FUEL,fuelPct,fuelSet,fuelLv,fuelLoad,fuelInit,fuelUse,fuelThr,carSpawnAt,spdUpd,SPD,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,QV,PF,VMAT:()=>VMAT,LAMS,TXL,MSTD,shGuard,SHF,ppWeather,ppGuard,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
+ window.ND={aimRay,aimOk,AIMP,vehGun,findTarget,aimHud,BLK,blkSet,STAZ,PUMP,pumpStart,pumpStop,pumpStep,pumpAt,pumpCan,stazNear,stazHint,ctxUpdate,CTX,pauseGame,fuelWarn,SW,swSync,ft:{push:ftPush,calc:ftStats,FQ,calcRaw:ftCalc},bench:{BN,BS,start:bnStart,intro:bnIntro},crouchTap,jumpGo,GST,GAITK,thrIn,engRpm,engProf,spdRpm,SKM,decalUpdate,BLOB:()=>BLOB,tireN:()=>TFN,LOGHI,VT,DEAL,MTO,RAIN,LT,rain:mtoSet,mtoSave,OC,ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,FUEL,fuelPct,fuelSet,fuelLv,fuelLoad,fuelInit,fuelUse,fuelThr,carSpawnAt,spdUpd,SPD,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,QV,PF,VMAT:()=>VMAT,LAMS,TXL,MSTD,shGuard,SHF,ppWeather,ppGuard,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
