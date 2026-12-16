@@ -2032,15 +2032,15 @@ const VT={
  sport:{n:'Supercar',L:4.5,W:1.95,r:1.85,acc:16,max:62,steer:2.4,grip:10.5,hp:120,prof:[[-2.25,.25],[2.25,.25],[2.3,.5],[2.1,.62],[.9,.82],[.15,1.15],[-.9,1.17],[-1.9,.95],[-2.28,.85]],ws:[4,5],rw:[6,7],wh:[[1.38,.34],[-1.38,.34]],lf:[2.28,.55,.62],lr:[-2.26,.75,.65],cols:[0xd61f1f,0xf1c40f,0x111111,0xf4f4f2,0x2ecc71]},
  bus:{n:'Autobus ANM',L:11,W:2.5,r:2.8,acc:5,max:22,steer:1.4,grip:7,hp:300,prof:[[-5.5,.42],[5.5,.42],[5.52,1.1],[5.45,3.1],[5.2,3.22],[-5.45,3.22],[-5.52,3.0]],gl:[[5.47,1.7],[5.42,2.95],[-5.3,2.95],[-5.3,1.7]],wh:[[3.6,.5],[-3.4,.5]],lf:[5.5,.9,.95],lr:[-5.5,1.2,1],cols:[0xe67e22,0xf4f4f2]},
  amb:{n:'Ambulanza',L:5,W:2,r:2.05,acc:9,max:36,steer:1.95,grip:8,hp:160,amb:1,prof:[[-2.5,.35],[2.5,.35],[2.52,.8],[2.3,1.1],[1.7,1.45],[1.4,2.3],[-2.45,2.35],[-2.52,2.25]],gl:[[1.754,1.562],[1.514,2.202],[.5,2.2],[.5,1.56]],wh:[[1.6,.38],[-1.6,.38]],lf:[2.5,.85,.7],lr:[-2.5,1.1,.75],cols:[0xf4f4f2]},
- scoot:{n:'Scooter 300',L:1.95,W:.7,r:.85,acc:11.5,max:35,steer:2.8,grip:9.6,hp:70,two:1,wh:[[.7,.3],[-.7,.3]],lf:[.86,1.1,0],lr:[-.94,.86,0],cols:[0x111111,0xf4f4f2,0x5d6d7e,0x8b1a1a]},
+ scoot:{n:'Scooter 300',L:1.95,W:.7,r:.85,acc:11.5,max:35,steer:2.8,grip:9.6,hp:70,two:1,tre:[.36,-.1,-.12,-.36,.05],wh:[[.7,.3],[-.7,.3]],lf:[.86,1.1,0],lr:[-.94,.86,0],cols:[0x111111,0xf4f4f2,0x5d6d7e,0x8b1a1a]},
  bici:{n:'Bicicletta',L:1.7,W:.5,r:.8,acc:3.2,max:6,steer:2.6,grip:8.5,hp:50,two:1,pose:'b',ww:.045,sy:.05,wh:[[.55,.33],[-.55,.33]],cols:[0x2e86de,0xd6362b,0x27ae60,0xf1c40f,0x1c1c1c]},
  mono:{n:'Monopattino elettrico',L:1.1,W:.45,r:.6,acc:4.5,max:6,steer:3,grip:9,hp:50,two:1,pose:'m',ww:.06,sy:.19,wh:[[.45,.13],[-.45,.13]],cols:[0x111111,0xf4f4f2,0x1abc9c,0xe67e22]},
  msport:{n:'Moto sportiva',L:2.1,W:.75,r:.95,acc:15,max:52,steer:2.7,grip:10.5,hp:80,two:1,wh:[[.78,.32],[-.78,.32]],lf:[.95,1.05,0],lr:[-1,.9,0],cols:[0xd61f1f,0x111111,0x2e86de,0xf1c40f]},
- moto:{n:'Motorino',L:1.9,W:.66,r:.85,acc:10.5,max:30,steer:2.9,grip:9.5,hp:60,two:1,wh:[[.68,.27],[-.68,.27]],lf:[.82,1.08,0],lr:[-.92,.82,0],cols:[0xd6362b,0x2c3e50,0xecf0f1,0x27ae60,0x2980b9,0x1c1c1c]},
+ moto:{n:'Motorino',L:1.9,W:.66,r:.85,acc:10.5,max:30,steer:2.9,grip:9.5,hp:60,two:1,tre:[.34,-.1,-.12,-.36,.05],wh:[[.68,.27],[-.68,.27]],lf:[.82,1.08,0],lr:[-.92,.82,0],cols:[0xd6362b,0x2c3e50,0xecf0f1,0x27ae60,0x2980b9,0x1c1c1c]},
  // Nunzia 04/12: tre veicoli nuovi a misure vere. cn = nomi dei colori di serie, fin = finitura per colore (0 metallizzata, 1 opaca, 2 perlata: dato per lo shader di Totonno), w2 = cerchio multirazza/a raggi, wc = colore del cerchio,
  // rp = posa di chi guida [coscia, ginocchio, arretramento, braccio, gomito, apertura braccia] (charRender), sy = altezza della sella
  enduro:{n:NOMI.hondaTransalp,L:2.25,W:.9,r:1,acc:13,max:50,steer:2.6,grip:9.8,hp:90,two:1,ww:.13,w2:1,sy:.09,rp:[-1.1,1.7,.15,-1,-.3,.2],wh:[[.8,.38],[-.75,.34]],lf:[.9,1.14,0],lr:[-1.05,.96,0],cols:[0xf4f4f2,0x101012,0x6e7378],cn:['Livrea Transalp tricolore','Nero opaco','Grigio iridio'],fin:[2,1,0],wc:[0xb38a2e,0x55585c]},
- tmax:{n:NOMI.yamahaTmax,L:2.2,W:.8,r:.95,acc:13.5,max:45,steer:2.7,grip:9.8,hp:85,two:1,ww:.15,sy:-.01,rp:[-1.45,1.3,.12,-.8,-.7,.16],wh:[[.79,.28],[-.785,.29]],lf:[1,.875,0],lr:[-1.05,.98,0],cols:[0x121416,0x54585c,0x1d3f86,0xf1eee6,0xa3161c],cn:['Nero tech','Grigio opaco','Blu metallizzato','Bianco perla','Rosso sportivo'],fin:[0,1,0,2,0]},
+ tmax:{n:NOMI.yamahaTmax,L:2.2,W:.8,r:.95,acc:13.5,max:45,steer:2.7,grip:9.8,hp:85,two:1,tre:[.4,-.1,-.12,-.38,.05],ww:.15,sy:-.01,rp:[-1.45,1.3,.12,-.8,-.7,.16],wh:[[.79,.28],[-.785,.29]],lf:[1,.875,0],lr:[-1.05,.98,0],cols:[0x121416,0x54585c,0x1d3f86,0xf1eee6,0xa3161c],cn:['Nero tech','Grigio opaco','Blu metallizzato','Bianco perla','Rosso sportivo'],fin:[0,1,0,2,0]},
  merc:{n:NOMI.mercedesClasseC,L:4.84,W:1.9,r:1.88,acc:12.5,max:50,steer:2.2,grip:9.2,hp:160,w2:1,prof:[[-2.42,.3],[2.42,.3],[2.44,.66],[2.3,.8],[.98,.98],[.26,1.42],[-.95,1.41],[-1.75,1.07],[-2.42,1.0]],ws:[4,5],rw:[6,7],wh:[[1.55,.35],[-1.325,.35]],lf:[2.42,.675,.6],lr:[-2.42,.9,.56],cols:[0x0b0b0d,0x4a4d50,0xf1eee6,0x1b3f7a,0xa3161c],cn:['Nero ossidiana','Grigio opaco','Bianco perla','Blu metallizzato','Rosso sportivo'],fin:[0,1,2,0,0],wc:[0xd0d2d6]}};
 const VTK=Object.keys(VT);
 // Totonno 02/12 (richiesta del capo: veicoli credibili). Carrozzeria "a sezioni" (loft): cofano, parabrezza inclinato, montanti, passaruota veri, fiancate bombate e tetto che rientra.
@@ -2320,7 +2320,7 @@ function addVeh(t,x,z,h,state,colHex){const R=VR[t];if(!R||R.used>=R.n)return nu
  const v={t,V,x,z,h,y:groundY(x,z),vx:0,vz:0,w:0,st:0,spin:0,lean:0,pitch:0,hp:V.hp,state,slot,drv:null,ai:null,col:C(colHex!=null?colHex:sp(V.cols)),dead:0,smokeT:0,horn:0,bump:0,id:Math.random()};fuelInit(v);/*Ciro: carburante della nuova istanza (FUEL.rnd, mai srnd)*/
  R.body.setColorAt(slot,v.col);R.body.instanceColor.needsUpdate=true;VEH.push(v);return v}
 // i posti usati restano compatti (0..used-1): il veicolo nell'ultimo posto si sposta in quello liberato, e count = used
-function delVeh(v){v.drawn=0;const R=VR[v.t];const i=VEH.indexOf(v);if(i<0||v.gone){v.gone=1;return}VEH.splice(i,1);const j=v.slot,l=--R.used;
+function delVeh(v){v.drawn=0;const R=VR[v.t];const i=VEH.indexOf(v);if(i<0||v.gone){v.gone=1;return}if(v.pax)paxFree(v,1);VEH.splice(i,1);const j=v.slot,l=--R.used;
  if(j!==l){const w=VEH.find(u=>u.t===v.t&&u.slot===l);for(const k of VPARTS)if(R[k]){const a=R[k].instanceMatrix.array;if(w)a.copyWithin(j*16,l*16,l*16+16);else R[k].setMatrixAt(j,ZERO)}
   if(w){const c=R.body.instanceColor.array;c.copyWithin(j*3,l*3,l*3+3);R.body.instanceColor.needsUpdate=true;w.slot=j}}
  for(const k of VPARTS)if(R[k]){R[k].count=R.used;R[k].instanceMatrix.needsUpdate=true}v.gone=1}
@@ -2337,16 +2337,16 @@ function vstep(v,dt,thr,st,hb){
  const V=v.V;let fx=Math.sin(v.h),fz=Math.cos(v.h);let vf=v.vx*fx+v.vz*fz,vr=-v.vx*fz+v.vz*fx;
  if(v.dead){thr=0;st=0;hb=1}
  /*Ciro: bagnato (MTO.wet) = frenata -18%, presa laterale -13%, pattina di più in partenza. Burnout (solo giocatore): gas + freno a mano sotto 8 m/s = ruote che pattinano sul posto, al rilascio spinta breve*/
- const wt=MTO.wet,wb=1-.18*wt,bo0=v.bo||0,boOn=v===P.veh&&hb&&!v.dead&&thr>(wt>.5?.22:.35)&&Math.abs(vf)<8&&engProf(v.t).v>0;
+ const pm=v.pm||1,pd=1-pm,/*Nunzia: peso dei passeggeri (motorino in tre): pm 1 / .88 / .78*/wt=MTO.wet,wb=1-.18*wt,bo0=v.bo||0,boOn=v===P.veh&&hb&&!v.dead&&thr>(wt>.5?.22:.35)&&Math.abs(vf)<8&&engProf(v.t).v>0;
  if(boOn)v.bo=Math.min(1,bo0+dt*(3+2*wt));else{if(bo0>.35&&!hb&&thr>.2&&v===P.veh){vf+=(V.two?3:4.5)*bo0*(1-.4*wt);v.bo=0}else v.bo=Math.max(0,bo0-dt*4)}
  v.wsp=v===P.veh&&wt>.3&&thr>.8&&!hb&&vf>-1&&vf<6?wt*.6*(1-Math.max(0,vf)/6):0;
- if(thr>0&&!boOn){if(vf<-.6)vf+=24*thr*dt;else vf+=V.acc*(v.gb||1)*thr*dt*cl(1.15-vf/V.max,0,1)*(1-.35*v.wsp)}
- else if(boOn){}else if(thr<0){if(vf>.6)vf-=26*wb*-thr*dt;else{vf-=V.acc*.55*-thr*dt;if(vf<-9)vf=-9}}
+ if(thr>0&&!boOn){if(vf<-.6)vf+=24*thr*dt;else vf+=V.acc*(v.gb||1)*pm*thr*dt*cl(1.15-vf/(V.max*(1-.36*pd)),0,1)*(1-.35*v.wsp)}
+ else if(boOn){}else if(thr<0){if(vf>.6)vf-=26*wb*(1-.82*pd)*-thr*dt;else{vf-=V.acc*.55*-thr*dt;if(vf<-9)vf=-9}}
  else{const r=Math.min(Math.abs(vf),2.4*dt);vf-=Math.sign(vf)*r}
- if(hb){const r=Math.min(Math.abs(vf),(v.dead?14:boOn?11:7*wb)*dt);vf-=Math.sign(vf)*r}
+ if(hb){const r=Math.min(Math.abs(vf),(v.dead?14:boOn?11:7*wb*(1-.82*pd))*dt);vf-=Math.sign(vf)*r}
  vf-=vf*.035*dt;v.brk=!v.dead&&(thr<0&&vf>.3||hb&&Math.abs(vf)>.5)?.25:Math.max(0,(v.brk||0)-dt);/*Totonno: luci di stop (lightsRender), restano accese .25 s*/
- vr*=Math.exp(-(hb&&!v.dead?1.5*(1-.2*wt):V.grip*(v.gb||1)*(1-.13*wt))*dt);
- const sp=Math.abs(vf),sk=v===P.veh?STEER.k:1,sf=v===P.veh?1-.25*cl((sp-14)/Math.max(8,V.max*.6),0,1):1;let tw=-st*V.steer*sk*sf*cl(sp/6,0,1)*Math.sign(vf||1)*(hb?1.35:1);
+ vr*=Math.exp(-(hb&&!v.dead?1.5*(1-.2*wt):V.grip*(v.gb||1)*(1-.32*pd)*(1-.13*wt))*dt);
+ const sp=Math.abs(vf),sk=v===P.veh?STEER.k:1,sf=v===P.veh?1-.25*cl((sp-14)/Math.max(8,V.max*.6),0,1):1;let tw=-st*V.steer*(1-.23*pd)*sk*sf*cl(sp/6,0,1)*Math.sign(vf||1)*(hb?1.35:1);
  const ymax=V.grip*(1-.13*wt)*(V.two?1.95:1.8)*sk/Math.max(sp,3.5)*(hb?1.7:1);if(sp>3.5)tw=cl(tw,-ymax,ymax);if(v.bo>.05)tw+=-st*(V.two?1.3:2.1)*v.bo;
  v.w+=(tw-v.w)*(1-Math.exp(-(st?8.5:12)*dt));v.h=wrapA(v.h+v.w*dt);
  fx=Math.sin(v.h);fz=Math.cos(v.h);v.vx=fx*vf-fz*vr;v.vz=fz*vf+fx*vr;
@@ -2359,7 +2359,7 @@ function vstep(v,dt,thr,st,hb){
  {const sl=Math.max(Math.abs(vr)-2.5,hb&&sp>8?sp*.3:0,thr<0&&vf>6?3:0,v.bo>.3?4:0);if(sl>1.5&&!v.dead&&(v===P.veh||Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<70))tireFx(v,sl,dt);else if(v.skT>0)v.skT=0}
  if(MTO.wet>.2&&sp>5&&!v.dead&&(v===P.veh||QI>0&&Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<50))wetFx(v,sp,dt);/*Ciro: schizzi sull'asfalto bagnato*/
  v.st+=(st*.55-v.st)*Math.min(1,dt*10);v.spin+=vf*dt/.33+((v.bo||0)+(v.wsp||0))*dt*45;
- if(V.two)v.lean+=(cl(-v.w*vf*.05,-.6,.6)-v.lean)*Math.min(1,dt*8);else{const wf=v.t==='bus'?.45:v.t==='van'||v.t==='amb'?.65:v.t==='suv'||v.t==='ape'?.8:1,d2=Math.min(dt,.05),af=cl((vf-(v.pvf||0))/Math.max(dt,1e-3),-30,30);v.pvf=vf;
+ if(V.two)v.lean+=(cl(-v.w*vf*.05*(1+2.27*pd),-.6-.68*pd,.6+.68*pd)-v.lean)*Math.min(1,dt*(8-12*pd));else{const wf=v.t==='bus'?.45:v.t==='van'||v.t==='amb'?.65:v.t==='suv'||v.t==='ape'?.8:1,d2=Math.min(dt,.05),af=cl((vf-(v.pvf||0))/Math.max(dt,1e-3),-30,30);v.pvf=vf;
   // Ciro: molle smorzate solo per la carrozzeria (vehRender): rollio max 4 gradi, beccheggio max 2,5, scalati col peso
   const tl=cl(-v.w*vf*.009,-.0698,.0698)*wf,tp=cl(-af*.0022,-.0436,.0436)*wf;const lv0=v.lv||0,pv0=v.pv||0;v.lean=v.lean||0;v.pitch=v.pitch||0;/*Totonno: ||0 anche sul valore vecchio (prima undefined*13 = NaN = carrozzeria invisibile)*/v.lv=lv0+((tl-v.lean)*150-lv0*13)*d2;v.lean=cl(v.lean+v.lv*d2,-.0698,.0698);v.pv=pv0+((tp-v.pitch)*110-pv0*11)*d2;v.pitch=cl(v.pitch+v.pv*d2,-.0436,.0436)}
  if(v.hp<35&&!v.dead){v.smokeT-=dt;if(v.smokeT<=0){v.smokeT=.12;smoke(v.x+fx*V.L*.35,v.y+1,v.z+fz*V.L*.35,v.hp<15,1.6)}}
@@ -2430,6 +2430,28 @@ function spawnTraffic(){const C=nodesNear(P.x,P.z,0,300);if(!C.length)return nul
   v.ai.s=s0;const p=aiPoint(v,s0);v.x=p.x;v.z=p.z;v.h=Math.atan2(p.ux,p.uz);v.y=groundY(v.x,v.z);const sp0=v.ai.cruise*.8;v.vx=p.ux*sp0;v.vz=p.uz*sp0;
   if(onScreen(v.x,1,v.z)&&d<140||solidAt(v.x,v.z)){delVeh(v);continue}return v}return null}
 function p0L(a,b){return hyp(b.x-a.x,b.z-a.z)}
+/* Nunzia: motorino in tre (docs/gameplay/motorino-in-tre.md). v.pax = passeggeri (civ con ride=v): c.pp 1 = dietro, mani sui fianchi; 2 = bimbo in piedi sulla pedana (hs .62, ws .75).
+ * c.sz/c.sy = spostamento in sella (avanti/su, letto da charRender); VT.tre=[bimbo z,y, guidatore z col bimbo, dietro z,y]; v.pm = peso (vstep). Il caso solo da TRR (rng2): nessuna srnd, la citta' non si sposta. */
+const TRR=rng2(7733),TRC=[0,0,0];let TRT=0,TRA=0;
+function triDec(r){return r<.07?3:r<.27?2:1}
+function paxSeat(v){const T=v.V.tre,d=v.rider||(v===P.veh?P.ch:null),L=v.pax||[],kid=L.some(c=>c.pp===2);if(d){d.sz=kid&&T?T[2]:0;d.sy=0;d.pp=kid?3:0}
+ if(T)for(const c of L){if(c.pp===2){c.sz=T[0];c.sy=T[1]}else{c.sz=T[3]+(kid?T[2]:0);c.sy=T[4]}}v.pm=L.length>1?.78:L.length?.88:1}
+function paxAdd(v,c,kid){const L=v.pax||(v.pax=[]);if(!v.V.tre||v.dead||v.gone||L.length>1||L.some(q=>q.pp===(kid?2:1)))return false;c.on=1;c.state='seat';c.ride=v;c.pp=kid?2:1;c.pax=1;c.loop=null;c.pose=null;L.push(c);paxSeat(v);return true}
+function paxFree(v,hide){const L=v.pax;if(!L)return;const sp=vehSpeed(v),d=v.rider||(v===P.veh?P.ch:null);v.pax=null;v.pm=1;if(d){d.sz=d.sy=d.pp=0}
+ L.forEach((c,i)=>{c.ride=null;c.pax=0;c.pp=0;c.sz=c.sy=0;if(hide||!c.on){c.on=0;c.state='off';return}let x=v.x+Math.cos(v.h)*-(v.V.W/2+.8)-Math.sin(v.h)*i*.7,z=v.z-Math.sin(v.h)*-(v.V.W/2+.8)-Math.cos(v.h)*i*.7;if(solidAt(x,z)){x=v.x;z=v.z}
+  c.x=x;c.z=z;c.y=groundY(x,z);c.h=v.h;c.lean=0;c.spd=0;c.flee=0;c.cd=0;c.loop=null;c.bump=0;reattach(c);if(sp>4){c.state='down';c.t=1.5}})}
+function dressKid(c,big){const R=TRR,pk=a=>a[Math.floor(R(0,1)*a.length)];gaitSet(c,1);dress(c,{skin:pk(SKIN),shirt:pk([0xe74c3c,0x3498db,0xf1c40f,0x2ecc71,0xf4f4f4,0x5aa9e6]),pant:pk([0x2c4f7c,0x1c1c1c,0x3d5a80,0x6b7a8f]),hair:pk(HAIR),hairSt:1,short:1,shoe:pk([0xe9e9e9,0x1b1b1b,0xe74c3c]),hs:big?.84:.62,ws:big?.88:.75})}/*bimbo .62 / ragazzino .84 (la multa si dimezza solo col bimbo)*/
+function triPax(v){const T=v.V.tre;if(!T)return;let n=triDec(TRR(0,1));const w=TRR(0,1),w2=TRR(0,1);TRC[n-1]++;if(n<2||v.dead)return;
+ let fr=0,tri=0;for(const c of CH)if(c.role==='civ'&&!c.res&&!c.on)fr++;if(fr<n+9)return;/*riserva per la folla: se i personaggi liberi sono pochi, va in uno*/
+ for(const q of VEH)if(q!==v&&q.pax&&q.pax.length>1&&hyp(q.x-v.x,q.z-v.z)<60)tri++;if(tri>=2)n=2;/*al massimo due mezzi in tre vicini*/
+ const mk=(kid,big)=>{const c=CH.find(q=>q.role==='civ'&&!q.res&&!q.on);if(!c)return;dressCiv(c);if(kid)dressKid(c,big);paxAdd(v,c,kid)};if(n===3){mk(0);mk(1,w2<.3)}else if(w<.3)mk(1,w2<.3);else mk(0)}
+/* Ciro/Nunzia: in tre sul motorino la multa arriva da un vigile che ti vede da vicino (agente vero oppure un vigile a bordo strada, fuori schermo); .5 con il bimbo in pedana */
+function triFine(){const v=P.veh,kid=!!(v&&v.pax&&v.pax.some(c=>c.pp===2&&c.hs<.7)),f=kid?25:50;TRT=120;TRA=0;bubble('Poliziotto',pick(kid?['Ccà nun è ’o circo… ma ’o guaglione è piccirillo: mezza multa.','Tre ’ncoppa a nu motorino, cu ’o piccirillo ’nnanze! Mezza multa e pure ’na carezza.']:['E nu motorino, nun è nu pullman!','Tre ’ncoppa a nu motorino?! Mo’ ve fa’ ’a multa pure ’o motorino.']));
+ if(pay(f))notify('Multa €'+f+': tre sul motorino');else{setStars(1);notify('Multa €'+f+' non pagata: ti inseguono!')}}
+function triCheck(dt){TRT-=dt;const v=P.veh;if(!v||P.pas||!v.pax||v.pax.length<2||W.stars>0||vehSpeed(v)<6||G.state!=='play'||G.cut||/Campagna/.test(zoneAt(P.x,P.z)||'')){TRA=Math.max(0,TRA-dt);return}
+ if(TRT>0)return;TRA+=dt;if(TRA<15+TRR(0,1)*15)return;if(copSees(P.x,P.z,32)){triFine();return}
+ const c=freeCop();if(!c)return;const a=v.h+(TRR(0,1)<.5?1:-1)*PI/2,x=P.x+Math.sin(a)*14-Math.sin(v.h)*8,z=P.z+Math.cos(a)*14-Math.cos(v.h)*8;if(onScreen(x,1,z)||solidAt(x,z))return;
+ c.on=1;c.state='leave';c.hp=60;c.x=x;c.z=z;c.y=groundY(x,z);c.h=a;c.spd=0;c.ride=null;c.dead=0;c.loop=null;triFine()}
 function onScreen(x,y,z){if(window.__offscreen)return false;vA.set(x,y,z).project(cam);return vA.z<1&&Math.abs(vA.x)<1.1&&Math.abs(vA.y)<1.1}
 function aiDrive(v,dt){
  const ai=v.ai;if(!ai||!NODE[ai.a]||!NODE[ai.b]){v.state='free';v.drv=null;return}
@@ -2628,7 +2650,7 @@ function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t;for(const 
   let bob=0;if(!idle&&gA>0){const hL=PGK*Math.cos(tL)+PGK*Math.cos(tL+kL),hR=PGK*Math.cos(tR)+PGK*Math.cos(tR+kR);const aL2=1-Math.abs(wL),aR2=1-Math.abs(wR);bob=(sL<=0&&sR<=0?(hL*aL2+hR*aR2)/Math.max(.01,aL2+aR2):sL<=0?hL:sR<=0?hR:Math.max(hL,hR)+.06*rw*Math.sin(PI*Math.min(1,Math.max(0,((ph%PI+PI)%PI-fi)/(PI-2*fi)))))-PGL}
   let lx=0,lz=c.lean||0;if(!down)lx=.15*sm(2,6.5,gs)+.03*Math.min(1,gs/1.3)+(c.gl||0)*Math.min(1,gs/1.2);if(down)lx=-PI/2;else if(c.nod)lx+=c.nod;
   const crE=idle?0:c.crE||0;if(crE)lx+=.38*crE;/* Ciro: accovacciata e atterraggio (busto chino, bacino giu' .34*hs) */
-  eRc.set(lx,c.h,lz);qRc.setFromEuler(eRc);vPc.set(c.x,c.y+(down?.12:0)+(c.jy||0)+bob-.34*hs*crE-(floor?.78*hs:c.pose==='chair'?.42*hs:0),c.z);if(!down&&lx){const zq=.88*hs*Math.sin(lx);vPc.x-=zq*Math.sin(c.h);vPc.z-=zq*Math.cos(c.h);vPc.y+=.88*hs*(1-Math.cos(lx))}const sv=seat&&!c.pose?c.ride||(c.role==='player'?P.veh:null):null,rp=sv&&sv.V.rp||null;if(rp){vPc.x-=rp[2]*Math.sin(c.h);vPc.z-=rp[2]*Math.cos(c.h);if(c.ride)vPc.y+=sv.V.sy-.2}/*Nunzia: posa e posto in sella propri del veicolo (VT.rp)*/vSc.set(hs,hs,hs);mE.compose(vPc,qRc,vSc);
+  eRc.set(lx,c.h,lz);qRc.setFromEuler(eRc);vPc.set(c.x,c.y+(down?.12:0)+(c.jy||0)+bob-.34*hs*crE-(floor?.78*hs:c.pose==='chair'?.42*hs:0),c.z);if(!down&&lx){const zq=.88*hs*Math.sin(lx);vPc.x-=zq*Math.sin(c.h);vPc.z-=zq*Math.cos(c.h);vPc.y+=.88*hs*(1-Math.cos(lx))}const sv=seat&&!c.pose?c.ride||(c.role==='player'?P.veh:null):null,rp=sv&&sv.V.rp||null;if(rp){vPc.x-=rp[2]*Math.sin(c.h);vPc.z-=rp[2]*Math.cos(c.h);if(c.ride)vPc.y+=sv.V.sy-.2}/*Nunzia: posa e posto in sella propri del veicolo (VT.rp)*/if(sv&&(c.sz||c.sy)){vPc.x+=c.sz*Math.sin(c.h);vPc.z+=c.sz*Math.cos(c.h);vPc.y+=c.sy}/*Nunzia: posto in tre (pp 1 dietro, 2 bimbo in piedi)*/vSc.set(hs,hs,hs);mE.compose(vPc,qRc,vSc);
   if(!down&&!seat&&c.spd<.2&&!c.dance){mF.makeScale(1,1+Math.sin(t*1.6+i)*.006,1);mE.multiply(mF)}
   mF.makeRotationY(idle?0:sw*.35*(c.gsw||1));if(c.gbac&&!idle){mQ.makeTranslation(0,.95,0);mG.makeRotationZ(c.gbac*.45*gA*Math.sin(ph));mQ.multiply(mG);mG.makeTranslation(0,-.95,0);mQ.multiply(mG);mF.multiply(mQ)}mTw.multiplyMatrices(mE,mF);/* Ciro: rollio delle spalle dello stile (gbac) */
   let mEh=mE;const htl=idle?0:(c.gtl||0)*Math.min(1,gs+.3);if(!down&&(lx>.03||htl)){mF.makeTranslation(0,1.5,0);mG.makeRotationX(-Math.max(0,lx)*(.65-(c.gh||0)));mF.multiply(mG);if(htl){mG.makeRotationZ(htl);mF.multiply(mG)}mG.makeTranslation(0,-1.5,0);mF.multiply(mG);mEh=mL1.multiplyMatrices(mE,mF)}
@@ -2644,14 +2666,15 @@ function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t;for(const 
   if(c.longH)cP('hairL',i,mH);if(c.beardSt===4){mF.makeScale(1.02,1.22,1.05);mF.setPosition(0,-.36,0);mG.multiplyMatrices(mEh,mF);cP('beard',i,mG)}else if(c.beardOn)cP('beard',i,mEh);if(!far){if(c.beardSt===2)cP('goatee',i,mEh);if(c.beardSt===2||c.beardSt===3)cP('stache',i,mEh)}if(c.hatOn)cP('hat',i,mH);
   // gambe
   if(seat){tL=tR=rp?rp[0]:c.moto?-1.25:-1.45;kL=kR=rp?rp[1]:c.moto?1.05:1.45}
+  const pp=sv?c.pp|0:0,spl=pp===1?.2:pp===3?.3:0;if(pp===2){tL=tR=-.03;kL=kR=.05}
   if(seat&&c.bk!=null){const s=Math.sin(c.bk);tL=-1+.4*s;tR=-1-.4*s;kL=1.25-.5*s;kR=1.25+.5*s}else if(seat&&c.sd){tL=tR=-.03;kL=kR=.05}
   if(floor){tL=-1.5;tR=-1.42;kL=.12;kR=.3}
   if(crE&&!seat){tL-=.95*crE;tR-=.95*crE;kL+=1.9*crE;kR+=1.9*crE}
   if(c.jy>.05&&!seat){tL=-.5;tR=-.2;kL=kR=1}
   if(c.kick){const k=Math.max(0,Math.sin(t*8));tR=-1.25*k;kR=.25}
   const hx=.1*Math.min(ws,1.15);
-  const lcp=idle||seat?0:lx;chain(mE,-hx,.88,0,tL-lcp,0,.42,kL,.42);if(!seat){mF.makeRotationX(-(tL+kL)*(c.jy>.05?.8:.95));mL3.multiply(mF)}cP('thigh',i*2,mL1);cP('shin',i*2,mL2);cP('shoe',i*2,mL3);
-  chain(mE,hx,.88,0,tR-lcp,0,.42,kR,.42);if(!seat){mF.makeRotationX(-(tR+kR)*(c.jy>.05?.8:.95));mL3.multiply(mF)}cP('thigh',i*2+1,mL1);cP('shin',i*2+1,mL2);cP('shoe',i*2+1,mL3);
+  const lcp=idle||seat?0:lx;chain(mE,-hx,.88,0,tL-lcp,-spl,.42,kL,.42);if(!seat){mF.makeRotationX(-(tL+kL)*(c.jy>.05?.8:.95));mL3.multiply(mF)}cP('thigh',i*2,mL1);cP('shin',i*2,mL2);cP('shoe',i*2,mL3);
+  chain(mE,hx,.88,0,tR-lcp,spl,.42,kR,.42);if(!seat){mF.makeRotationX(-(tR+kR)*(c.jy>.05?.8:.95));mL3.multiply(mF)}cP('thigh',i*2+1,mL1);cP('shin',i*2+1,mL2);cP('shoe',i*2+1,mL3);
   // braccia
   const aw=idle?0:gA*Math.sin(ph)*(1+.8*rw);let aL=-aw,aR=aw,eL=-(.25+.25*mv+1.1*rw),eR=eL,gz=idle?0:(c.gz||0)*mv,zL=-.1-gz,zR=.1+gz;
   if(!idle&&(c.gar||crE)){const q=(c.gar||0)*mv-.5*crE;eL+=q;eR+=q;aL-=.3*crE;aR-=.3*crE}/* Ciro: gomiti dello stile e braccia avanti da accovacciato */
@@ -2660,6 +2683,7 @@ function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t;for(const 
   else if(c.state==='flee'||c.panic){aL=-2.7;aR=-2.6;eL=eR=-.4;zL=-.35;zR=.35}
   else if(seat&&!c.moto&&c.bk==null&&!c.sd){aL=aR=rp?rp[3]:-.7;eL=eR=rp?rp[4]:-.9;if(rp){zL=-rp[5];zR=rp[5]}}
   else if(seat&&(c.moto||c.bk!=null||c.sd)){aL=aR=-1.05;eL=eR=-.35;zL=-.15;zR=.15}
+  if(pp===1){aL=aR=-.3;eL=eR=-.55;zL=-.12;zR=.12}else if(pp===3){aL=aR=-.9;eL=eR=-.55}else if(pp===2){aL=aR=-.55;eL=eR=-.45;zL=-.1;zR=.1}/*Nunzia: mani sui fianchi di chi sta davanti / bimbo al manubrio*/
   if(c.beg&&c.state!=='flee'){aR=-1.15+Math.sin(t*2+i)*.08;eR=-.35;zR=.05}
   if(c.parc&&c.state!=='flee'&&c.spd<.5){aR=-1.5+Math.sin(t*5+i)*.45;eR=-.7+Math.sin(t*5+i)*.4;zR=.3}
   if(c.drink){const p=(t*.33+i*.17)%1,lift=sm(0,.12,p)*(1-sm(.3,.42,p)),p2=(t*.21+.5)%1,l2=sm(0,.1,p2)*(1-sm(.28,.4,p2));aR=-.55-.35*lift;eR=-1.1-1.15*lift;zR=.12-.1*lift;aL=-.55-.3*l2;eL=-1.0-1.25*l2;zL=-.12+.1*l2}
@@ -2760,7 +2784,7 @@ function plPos(){if(P.veh){P.x=P.veh.x;P.z=P.veh.z;P.h=P.veh.h}else{P.x=P.ch.x;P
 function nearestVeh(r){let b=null,bd=r;for(const v of VEH){if(v.dead||v.gone)continue;const d=hyp(v.x-P.ch.x,v.z-P.ch.z)-v.V.r*.5;if(d<bd){bd=d;b=v}}return b}
 function enterVeh(v){
  if(!v||v.dead)return;
- if(v.drv==='ai'){const c=freeCiv();if(c){c.on=1;c.hp=100;dressCiv(c);c.x=v.x+Math.cos(v.h)*1.8;c.z=v.z-Math.sin(v.h)*1.8;c.y=v.y;c.loop=null;c.state='walk';c.flee=5;c.fx=c.x-P.ch.x;c.fz=c.z-P.ch.z;c.cd=0;say2(c,pick(['Uè! ’A machina mia! Aiuto!','Ladro! Chiammate ’e guardie!','Ma comme te permiette?!']));reattach(c)}witness(v.x,v.z,1)}
+ if(v.drv==='ai'){if(v.pax)paxFree(v,1);const c=freeCiv();if(c){c.on=1;c.hp=100;dressCiv(c);c.x=v.x+Math.cos(v.h)*1.8;c.z=v.z-Math.sin(v.h)*1.8;c.y=v.y;c.loop=null;c.state='walk';c.flee=5;c.fx=c.x-P.ch.x;c.fz=c.z-P.ch.z;c.cd=0;say2(c,pick(['Uè! ’A machina mia! Aiuto!','Ladro! Chiammate ’e guardie!','Ma comme te permiette?!']));reattach(c)}witness(v.x,v.z,1)}
  if(v.state==='cop'){const C2=COPS.find(q=>q.v===v);if(C2){deployCops(C2,true);C2.lost=1}crimeEvent(2,'polcar')}
  if(v.roof&&MIC.c&&MIC.roofV===v){}
  if(v.hot){v.hot=0;setTimeout(()=>{if(G.state==='play'){setStars(Math.max(W.stars,2));notify('Lo scooter di Hitman era rubato!')}},2500)}
@@ -2771,7 +2795,7 @@ function exitVeh(force){const v=P.veh;if(!v)return;const sp=vehSpeed(v);
  const c=P.ch;let side=1;for(let k=0;k<2;k++){const lx=Math.cos(v.h)*side,lz=-Math.sin(v.h)*side,x=v.x+lx*(v.V.W/2+.8),z=v.z+lz*(v.V.W/2+.8);if(!solidAt(x,z)){c.x=x;c.z=z;break}side=-side;c.x=x;c.z=z}
  c.y=groundY(c.x,c.z);c.h=v.h;c.lean=0;c.state='foot';c.on=1;c.spd=0;
  if(sp>4){c.state='down';c.t=1.3;dmgPlayer(Math.min(30,sp*1.2))}
- hornStop();v.state='free';v.drv=null;P.veh=null;onPlayerExit(v);if(P.pas){P.pas=0;if(v.ci&&CI.cur)ciLeft(v)}$('bCar').textContent='Entra';$('vehName').textContent='';AU.door();hudAux();
+ paxFree(v,0);hornStop();v.state='free';v.drv=null;P.veh=null;onPlayerExit(v);if(P.pas){P.pas=0;if(v.ci&&CI.cur)ciLeft(v)}$('bCar').textContent='Entra';$('vehName').textContent='';AU.door();hudAux();
  if(MIC.st==='captured')micEscape()}
 function ejectPlayer(v,msg){if(P.veh!==v)return;exitVeh(true);if(msg)notify(msg)}
 // ---------- giocatore a piedi ----------
@@ -3168,7 +3192,7 @@ function copSees(x,z,range){if(P.ch&&!P.veh&&(P.ch.crouch||0)>.5&&Math.abs(x-P.x
  for(const c of CH){if(c.role!=='cop'||!c.on||c.state==='down'||c.state==='incar')continue;const d=hyp(c.x-x,c.z-z);if(d<range*.8&&los(c.x,c.z,x,z))return true}
  if(HELI.on&&hyp(HELI.x-x,HELI.z-z)<110)return true;return false}
 function setStars(n){n=cl(Math.round(n),0,5);const was=W.stars;W.stars=n;if(n>was){W.lx=P.x;W.lz=P.z;W.unseen=0;W.cool=0;if(was===0){AU.siren(1);G.stats.chases=(G.stats.chases||0)+1}}if(n===0&&was>0)copsRetreat();hudStars()}
-function crimeEvent(minL,kind){if(G.state!=='play')return;borMaybe(.06,'reato');const seen=W.stars>0||copSees(P.x,P.z,90);if(!seen){witness(P.x,P.z,minL);return}
+function crimeEvent(minL,kind){if(G.state!=='play')return;if(kind==='tre'){triFine();return}borMaybe(.06,'reato');const seen=W.stars>0||copSees(P.x,P.z,90);if(!seen){witness(P.x,P.z,minL);return}
  let n=Math.max(W.stars,minL);if((kind==='cop'||kind==='pol')&&W.stars>=minL)n=W.stars+1;if(kind==='pol')n=Math.max(n,3);setStars(n);W.lx=P.x;W.lz=P.z;W.unseen=0}
 function witness(x,z,level){if(W.stars>=level||W.call)return;if(CH.some(c=>c.on&&c.role==='civ'&&c.state!=='down'&&hyp(c.x-x,c.z-z)<28))W.call={t:sr(3,5),level}}
 function spawnCop(){const CN=nodesNear(P.x,P.z,100,260);if(!CN.length)return;for(let k=0;k<20;k++){const n=pick(CN),d=hyp(n.x-P.x,n.z-P.z);if(onScreen(n.x,1,n.z))continue;
@@ -3206,7 +3230,7 @@ function copFoot(c,dt){
  else{const tx=see||d<3?P.x:W.lx,tz=see||d<3?P.z:W.lz,dx=tx-c.x,dz=tz-c.z,l=hyp(dx,dz);if(l>1.5){c.h=Math.atan2(dx,dz);c.spd=4.8;move(c,dx/l,dz/l,c.spd,dt)}else c.spd=0}
  if(d>160){c.on=0;c.state='off'}}
 function copsRetreat(){for(const C2 of COPS){C2.leave=1;C2.stunT=0}for(const c of CH)if(c.role==='cop'&&c.on&&c.state!=='incar'&&c.state!=='down')c.state='leave';W.bust=0;W.unseen=0;W.cool=0;AU.siren(0)}
-function wantedUpdate(dt){
+function wantedUpdate(dt){triCheck(dt);
  if(W.call){W.call.t-=dt;if(W.call.t<=0){if(W.stars<W.call.level){setStars(W.call.level);notify('Qualcuno ha chiamato la polizia!')}W.call=null}}
  for(let i=COPS.length-1;i>=0;i--){const C2=COPS[i],v=C2.v,d=hyp(v.x-P.x,v.z-P.z);
   if(v.gone||(C2.leave||v.dead)&&d>180&&!onScreen(v.x,1,v.z)||d>420){if(!v.gone)delVeh(v);for(const c of C2.offs)if(c.state==='incar'){c.on=0;c.state='off'}COPS.splice(i,1)}}
@@ -4126,11 +4150,11 @@ function interpOn(a){const s=IP.s;s.length=0;const f=o=>{if(o.ox==null||!(Math.a
 function interpOff(){const s=IP.s;for(let i=0;i<s.length;i+=4){const o=s[i];o.x=s[i+1];o.z=s[i+2];o.h=s[i+3]}s.length=0}
 let popT=0,ctxT=0,zoneT=0,misT=2;
 function population(){
- let on=0;for(const c of CH){if(c.role!=='civ'||c.res)continue;if(c.on){if(c.gang||c.busw)continue;if(c.ride){if(c.ride.gone||c.ride.drv!=='ai'){c.on=0;c.state='off';c.ride=null;continue}on++;continue}const d=hyp(c.x-P.x,c.z-P.z);if(!c.client&&(d>180||d>100&&!onScreen(c.x,1,c.z))){c.on=0;c.state='off';continue}on++}}
+ let on=0;for(const c of CH){if(c.role!=='civ'||c.res)continue;if(c.on){if(c.gang||c.busw)continue;if(c.ride){if(c.ride.gone||c.ride.drv!=='ai'&&!(c.pax&&c.ride.drv==='player')){c.on=0;c.state='off';c.ride=null;continue}on++;continue}const d=hyp(c.x-P.x,c.z-P.z);if(!c.client&&(d>180||d>100&&!onScreen(c.x,1,c.z))){c.on=0;c.state='off';continue}on++}}
  const dens=pedDens(),pT=Math.round(Q.peds*dens),cT=Math.round(Q.cars*(.55+.45*dens));
  let k=0;for(const c of CH){if(on>=pT||k>=(on<pT-10?6:4))break;if(c.role==='civ'&&!c.res&&!c.on){if(spawnPed(c)){on++;k++}}}
  let tr=0;for(let i=VEH.length-1;i>=0;i--){const v=VEH[i],d=hyp(v.x-P.x,v.z-P.z);if(v.state==='traffic'){if(d>420||d>(v.vx*(P.x-v.x)+v.vz*(P.z-v.z)<0?135:185)&&!onScreen(v.x,1,v.z)){const r=CH.find(q=>q.ride===v);if(r){r.on=0;r.ride=null;r.state='off'}delVeh(v);continue}if(v.V.two&&!CH.some(q=>q.on&&q.ride===v)){delVeh(v);continue}tr++}else if(v.state==='free'&&v!==P.lastVeh&&!v.parked&&d>320)delVeh(v)}
- for(let j=tr<cT-3?2:tr<cT?1:0;j>0;j--){const v=spawnTraffic();if(v&&v.V.two){const c=CH.find(q=>q.role==='civ'&&!q.res&&!q.on);if(c){c.on=1;dressCiv(c);c.state='seat';c.ride=v;v.rider=c;c.loop=null}else delVeh(v)}}
+ for(let j=tr<cT-3?2:tr<cT?1:0;j>0;j--){const v=spawnTraffic();if(v&&v.V.two){const c=CH.find(q=>q.role==='civ'&&!q.res&&!q.on);if(c){c.on=1;dressCiv(c);c.state='seat';c.ride=v;v.rider=c;c.loop=null;triPax(v)}else delVeh(v)}}
  if(MIC.c&&MIC.st==='lurk'){for(const d of MIC.decoys)if(!d.on&&hyp(MIC.c.x-P.x,MIC.c.z-P.z)<240){d.on=1;placeOnLoop(d,MIC.c.loop||pick(LOOPS));d.x=MIC.c.x+rnd(-6,6);d.z=MIC.c.z+rnd(-6,6)}}}
 function sim(dt){
  for(const v of VEH){v.ox=v.x;v.oz=v.z;v.oh=v.h}for(const c of CH){c.ox=c.x;c.oz=c.z;c.oh=c.h}IP.x=P.x;IP.z=P.z;IP.h=P.h;
@@ -6180,7 +6204,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);if(BN.want)setTimeout(bnIntro,400);
- window.ND={aimRay,aimOk,AIMP,vehGun,findTarget,aimHud,BLK,blkSet,STAZ,PUMP,pumpStart,pumpStop,pumpStep,pumpAt,pumpCan,stazNear,stazHint,ctxUpdate,CTX,pauseGame,fuelWarn,SW,swSync,ft:{push:ftPush,calc:ftStats,FQ,calcRaw:ftCalc},bench:{BN,BS,start:bnStart,intro:bnIntro},crouchTap,jumpGo,GST,GAITK,thrIn,engRpm,engProf,spdRpm,SKM,decalUpdate,BLOB:()=>BLOB,tireN:()=>TFN,LOGHI,VT,DEAL,MTO,RAIN,LT,rain:mtoSet,mtoSave,OC,ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,FUEL,fuelPct,fuelSet,fuelLv,fuelLoad,fuelInit,fuelUse,fuelThr,carSpawnAt,spdUpd,SPD,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,QV,PF,VMAT:()=>VMAT,LAMS,TXL,MSTD,shGuard,SHF,ppWeather,ppGuard,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
+ window.ND={aimRay,aimOk,AIMP,vehGun,findTarget,aimHud,BLK,blkSet,STAZ,PUMP,pumpStart,pumpStop,pumpStep,pumpAt,pumpCan,stazNear,stazHint,ctxUpdate,CTX,pauseGame,fuelWarn,SW,swSync,ft:{push:ftPush,calc:ftStats,FQ,calcRaw:ftCalc},bench:{BN,BS,start:bnStart,intro:bnIntro},crouchTap,jumpGo,GST,GAITK,thrIn,engRpm,engProf,spdRpm,SKM,decalUpdate,BLOB:()=>BLOB,tireN:()=>TFN,LOGHI,VT,DEAL,MTO,RAIN,LT,rain:mtoSet,mtoSave,OC,ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,CRS:()=>CRS,dressCiv,crimeEvent,triDec,TRC,paxAdd,paxFree,paxSeat,triPax,dressKid,triCheck,triFine,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,FUEL,fuelPct,fuelSet,fuelLv,fuelLoad,fuelInit,fuelUse,fuelThr,carSpawnAt,spdUpd,SPD,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,QV,PF,VMAT:()=>VMAT,LAMS,TXL,MSTD,shGuard,SHF,ppWeather,ppGuard,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
