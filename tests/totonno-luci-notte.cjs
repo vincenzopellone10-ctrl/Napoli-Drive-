@@ -55,7 +55,7 @@ const SETUP=([cd,lat,dh,type])=>{const G=ND.G,N=ND.NODES;
  k.check('fasci: bordi sfumati (salto fra pixel vicini < 25% del picco della riga)',c&&c.rows>20&&c.worst<.25&&!c.nan,c&&('salto massimo '+(c.worst*100).toFixed(0)+'% (x '+c.wx+', y '+c.wy+', picco '+c.wm.toFixed(3)+'), righe '+c.rows+', NaN '+c.nan));
  // 3. pozza sotto il lampione più vicino davanti: luminanza della strada con e senza pozza, su asfalto e su una striscia
  const p=await k.eval(()=>{const T=ND.T,ren=ND.ren,sc=ND.scene,cam=ND.cam,W=ren.domElement.width,H=ren.domElement.height;
-  const pool=sc.children.find(o=>o.isInstancedMesh&&o.renderOrder===3);if(!pool)return null;
+  const pool=sc.children.find(o=>o.isInstancedMesh&&o.renderOrder===3&&o.userData.idx);if(!pool)return null;
   const rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType}),A=new Float32Array(W*H*4),B=new Float32Array(W*H*4);
   const shot=(buf)=>{ren.setRenderTarget(rt);ren.render(sc,cam);ren.readRenderTargetPixels(rt,0,0,W,H,buf);ren.setRenderTarget(null)};
   shot(A);pool.visible=false;shot(B);pool.visible=true;rt.dispose();
