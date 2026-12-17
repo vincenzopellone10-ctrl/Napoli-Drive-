@@ -2685,20 +2685,24 @@ function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t,lcl=QL[QI]
   const far=c.role!=='player'&&!G.cut&&Math.abs(c.x-cx)+Math.abs(c.z-cz)>30; /* lontano (Nunzia): niente occhi, labbra, sopracciglia, orecchini, occhiali, baffi, orologio, catenina */
   const down=c.state==='down',seat=c.state==='seat',floor=c.pose==='floor',hs=c.hs||1,ws=c.ws||1;
   const lw=c.skirtS>1.5?.45:c.coatOn&&c.coatS>.9?.6:1,ph=c.ph,idle=seat||down||floor;
-  const gdt=Math.min(.1,Math.max(0,t-(c.gT==null?t:c.gT)));c.gT=t;c.gS=c.gS==null?c.spd:c.gS+(c.spd-c.gS)*(1-Math.exp(-9*gdt));const gs=idle?0:c.gS,mv=Math.min(1,gs/3),rw=sm(3,5.5,gs);
+  const gdt=Math.min(.1,Math.max(0,t-(c.gT==null?t:c.gT)));c.gT=t;c.gS=c.role==='player'&&c.vr!=null?c.vr:c.gS==null?c.spd:c.gS+(c.spd-c.gS)*(1-Math.exp(-9*gdt));const gs=idle?0:c.gS,mv=Math.min(1,gs/3),rw=sm(3,5.5,gs);
   const fi=1.75-.8*sm(2.5,6,gs),gA=gs<.03?0:Math.min(.7,gs*fi/(PGL*gaitW(gs,c.gf)))*lw,wL=gaitWv(ph,fi),wR=gaitWv(ph+PI,fi),sL=gaitSw(ph,fi),sR=gaitSw(ph+PI,fi);
   const sw=idle?0:gA*wL;
-  let tL=gA*wL,tR=gA*wR,kk=lw*(.45*Math.min(1,gs/1.5)+.4*sm(1.5,3,gs)+.8*rw),stk=.05+.1*rw*sm(1,3,gs);
+  const isP=c.role==='player'&&!idle,pS=gA*PGL,hk=isP&&!(c.jy>.05)?.26*mv*(1-.6*rw):0;/* Nunzia: il giocatore e' l'unico con passo ricalcolato sul piede */
+  let tL=gA*wL,tR=gA*wR,kk=lw*(.45*Math.min(1,gs/1.5)+.4*sm(1.5,3,gs)+.8*rw)*(isP?1.3:1),stk=.05+.1*rw*sm(1,3,gs);
   let kL=.08+sL*kk+(1-sL)*stk*(1-wL*wL),kR=.08+sR*kk+(1-sR)*stk*(1-wR*wR);if(idle){tL=tR=0;kL=kR=.08}
+  if(isP&&gA>0){/* Nunzia: l'angolo dell'anca e' scelto perche' la caviglia avanzi in modo lineare (x = -PGK(sin t + sin(t+k))): in appoggio il piede resta fermo a terra anche col ginocchio piegato */const ko=Math.min(1,gs/.5)*.5,aL=Math.min(.98,Math.max(-.98,pS*wL/(2*PGK*Math.cos(kL/2)))),aR=Math.min(.98,Math.max(-.98,pS*wR/(2*PGK*Math.cos(kR/2))));tL=Math.asin(aL)-kL*ko*(1-sL);tR=Math.asin(aR)-kR*ko*(1-sR)}
   let bob=0;if(!idle&&gA>0){const hL=PGK*Math.cos(tL)+PGK*Math.cos(tL+kL),hR=PGK*Math.cos(tR)+PGK*Math.cos(tR+kR);const aL2=1-Math.abs(wL),aR2=1-Math.abs(wR);bob=(sL<=0&&sR<=0?(hL*aL2+hR*aR2)/Math.max(.01,aL2+aR2):sL<=0?hL:sR<=0?hR:Math.max(hL,hR)+.06*rw*Math.sin(PI*Math.min(1,Math.max(0,((ph%PI+PI)%PI-fi)/(PI-2*fi)))))-PGL}
   let lx=0,lz=c.lean||0;if(!down)lx=.15*sm(2,6.5,gs)+.03*Math.min(1,gs/1.3)+(c.gl||0)*Math.min(1,gs/1.2);if(down)lx=c.fl?c.fl.rx:-PI/2;else if(c.nod)lx+=c.nod;
   const crE=idle?0:c.crE||0;if(crE)lx+=.38*crE;/* Ciro: accovacciata e atterraggio (busto chino, bacino giu' .34*hs) */
   eRc.set(lx,c.h,lz);qRc.setFromEuler(eRc);vPc.set(c.x,c.y+(down?.12:0)+(c.fh||0)+(c.jy||0)+bob-.34*hs*crE-(floor?.78*hs:c.pose==='chair'?.42*hs:0),c.z);if(!down&&lx){const zq=.88*hs*Math.sin(lx);vPc.x-=zq*Math.sin(c.h);vPc.z-=zq*Math.cos(c.h);vPc.y+=.88*hs*(1-Math.cos(lx))}const sv=seat&&!c.pose?c.ride||(c.role==='player'?P.veh:null):null,rp=sv&&sv.V.rp||null;if(rp){vPc.x-=rp[2]*Math.sin(c.h);vPc.z-=rp[2]*Math.cos(c.h);if(c.ride)vPc.y+=sv.V.sy-.2}/*Nunzia: posa e posto in sella propri del veicolo (VT.rp)*/if(sv&&(c.sz||c.sy)){vPc.x+=c.sz*Math.sin(c.h);vPc.z+=c.sz*Math.cos(c.h);vPc.y+=c.sy}/*Nunzia: posto in tre (pp 1 dietro, 2 bimbo in piedi)*/vSc.set(hs,hs,hs);mE.compose(vPc,qRc,vSc);
   if(!down&&!seat&&c.spd<.2&&!c.dance){mF.makeScale(1,1+Math.sin(t*1.6+i)*.006,1);mE.multiply(mF)}
-  mF.makeRotationY(idle?0:sw*.35*(c.gsw||1));if(c.gbac&&!idle){mQ.makeTranslation(0,.95,0);mG.makeRotationZ(c.gbac*.45*gA*Math.sin(ph));mQ.multiply(mG);mG.makeTranslation(0,-.95,0);mQ.multiply(mG);mF.multiply(mQ)}mTw.multiplyMatrices(mE,mF);/* Ciro: rollio delle spalle dello stile (gbac) */
-  let mEh=mE;const htl=idle?0:(c.gtl||0)*Math.min(1,gs+.3);if(!down&&(lx>.03||htl)){mF.makeTranslation(0,1.5,0);mG.makeRotationX(-Math.max(0,lx)*(.65-(c.gh||0)));mF.multiply(mG);if(htl){mG.makeRotationZ(htl);mF.multiply(mG)}mG.makeTranslation(0,-1.5,0);mF.multiply(mG);mEh=mL1.multiplyMatrices(mE,mF)}
+  mF.makeRotationY(idle?0:sw*.35*(c.gsw||1));let rz=c.gbac&&!idle?c.gbac*.45*gA*Math.sin(ph):0,px=0,hd=0,hx0=0,hy0=0,hz0=0;const hb=c.gbac||(isP?.06:0);
+  if(isP){/* Nunzia: busto del giocatore: rollio in passo, beccheggio al doppio della frequenza, inclinazione in partenza/arresto (c.acc) e in curva (c.hw), respiro da fermo; la testa segue la posizione ma non l'inclinazione */rz+=.0225*gA*Math.sin(ph)-cl(.006*gs*(c.hw||0),-.12,.12);px=.03*gA*Math.cos(2*ph)+cl(.017*(c.acc||0),-.1,.13)+.012*Math.sin(t*1.6)*(1-Math.min(1,gs));hd=1;hx0=-.55*Math.sin(rz);hy0=.55*(Math.cos(px)*Math.cos(rz)-1);hz0=.55*Math.sin(px)}
+  if((c.gbac||hd)&&!idle){mQ.makeTranslation(0,.95,0);mG.makeRotationZ(rz);mQ.multiply(mG);if(px){mG.makeRotationX(px);mQ.multiply(mG)}mG.makeTranslation(0,-.95,0);mQ.multiply(mG);mF.multiply(mQ)}mTw.multiplyMatrices(mE,mF);/* Ciro: rollio delle spalle dello stile (gbac) */
+  let mEh=mE;const htl=idle?0:(c.gtl||0)*Math.min(1,gs+.3);if(!down&&(lx>.03||htl||hd)){mF.makeTranslation(hx0,1.5+hy0,hz0);mG.makeRotationX(-Math.max(0,lx)*(.65-(c.gh||0)));mF.multiply(mG);if(htl){mG.makeRotationZ(htl);mF.multiply(mG)}mG.makeTranslation(0,-1.5,0);mF.multiply(mG);mEh=mL1.multiplyMatrices(mE,mF)}
   mF.makeScale(ws,1,ws);mG.multiplyMatrices(mTw,mF);cP('torso',i,mG);if(c.chainOn&&!far)cP('chain',i,mG);
-  mF.makeScale(Math.min(ws,1.18),1,Math.min(ws,1.18));if(c.gbac&&!idle){mG.makeRotationY(-sw*c.gbac*2.2);mF.premultiply(mG)}mG.multiplyMatrices(mE,mF);cP('hips',i,mG);
+  mF.makeScale(Math.min(ws,1.18),1,Math.min(ws,1.18));if(hb&&!idle){mG.makeRotationY(-sw*hb*2.2);mF.premultiply(mG)}mG.multiplyMatrices(mE,mF);cP('hips',i,mG);
   if(c.skirtOn){const q=c.skirtS,k=(q>1.5?1.12:1)*Math.min(ws,1.18);mF.makeScale(k,q,k*(q>1.5?1.25:1));mF.setPosition(0,1-q,0);mG.multiplyMatrices(mE,mF);cP('skirt',i,mG)}
   if(c.coatOn){const q=c.coatS;mF.makeScale(ws,q,ws);mF.setPosition(0,1.495*(1-q),0);mG.multiplyMatrices(mTw,mF);cP('coat',i,mG)}
   if(c.bagOn){mF.makeScale(ws,1,ws);if(c.bagS>0){mG.makeRotationY(PI);mF.premultiply(mG)}mG.multiplyMatrices(mE,mF);cP('bag',i,mG)}
@@ -2716,8 +2720,8 @@ function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t,lcl=QL[QI]
   if(c.jy>.05&&!seat){tL=-.5;tR=-.2;kL=kR=1}
   if(c.kick){const k=Math.max(0,Math.sin(t*8));tR=-1.25*k;kR=.25}
   const hx=.1*Math.min(ws,1.15);
-  const lcp=idle||seat?0:lx;FS0=tL-lcp;FS1=tR-lcp;chain(mE,-hx,.88,0,tL-lcp,-spl,.42,kL,.42);if(!seat){mF.makeRotationX(-(tL+kL)*(c.jy>.05?.8:.95));mL3.multiply(mF)}cP('thigh',i*2,mL1);cP('shin',i*2,mL2);cP('shoe',i*2,mL3);
-  chain(mE,hx,.88,0,tR-lcp,spl,.42,kR,.42);if(!seat){mF.makeRotationX(-(tR+kR)*(c.jy>.05?.8:.95));mL3.multiply(mF)}cP('thigh',i*2+1,mL1);cP('shin',i*2+1,mL2);cP('shoe',i*2+1,mL3);
+  const lcp=idle||seat?0:lx;FS0=tL-lcp;FS1=tR-lcp;chain(mE,-hx,.88,0,tL-lcp,-spl,.42,kL,.42);if(!seat){mF.makeRotationX(-(tL+kL)*(c.jy>.05?.8:.95)-hk*cl((-wL-.35)*1.54,0,1));mL3.multiply(mF)}cP('thigh',i*2,mL1);cP('shin',i*2,mL2);cP('shoe',i*2,mL3);
+  chain(mE,hx,.88,0,tR-lcp,spl,.42,kR,.42);if(!seat){mF.makeRotationX(-(tR+kR)*(c.jy>.05?.8:.95)-hk*cl((-wR-.35)*1.54,0,1));mL3.multiply(mF)}cP('thigh',i*2+1,mL1);cP('shin',i*2+1,mL2);cP('shoe',i*2+1,mL3);
   // braccia
   const aw=idle?0:gA*Math.sin(ph)*(1+.8*rw);let aL=-aw,aR=aw,eL=-(.25+.25*mv+1.1*rw),eR=eL,gz=idle?0:(c.gz||0)*mv,zL=-.1-gz,zR=.1+gz;
   if(!idle&&(c.gar||crE)){const q=(c.gar||0)*mv-.5*crE;eL+=q;eR+=q;aL-=.3*crE;aR-=.3*crE}/* Ciro: gomiti dello stile e braccia avanti da accovacciato */
@@ -2884,14 +2888,19 @@ function playerFoot(dt){const c=P.ch;c.lean=0;IN.thr=0;gaitPl(c,dt);
  if(c.state==='down'){c.t-=dt;c.spd=0;c.vs=0;if(c.t<=0)c.state='foot';return}
  const cy=CAM.yaw,fx=Math.sin(cy),fz=Math.cos(cy);let mx=-fz*IN.jx+fx*IN.jy,mz=fx*IN.jx+fz*IN.jy;if(G.drunk>0){const k=G.drunk,a=Math.sin(G.t*1.1)*.7*k+Math.sin(G.t*2.9)*.25*k,ca=Math.cos(a),sa=Math.sin(a),nx=mx*ca-mz*sa;mz=mx*sa+mz*ca;mx=nx}const m=hyp(mx,mz);
  const aimF=IN.aim?1:0,run=(IN.aux||m>.93)&&!(G.rat>2)&&!aimF&&!(c.crT&&!IN.aux);if(run&&c.crT)c.crT=0;if(G.sleep>0||c.vomit>0){c.spd=0;c.vs=0;collide(c,.34);return}
- if(aimF){c.h+=wrapA(CAM.yaw-c.h)*(1-Math.exp(-16*dt));c.aim=Math.max(c.aim,.15)}c.ap=aimF?CAM.ap:0;/* Ciro: mirando il personaggio guarda dove guarda la telecamera e cammina piano */
+ if(aimF){c.h+=wrapA(CAM.yaw-c.h)*(1-Math.exp(-16*dt));c.aim=Math.max(c.aim,.15);c.hw=0}c.ap=aimF?CAM.ap:0;/* Ciro: mirando il personaggio guarda dove guarda la telecamera e cammina piano */
  /* Ciro: velocita' smussata (1-exp(-12dt)) anche tra passo e corsa; la fase del passo usa la velocita' vera e la frequenza dello stile (c.gf), come charRender: il piede non scivola */
- let s=0;if(m>.08){s=(run?6.6*(SMK.run>0?1.08:1):3.1*(c.gwk||1))*(aimF?.55:1)*(c.crT?.45:1)*Math.min(1,m)*(1-.07*G.rat);const th=Math.atan2(mx,mz);if(c.aim<=0)c.h=c.h+wrapA(th-c.h)*(1-Math.exp(-14*dt));c.mdx=mx/m;c.mdz=mz/m}
- c.vs=(c.vs||0)+(s-(c.vs||0))*(1-Math.exp(-12*dt));if(c.vs<.05&&!s)c.vs=0;
- if(c.vs>0&&c.mdx!=null){c.x+=c.mdx*c.vs*dt;c.z+=c.mdz*c.vs*dt;c.spd=c.vs;const f0=c.ph;c.ph+=gaitW(c.vs,c.gf)*dt;const fi=1.75-.8*sm(2.5,6,c.vs);if(Math.floor((c.ph+fi)/PI)!==Math.floor((f0+fi)/PI)&&!(c.jy>0))AU.step((c.vs>4?.1:.06)*(c.gvo||1)*(1-.5*(c.crouch||0)),c.vs>4?1:0)}else c.spd=0;
+ /* Nunzia 17/12 (camminata fluida): la rotazione ha una piccola inerzia (velocita' angolare c.hw smussata: parte e si ferma morbida, ma 80 gradi in ~.2 s); la velocita' e' un vettore smussato (girare di colpo = frenare e ripartire, non scattare di lato); la fase del passo e l'audio usano il moto REALE c.vr (contro un muro i piedi si fermano); c.acc = accelerazione smussata per le inclinazioni di partenza e arresto */
+ let s=0,tdx=0,tdz=0,tw=0;if(m>.08){s=(run?6.6*(SMK.run>0?1.08:1):3.1*(c.gwk||1))*(aimF?.55:1)*(c.crT?.45:1)*Math.min(1,m)*(1-.07*G.rat);const th=Math.atan2(mx,mz);if(c.aim<=0)tw=cl(wrapA(th-c.h)*13,-13,13);tdx=mx/m;tdz=mz/m}
+ if(c.aim<=0){c.hw=(c.hw||0)+(tw-(c.hw||0))*(1-Math.exp(-28*dt));c.h+=c.hw*dt}
+ {const v0=c.vs||0,k=1-Math.exp(-(s>v0?9.5:10)*dt);let vx=(c.mdx||0)*v0,vz=(c.mdz||0)*v0;vx+=(tdx*s-vx)*k;vz+=(tdz*s-vz)*k;const vv=hyp(vx,vz);c.vs=vv;if(vv>.05){c.mdx=vx/vv;c.mdz=vz/vv}else if(!s)c.vs=0;c.acc=(c.acc||0)+((c.vs-v0)/dt-(c.acc||0))*(1-Math.exp(-10*dt))}
+ const qx=c.x,qz=c.z;if(c.vs>0&&c.mdx!=null){c.x+=c.mdx*c.vs*dt;c.z+=c.mdz*c.vs*dt;c.spd=c.vs}else c.spd=0;
  collide(c,.34);
  for(const v of VEH){if(v.gone)continue;const dx=c.x-v.x,dz=c.z-v.z,R=v.V.r+.35,d=hyp(dx,dz);if(d<R&&d>1e-4){const sp=vehSpeed(v);if(sp>5&&v!==P.veh){c.state='down';c.t=1.6;dmgPlayer(sp*1.6);shake(.4);c.x+=dx/d*1.2;c.z+=dz/d*1.2;if(v.drv==='ai')driverYell(v)}else{c.x+=dx/d*(R-d);c.z+=dz/d*(R-d)}}}
- c.y+=(groundY(c.x,c.z)-c.y)*Math.min(1,dt*12);c.aim-=dt;if(c.pun>0)c.pun-=dt}
+ {const rv=Math.min(hyp(c.x-qx,c.z-qz)/dt,c.spd+1);c.vr=(c.vr||0)+(rv-(c.vr||0))*(1-Math.exp(-30*dt));if(c.vr<.03&&!c.spd)c.vr=0;if(c.vr>0){const f0=c.ph;c.ph+=gaitW(c.vr,c.gf)*dt;const fi=1.75-.8*sm(2.5,6,c.vr);if(Math.floor((c.ph+fi)/PI)!==Math.floor((f0+fi)/PI)&&!(c.jy>0))AU.step((c.vr>4?.1:.06)*(c.gvo||1)*(1-.5*(c.crouch||0)),c.vr>4?1:0)}}
+ /* Nunzia: quota del terreno filtrata con un piccolo anticipo (cordoli e gradini: il corpo sale prima che il piede arrivi e le scarpe non affondano), discesa un po' piu' rapida */
+ {let ty=groundY(c.x,c.z);if(c.vs>.5){const la=.32+.1*Math.min(c.vs,4),ga=groundY(c.x+c.mdx*la,c.z+c.mdz*la);if(ga>ty&&ga-ty<.4)ty=ga}const dy=ty-c.y;c.y+=dy*Math.min(1,dt*(dy>0?22:18))}
+ c.aim-=dt;if(c.pun>0)c.pun-=dt}
 function thrIn(v){return v&&v.fuCut===0?0:Math.max(Math.abs(IN.jy),v&&(!v.V.two||SW.on)?IN.thr||0:0,IN.gpt||0)}/* Ciro: gas visto da contagiri e motore (joystick o pedale) */
 /* Ciro: tasto unico. 1 tocco = accovacciata on/off subito; 2 tocchi entro .25 s = salto (annulla l'accovacciata); jumpGo = salto diretto (Z, R3) */
 const CRT={t:-9};
@@ -4360,8 +4369,8 @@ const LATER=[];function later(s,fn){LATER.push([G.t+s,fn])}
 function laterRun(){for(let i=0;i<LATER.length;i++){if(G.t>=LATER[i][0]){const f=LATER[i][1];LATER.splice(i--,1);try{f()}catch(e){console.error(e)}}}}
 const STEP=1/60,IP={x:0,z:0,h:0,s:[]};
 /* Peppe: la fisica va a passi fissi (1/60) ma il disegno a ogni fotogramma (anche 90/120 Hz): senza interpolazione auto, gente e telecamera a scatti. Qui si disegna la posizione tra l'ultimo passo e il precedente, poi si rimette quella vera. */
-function interpOn(a){const s=IP.s;s.length=0;const f=o=>{if(o.ox==null||!(Math.abs(o.x-o.ox)+Math.abs(o.z-o.oz)<6))return;s.push(o,o.x,o.z,o.h);o.x=o.ox+(o.x-o.ox)*a;o.z=o.oz+(o.z-o.oz)*a;o.h=wrapA(o.oh+wrapA(o.h-o.oh)*a)};for(const v of VEH)f(v);for(const c of CH)if(c.on)f(c);s.push(P,P.x,P.z,P.h);P.x=IP.x+(P.x-IP.x)*a;P.z=IP.z+(P.z-IP.z)*a;P.h=wrapA(IP.h+wrapA(P.h-IP.h)*a)}
-function interpOff(){const s=IP.s;for(let i=0;i<s.length;i+=4){const o=s[i];o.x=s[i+1];o.z=s[i+2];o.h=s[i+3]}s.length=0}
+function interpOn(a){const s=IP.s;s.length=0;const f=o=>{if(o.ox==null||!(Math.abs(o.x-o.ox)+Math.abs(o.z-o.oz)<6))return;s.push(o,o.x,o.z,o.h);o.x=o.ox+(o.x-o.ox)*a;o.z=o.oz+(o.z-o.oz)*a;o.h=wrapA(o.oh+wrapA(o.h-o.oh)*a)};for(const v of VEH)f(v);for(const c of CH)if(c.on)f(c);s.push(P,P.x,P.z,P.h);P.x=IP.x+(P.x-IP.x)*a;P.z=IP.z+(P.z-IP.z)*a;P.h=wrapA(IP.h+wrapA(P.h-IP.h)*a);{const c=P.ch;IP.cy=c.y;IP.cp=c.ph;if(Math.abs(c.y-IP.y)<1.5&&Math.abs(c.ph-IP.p)<3){c.y=IP.y+(c.y-IP.y)*a;c.ph=IP.p+(c.ph-IP.p)*a}}}/* Nunzia: anche quota e fase del passo del giocatore (a 90/120 Hz non vanno a 60 scatti al secondo) */
+function interpOff(){const s=IP.s;{const c=P.ch;if(IP.cy!=null){c.y=IP.cy;c.ph=IP.cp;IP.cy=null}}for(let i=0;i<s.length;i+=4){const o=s[i];o.x=s[i+1];o.z=s[i+2];o.h=s[i+3]}s.length=0}
 let popT=0,ctxT=0,zoneT=0,misT=2;
 function population(){
  let on=0;for(const c of CH){if(c.role!=='civ'||c.res)continue;if(c.on){if(c.gang||c.busw)continue;if(c.ride){if(c.ride.gone||c.ride.drv!=='ai'&&!(c.pax&&c.ride.drv==='player')){c.on=0;c.state='off';c.ride=null;continue}on++;continue}const d=hyp(c.x-P.x,c.z-P.z);if(!c.client&&(d>180||d>100&&!onScreen(c.x,1,c.z))){c.on=0;c.state='off';continue}on++}}
@@ -4371,7 +4380,7 @@ function population(){
  for(let j=tr<cT-3?2:tr<cT?1:0;j>0;j--){const v=spawnTraffic();if(v&&v.V.two){const c=CH.find(q=>q.role==='civ'&&!q.res&&!q.on);if(c){c.on=1;dressCiv(c);c.state='seat';c.ride=v;v.rider=c;c.loop=null;triPax(v)}else delVeh(v)}}
  if(MIC.c&&MIC.st==='lurk'){for(const d of MIC.decoys)if(!d.on&&hyp(MIC.c.x-P.x,MIC.c.z-P.z)<240){d.on=1;placeOnLoop(d,MIC.c.loop||pick(LOOPS));d.x=MIC.c.x+rnd(-6,6);d.z=MIC.c.z+rnd(-6,6)}}}
 function sim(dt){
- for(const v of VEH){v.ox=v.x;v.oz=v.z;v.oh=v.h}for(const c of CH){c.ox=c.x;c.oz=c.z;c.oh=c.h}IP.x=P.x;IP.z=P.z;IP.h=P.h;
+ for(const v of VEH){v.ox=v.x;v.oz=v.z;v.oh=v.h}for(const c of CH){c.ox=c.x;c.oz=c.z;c.oh=c.h}IP.x=P.x;IP.z=P.z;IP.h=P.h;IP.y=P.ch.y;IP.p=P.ch.ph;
  if(JU.hs>0){JU.hs-=dt;return}/* Ciro: micro-pausa di 50 ms sui colpi decisivi */
  G.t+=dt;G.gh+=dt/50;G.tod=G.gh%24;keysToInput();swStep(dt);
  if(P.veh){if(P.pas)pasDrive(dt);else playerDrive(dt)}else playerFoot(dt);plPos();if(PUMP.on)pumpStep(dt);
