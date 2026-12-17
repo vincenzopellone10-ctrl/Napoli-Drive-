@@ -1361,9 +1361,45 @@ function genBlock(F,x0,x1,z0,z1,S,y0){obF(F,x0,x1,z0,z1,30);const w=x1-x0,d=z1-z
  if(Math.min(w,d)<28){if(w>=d)lots(F,x0,x1,z0,z1,'x',S,3,y0,[8,4]);else lots(F,z0,z1,x0,x1,'z',S,12,y0,[2,1]);return}
  const dp=sr(11,14);lots(F,x0,x1,z0,z0+dp,'x',S,2,y0,[8,4]);lots(F,x0,x1,z1-dp,z1,'x',S,1,y0,[8,4]);lots(F,z0+dp,z1-dp,x0,x0+dp,'z',S,8,y0);lots(F,z0+dp,z1-dp,x1-dp,x1,'z',S,4,y0);
  const c=F.w((x0+x1)/2,(z0+z1)/2);tq(chunkB(c[0],c[1]),2,rectPts(F,x0+dp,x1-dp,z0+dp,z1-dp),y0+.2,C(0x8a8478),6)}
-function platF(F,x0,x1,z0,z1,y,grass){const p=F.w((x0+x1)/2,(z0+z1)/2),o=mkBox(p[0],p[1],(x1-x0)/2,(z1-z0)/2,F.a);o.y=y+.15;PLAT.push(o);hashRect(HPL,o.x0,o.x1,o.z0,o.z1,PLAT.length-1);
+function platF(F,x0,x1,z0,z1,y,grass){if(PLATR>0&&!grass&&x1-x0>2*PLATR+4&&z1-z0>2*PLATR+4)return platRound(F,x0,x1,z0,z1,y,PLATR);const p=F.w((x0+x1)/2,(z0+z1)/2),o=mkBox(p[0],p[1],(x1-x0)/2,(z1-z0)/2,F.a);o.y=y+.15;PLAT.push(o);hashRect(HPL,o.x0,o.x1,o.z0,o.z1,PLAT.length-1);
  const G=grass?GEO.grass:GEO.plat,q=rectPts(F,x0,x1,z0,z1),cc=new T.Color(.78,.78,.78);tq(G,0,q,y+.15,WHITE,grass?8:5);
  if(!grass&&x1-x0>3&&z1-z0>3){const cw=.34,cy=y+.153,C2=GEO.curb,st=(a0,a1,b0,b1,L)=>{const pp=rectPts(F,a0,a1,b0,b1);C2.quad(0,[pp[0][0],cy,pp[0][1]],[pp[1][0],cy,pp[1][1]],[pp[2][0],cy,pp[2][1]],[pp[3][0],cy,pp[3][1]],[0,1,0],[0,0,L/4,0,L/4,1,0,1],WHITE)};st(x0,x1,z1-cw,z1,x1-x0);st(x0,x1,z0,z0+cw,x1-x0);st(x0,x0+cw,z0,z1,z1-z0);st(x1-cw,x1,z0,z1,z1-z0)}vq(G,0,q[0],q[1],y-.3,y+.15,0,(x1-x0)/5,0,.05,cc);vq(G,0,q[2],q[3],y-.3,y+.15,0,(x1-x0)/5,0,.05,cc);vq(G,0,q[1],q[2],y-.3,y+.15,0,(z1-z0)/5,0,.05,cc);vq(G,0,q[3],q[0],y-.3,y+.15,0,(z1-z0)/5,0,.05,cc);if(grass)PARK.push({F,r:[x0,x1,z0,z1]});else if(QI>=1)furnPlat(F,x0,x1,z0,z1,y)}
+// ---------- Salvatore, Fase B (prototipo strada di Fuorigrotta): marciapiedi con angoli smussati, strisce di corsia, marciapiede sulla Via Diocleziano ----------
+// Stessa larghezza delle strade di prima (celle identiche) => stesse chiamate a srnd. Il tutto si spegne con window.__ndNoProto=1 (serve alle foto "prima" e alla prova di stabilita').
+const PROTO=!(typeof window!=='undefined'&&window.__ndNoProto);let PLATR=0;
+function platRound(F,x0,x1,z0,z1,y,r){const yy=y+.15,G=GEO.plat,cc=new T.Color(.78,.78,.78),W=(a,b)=>F.w(a,b);
+ const box=(a,b,c,d)=>{if(b-a<.1||d-c<.1)return;const p=F.w((a+b)/2,(c+d)/2),o=mkBox(p[0],p[1],(b-a)/2,(d-c)/2,F.a);o.y=yy;PLAT.push(o);hashRect(HPL,o.x0,o.x1,o.z0,o.z1,PLAT.length-1)};
+ box(x0+r,x1-r,z0,z1);box(x0,x0+r,z0+r,z1-r);box(x1-r,x1,z0+r,z1-r);
+ for(const[sx,sz]of[[1,1],[-1,1],[1,-1],[-1,-1]])for(let m=1;m<3;m++){const ea=r*m/3,eb=r*(m+1)/3,vm=Math.sqrt(Math.max(0,r*r-(r-ea)*(r-ea))),cz=sz>0?z0+r:z1-r;box(sx>0?x0+ea:x1-eb,sx>0?x0+eb:x1-ea,sz>0?cz-vm:cz,sz>0?cz:cz+vm)}/*quarti di disco: fette dentro l'arco (la quota fisica non supera mai il disegno)*/
+ const tri=(a,b,c,B,g,h,s,col)=>{if((b[1]-a[1])*(c[0]-b[0])-(b[0]-a[0])*(c[1]-b[1])<0){const t=b;b=c;c=t}B.quad(g,[a[0],h,a[1]],[b[0],h,b[1]],[c[0],h,c[1]],[c[0],h,c[1]],[0,1,0],[a[0]/s,-a[1]/s,b[0]/s,-b[1]/s,c[0]/s,-c[1]/s,c[0]/s,-c[1]/s],col)};
+ tq(G,0,rectPts(F,x0+r,x1-r,z0,z1),yy,WHITE,5);tq(G,0,rectPts(F,x0,x0+r,z0+r,z1-r),yy,WHITE,5);tq(G,0,rectPts(F,x1-r,x1,z0+r,z1-r),yy,WHITE,5);
+ const cw=.34,cy=y+.153,NA=6,C2=GEO.curb,arc=(cx,cz,sx,sz,rr)=>{const o=[];for(let k=0;k<=NA;k++){const t=k/NA*PI/2;o.push([cx+sx*rr*Math.cos(t),cz+sz*rr*Math.sin(t)])}return o};
+ // perimetro in senso orario: z1 (verso +x), angolo (x1,z1), x1 (verso -z), angolo (x1,z0), z0 (verso -x), angolo (x0,z0), x0 (verso +z), angolo (x0,z1)
+ const A1=arc(x1-r,z1-r,1,1,r).reverse(),A2=arc(x1-r,z0+r,1,-1,r),A3=arc(x0+r,z0+r,-1,-1,r).reverse(),A4=arc(x0+r,z1-r,-1,1,r);
+ for(const seg of[[x0+r,z1,x1-r,z1,1],[x1,z1-r,x1,z0+r,2],[x1-r,z0,x0+r,z0,3],[x0,z0+r,x0,z1-r,4]]){const[a,b,c,d,k]=seg,L=Math.hypot(c-a,d-b),pa=W(a,b),pb=W(c,d);vq(G,0,pa,pb,y-.3,yy,0,L/5,0,.05,cc);
+  const q=k===1?rectPts(F,a,c,z1-cw,z1):k===2?rectPts(F,x1-cw,x1,d,b):k===3?rectPts(F,c,a,z0,z0+cw):rectPts(F,x0,x0+cw,b,d);C2.quad(0,[q[0][0],cy,q[0][1]],[q[1][0],cy,q[1][1]],[q[2][0],cy,q[2][1]],[q[3][0],cy,q[3][1]],[0,1,0],[0,0,L/4,0,L/4,1,0,1],WHITE)}
+ for(const[arcP,cx,cz]of[[A1,x1-r,z1-r],[A2,x1-r,z0+r],[A3,x0+r,z0+r],[A4,x0+r,z1-r]]){const c=W(cx,cz);for(let k=0;k<arcP.length-1;k++){const a=W(arcP[k][0],arcP[k][1]),b=W(arcP[k+1][0],arcP[k+1][1]);tri(c,a,b,G,0,yy,5,WHITE);vq(G,0,a,b,y-.3,yy,0,r*1.6/NA/5,0,.05,cc);
+  const ia=W(cx+(arcP[k][0]-cx)*(r-cw)/r,cz+(arcP[k][1]-cz)*(r-cw)/r),ib=W(cx+(arcP[k+1][0]-cx)*(r-cw)/r,cz+(arcP[k+1][1]-cz)*(r-cw)/r);
+  if((b[1]-a[1])*(ib[0]-b[0])-(b[0]-a[0])*(ib[1]-b[1])<0)C2.quad(0,[a[0],cy,a[1]],[ib[0],cy,ib[1]],[b[0],cy,b[1]],[ia[0],cy,ia[1]],[0,1,0],[0,0,1,0,1,1,0,1],WHITE);else C2.quad(0,[a[0],cy,a[1]],[b[0],cy,b[1]],[ib[0],cy,ib[1]],[ia[0],cy,ia[1]],[0,1,0],[0,0,1,0,1,1,0,1],WHITE)}}
+ if(QI>=1)furnPlat(F,x0,x1,z0,z1,y)}
+// marciapiede lungo un tratto di arteria (oggi le arterie non ne hanno): due strisce da 2,4 m con cordolo, quota 0,15, collisione di quota e anello pedonale
+function walkArt(A,s0,s1){const P=A.pts,a=P[0],b=P[1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),F=FR(a[0],a[1],Math.atan2(dz,dx)),hw=A.w/2,G=GEO.plat,cc=new T.Color(.78,.78,.78);s1=Math.min(s1,L-2);
+ for(const sg of[1,-1]){const zi=sg*(hw+.15),zo=sg*(hw+2.55),zl=Math.min(zi,zo),zh=Math.max(zi,zo),p=F.w((s0+s1)/2,(zl+zh)/2),o=mkBox(p[0],p[1],(s1-s0)/2,(zh-zl)/2,F.a);o.y=.15;PLAT.push(o);hashRect(HPL,o.x0,o.x1,o.z0,o.z1,PLAT.length-1);
+  tq(G,0,rectPts(F,s0,s1,zl,zh),.15,WHITE,5);const q=sg>0?rectPts(F,s0,s1,zl,zl+.34):rectPts(F,s0,s1,zh-.34,zh);GEO.curb.quad(0,[q[0][0],.153,q[0][1]],[q[1][0],.153,q[1][1]],[q[2][0],.153,q[2][1]],[q[3][0],.153,q[3][1]],[0,1,0],[0,0,(s1-s0)/4,0,(s1-s0)/4,1,0,1],WHITE);
+  vq(G,0,F.w(s1,zl),F.w(s0,zl),-.3,.15,0,(s1-s0)/5,0,.05,cc);vq(G,0,F.w(s0,zh),F.w(s1,zh),-.3,.15,0,(s1-s0)/5,0,.05,cc);vq(G,0,F.w(s1,zh),F.w(s1,zl),-.3,.15,0,.5,0,.05,cc);vq(G,0,F.w(s0,zl),F.w(s0,zh),-.3,.15,0,.5,0,.05,cc);
+  loopF(F,s0+1,s1-1,zl+.7,zh-.7,{d:'dioc'})}}
+// strisce del prototipo: linee di margine, doppia mezzeria piena sulle strade da 2+2 corsie, linee di arresto sugli incroci, tombini ai bordi (rng2: non tocca srnd)
+function marksProto(D){const F=D.F,X=D.xl,Z=D.zl,y=(D.y0||0)+.02,M=GEO.mark,rg=rng2(5511),A=(a,b,c,d)=>tq(M,0,rectPts(F,a,b,c,d),y,WHITE,4),man=(x,z)=>{const p=F.w(x,z);FUR.tomb.push({x:p[0],z:p[1],y:(D.y0||0)+.034,ry:rg(0,3)})};
+ for(let i=0;i<X.length;i++){const w=D.wx[i];if(w<GMIN)continue;const hw=w/2;for(let j=0;j<Z.length-1;j++){if(!D.mk(i,j)||!(D.N[i][j]&&D.N[i][j+1]))continue;const a=Z[j]+D.wz[j]/2,b=Z[j+1]-D.wz[j+1]/2;
+   if(w>=L2W){A(X[i]-.21,X[i]-.09,a+5.8,b-5.8);A(X[i]+.09,X[i]+.21,a+5.8,b-5.8)}A(X[i]-hw+.35,X[i]-hw+.47,a+6.5,b-6.5);A(X[i]+hw-.47,X[i]+hw-.35,a+6.5,b-6.5);
+   for(let s=a+12;s<b-12;s+=48)man(X[i]+(rg(0,1)<.5?-1:1)*(hw-1.6),s+rg(-6,6))}}
+ for(let j=0;j<Z.length;j++){const w=D.wz[j];if(w<GMIN)continue;const hw=w/2;for(let i=0;i<X.length-1;i++){if(!D.mk(i,j)||!(D.N[i][j]&&D.N[i+1][j]))continue;const a=X[i]+D.wx[i]/2,b=X[i+1]-D.wx[i+1]/2;
+   if(w>=L2W){A(a+5.8,b-5.8,Z[j]-.21,Z[j]-.09);A(a+5.8,b-5.8,Z[j]+.09,Z[j]+.21)}A(a+6.5,b-6.5,Z[j]-hw+.35,Z[j]-hw+.47);A(a+6.5,b-6.5,Z[j]+hw-.47,Z[j]+hw-.35);
+   for(let s=a+12;s<b-12;s+=48)man(s+rg(-6,6),Z[j]+(rg(0,1)<.5?-1:1)*(hw-1.6))}}
+ // linee di arresto: si guida a destra (laneOff positivo = destra del senso di marcia), quindi chi va verso +z sta a x<mezzeria
+ for(let i=0;i<X.length;i++)for(let j=0;j<Z.length;j++){const n=D.N[i][j];if(!n||n.nb.length<3||!D.mk(i,j))continue;const hw=D.wx[i]/2,hh=D.wz[j]/2;if(D.wx[i]<GMIN||D.wz[j]<GMIN)continue;
+  if(j>0&&D.N[i][j-1])A(X[i]-hw+.5,X[i]-.3,Z[j]-hh-5.5,Z[j]-hh-5.1);if(j<Z.length-1&&D.N[i][j+1])A(X[i]+.3,X[i]+hw-.5,Z[j]+hh+5.1,Z[j]+hh+5.5);
+  if(i>0&&D.N[i-1][j])A(X[i]-hw-5.5,X[i]-hw-5.1,Z[j]+.3,Z[j]+hh-.5);if(i<X.length-1&&D.N[i+1][j])A(X[i]+hw+5.1,X[i]+hw+5.5,Z[j]-hh+.5,Z[j]-.3)}}
 // (Salvatore) arredo urbano a istanze: tombini, paletti, cassonetti (verde, blu, giallo), panchine del lungomare. Mai sulla carreggiata: solo dentro le piattaforme, lontano dagli angoli (incroci)
 const FUR={tomb:[],boll:[],bin:[],bench:[],r:rng2(9091)};
 function furnPlat(F,x0,x1,z0,z1,y){const w=x1-x0,d=z1-z0,r=FUR.r,yy=y+.15;if(Math.min(w,d)<10)return;
@@ -1389,7 +1425,7 @@ function district(D){
   if(D.cell){const res=D.cell(i,j,r,F,D);if(res===false)continue}
   if(claimedF(F,r))continue;
   if(D.vic){vicCell(F,r,S,y0,D,i);continue}
-  cellStd(F,r,D,S,y0,side,j)}
+  PLATR=PROTO&&D.rad?D.rad(i,j):0;cellStd(F,r,D,S,y0,side,j);PLATR=0}
  marksDistrict(D)}
 function cellStd(F,r,D,S,y0,side,j){platF(F,r[0],r[1],r[2],r[3],y0);const b=[r[0]+side,r[1]-side,r[2]+side,r[3]-side];genBlock(F,b[0],b[1],b[2],b[3],S,y0+.15);
   BLOCKS.push({F,r,b,d:D.id,y0});loopF(F,b[0]-1.4,b[1]+1.4,b[2]-1.4,b[3]+1.4,{d:D.id});
@@ -1430,11 +1466,11 @@ function vicCell(F,r,S,y0,D,i){const ix0=r[0]+.5,ix1=r[1]-.5,iz0=r[2]+.5,iz1=r[3
  if(srnd()<.3){const p=F.w(ix0-.4,iz0-.4);addLamp(p[0],p[1],-F.a-PI*.75,{wall:1,y:y0})}}
 const MKR=rng2(777),MKU=()=>{if(!QI)return[0,0,1,0,1,1,0,1];const u=MKR(0,.5),v=MKR(0,.5);return[u,v,u+.5,v,u+.5,v+.5,u,v+.5]};
 function marksDistrict(D){if(D.bas||D.vic)return;const F=D.F,X=D.xl,Z=D.zl,y=(D.y0||0)+.02,M=GEO.mark;
- for(let i=0;i<X.length;i++)if(D.wx[i]>=GMIN)for(let j=0;j<Z.length-1;j++){if(!(D.N[i][j]&&D.N[i][j+1]))continue;for(const lo of D.wx[i]>=L2W?[0,-D.wx[i]/4,D.wx[i]/4]:[0])for(let s=Z[j]+D.wz[j]/2+6;s<Z[j+1]-D.wz[j+1]/2-6;s+=lo?12:9)tq(M,0,rectPts(F,X[i]+lo-.09,X[i]+lo+.09,s,s+3.5),y,WHITE,4)}
- for(let j=0;j<Z.length;j++)if(D.wz[j]>=GMIN)for(let i=0;i<X.length-1;i++){if(!(D.N[i][j]&&D.N[i+1][j]))continue;for(const lo of D.wz[j]>=L2W?[0,-D.wz[j]/4,D.wz[j]/4]:[0])for(let s=X[i]+D.wx[i]/2+6;s<X[i+1]-D.wx[i+1]/2-6;s+=lo?12:9)tq(M,0,rectPts(F,s,s+3.5,Z[j]+lo-.09,Z[j]+lo+.09),y,WHITE,4)}
+ for(let i=0;i<X.length;i++)if(D.wx[i]>=GMIN)for(let j=0;j<Z.length-1;j++){if(!(D.N[i][j]&&D.N[i][j+1]))continue;for(const lo of D.wx[i]>=L2W?(PROTO&&D.mk&&D.mk(i,j)?[-D.wx[i]/4,D.wx[i]/4]:[0,-D.wx[i]/4,D.wx[i]/4]):[0])for(let s=Z[j]+D.wz[j]/2+6;s<Z[j+1]-D.wz[j+1]/2-6;s+=lo?12:9)tq(M,0,rectPts(F,X[i]+lo-.09,X[i]+lo+.09,s,s+3.5),y,WHITE,4)}
+ for(let j=0;j<Z.length;j++)if(D.wz[j]>=GMIN)for(let i=0;i<X.length-1;i++){if(!(D.N[i][j]&&D.N[i+1][j]))continue;for(const lo of D.wz[j]>=L2W?(PROTO&&D.mk&&D.mk(i,j)?[-D.wz[j]/4,D.wz[j]/4]:[0,-D.wz[j]/4,D.wz[j]/4]):[0])for(let s=X[i]+D.wx[i]/2+6;s<X[i+1]-D.wx[i+1]/2-6;s+=lo?12:9)tq(M,0,rectPts(F,s,s+3.5,Z[j]+lo-.09,Z[j]+lo+.09),y,WHITE,4)}
  for(let i=0;i<X.length;i++)for(let j=0;j<Z.length;j++){const n=D.N[i][j];if(!n||n.nb.length<3||D.wx[i]<GMIN)continue;const hw=D.wx[i]/2,hh=D.wz[j]/2;
   if(j>0)ZEBRA.push({F,x:X[i],z:Z[j]-hh-2.7,hw});if(j<Z.length-1)ZEBRA.push({F,x:X[i],z:Z[j]+hh+2.7,hw});
-  for(let k=0;k<6;k++){const o=-hw+1+k*((2*hw-2)/5.5);if(j>0)tq(M,0,rectPts(F,X[i]+o,X[i]+o+.55,Z[j]-hh-4.2,Z[j]-hh-1.2),y,WHITE,4);if(j<Z.length-1)tq(M,0,rectPts(F,X[i]+o,X[i]+o+.55,Z[j]+hh+1.2,Z[j]+hh+4.2),y,WHITE,4)}}}
+  for(let k=0;k<6;k++){const o=-hw+1+k*((2*hw-2)/5.5);if(j>0)tq(M,0,rectPts(F,X[i]+o,X[i]+o+.55,Z[j]-hh-4.2,Z[j]-hh-1.2),y,WHITE,4);if(j<Z.length-1)tq(M,0,rectPts(F,X[i]+o,X[i]+o+.55,Z[j]+hh+1.2,Z[j]+hh+4.2),y,WHITE,4)}}if(PROTO&&D.mk)marksProto(D)}
 // ---------- strade a percorso libero ----------
 // Salvatore: i guardrail si costruiscono dopo tutte le strade (railsBuild) e si aprono a ogni incrocio (nodo con un tratto di un'altra strada) e ai due capi
 const RAILQ=[];function railGap(A,i){const n=A.nodes[i];let g=i===0||i===A.nodes.length-1?18*RW:0;for(const id of n.nb){const m=NODE[id];if(A.nodes.indexOf(m)<0)g=Math.max(g,18*RW,edgeW(n,m)/2+10)}return g}
@@ -1520,7 +1556,7 @@ function buildCity(){
  VOM={F:FV,r:[-6*RW,520+6*RW,-6*RW,469+6*RW+1],H:34};
  district({id:'vomero',name:'Vomero',o:[-820,-950],a:.12,xl:steps(0,520,65),wx:wset(9,10,{0:12,4:14,8:12}),zl:steps(0,469,67),wz:wset(8,10,{0:12,3:14,7:12}),st:'vomero',side:3,y0:34,trees:20,
   cell:(i,j,r,F)=>{if(i===7&&j===6){platF(F,r[0],r[1],r[2],r[3],34);santElmo(F,r);return false}if(i===2&&j===5){parco(F,r,34,'Villa Floridiana','vomero',{m:5,pw:3});return false}}});
- district({id:'fuori',name:'Fuorigrotta',o:[-2460,-400],a:0,xl:steps(0,760,76),wx:wset(11,10,{0:12,10:14,5:16}),zl:steps(0,760,76),wz:wset(11,10,{0:12,5:18,10:12}),st:'fuori',side:3,trees:22,asph:1,
+ district({id:'fuori',name:'Fuorigrotta',o:[-2460,-400],a:0,xl:steps(0,760,76),wx:wset(11,10,{0:12,10:14,5:16}),zl:steps(0,760,76),wz:wset(11,10,{0:12,5:18,10:12}),st:'fuori',side:3,trees:22,asph:1,rad:(i,j)=>i>=3&&i<=8&&j>=3&&j<=8?5:0,mk:(i,j)=>i>=3&&i<=9&&j>=3&&j<=9,
   cell:(i,j,r,F,D)=>{if((i===6||i===7)&&(j===7||j===8)){if(i===6&&j===7)stadium(F,cellR(D,6,8,7,9));return false}}});
  district({id:'aversa',name:'Aversa',o:[-480,-2980],a:.03,xl:steps(0,560,70),wx:wset(9,9,{0:10,4:12,8:10}),zl:steps(0,420,70),wz:wset(7,9,{0:10,3:10,6:12}),st:'aversa',side:2.6,asph:1,trees:28,
   cell:(i,j,r,F,D)=>{if(i===3&&j===3){platF(F,r[0],r[1],r[2],r[3],0);loopF(F,r[0]+1,r[1]-1,r[2]+1,r[3]-1,{plaza:1,d:'aversa',busy:1});const c=F.w((r[0]+r[1])/2,(r[2]+r[3])/2);fontana(c[0],c[1],.15);ZSPEC.push({n:'Piazza Municipio di Aversa',F,r});return false}
@@ -1775,7 +1811,8 @@ function espansione(){const FBG=FR(-3560,-180,0),FGI=FR(1820,-900,-.2),FPO=FR(28
  const cb=COAST.filter(p=>p[0]>=-3900&&p[0]<=-2050),CB=cb.map((p,i)=>{const a=cb[Math.max(0,i-1)],b=cb[Math.min(cb.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);return[p[0]+dz/L*30,p[1]-dx/L*30]});
  arterial({name:'Lungomare di Bagnoli',w:12,pts:CB.concat([[-2080,360]]),lamps:36});
  arterial({name:'Via Coroglio',w:10,pts:[FBG.w(140,490),[-3440,410],CB[1]],lamps:30,trees:20});
- arterial({name:'Via Diocleziano',w:12,pts:[[-2460,-20],[-2700,-12],[-2860,30],FBG.w(560,210)],lamps:40,trees:22});
+ const vDio=arterial({name:'Via Diocleziano',w:12,pts:[[-2460,-20],[-2700,-12],[-2860,30],FBG.w(560,210)],lamps:40,trees:22});
+ if(PROTO)walkArt(vDio,14,236);
  arterial({name:'Tangenziale',w:16,pts:[[-2110,-412],[-2400,-560],[-2900,-520],[-3180,-360],FBG.w(350,0)],lamps:60,trees:26});
  arterial({name:'Via Galileo Ferraris',w:12,pts:[FU.w(1280,110),FGI.w(0,400)],lamps:40});
  arterial({name:'Via Nuova Poggioreale',w:12,pts:[FCD.w(360,20),FGI.w(0,80)],lamps:40,trees:24});

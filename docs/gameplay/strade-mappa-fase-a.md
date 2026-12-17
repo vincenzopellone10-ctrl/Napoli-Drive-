@@ -291,3 +291,10 @@ Criterio di accettazione (mandato §8): nessuna superficie nera inspiegata nella
 - **Rafele:** il caricamento a settori richiede che la generazione della città sia ripetibile per zona (`rng2` con seme): da inserire nella decisione 0004 (fette).
 - **Peppe:** il test di stabilità `srnd` (hash di `OB/LAMPS/TREES/PARKED`) è un buon candidato per `tests/stabili.txt`.
 - **Rischio:** le foto del capo sul telefono sono la prova definitiva: senza la schermata non posso dire quale delle due superfici scure è la sua.
+
+## Decisioni del capo (17/12)
+
+1. Strade "più leggibili": stessa larghezza di oggi, ma con corsie disegnate, marciapiedi e cordoli veri, angoli smussati (non a 90 gradi) agli incroci; le arterie ricevono i marciapiedi dove mancano.
+2. I vicoli restano larghi 9 m.
+3. Prototipo a Fuorigrotta (viale, incrocio, piazza dello stadio). Fase B realizzata con raggio degli angoli 5 m (non 6) e Via Diocleziano con marciapiedi.
+4. Dopo il prototipo, una alla volta: semafori e cartelli, riempire la città, nuove zone, ombre uguali tra Media e Alta. Prima si mostra il prototipo.
