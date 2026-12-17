@@ -75,7 +75,7 @@ const arg=process.argv[2]||process.env.ND_FILE||'src';
  const tA=await E(()=>({aim:ND.IN.aim,on:document.getElementById('bAim').classList.contains('on'),ok:ND.aimOk()}));
  k.check('touch: un tocco su Mira accende la mira in auto',tA.aim===1&&tA.on&&tA.ok,JSON.stringify(tA));
  // volante girato e tenuto, gas premuto, poi un terzo dito trascina sullo schermo
- const wt={x:sw.cx,y:sw.cy-55,id:1},wr={x:sw.cx+40,y:sw.cy-38,id:1},gs={x:bg.cx,y:bg.cy,id:2};
+ const wt={x:sw.cx,y:sw.cy-55,id:1},wr={x:sw.cx+55,y:sw.cy,id:1},gs={x:bg.cx,y:bg.cy,id:2};
  await T('touchStart',[wt]);await T('touchMove',[wr]);await T('touchStart',[wr,gs]);await frames(60);
  const s0=await E(()=>({sw:ND.IN.sw,thr:ND.IN.thr,yaw:ND.CAM.yaw,ap:ND.CAM.ap}));
  const dr={x:free.x,y:free.y,id:3};await T('touchStart',[wr,gs,dr]);

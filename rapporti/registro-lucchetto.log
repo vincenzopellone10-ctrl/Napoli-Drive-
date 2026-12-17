@@ -687,3 +687,7 @@ def r(a,b):
 2026-12-16 17:15:42 rilascio nunzia (presa 17:15, 0 min 5 s; esegui, esito 0)
 2026-12-16 17:25:02 presa nunzia (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/n/reg.md >> rapporti/registro)
 2026-12-16 17:25:02 rilascio nunzia (presa 17:25, 0 min 0 s; esegui, esito 0)
+2026-12-17 17:43:55 presa carmela
+2026-12-17 17:56:08 rilascio carmela (presa 17:43, 12 min 13 s) ATTENZIONE: oltre 10 minuti (regola B1)
+2026-12-17 18:02:30 presa carmela
+2026-12-17 18:02:36 rilascio carmela (presa 18:02, 0 min 6 s)

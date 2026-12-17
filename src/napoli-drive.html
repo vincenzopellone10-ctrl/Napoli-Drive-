@@ -461,6 +461,8 @@ body.gp #bGas::after{content:var(--gR2,'R2');position:absolute;top:-6px;right:-4
  <div class="row" id="sO"><button data-o="auto">Automatico</button><button data-o="land">Orizzontale</button><button data-o="port">Verticale</button></div>
  <div class="lbl">Comandi di guida (touch)</div>
  <div class="row" id="sSw"><button data-sw="0">Joystick</button><button data-sw="1">Volante</button></div>
+ <div class="lbl">Sensibilità volante</div>
+ <div class="row" id="sSd"><button data-sd="360">Bassa</button><button data-sd="270">Media</button><button data-sd="180">Alta</button></div>
  <div class="lbl">Vibrazione del controller</div>
  <div class="row" id="sVb"><button data-vb="1">Attiva</button><button data-vb="0">Spenta</button></div>
  <div class="lbl">Audio</div>
@@ -711,7 +713,7 @@ const LOGHI={gen:0,
 const conNomi=s=>typeof s==='string'&&s.indexOf('{')>=0?s.replace(/\{([a-zA-Z]\w*)\}/g,(a,k)=>typeof NOMI[k]==='string'?NOMI[k]:a):s;
 // ---------- impostazioni e qualità ----------
 const qOK=q=>q===0||q===1||q===2;
-const SET=(()=>{let s=store.get('nd_set');if(!s||typeof s!=='object'||Array.isArray(s))s={};s=Object.assign({q:'auto',audio:1,voci:1,radio:0,fps:0,ori:'auto',vib:1,ao:1,sw:0},s);s.ao=s.ao===0?0:1;s.sw=s.sw===1?1:0;if(!['auto','mai','sempre'].includes(s.meteo))s.meteo='auto';s.vib=s.vib===0?0:1;s.fps=s.fps?1:0;if(!['auto','land','port'].includes(s.ori))s.ori='auto';if(!['gangster','relax','sport','furtiva'].includes(s.gait))s.gait='gangster';if(typeof s.q==='string'&&s.q!=='auto')s.q=+s.q;if(s.q!=='auto'&&!qOK(s.q))s.q='auto';s.audio=s.audio?1:0;s.voci=s.voci?1:0;return s})();
+const SET=(()=>{let s=store.get('nd_set');if(!s||typeof s!=='object'||Array.isArray(s))s={};s=Object.assign({q:'auto',audio:1,voci:1,radio:0,fps:0,ori:'auto',vib:1,ao:1,sw:1},s);s.ao=s.ao===0?0:1;s.sw=s.sw===1?1:0;s.swd=s.swd===360||s.swd===180?s.swd:270;/* Carmela: volante acceso di base. Migrazione una tantum (swv): chi aveva sw:0 solo per il vecchio default passa a 1, poi la scelta resta */if(s.swv!==1){s.sw=1;s.swv=1;store.set('nd_set',s)}if(!['auto','mai','sempre'].includes(s.meteo))s.meteo='auto';s.vib=s.vib===0?0:1;s.fps=s.fps?1:0;if(!['auto','land','port'].includes(s.ori))s.ori='auto';if(!['gangster','relax','sport','furtiva'].includes(s.gait))s.gait='gangster';if(typeof s.q==='string'&&s.q!=='auto')s.q=+s.q;if(s.q!=='auto'&&!qOK(s.q))s.q='auto';s.audio=s.audio?1:0;s.voci=s.voci?1:0;return s})();
 const QL=[{pr:.7,sh:0,shs:0,peds:30,cars:10,fog:.52,cl:30,tl:55},{pr:1.35,sh:1,shs:1024,peds:60,cars:18,fog:.85,cl:40,tl:75},{pr:1.7,sh:1,shs:2048,peds:96,cars:24,fog:1.12,cl:52,tl:100}];
 const DPR=Math.min(window.devicePixelRatio||1,2.5);
 // telefoni e tablet partono da Media (Bassa se deboli); Alta solo su computer chiaramente potenti, oppure la sceglie perf() dopo 10 s sopra 55 fps
@@ -3852,16 +3854,17 @@ const AU={ctx:null,m:null,
  boing(){if(!this.ctx||!SET.audio)return;try{const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.type='sine';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(620,t+.5);l.frequency.value=22;lg.gain.value=40;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(this.m);o.start(t);l.start(t);o.stop(t+.75);l.stop(t+.75)}catch(e){}}};
 // ================= COMANDI =================
 const JOY={id:null,ox:0,oy:0};const K={};
-/* Carmela: VOLANTE touch (SET.sw). Rotazione diretta con presa relativa: il dito ruota il disco dall'angolo in cui l'ha preso (niente scatto), +-120 gradi = sterzo pieno (IN.sw -1..1).
- * Nessuna fisica nuova: playerDrive usa st=SW.on?IN.sw:IN.jx e poi la solita zona morta/curva e vstep (riduzione in velocita', rollio). Ritorno al centro a molla (.08 s, max 720 gradi/s).
+/* Carmela: VOLANTE touch (SET.sw). Rotazione diretta con presa relativa: il dito ruota il disco dall'angolo in cui l'ha preso (niente scatto), disco libero fino a +-450 gradi (fine corsa, 2.5 giri); sterzo pieno a SET.swd gradi (360 Bassa, 270 Media, 180 Alta), curva progressiva x*(.45+.55|x|) (IN.sw -1..1).
+ * Nessuna fisica nuova: playerDrive usa st=SW.on?IN.sw:IN.jx e poi la solita zona morta/curva e vstep (riduzione in velocita', rollio). Ritorno al centro proporzionale all'angolo (circa .3 s da 450 gradi, max 2400 gradi/s).
  * SW.on = volante attivo: impostazione accesa, si guida un mezzo, nessun controller collegato. Il nome WHL e' della ruota delle armi: qui SW. */
-const SW={on:0,id:null,a:0,tg:0,fp:null,pr:null,land:0,MAX:120,R:720,DZ:18};
+const SW={on:0,id:null,a:0,tg:0,fp:null,pr:null,land:0,MAX:450,R:2400,DZ:18};
 function swPaint(f){const r=Math.round(SW.a*2)/2;if(r===SW.pr&&!f)return;SW.pr=r;const d=$('swDisc'),w=$('steerWheel');if(d)d.style.transform=r?'rotate('+r+'deg)':'';if(w)w.classList.toggle('ctr',Math.abs(r)<2)}
+function swFull(){return SET.swd===360||SET.swd===180?SET.swd:270}
 function swRelease(){SW.id=null;SW.fp=null;SW.tg=0}
 function swKill(){SW.id=null;SW.fp=null;SW.a=0;SW.tg=0;IN.sw=0;swPaint(1)}
 function swSync(){const on=!!(SET.sw===1&&P.veh&&!P.pas&&!document.body.classList.contains('gp'));if(on&&!SW.on&&JOY.id!==null){JOY.id=null;IN.jx=IN.jy=0}if(!on&&SW.on){swKill();IN.brk=0;$('bBrk').classList.remove('dn');$('bBrk').style.setProperty('--p',0)}SW.on=on?1:0;document.body.classList.toggle('swOn',on);$('btns').classList.toggle('sw',on);$('steerWheel').classList.toggle('on',on);if(on)SW.land=innerWidth>innerHeight?1:0}
 function swStep(dt){if(!!SW.on!==!!(SET.sw===1&&P.veh&&!P.pas&&!document.body.classList.contains('gp')))swSync();if(!SW.on){if(SW.a||IN.sw)swKill();return}
- let tg=SW.id!==null?SW.tg:IN._k?cl(IN.jx,-1,1)*SW.MAX:0;const d=tg-SW.a,m=SW.R*dt;let s=d*(1-Math.exp(-(SW.id!==null?30:12.5)*dt));s=s>m?m:s<-m?-m:s;SW.a+=s;if(SW.id===null&&tg===0&&Math.abs(SW.a)<.4)SW.a=0;IN.sw=cl(SW.a/SW.MAX,-1,1);swPaint()}
+ let tg=SW.id!==null?SW.tg:IN._k?cl(IN.jx,-1,1)*swFull():0;const d=tg-SW.a,m=SW.R*dt;let s=d*(1-Math.exp(-(SW.id!==null?30:16)*dt));s=s>m?m:s<-m?-m:s;SW.a+=s;if(SW.id===null&&tg===0&&Math.abs(SW.a)<.4)SW.a=0;{const x=cl(SW.a/swFull(),-1,1);IN.sw=x*(.45+.55*Math.abs(x))}swPaint()}
 function joyReset(){const z=$('joyZone').getBoundingClientRect(),b=$('joyBase'),sl=Math.max(0,$('radarBox').getBoundingClientRect().left-12);b.style.left=(Math.min(110,z.width*.4)+sl)+'px';b.style.top=(z.height-100)+'px';$('joyKnob').style.transform='';}
 function wireInput(){
  const jz=$('joyZone'),jb=$('joyBase'),jk=$('joyKnob');
@@ -4020,7 +4023,7 @@ addEventListener('pageshow',()=>AU.wake());addEventListener('focus',()=>AU.wake(
 let newArm=0,resetArm=0;
 function menuInfo(){const d=loadData();const has=d&&((d.money|0)+(d.bank|0)+(d.delivered|0)+(d.caught|0)>0||d.px!=null);
  $('mContinue').style.display=has?'':'none';$('mSaveInfo').textContent=has?'€'+fmt((+d.money||0)+(+d.bank||0))+(d.caught?', '+d.caught+' catture':''):'';$('mNew').classList.toggle('pri',!has);newArm=0;$('mNew').textContent='Nuova partita'}
-function selQ(){[...$('sAo').children].forEach(b=>b.classList.toggle('sel',b.dataset.ao===String(SET.ao)));[...$('sVb').children].forEach(b=>b.classList.toggle('sel',b.dataset.vb===String(SET.vib===0?0:1)));[...$('sSw').children].forEach(b=>b.classList.toggle('sel',b.dataset.sw===String(SET.sw===1?1:0)));[...$('sO').children].forEach(b=>b.classList.toggle('sel',b.dataset.o===SET.ori));[...$('sQ').children].forEach(b=>b.classList.toggle('sel',b.dataset.q===String(SET.q)));[...$('sA').children].forEach(b=>b.classList.toggle('sel',b.dataset.a===String(SET.audio)));[...$('sV').children].forEach(b=>b.classList.toggle('sel',b.dataset.v===String(SET.voci?1:0)));[...$('sF').children].forEach(b=>b.classList.toggle('sel',b.dataset.f===String(SET.fps)));const mt=$('sMt');if(mt)[...mt.children].forEach(b=>b.classList.toggle('sel',b.dataset.mt===SET.meteo));const gt=$('sGt');if(gt)[...gt.children].forEach(b=>b.classList.toggle('sel',b.dataset.gt===(SET.gait||'gangster')))}
+function selQ(){[...$('sAo').children].forEach(b=>b.classList.toggle('sel',b.dataset.ao===String(SET.ao)));[...$('sVb').children].forEach(b=>b.classList.toggle('sel',b.dataset.vb===String(SET.vib===0?0:1)));[...$('sSw').children].forEach(b=>b.classList.toggle('sel',b.dataset.sw===String(SET.sw===1?1:0)));[...$('sSd').children].forEach(b=>b.classList.toggle('sel',b.dataset.sd===String(SET.swd)));[...$('sO').children].forEach(b=>b.classList.toggle('sel',b.dataset.o===SET.ori));[...$('sQ').children].forEach(b=>b.classList.toggle('sel',b.dataset.q===String(SET.q)));[...$('sA').children].forEach(b=>b.classList.toggle('sel',b.dataset.a===String(SET.audio)));[...$('sV').children].forEach(b=>b.classList.toggle('sel',b.dataset.v===String(SET.voci?1:0)));[...$('sF').children].forEach(b=>b.classList.toggle('sel',b.dataset.f===String(SET.fps)));const mt=$('sMt');if(mt)[...mt.children].forEach(b=>b.classList.toggle('sel',b.dataset.mt===SET.meteo));const gt=$('sGt');if(gt)[...gt.children].forEach(b=>b.classList.toggle('sel',b.dataset.gt===(SET.gait||'gangster')))}
 function wireMenu(){
  $('mContinue').onclick=()=>{const d=loadData();startGame(d,d&&d.mode==='free'?'free':'story')};
  $('mNew').onclick=()=>{const d=loadData();if(d&&!newArm&&$('mContinue').style.display!=='none'){newArm=1;$('mNew').textContent='Tocca ancora: perdi i progressi salvati';return}saveDel();startGame(null,'story')};
@@ -4041,6 +4044,7 @@ function wireMenu(){
  $('pMode').onclick=()=>{G.mode=G.mode==='story'?'free':'story';if(G.mode==='free'){G.ord=null;hideAtmDlg()}else newOrder();hudObj();pauseGame(0);notify(G.mode==='free'?'Esplorazione libera':'Si torna a consegnare')};
  $('pMenu').onclick=()=>{save(1);G.state='menu';G.paused=0;ov('pause',0);ov('menu',1);$('hud').classList.remove('on');$('ctl').classList.remove('on');hideAtmDlg();menuInfo()};
  $('aGo').onclick=goATM;$('aKeep').onclick=keepCash;$('shopX').onclick=closeShop;
+ [...$('sSd').children].forEach(b=>b.onclick=()=>{SET.swd=+b.dataset.sd;store.set('nd_set',SET);selQ()});
  [...$('sSw').children].forEach(b=>b.onclick=()=>{SET.sw=+b.dataset.sw===1?1:0;store.set('nd_set',SET);selQ();swSync();hudAux()});
  [...$('sVb').children].forEach(b=>b.onclick=()=>{SET.vib=+b.dataset.vb;store.set('nd_set',SET);selQ();if(SET.vib)gpRumble(80,.4,.4)});
  [...$('sO').children].forEach(b=>b.onclick=()=>{SET.ori=b.dataset.o;store.set('nd_set',SET);ORI.skip=0;oriLock();oriCheck();selQ()});

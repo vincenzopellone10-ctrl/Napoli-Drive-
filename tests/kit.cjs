@@ -76,7 +76,7 @@ async function open(o={}){
   if(u.startsWith('file:'))return r.continue();
   if(/three(\.js\/r128|@0\.128\.0)\/?.*three\.min\.js/.test(u)&&/cdnjs\.cloudflare\.com/.test(u))return r.fulfill({status:200,contentType:'application/javascript',body:threeSrc});
   return r.abort()});
- const set={q:o.q,audio:o.audio?1:0,voci:0,radio:-1};
+ const set={q:o.q,audio:o.audio?1:0,voci:0,radio:-1};if(o.sw!=='def'){set.sw=o.sw?1:0;set.swv=1}/* volante: le prove guidano col joystick (sw:0) salvo sw:1; sw:'def' = default vero */
  await page.addInitScript(([s,init,seed])=>{try{if(!sessionStorage.getItem('__ndkit')){sessionStorage.setItem('__ndkit','1');localStorage.clear()}localStorage.setItem('nd_set',JSON.stringify(s))}catch(e){}
   if(seed!=null){let a=seed>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};window.__kitSeed=n=>{a=n>>>0};
    // orologio fermo: il ciclo del gioco riceve sempre lo stesso istante (dt=0) e non simula da solo
