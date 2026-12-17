@@ -499,6 +499,8 @@ body.gp #bGas::after{content:var(--gR2,'R2');position:absolute;top:-6px;right:-4
  <div class="row" id="sSw"><button data-sw="0">Joystick</button><button data-sw="1">Volante</button></div>
  <div class="lbl">Sensibilità volante</div>
  <div class="row" id="sSd"><button data-sd="360">Bassa</button><button data-sd="270">Media</button><button data-sd="180">Alta</button></div>
+ <div class="lbl">Guida</div>
+ <div class="row" id="sGd"><button data-gd="facile">Facile</button><button data-gd="normale">Normale</button><button data-gd="manuale">Manuale</button></div>
  <div class="lbl">Vibrazione del controller</div>
  <div class="row" id="sVb"><button data-vb="1">Attiva</button><button data-vb="0">Spenta</button></div>
  <div class="lbl">Audio</div>
@@ -749,7 +751,7 @@ const LOGHI={gen:0,
 const conNomi=s=>typeof s==='string'&&s.indexOf('{')>=0?s.replace(/\{([a-zA-Z]\w*)\}/g,(a,k)=>typeof NOMI[k]==='string'?NOMI[k]:a):s;
 // ---------- impostazioni e qualità ----------
 const qOK=q=>q===0||q===1||q===2;
-const SET=(()=>{let s=store.get('nd_set');if(!s||typeof s!=='object'||Array.isArray(s))s={};s=Object.assign({q:'auto',audio:1,voci:1,radio:0,fps:0,ori:'auto',vib:1,ao:1,sw:1},s);s.ao=s.ao===0?0:1;s.sw=s.sw===1?1:0;s.swd=s.swd===360||s.swd===180?s.swd:270;/* Carmela: volante acceso di base. Migrazione una tantum (swv): chi aveva sw:0 solo per il vecchio default passa a 1, poi la scelta resta */if(s.swv!==1){s.sw=1;s.swv=1;store.set('nd_set',s)}if(!['auto','mai','sempre'].includes(s.meteo))s.meteo='auto';s.vib=s.vib===0?0:1;s.fps=s.fps?1:0;if(!['auto','land','port'].includes(s.ori))s.ori='auto';if(!['gangster','relax','sport','furtiva'].includes(s.gait))s.gait='gangster';if(typeof s.q==='string'&&s.q!=='auto')s.q=+s.q;if(s.q!=='auto'&&!qOK(s.q))s.q='auto';s.audio=s.audio?1:0;s.voci=s.voci?1:0;return s})();
+const SET=(()=>{let s=store.get('nd_set');if(!s||typeof s!=='object'||Array.isArray(s))s={};s=Object.assign({q:'auto',audio:1,voci:1,radio:0,fps:0,ori:'auto',vib:1,ao:1,sw:1},s);s.ao=s.ao===0?0:1;s.sw=s.sw===1?1:0;s.swd=s.swd===360||s.swd===180?s.swd:270;/* Ciro Fase C: preset di guida (gd), Facile di base; migrazione una tantum (gdv) come swv */if(!['facile','normale','manuale'].includes(s.gd)||s.gdv!==1){s.gd='facile';s.gdv=1;store.set('nd_set',s)}/* Carmela: volante acceso di base. Migrazione una tantum (swv): chi aveva sw:0 solo per il vecchio default passa a 1, poi la scelta resta */if(s.swv!==1){s.sw=1;s.swv=1;store.set('nd_set',s)}if(!['auto','mai','sempre'].includes(s.meteo))s.meteo='auto';s.vib=s.vib===0?0:1;s.fps=s.fps?1:0;if(!['auto','land','port'].includes(s.ori))s.ori='auto';if(!['gangster','relax','sport','furtiva'].includes(s.gait))s.gait='gangster';if(typeof s.q==='string'&&s.q!=='auto')s.q=+s.q;if(s.q!=='auto'&&!qOK(s.q))s.q='auto';s.audio=s.audio?1:0;s.voci=s.voci?1:0;return s})();
 const QL=[{pr:.7,sh:0,shs:0,peds:30,cars:10,fog:.52,cl:30,tl:55},{pr:1.35,sh:1,shs:1024,peds:60,cars:18,fog:.85,cl:40,tl:75},{pr:1.7,sh:1,shs:2048,peds:96,cars:24,fog:1.12,cl:52,tl:100}];
 const DPR=Math.min(window.devicePixelRatio||1,2.5);
 // telefoni e tablet partono da Media (Bassa se deboli); Alta solo su computer chiaramente potenti, oppure la sceglie perf() dopo 10 s sopra 55 fps
@@ -2105,7 +2107,7 @@ function collide(o,r,lampCb){qid++;let hit=null;
     const wx=nx*b.c-nz*b.s,wz=nx*b.s+nz*b.c;o.x+=wx*p;o.z+=wz*p;if(!hit||p>hit.p)hit={nx:wx,nz:wz,p}}}
   const L2=HOC[c];if(L2)for(let q=0;q<L2.length;q++){const k=L2[q];if(stOC[k]===qid)continue;stOC[k]=qid;const s=OC[k];if(!s.alive)continue;
    const dx=o.x-s.x,dz=o.z-s.z,rr=r+s.r,d2=dx*dx+dz*dz;if(d2<rr*rr&&d2>1e-8){if(s.kind==='lamp'&&lampCb&&lampCb(s))continue;const d=Math.sqrt(d2),p=rr-d;o.x+=dx/d*p;o.z+=dz/d*p;if(!hit||p>hit.p)hit={nx:dx/d,nz:dz/d,p}}}}
- if(!onLand(o.x,o.z)){const px=o.px==null?o.x:o.px,pz=o.pz==null?o.z-1.5:o.pz,nx=px-o.x,nz=pz-o.z,l=Math.hypot(nx,nz)||1;o.x=px;o.z=pz;hit={nx:nx/l,nz:nz/l,p:1}}
+ if(!o.nl&&!onLand(o.x,o.z)){const px=o.px==null?o.x:o.px,pz=o.pz==null?o.z-1.5:o.pz,nx=px-o.x,nz=pz-o.z,l=Math.hypot(nx,nz)||1;o.x=px;o.z=pz;hit={nx:nx/l,nz:nz/l,p:1}}
  if(o.x<WB.x0+20){o.x=WB.x0+20;hit={nx:1,nz:0,p:1}}if(o.x>WB.x1-20){o.x=WB.x1-20;hit={nx:-1,nz:0,p:1}}if(o.z<WB.z0+20){o.z=WB.z0+20;hit={nx:0,nz:1,p:1}}
  o.px=o.x;o.pz=o.z;return hit}
 function solidAt(x,z){const c=hcell(x,z);if(c<0)return true;const L=HOB[c];if(!L)return false;for(let q=0;q<L.length;q++){const b=OB[L[q]];if(b.h>2.5&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&inBox(b,x,z))return true}return false}
@@ -2434,36 +2436,53 @@ function knockLamp(i,dirH){const l=LAMPS[i];if(!l||!l.alive)return;l.alive=0;con
  burst(l.x,5,l.z,14,1,.85,.5,4,.5,.6);AU.crash(.2,l.x,l.z)}
 // Ciro 30/11, richiesta del capo: "gira leggermente di più". STEER.k moltiplica lo sterzo (V.steer, conta sotto i ~6 m/s) e il limite di curva in velocità (ymax) del veicolo del giocatore, tutti i tipi. Il traffico resta com'è.
 const STEER={k:1.1,g2:1};/*Ciro G2: g2=0 rimette la guida di prima per il giocatore (solo per prove e confronti prima/dopo)*/
+/*Ciro Fase C. GDP = preset di guida del giocatore (SET.gd): rv retromarcia max (m/s), eb freno motore (m/s²), ab deriva oltre cui l'aiuto alla stabilita' stringe (rad), sm sterzo smussato e progressivo sopra 12 m/s, ns niente calma dello sterzo in velocita'.
+ VBRK = frenata a fondo per mezzo (m/s², 'via di mezzo' scelta dal capo: prima 26 per tutti). Valgono per il mezzo guidato dal giocatore (anche una volante rubata); volanti della polizia, traffico e STEER.g2=0 restano a 26 (con 21 le volanti tamponavano e la prova della ricerca falliva)*/
+const GDP={facile:{rv:5,eb:2.4,ab:.1,sm:1},normale:{rv:5.5,eb:2.4,ab:.15},manuale:{rv:5.5,eb:1.5,ab:9,ns:1}};function gdp(){return GDP[SET.gd]||GDP.facile}
+const VBRK={sport:24,merc:20,pol:21,sedan:22,taxi:19,suv:17,panda:16,c500:16,amb:15,van:14,ape:10,bus:11,msport:19,tmax:16,enduro:15,scoot:15,moto:14,bici:8,mono:7};
+/*Ciro Fase C: collisione del giocatore con 3 o piu' cerchi lungo l'asse (raggio = mezza larghezza + 12 cm, passo <= 1,2 raggi) al posto di un cerchio solo da V.r: niente muso dentro i muri, niente vuoto di 0,9 m di lato. Terra e bordi del mondo si controllano sul centro come prima*/
+const VC2={x:0,z:0,px:0,pz:0,jc:0,nl:1};
+function vcol(v,spd){const V=v.V,r=V.W/2+.12,a=Math.max(0,V.L/2-r-.05),n=Math.max(2,Math.ceil(2*a/(1.2*r)))+1,cb=lampHit(v,spd),o=VC2;let hit=null;
+ for(let i=0;i<n;i++){const t=a*(1-2*i/(n-1)),fx=Math.sin(v.h),fz=Math.cos(v.h);o.x=v.x+fx*t;o.z=v.z+fz*t;o.jc=v.jc||0;const x1=o.x,z1=o.z,h=collide(o,r,cb);if(h){v.x+=o.x-x1;v.z+=o.z-z1;if(!hit||h.p>hit.p)hit=h}}
+ if(!onLand(v.x,v.z)){const px=v.px==null?v.x:v.px,pz=v.pz==null?v.z-1.5:v.pz,nx=px-v.x,nz=pz-v.z,l=Math.hypot(nx,nz)||1;v.x=px;v.z=pz;hit={nx:nx/l,nz:nz/l,p:1}}
+ if(v.x<WB.x0+20){v.x=WB.x0+20;hit={nx:1,nz:0,p:1}}if(v.x>WB.x1-20){v.x=WB.x1-20;hit={nx:-1,nz:0,p:1}}if(v.z<WB.z0+20){v.z=WB.z0+20;hit={nx:0,nz:1,p:1}}v.px=v.x;v.pz=v.z;return hit}
+/*Ciro Fase C: cordolo che si sente. Se il terreno sotto il giocatore sale di colpo (> 8 cm e piu' ripido di una rampa) scossa, colpo sordo, muso che si alza, -6% di velocita' (moto -10%) e vibrazione di 6 ms; scendendo solo una scossa leggera. Niente muri invisibili*/
+function curbFx(v,g,x0,z0,dt){const ok=v.gy!=null&&hyp(v.x-v.gx,v.z-v.gz)<3,dy=ok?g-v.gy:0,mv=hyp(v.x-x0,v.z-z0);v.gy=g;v.gx=v.x;v.gz=v.z;v.cbT=Math.max(0,(v.cbT||0)-dt);
+ if(v.dead||v.cbT>0||Math.abs(dy)<.08||Math.abs(dy)<mv*.2&&Math.abs(dy)<.3)return;v.cbT=.2;const sp=hyp(v.vx,v.vz);
+ if(dy>0){const k=v.V.two?.9:.94;if(sp>1.5){v.vx*=k;v.vz*=k}shake(Math.min(.22,.1+sp*.006));AU.crash(Math.min(.25,.06+sp*.01));v.pv=(v.pv||0)-.9;if(SET.vib!==0){try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}gpRumble(60,.2,.1)}}else{shake(.05);v.pv=(v.pv||0)+.5}}
 function vstep(v,dt,thr,st,hb){
  const V=v.V;let fx=Math.sin(v.h),fz=Math.cos(v.h);let vf=v.vx*fx+v.vz*fz,vr=-v.vx*fz+v.vz*fx;
  if(v.dead){thr=0;st=0;hb=1}
  /*Ciro G2 (guida facile e derapate): pl = veicolo guidato dal giocatore. Solo per lui: sterzo proporzionale al limite di curva, derapata col freno a mano (v.dft), aiuto alla stabilità, freno progressivo (v.bp), retromarcia dopo .3 s da fermo (v.rvT), scivolata sui muri radenti. Traffico, polizia e IA: tutto come prima*/
  const pl=STEER.g2!==0&&(v===P.veh&&!P.pas||v.cpa&&v.state==='cop')&&!v.dead;/*Ciro G3: anche le volanti (v.cpa, da copBrain)*/if(!pl){if(v.dft)v.dft=0}else if(thr>=0){v.bp=0;v.rvT=0}
+ const pp=pl&&v===P.veh,G0=pp?gdp():null;/*Ciro Fase C: pp = solo il giocatore (preset, retromarcia, cordolo, collisione a cerchi, sbloccaggio). Facile: sopra 12 m/s sterzo progressivo vicino al centro (meno col volante, che ha gia' la sua curva) e smussato (70 ms a 26 m/s): niente scatti e niente ondeggiamenti col dito, sterzo pieno uguale*/
+ if(G0&&G0.sm){const k=cl((Math.abs(vf)-12)/14,0,1);if(k>0&&!hb&&!v.dft){st=Math.sign(st)*Math.pow(Math.abs(st),1+(SW.on?.2:.4)*k);v.sts=v.sts==null?st:v.sts+(st-v.sts)*(1-Math.exp(-(30-16*k)*dt));st=v.sts}else v.sts=st}
  /*Ciro: bagnato (MTO.wet) = frenata -18%, presa laterale -13%, pattina di più in partenza. Burnout (solo giocatore): gas + freno a mano sotto 8 m/s = ruote che pattinano sul posto, al rilascio spinta breve*/
  const pm=v.pm||1,pd=1-pm,/*Nunzia: peso dei passeggeri (motorino in tre): pm 1 / .88 / .78*/wt=MTO.wet,wb=1-.18*wt,bo0=v.bo||0,boOn=v===P.veh&&hb&&!v.dead&&thr>(wt>.5?.22:.35)&&Math.abs(vf)<8&&engProf(v.t).v>0;
  if(boOn)v.bo=Math.min(1,bo0+dt*(3+2*wt));else{if(bo0>.35&&!hb&&thr>.2&&v===P.veh){vf+=(V.two?3:4.5)*bo0*(1-.4*wt);v.bo=0}else v.bo=Math.max(0,bo0-dt*4)}
  v.wsp=v===P.veh&&wt>.3&&thr>.8&&!hb&&vf>-1&&vf<6?wt*.6*(1-Math.max(0,vf)/6):0;
  if(thr>0&&!boOn){if(vf<-.6)vf+=24*thr*dt;else vf+=V.acc*(v.gb||1)*pm*thr*dt*cl(1.15-vf/(V.max*(1-.36*pd)),0,1)*(1-.35*v.wsp)}
- else if(boOn){}else if(thr<0){const bk=pl?(v.bp=Math.min(-thr,Math.max(.4*-thr,(v.bp||0)+dt*6))):-thr;if(vf>.6){vf-=26*wb*(1-.82*pd)*bk*dt;if(pl)v.rvT=0}else if(pl&&vf>-.5&&(v.rvT=(v.rvT||0)+dt)<.3){vf-=Math.sign(vf)*Math.min(Math.abs(vf),9*dt)}else{vf-=V.acc*.55*-thr*dt;if(vf<-9)vf=-9}}
- else{const r=Math.min(Math.abs(vf),2.4*dt);vf-=Math.sign(vf)*r}
+ else if(boOn){}else if(thr<0){const bk=pl?(v.bp=Math.min(-thr,Math.max(.4*-thr,(v.bp||0)+dt*6))):-thr;if(vf>.6){vf-=(pp?(VBRK[v.t]||17)*(1-.15*Math.abs(st)*cl((vf-8)/12,0,1))*(1-.12*wt):26*wb)*(1-.82*pd)*bk*dt;/*Ciro Fase C: frenata per mezzo; ABS morbido: frenando e sterzando forte cede fino al 15% di freno e l'auto gira, sul bagnato perde il 12% (prima 18%)*/if(pl)v.rvT=0}else if(pl&&vf>-.5&&(v.rvT=(v.rvT||0)+dt)<.3){vf-=Math.sign(vf)*Math.min(Math.abs(vf),9*dt)}else{vf-=V.acc*.55*-thr*dt;const rl=G0?G0.rv:9;if(vf<-rl)vf=-rl}}/*Ciro Fase C: retromarcia max 18-20 km/h (prima 32)*/
+ else{const r=Math.min(Math.abs(vf),(G0?G0.eb:2.4)*dt);vf-=Math.sign(vf)*r}
  if(hb){const r=Math.min(Math.abs(vf),(v.dead?14:boOn?11:7*wb*(1-.82*pd))*dt);vf-=Math.sign(vf)*r}
  vf-=vf*.035*dt;v.brk=!v.dead&&(thr<0&&vf>.3||hb&&Math.abs(vf)>.5)?.25:Math.max(0,(v.brk||0)-dt);/*Totonno: luci di stop (lightsRender), restano accese .25 s*/
  let be=0;if(pl){be=vf>1?Math.atan2(-vr,vf):0;const s0=Math.abs(vf);/*be = angolo di deriva (rad). Entra in derapata: freno a mano + sterzo sopra 9 m/s; si tiene con gas e sterzo; esce se l'angolo cala, se si molla il gas o sotto 5 m/s; uscita pulita dopo .5 s = spinta (slingshot)*/
   if(hb&&s0>9&&vf>0&&Math.abs(st)>.15){if(!v.dft){v.dft=1;v.dfT=0}}else if(v.dft&&(s0<5||vf<=0||!hb&&(thr<.2||Math.abs(be)<.09))){if(v.dfT>.5&&thr>.2&&vf>0&&!hb)vf+=Math.min(3.2,1.2+v.dfT*1.1)*(V.two?.6:v.t==='bus'?.35:1);v.dft=0}
   if(v.dft)v.dfT+=dt}
- {const vr0=vr;let g=hb&&!v.dead?1.5*(1-.2*wt):V.grip*(v.gb||1)*(1-.32*pd)*(1-.13*wt);if(pl){const gs=V.grip/8.6*(V.two?1.4:1);if(v.dft)g=hb?g*gs:2*gs*(1-.13*wt);else if(!hb&&Math.abs(be)>.15)g*=1.5}
+ {const vr0=vr;let g=hb&&!v.dead?1.5*(1-.2*wt):V.grip*(v.gb||1)*(1-.32*pd)*(1-.13*wt);if(pl){const gs=V.grip/8.6*(V.two?1.4:1);if(v.dft)g=hb?g*gs:2*gs*(1-.13*wt);else if(!hb&&Math.abs(be)>(G0?G0.ab:.15))g*=1.5}
   vr*=Math.exp(-g*dt);if(pl&&vf>0&&vf<V.max&&!hb)vf+=(Math.abs(vr0)-Math.abs(vr))*(v.dft?.55:.3)}/*parte della scivolata laterale persa torna in avanti: in derapata col gas non si inchioda*/
- const sp=Math.abs(vf),sk=v===P.veh?STEER.k:1,sf=v===P.veh?1-.25*cl((sp-14)/Math.max(8,V.max*.6),0,1):1;let tw=-st*V.steer*(1-.23*pd)*sk*sf*cl(sp/6,0,1)*Math.sign(vf||1)*(hb?1.35:1);
- const ymax=V.grip*(1-.13*wt)*(V.two?1.95:1.8)*sk/Math.max(sp,3.5)*(hb?1.7:1);if(pl){const hd=hb||v.dft,wl=V.steer*(1-.23*pd)*sk*(1-.45*cl((sp-12)/Math.max(8,V.max*.6),0,1))*cl(sp/6,0,1)*(hd?1.35:1),ym=sp>3.5?ymax*(v.dft&&!hb?1.5:1):1e9;tw=-Math.sign(vf||1)*ym*Math.tanh(st*wl/ym)+be*(v.dft?(hb?.6:2.2):sp>4?4:0)}else if(sp>3.5)tw=cl(tw,-ymax,ymax);if(v.bo>.05)tw+=-st*(V.two?1.3:2.1)*v.bo;
+ const sp=Math.abs(vf),sk=v===P.veh?STEER.k:1,sf=v===P.veh?1-(G0&&G0.ns?0:.25)*cl((sp-14)/Math.max(8,V.max*.6),0,1):1;let tw=-st*V.steer*(1-.23*pd)*sk*sf*cl(sp/6,0,1)*Math.sign(vf||1)*(hb?1.35:1);
+ const ymax=V.grip*(1-.13*wt)*(V.two?1.95:1.8)*sk/Math.max(sp,3.5)*(hb?1.7:1);if(pl){const hd=hb||v.dft,wl=V.steer*(1-.23*pd)*sk*(1-.45*cl((sp-12)/Math.max(8,V.max*.6),0,1))*cl(Math.max(sp,v.stk>.2?3.5:0)/6,0,1)*(hd?1.35:1),ym=sp>3.5?ymax*(v.dft&&!hb?1.5:1):1e9;tw=-(v.stk>.2&&thr?Math.sign(thr):Math.sign(vf||1))*ym*Math.tanh(st*wl/ym)+be*(v.dft?(hb?.6:2.2):sp>4?4:0)}else if(sp>3.5)tw=cl(tw,-ymax,ymax);if(v.bo>.05)tw+=-st*(V.two?1.3:2.1)*v.bo;
  {const rr=pl?(v.t==='bus'?5:v.t==='van'||v.t==='amb'?7:V.two?11:10)*(st?1:1.4):st?8.5:12;v.w+=(tw-v.w)*(1-Math.exp(-rr*dt))}if(pl&&v.dft&&Math.abs(be)>.9&&be*v.w<0)v.w*=Math.max(0,1-(Math.abs(be)-.9)*5);v.h=wrapA(v.h+v.w*dt);
  if(pl&&v.dft&&vf>0){const kk=V.two?(hb?.5:.75):v.t==='bus'?(hb?.55:.75):hb?.15:.45;vr+=vf*v.w*dt*(1-kk)}/*in derapata il muso gira piu' della traiettoria: nasce la scivolata*/
  fx=Math.sin(v.h);fz=Math.cos(v.h);v.vx=fx*vf-fz*vr;v.vz=fz*vf+fx*vr;
- v.x+=v.vx*dt;v.z+=v.vz*dt;
- const spd=hyp(v.vx,v.vz),hit=collide(v,V.r,lampHit(v,spd));
- if(hit){const imp=-(v.vx*hit.nx+v.vz*hit.nz);if(imp>0){if(imp>3)dmgW(v,-hit.nx,-hit.nz,imp);const gz=pl&&vf>3&&imp<spd*.5,bn=gz?1.02:1.16,fr=gz?.99:.955;v.vx+=hit.nx*imp*bn;v.vz+=hit.nz*imp*bn;v.vx*=fr;v.vz*=fr;if(gz){const da=wrapA(Math.atan2(v.vx,v.vz)-v.h);if(Math.abs(da)<.9){v.h=wrapA(v.h+da*.4);v.w*=.6}}/*Ciro G2: urto radente (sotto ~30 gradi) del giocatore: niente rimbalzo, il muso si allinea al muro e si scivola via*/
+ const x0=v.x,z0=v.z;v.x+=v.vx*dt;v.z+=v.vz*dt;
+ const spd=hyp(v.vx,v.vz),hit=pp&&!V.two?vcol(v,spd):collide(v,V.r,lampHit(v,spd));
+ if(hit){const imp=-(v.vx*hit.nx+v.vz*hit.nz);if(imp>0){if(imp>3)dmgW(v,-hit.nx,-hit.nz,imp);const gz=pl&&vf>3&&imp<spd*.5,bn=gz?1.02:pp?1:1.16,fr=gz?.99:pp&&imp<2.5?.995:.955;/*Ciro Fase C: il giocatore contro un muro non rimbalza piu' (prima +16% della velocita' d'urto all'indietro); a contatto col muro (spinta < 2,5 m/s) solo uno strisciamento leggero, cosi' non resta incollato*/v.vx+=hit.nx*imp*bn;v.vz+=hit.nz*imp*bn;v.vx*=fr;v.vz*=fr;if(gz){const da=wrapA(Math.atan2(v.vx,v.vz)-v.h);if(Math.abs(da)<.9){v.h=wrapA(v.h+da*.4);v.w*=.6}}else if(pp&&vf>0&&hyp(v.vx,v.vz)>3){const da=wrapA(Math.atan2(v.vx,v.vz)-v.h);if(Math.abs(da)<1.3){v.h=wrapA(v.h+da*.5);v.w*=.5}}/*Ciro Fase C: urto di traverso (30-75 gradi) del giocatore: senza rimbalzo il muso gira verso il muro e l'auto striscia via, non si pianta*//*Ciro G2: urto radente (sotto ~30 gradi) del giocatore: niente rimbalzo, il muso si allinea al muro e si scivola via*/
   if(imp>2.5)sparks(v.x-hit.nx*V.r,v.y+.5,v.z-hit.nz*V.r,hit.nx,hit.nz,imp,fx*vf,fz*vf);
   if(imp>5){dmgVeh(v,(imp-5)*3*(V.two?1.5:1));if(v===P.veh){shake(Math.min(.8,imp*.05));AU.crash(Math.min(1,imp/22))}if(V.two&&imp>11&&v===P.veh){ejectPlayer(v,'Sei caduto dal motorino!',fx*vf,fz*vf,imp)}else if(V.two&&imp>5.5&&v!==P.veh)riderEject(v,imp,fx*vf,fz*vf,0)}}}
- v.y+=(groundY(v.x,v.z)-v.y)*Math.min(1,dt*14);
+ if(pp){const mv=hyp(v.x-x0,v.z-z0);if(hit&&Math.abs(thr)>.15&&mv<.02)v.stk=Math.min(1.5,(v.stk||0)+dt);else if(!hit||mv>.05)v.stk=Math.max(0,(v.stk||0)-dt*1.5);if(hit&&v.stk>.8){v.x+=hit.nx*dt*.7;v.z+=hit.nz*dt*.7}}/*Ciro Fase C: sbloccaggio. Spinto contro qualcosa e fermo da .2 s: lo sterzo gira l'auto anche da ferma (perno, verso della marcia scelta); dopo .8 s l'auto si stacca piano dall'ostacolo. Retromarcia o gas + sterzo liberano sempre*/
+ {const g=groundY(v.x,v.z);v.y+=(g-v.y)*Math.min(1,dt*14);if(pp)curbFx(v,g,x0,z0,dt)}
  {const sl=Math.max(Math.abs(vr)-2.5,hb&&sp>8?sp*.3:0,thr<0&&vf>6?3:0,v.bo>.3?4:0,pl&&v.dft?3:0);/*Ciro G2: in derapata segni e fumo leggero per tutta la scivolata*/if(sl>1.5&&!v.dead&&(v===P.veh||Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<70))tireFx(v,sl,dt);else if(v.skT>0)v.skT=0}
  if(MTO.wet>.2&&sp>5&&!v.dead&&(v===P.veh||QI>0&&Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<50))wetFx(v,sp,dt);/*Ciro: schizzi sull'asfalto bagnato*/
  v.st+=(st*.55-v.st)*Math.min(1,dt*10);v.spin+=vf*dt/.33+((v.bo||0)+(v.wsp||0))*dt*45;
@@ -3833,14 +3852,14 @@ function camUpdate(dt){
  if(G.cut){cutCam(dt);return}
  if(G.state!=='play'){menuCam(dt);return}
  const v=P.veh;CAM.dragT-=dt;
- if(v){const vf=vehFwd(v),sp=vehSpeed(v),th=sp>4&&vf>0?Math.atan2(v.vx,v.vz)+cl(v.w*.12,-.2,.2)*cl(sp/12,0,1):v.h;CAM.dz=(CAM.dz||0)+((P.pas?0:Math.min(1.3,sp*.032)+(v.dft?.7:0))-(CAM.dz||0))*(1-Math.exp(-2*dt));if(CAM.dragT<=0&&!aimOk())CAM.yaw+=wrapA(th-CAM.yaw)*(1-Math.exp(-(sp>2?3.2:1.4)*dt))}
+ if(v){const vf=vehFwd(v),sp=vehSpeed(v),th=sp>4&&vf>0?Math.atan2(v.vx,v.vz)+cl(v.w*.12,-.2,.2)*cl(sp/12,0,1):v.h;CAM.dz=(CAM.dz||0)+((P.pas?0:Math.min(1.3,sp*.032)+(v.dft?.7:0))-(CAM.dz||0))*(1-Math.exp(-2*dt));if(CAM.dragT<=0&&!aimOk())CAM.yaw+=wrapA(th-CAM.yaw)*(1-Math.exp(-(sp>2?3.2:1.4)*dt));CAM.la=(CAM.la||4)+((P.pas||vf<=0?4:4+Math.min(7.5,Math.max(0,sp-4)*.3))-(CAM.la||4))*(1-Math.exp(-1.2*dt))}else CAM.la=4/*Ciro Fase C: in velocita' la telecamera guarda piu' avanti (da 4 a 11,5 m), con risposta lenta (0,8 s): niente scatti*/
  /* Ciro: ak = quanto si sta mirando (0-1), morbido; a 0 la telecamera è identica a prima */
  const ak=CAM.ak+=((aimOk()?1:0)-CAM.ak)*(1-Math.exp(-9*dt));
  if(!v&&ak<=.1&&CAM.dragT<=0&&P.ch.spd>.5)CAM.yaw+=wrapA(P.ch.h-CAM.yaw)*(1-Math.exp(-.9*dt));
  CAM.yaw=wrapA(CAM.yaw);
  const pas=v&&P.pas,dist=v?(pas?6.2:v.V.two?5.4:v.t==='van'?10.5:8)+(CAM.dz||0):4.4-2.3*ak,/*Ciro G2: CAM.dz = telecamera di guida che si allarga in velocita' e in derapata*/hgt=(v?(pas?2:v.V.two?1.9:2.5):1.25-.3*ak)+CAM.pitch*dist; /* Ciro: da passeggero la telecamera sta più vicina e sul lato destro */
  let fx=Math.sin(CAM.yaw),fz=Math.cos(CAM.yaw),rx=-fz,rz=fx,tx=P.x+(v?(pas?rx*.9:0):rx*(.55+.35*ak)),tz=P.z+(v?(pas?rz*.9:0):rz*(.55+.35*ak)),ty=v?v.y+1.25:P.ch.y+1.55;
- let cx=tx-fx*dist,cz=tz-fz*dist,cy=ty+hgt,lx=tx+fx*(v?4:1.6+6*ak),ly=ty+.2-cl((cam.aspect-1.2)/.9,0,1)*.2*dist,lz=tz+fz*(v?4:1.6+6*ak);
+ let cx=tx-fx*dist,cz=tz-fz*dist,cy=ty+hgt,lx=tx+fx*(v?CAM.la||4:1.6+6*ak),ly=ty+.2-cl((cam.aspect-1.2)/.9,0,1)*.2*dist,lz=tz+fz*(v?CAM.la||4:1.6+6*ak);
  /* Ciro (mira 360): mirando, la telecamera va sul raggio della mira (perno - dir*d) e guarda lungo di esso: il centro dello schermo e' dove va il colpo; a ak=0 tutto come prima */
  if(ak>.001){const A=aimRay();let d=v?(v.V.two?4.2:v.t==='van'?8:6):2.1;if(A.dy>.05)d=Math.min(d,Math.max(.6,(A.y-groundY(A.x-A.dx*d,A.z-A.dz*d)-.35)/A.dy));
   cx+=(A.x-A.dx*d-cx)*ak;cy+=(A.y-A.dy*d-cy)*ak;cz+=(A.z-A.dz*d-cz)*ak;lx+=(A.x+A.dx*8-lx)*ak;ly+=(A.y+A.dy*8-ly)*ak;lz+=(A.z+A.dz*8-lz)*ak;tx+=(A.x-tx)*ak;ty+=(A.y-ty)*ak;tz+=(A.z-tz)*ak}
@@ -4305,7 +4324,7 @@ addEventListener('pageshow',()=>AU.wake());addEventListener('focus',()=>AU.wake(
 let newArm=0,resetArm=0;
 function menuInfo(){const d=loadData();const has=d&&((d.money|0)+(d.bank|0)+(d.delivered|0)+(d.caught|0)>0||d.px!=null);
  $('mContinue').style.display=has?'':'none';$('mSaveInfo').textContent=has?'€'+fmt((+d.money||0)+(+d.bank||0))+(d.caught?', '+d.caught+' catture':''):'';$('mNew').classList.toggle('pri',!has);newArm=0;$('mNew').textContent='Nuova partita'}
-function selQ(){[...$('sAo').children].forEach(b=>b.classList.toggle('sel',b.dataset.ao===String(SET.ao)));[...$('sVb').children].forEach(b=>b.classList.toggle('sel',b.dataset.vb===String(SET.vib===0?0:1)));[...$('sSw').children].forEach(b=>b.classList.toggle('sel',b.dataset.sw===String(SET.sw===1?1:0)));[...$('sSd').children].forEach(b=>b.classList.toggle('sel',b.dataset.sd===String(SET.swd)));[...$('sO').children].forEach(b=>b.classList.toggle('sel',b.dataset.o===SET.ori));[...$('sQ').children].forEach(b=>b.classList.toggle('sel',b.dataset.q===String(SET.q)));[...$('sA').children].forEach(b=>b.classList.toggle('sel',b.dataset.a===String(SET.audio)));[...$('sV').children].forEach(b=>b.classList.toggle('sel',b.dataset.v===String(SET.voci?1:0)));[...$('sF').children].forEach(b=>b.classList.toggle('sel',b.dataset.f===String(SET.fps)));const mt=$('sMt');if(mt)[...mt.children].forEach(b=>b.classList.toggle('sel',b.dataset.mt===SET.meteo));const gt=$('sGt');if(gt)[...gt.children].forEach(b=>b.classList.toggle('sel',b.dataset.gt===(SET.gait||'gangster')))}
+function selQ(){[...$('sAo').children].forEach(b=>b.classList.toggle('sel',b.dataset.ao===String(SET.ao)));[...$('sVb').children].forEach(b=>b.classList.toggle('sel',b.dataset.vb===String(SET.vib===0?0:1)));[...$('sSw').children].forEach(b=>b.classList.toggle('sel',b.dataset.sw===String(SET.sw===1?1:0)));[...$('sSd').children].forEach(b=>b.classList.toggle('sel',b.dataset.sd===String(SET.swd)));[...$('sO').children].forEach(b=>b.classList.toggle('sel',b.dataset.o===SET.ori));[...$('sQ').children].forEach(b=>b.classList.toggle('sel',b.dataset.q===String(SET.q)));[...$('sA').children].forEach(b=>b.classList.toggle('sel',b.dataset.a===String(SET.audio)));[...$('sV').children].forEach(b=>b.classList.toggle('sel',b.dataset.v===String(SET.voci?1:0)));[...$('sF').children].forEach(b=>b.classList.toggle('sel',b.dataset.f===String(SET.fps)));const mt=$('sMt');if(mt)[...mt.children].forEach(b=>b.classList.toggle('sel',b.dataset.mt===SET.meteo));const gt=$('sGt');if(gt)[...gt.children].forEach(b=>b.classList.toggle('sel',b.dataset.gt===(SET.gait||'gangster')));const gd=$('sGd');if(gd)[...gd.children].forEach(b=>b.classList.toggle('sel',b.dataset.gd===(SET.gd||'facile')))}
 function wireMenu(){
  $('mContinue').onclick=()=>{const d=loadData();startGame(d,d&&d.mode==='free'?'free':'story')};
  $('mNew').onclick=()=>{const d=loadData();if(d&&!newArm&&$('mContinue').style.display!=='none'){newArm=1;$('mNew').textContent='Tocca ancora: perdi i progressi salvati';return}saveDel();startGame(null,'story')};
@@ -4326,7 +4345,7 @@ function wireMenu(){
  $('pMode').onclick=()=>{G.mode=G.mode==='story'?'free':'story';if(G.mode==='free'){G.ord=null;hideAtmDlg()}else newOrder();hudObj();pauseGame(0);notify(G.mode==='free'?'Esplorazione libera':'Si torna a consegnare')};
  $('pMenu').onclick=()=>{save(1);G.state='menu';G.paused=0;ov('pause',0);ov('menu',1);$('hud').classList.remove('on');$('ctl').classList.remove('on');hideAtmDlg();menuInfo()};
  $('aGo').onclick=goATM;$('aKeep').onclick=keepCash;$('shopX').onclick=closeShop;
- [...$('sSd').children].forEach(b=>b.onclick=()=>{SET.swd=+b.dataset.sd;store.set('nd_set',SET);selQ()});
+ [...$('sSd').children].forEach(b=>b.onclick=()=>{SET.swd=+b.dataset.sd;store.set('nd_set',SET);selQ()});{const gd=$('sGd');if(gd)[...gd.children].forEach(b=>b.onclick=()=>{SET.gd=b.dataset.gd;store.set('nd_set',SET);selQ()})}/*Ciro Fase C: preset di guida*/
  [...$('sSw').children].forEach(b=>b.onclick=()=>{SET.sw=+b.dataset.sw===1?1:0;store.set('nd_set',SET);selQ();swSync();hudAux()});
  [...$('sVb').children].forEach(b=>b.onclick=()=>{SET.vib=+b.dataset.vb;store.set('nd_set',SET);selQ();if(SET.vib)gpRumble(80,.4,.4)});
  [...$('sO').children].forEach(b=>b.onclick=()=>{SET.ori=b.dataset.o;store.set('nd_set',SET);ORI.skip=0;oriLock();oriCheck();selQ()});

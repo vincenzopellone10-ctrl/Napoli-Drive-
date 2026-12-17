@@ -43,7 +43,7 @@ const arg=process.argv[2]||process.env.ND_FILE||'src';
    if(!W)o.muro={err:'nessun muro libero'};else{const b=W.b,sg=W.sg,off=[];for(const s of ND.OC){if(!s.alive)continue;const dx=s.x-b.cx,dz=s.z-b.cz,lx=dx*b.c+dz*b.s,lz=(-dx*b.s+dz*b.c)*sg;if(Math.abs(lx)<b.hx+5&&lz>b.hz-1&&lz<b.hz+14){s.alive=0;off.push(s)}}
     const run=(ang,s0)=>{const v=mk('sedan',0),lx0=-b.hx+8,lz0=sg*(b.hz+v.V.r+3),wx=b.cx+lx0*b.c-lz0*b.s,wz=b.cz+lx0*b.s+lz0*b.c,dl=[Math.cos(ang),-sg*Math.sin(ang)],dx=dl[0]*b.c-dl[1]*b.s,dz=dl[0]*b.s+dl[1]*b.c;
      v.x=wx;v.z=wz;v.px=wx;v.pz=wz;v.h=Math.atan2(dx,dz);v.vx=dx*s0;v.vz=dz*s0;const hp0=v.hp;let tocco=0,mn=1e9;
-     for(let i=0;i<90;i++){st(v,.6,0,0,0);const ddx=v.x-b.cx,ddz=v.z-b.cz,lz=(-ddx*b.s+ddz*b.c)*sg-b.hz;mn=Math.min(mn,lz);if(lz<v.V.r+.15)tocco=1}
+     for(let i=0;i<90;i++){st(v,.6,0,0,0);const ddx=v.x-b.cx,ddz=v.z-b.cz,lz=(-ddx*b.s+ddz*b.c)*sg-b.hz;mn=Math.min(mn,lz);/*Ciro Fase C: il giocatore ora ha la sagoma a cerchi (raggio W/2+.12 lungo l'asse): di fronte il muso tocca a L/2 dal centro, non a V.r. Soglia di contatto = la piu' larga tra il cerchio vecchio e la sagoma nuova all'angolo attuale (di lato resta V.r: nessun allentamento della prova radente)*/const rr=v.V.W/2+.12,aa=Math.max(0,v.V.L/2-rr-.05),cs=Math.abs(Math.sin(v.h)*(-b.s*sg)+Math.cos(v.h)*(b.c*sg));if(lz<Math.max(v.V.r,aa*cs+rr)+.15)tocco=1}
      const ddx=v.x-b.cx,ddz=v.z-b.cz,lx=ddx*b.c+ddz*b.s,fl=[Math.sin(v.h),Math.cos(v.h)],al=Math.abs(Math.atan2(-(-fl[0]*b.s+fl[1]*b.c)*sg,fl[0]*b.c+fl[1]*b.s));
      return{tocco,v:+sp(v).toFixed(1),avanti:+(lx-lx0).toFixed(1),allineato:+al.toFixed(3),danno:+(hp0-v.hp).toFixed(1)}};
     o.muro={radente:run(.26,18),frontale:run(1.45,18),lungo:+(2*b.hx).toFixed(0)};for(const s of off)s.alive=1}}
