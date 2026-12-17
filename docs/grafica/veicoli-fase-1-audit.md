@@ -320,3 +320,9 @@ Una volta valida sulla Panda, la catena si applica alle altre. Il motorino richi
 - **Nunzia:** Motorino e Scooter 300 hanno la stessa geometria (ramo generico di `twoGeo`): conviene decidere insieme chi fa le due ruote del primo gruppo (regola A4, una persona sola e l'altra rivede).
 - **Rischio:** la catena con Blender è una dipendenza nuova, solo per lo sviluppo e fuori dal gioco. Va approvata da Rafele e scritta in `docs/decisioni/`. Il gioco resta senza dipendenze nuove.
 - **Rischio:** il vetro trasparente su Alta aggiunge l'ordinamento dei trasparenti. Va provato con pioggia, aloni e bloom (piano mosse, rischio dello "shGuard sui materiali nuovi").
+
+## Decisioni del capo (17/12/2026)
+- Forme: **copie fedeli** dei modelli veri (non "ispirate"). I nomi restano veri in `NOMI` fino alla versione per gli store; prima della pubblicazione andrà rivalutato il rischio su forme e marchi.
+- Panda: **tutte e due**, la Panda di oggi (dal 2012) e la Panda 141 squadrata.
+- Due ruote: **SH, Vespa e Liberty**, tutti e tre come modelli separati, con colorazioni diverse.
+- Usura: le auto **variano** tra pulite, vissute e molto rovinate (distribuzione con `rng2`).
