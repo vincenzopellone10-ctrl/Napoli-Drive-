@@ -147,9 +147,9 @@ Frenata per mezzo (RACCOMANDAZIONE, `V.brk` in m/s²): supercar 12, berline/SUV 
 
 | Sistema | Dove | Stato |
 |---|---|---|
-| Zaino (merce addosso) | `G.inv`; `invN`, `invAdd` riga 4443, `invTot` 4446 | Oggetto `{prodotto: pezzi}`. **Nessun limite di capienza.** L'unico limite è al ritiro: sopra 300 pezzi serve un'auto vicina (`pickUpdate` 4480). All'arresto (`busted` 3460) si perde tutto lo zaino. |
+| Zaino (merce addosso) | `G.inv`; `invN`, `invAdd` riga 4443, `invTot` 4446 | Oggetto `{prodotto: grammi (vape pen: pezzi)}`. **Nessun limite di capienza.** L'unico limite è al ritiro: sopra 300 g serve un'auto vicina (`pickUpdate` 4480). All'arresto (`busted` 3460) si perde tutto lo zaino. |
 | Ripostiglio (deposito) | `G.dep`; `depN`, `depAdd` 4445, `depOpen` 4484 | **Una sola scorta** per tutto il gioco, aperta da due posti: la cantina di casa (`POI.home`, `ctxUpdate` 4054) e il Capannone al Porto se affittato (`G.depOwn`, €4.000). Nell'arresto il deposito è salvo. Spostamenti a mano: lascia 10/tutto, prendi 10/100/tutto. |
-| Merce e prodotti | `PRD` 4440, `SUP` 4426, `SMOKABLE` | Ordini (`newOrder` 4510) chiedono 1-60 pezzi; premium da 20 a 3000 pezzi. |
+| Merce e prodotti | `PRD` 4440, `SUP` 4426, `SMOKABLE` | Ordini (`newOrder` 4510) chiedono 1-60 g; premium da 20 a 3000 g. |
 | Carburante | zona CARBURANTE, `FUEL` 3151, `fuelInit/Thr/Use` 3155-3167, distributori `STAZ` 3181, pompa `pumpCan/pumpStart` 3266-3269 | Litri per veicolo (`v.fu`, `v.fc`), riserva 15%, critico 5%, a secco niente gas. Prezzo 1,89 €/L. **Nessuna tanica** né oggetto benzina. Salvato solo il serbatoio del mezzo in uso (`vfu`). |
 | Salvataggio | `serialize` 4102, `save` (ogni 10 s e `save(1)` sugli eventi), `startGame` 4215, `resetRun` 4201 | Una fotografia JSON di `G` scritta in un colpo, con copia di riserva (`SKB`). Ogni stato salvato è "prima" o "dopo" una funzione sincrona, mai a metà: è la base per la transazione atomica. |
 | Alleati esistenti | `HIT` 5877 / `hitUpdate` 5879 / `hitRespawn` 5894; `MIC` 3470; `CI` 6069 (Inturchiato) | **Hitman** è lo schema giusto: arriva in scooter con `astar` sulle strade, rallenta in curva, se resta incastrato ricompare vicino **fuori vista** (max 4 volte). L'Inturchiato prenota un personaggio (`c.role='ci'`, `c.res=1`) e guida con `ciGo/ciDrive` verso una meta. |
@@ -210,7 +210,7 @@ Gli stati visibili nel telefono: **disponibile, incaricato, in viaggio, in attes
 | Ciruzz colpito | Scappa, 10 min fermo | reso |
 | Congedato dal giocatore | Torna a casa | reso; servizio non pagato |
 
-**Economia (niente soldi né merce dal nulla)**: servizio a pagamento, pagato **alla consegna** dentro `cizGive`: €15 in città, €30 se il viaggio supera 3 km (Aversa, Frignano). Massimo 300 pezzi a viaggio (come il ritiro dei carichi senza auto). Riposo di 60 s tra due viaggi. Il deposito resta l'unica fonte. Ciruzz serve a non portare tutto addosso (l'arresto sequestra lo zaino): è un motivo per spendere e per usare il deposito.
+**Economia (niente soldi né merce dal nulla)**: servizio a pagamento, pagato **alla consegna** dentro `cizGive`: €15 in città, €30 se il viaggio supera 3 km (Aversa, Frignano). Massimo 300 g a viaggio (come il ritiro dei carichi senza auto). Riposo di 60 s tra due viaggi. Il deposito resta l'unica fonte. Ciruzz serve a non portare tutto addosso (l'arresto sequestra lo zaino): è un motivo per spendere e per usare il deposito.
 
 **Interfaccia** (da fare con Carmela)
 - **Telefono, WhatsApp**: nuovo contatto "Ciruzz" (`WAC`) con pulsanti (`waActs`): "Portame [prodotto dell'ordine]" con la quantità che manca, "Portame 50 / 100", "Portame ’a tanica" (secondo compito), "Lassa sta’, torna a casa". Sottotitolo del contatto = stato e minuti.
@@ -220,7 +220,7 @@ Gli stati visibili nel telefono: **disponibile, incaricato, in viaggio, in attes
 
 **Dialoghi** (brevi, napoletano vero, senza macchiette; non si ripetono di fila: stesso sistema di `waPick`)
 - Incarico: "Aggio capito. Vaco ’o ripostiglio e torno." · "Mo’ vaco. Tu nun te movere troppo." · "Dammi nu quarto d’ora… no, facimmo dieci minuti."
-- Prelievo: "Pigliato. Ce stevano [n] pezzi." · "Ce n’erano meno ’e chille ca dicive: t’aggio pigliato tutto chello ca ce steva."
+- Prelievo: "Pigliato. Ce stevano [n] g." · "Ce n’erano meno ’e chille ca dicive: t’aggio pigliato tutto chello ca ce steva."
 - In viaggio: "Sto ’ncoppa ’a tangenziale, arrivo." · "Traffico a Via Toledo, comm’ a sempe."
 - Attesa: "Ce stanno ’e guardie, me fermo ’nu poco cchiù llà." · "Quanno te calme, te raggiungo."
 - Consegna: "Tiè. Contale, ca je nun so’ bravo cu ’e nummere." · "Tutto a posto. Statte accorto."
@@ -287,7 +287,7 @@ Ragazzo sui 22 anni, magro (`ws .95`, `hs 1.0`), pelle olivastra, capelli corti 
 4. **Quanto costa Ciruzz**: (a) €15 a viaggio in città, €30 fuori (consigliato); (b) gratis ma più lento; (c) stipendio fisso giornaliero.
 5. **Dove gli si danno gli ordini**: (a) WhatsApp (amici, con pulsanti già pronti; consigliato); (b) Telegram (lavoro, coi fornitori); (c) un'app nuova "Ciruzz".
 6. **Se il giocatore è lontano**: (a) servizio fuori campo con conto alla rovescia e arrivo vero solo negli ultimi 250 m (consigliato); (b) Ciruzz sempre simulato per tutta la strada (più vero, più CPU, più rischi).
-7. **Quantità massima a viaggio**: (a) 300 pezzi come i carichi senza auto (consigliato); (b) di più con un'auto di Ciruzz (dopo).
+7. **Quantità massima a viaggio**: (a) 300 g come i carichi senza auto (consigliato); (b) di più con un'auto di Ciruzz (dopo).
 
 ## Decisioni del capo (17/12/2026)
 - Frenata: via di mezzo (circa 16 m/s², diversa per mezzo); la prova `ciro-guida` resta valida.
@@ -295,4 +295,4 @@ Ragazzo sui 22 anni, magro (`ws .95`, `hs 1.0`), pelle olivastra, capelli corti 
 - Ciruzz: si sblocca dopo 2 consegne; costa €15 a viaggio in città e €30 fuori.
 - Ordini a Ciruzz: da **Telegram** (come i fornitori), con avviso rapido "Sì" che non mette in pausa mentre si guida.
 - Giocatore lontano: **servizio fuori campo** oltre 250 m, arrivo vero di Ciruzz negli ultimi 250 m.
-- Quantità per viaggio: **massimo 350 pezzi**.
+- Quantità per viaggio: **massimo 350 g**.
