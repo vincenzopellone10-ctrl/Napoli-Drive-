@@ -725,3 +725,8 @@ def r(a,b):
 2026-12-17 20:15:53 rilascio ciro (presa 20:15, 0 min 0 s; esegui, esito 0)
 2026-12-17 21:44:20 presa sessione
 2026-12-17 21:44:21 rilascio sessione (presa 21:44, 0 min 1 s)
+2026-12-17 22:00:04 presa nunzia
+2026-12-17 22:09:04 rilascio nunzia (presa 22:00, 9 min 0 s)
+2026-12-17 22:09:14 presa totonno (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/totonno/voce.md >> rapporti/r)
+2026-12-17 22:09:14 rilascio totonno (presa 22:09, 0 min 0 s; esegui, esito 0)
+2026-12-17 22:09:36 presa sessione
