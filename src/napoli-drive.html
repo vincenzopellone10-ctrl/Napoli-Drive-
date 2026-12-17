@@ -2840,7 +2840,7 @@ function riderFall(v,imp,vx,vz,L,byP){const st=imp>=10.5?1:0,s0=hyp(vx,vz),sp=cl
  L.forEach((c,i)=>{const a=i?rnd(-.35,.35):0,k=sp*(1+(i?rnd(-.15,.15):0)),ca=Math.cos(a),sa=Math.sin(a);c.x=v.x;c.z=v.z;fallStart(c,(ux*ca-uz*sa)*k,(ux*sa+uz*ca)*k,2.2+Math.min(3.2,imp*.2)+(i?rnd(0,.8):0),st,imp);
   if(c.role!=='player'){c.hp-=st?20+imp*1.5:8;if(c.hp<=0)charDie(c,byP)}});
  const c0=L[0];if(st){for(const o of CH){if(o.on&&o.role==='civ'&&!o.dead&&!o.fl&&o.state!=='down'&&!o.fight&&!o.gang&&!o.ride&&hyp(o.x-v.x,o.z-v.z)<24){if(Math.random()<.5){o.flee=rnd(3,6);o.panic=1;o.fx=o.x-v.x;o.fz=o.z-v.z}else{o.arg=rnd(4,6);o.argW=c0;o.talk=2}}}if(c0.role!=='player'&&!c0.dead)ambCall(c0)}
- if(byP&&G.t>RE_T){RE_T=G.t+2.5;crimeEvent(st?2:1,'inv');drAdd(st?'Motociclista a terra!':'Motorino tamponato',st?120:50)}}
+ if(byP&&G.t>RE_T){RE_T=G.t+2.5;crimeEvent(st?2:1,'inv')}/*capo 17/12: niente premio per i motociclisti a terra, solo la ricerca*/}
 function riderEject(v,imp,vx,vz,byP){const pl=v===P.veh;if(!v.V.two||v.dn||v.gone||imp<(pl?11:5.5))return false;
  if(pl){ejectPlayer(v,'Sei caduto dal motorino!',vx,vz,imp);return true}
  const r=v.rider;if(!(r&&r.on&&r.ride===v))return false;const L=[r];if(v.pax)for(const c of v.pax)if(c.on&&c.ride===v)L.push(c);
