@@ -294,4 +294,5 @@ Ragazzo sui 22 anni, magro (`ws .95`, `hs 1.0`), pelle olivastra, capelli corti 
 - Preset di guida di partenza: **Facile** (Normale = G2 e Manuale restano scegliibili nelle Impostazioni).
 - Ciruzz: si sblocca dopo 2 consegne; costa €15 a viaggio in città e €30 fuori.
 - Ordini a Ciruzz: da **Telegram** (come i fornitori), con avviso rapido "Sì" che non mette in pausa mentre si guida.
-- Ancora aperte: giocatore lontano (servizio fuori campo oltre 250 m, consigliato) e quantità per viaggio (massimo 300 pezzi, consigliato).
+- Giocatore lontano: **servizio fuori campo** oltre 250 m, arrivo vero di Ciruzz negli ultimi 250 m.
+- Quantità per viaggio: **massimo 350 pezzi**.
