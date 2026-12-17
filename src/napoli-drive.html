@@ -960,7 +960,7 @@ function rimSh(m){const pb=m.onBeforeCompile,pk=m.customProgramCacheKey();m.onBe
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vRim;').replace('#include <project_vertex>','#include <project_vertex>\n{vec3 rn=normalize(transformedNormal);float rd=1.-clamp(dot(rn,normalize(-mvPosition.xyz)),0.,1.);vRim=rd*rd*rd*(.7+.3*rn.y);}');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRim;uniform vec3 ndRim;').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','gl_FragColor = vec4( outgoingLight+ndRim*vRim*(.35+.65*diffuseColor.rgb), diffuseColor.a );')};m.customProgramCacheKey=()=>pk+'|rim'}
 const tmpC=new T.Color(),tmpC2=new T.Color();
-function applyLight(tod){if(CSC.on!==(HQ&&CSC.ok?1:0))cscSet(HQ);/*cascata d'ombra: segue Alta (prima di warmUp, che la compila)*/
+function applyLight(tod){FQU.value=QI;if(CSC.on!==(HQ&&CSC.ok?1:0))cscSet(HQ);/*cascata d'ombra: segue Alta (prima di warmUp, che la compila)*/
  const a=(tod-6)/12*PI,s=Math.sin(a),w1=sm(-.2,.07,s),w2=sm(.07,.45,s);
  LT.sd.set(Math.cos(a),s*.95,.42).normalize();
  const top=tmpC.copy(SC.nT).lerp(SC.dT,w1).lerp(SC.yT,w2),hor=LT.hor.copy(SC.nH).lerp(SC.dH,w1).lerp(SC.yH,w2),hi=QI>=1;
@@ -999,7 +999,31 @@ const HERO={maschio:[[0x6e675d,'pip',.92],[0x625c53,'pip',.9]],pleb:[[0xefe7d2,0
 function hero(k,i){const h=HERO[k][i],m=LAM({color:C(h[0])});if(h[1]&&TX[h[1]]){m.map=TX[h[1]];stoneSh(m)}m.userData.pbr={roughness:h[2]||.86,metalness:h[3]||0};m.userData.ei=h[4]||.6;if(HQ)Object.assign(m,m.userData.pbr);return m}
 // facciate: la variante sta nella coordinata v (+8 tufo a vista, +16 piperno; la texture si ripete quindi l'atlante non cambia): nessuna mesh né draw call in più
 const FVR=rng2(5150);function facV(st){if(st=='ind'||st=='palace'||st=='glass')return 0;const r=FVR(0,1);return r<.12?1:r<.18?2:0}
-function facVar(m){m.onBeforeCompile=s=>{s.uniforms.tfS={value:TX.tufo};s.uniforms.ppS={value:TX.pip};s.uniforms.stS=STS;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tfS;uniform sampler2D ppS;uniform float stS;').replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv);float fv=floor(vUv.y*.125+.01);if(fv>.5){vec2 su=vUv*vec2(14.4,13.6)*stS;vec3 sc=fv<1.5?texture2D(tfS,su).rgb:texture2D(ppS,su).rgb;float k=smoothstep(.6,.75,min(texelColor.r,min(texelColor.g,texelColor.b)));texelColor.rgb=mix(texelColor.rgb,sc*min(texelColor.rgb*1.1,vec3(1.)),k);}texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;')};m.customProgramCacheKey=()=>'facv'}
+// Totonno 17/12 (mondo top di gamma, prototipo 1): finestre con profondità vera (Alta) e facciate vissute (Media e Alta). Stesso materiale e stesso programma 'facv': 0 draw call, 0 programmi, 0 texture in più.
+// Alta: il raggio di vista entra nel vano della finestra (40 cm, muro napoletano spesso; persiane chiuse 10 cm): sul fondo il vetro/la persiana spostati (parallasse analitica, il rettangolo del vano viene da TX.facK),
+// sui lati la mazzetta d'intonaco con la sua normale (il sole la illumina da un lato), ombra dell'architrave e degli spigoli, vetro liscio che riflette il cielo; luce delle stanze solo sul fondo.
+// Le botteghe del piano terra (TX.shop, 8 moduli fissi) usano lo stesso programma con fSh=1: vetrine 35 cm, portoni 30, porte aperte 55, serrande 12.
+// Media e Alta: macchie grandi che rompono la ripetizione dell'atlante e smog più scuro in basso (solo sul muro chiaro). Bassa: identica a prima (fQ, ramo uniforme).
+const FQU={value:0};
+function facVar(m,sh){m.onBeforeCompile=s=>{const K=TX.facK||[[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,1]],kr=K.map(r=>r.reduce((a,v,i)=>a+v*Math.pow(3,i),0).toFixed(1));
+ s.uniforms.tfS={value:TX.tufo};s.uniforms.ppS={value:TX.pip};s.uniforms.stS=STS;s.uniforms.fQ=FQU;s.uniforms.fSh={value:sh?1:0};
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tfS;uniform sampler2D ppS;uniform float stS;uniform float fQ;uniform float fSh;\nfloat fHs(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}float fHn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fHs(i),fHs(i+vec2(1.,0.)),f.x),mix(fHs(i+vec2(0.,1.)),fHs(i+vec2(1.,1.)),f.x),f.y);}')
+ .replace('#include <map_fragment>','vec2 fUv=vUv;float fRv=0.,fGl=0.,fAo=1.;vec3 fRn=vec3(0.,0.,1.);\n#if defined(STANDARD)&&defined(USE_NORMALMAP)\n'+
+ '{float fd=length(vViewPosition),dp,kk;vec2 tl,sc,up;vec4 R;if(fSh>.5){tl=vec2(fract(vUv.x*8.)*256.,(1.-vUv.y)*256.);float sk=floor(fract(vUv.x)*8.);kk=mod(sk,2.)>.5?1.:sk<.5?0.:abs(sk-4.)<.5?3.:2.;'+
+ 'R=kk<.5?vec4(70.,90.,186.,228.):kk<1.5?vec4(20.,92.,236.,228.):kk<2.5?vec4(30.,48.,226.,228.):vec4(80.,70.,176.,228.);dp=kk<.5?.3:kk<1.5?.35:kk<2.5?.12:.55;sc=vec2(51.2,56.9);up=vec2(.00048828125,-.00390625);kk=kk==1.?1.:0.;}'+
+ 'else{tl=fract(vUv*4.)*128.;tl.y=128.-tl.y;vec2 ti=floor(fract(vUv)*4.);float rw=3.-ti.y,rv=rw<.5?'+kr[0]+':rw<1.5?'+kr[1]+':rw<2.5?'+kr[2]+':'+kr[3]+';kk=mod(floor(rv/pow(3.,ti.x)+.01),3.);'+
+ 'R=kk>1.5?vec4(41.,16.,87.,74.):vec4(41.,20.,87.,100.);dp=kk<.5?.1:.4;sc=vec2(35.56,37.65);up=vec2(.001953125,-.001953125);}dp*=1.-smoothstep(45.,120.,fd);'+
+ 'if(dp>.004&&tl.x>R.x&&tl.x<R.z&&tl.y>R.y&&tl.y<R.w){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vUv),s1=dFdy(vUv);vec3 N=normalize(vNormal),p1=cross(q1,N),p0=cross(N,q0),Tt=normalize(p1*s0.x+p0*s1.x+1e-6),Bt=normalize(p1*s0.y+p0*s1.y+1e-6);'+
+'vec3 V=normalize(vViewPosition);float vz=max(dot(V,N),.2);vec2 d=vec2(-dot(V,Tt),dot(V,Bt))*sc/vz*dp;'+
+ 'float tx=d.x<0.?(R.x-tl.x)/min(d.x,-1e-4):(R.z-tl.x)/max(d.x,1e-4),ty=d.y<0.?(R.y-tl.y)/min(d.y,-1e-4):(R.w-tl.y)/max(d.y,1e-4),tm=min(tx,ty);'+
+ 'if(tm>=1.){vec2 h=tl+d;fUv=vUv+d*up;float e=min(min(h.x-R.x,R.z-h.x),min(h.y-R.y,R.w-h.y));fAo=mix(.55,1.,smoothstep(0.,9.,e))*mix(.62,1.,smoothstep(0.,dp*sc.y*1.5+2.,h.y-R.y));fGl=kk>.5?1.:0.;}'+
+ 'else{fRv=1.;fAo=mix(1.,.5,tm);fRn=tx<ty?(d.x<0.?Tt:-Tt):(d.y<0.?-Bt:Bt);}}}\n#endif\n'+
+ 'vec4 texelColor=texture2D(map,fUv);if(fRv>.5)texelColor.rgb=vec3(.84);float fv=floor(vUv.y*.125+.01);if(fv>.5){vec2 su=vUv*vec2(14.4,13.6)*stS;vec3 sc=fv<1.5?texture2D(tfS,su).rgb:texture2D(ppS,su).rgb;float k=smoothstep(.6,.75,min(texelColor.r,min(texelColor.g,texelColor.b)));texelColor.rgb=mix(texelColor.rgb,sc*min(texelColor.rgb*1.1,vec3(1.)),k);}'+
+ 'if(fQ>.5){float w=smoothstep(.55,.75,min(texelColor.r,min(texelColor.g,texelColor.b))),hb=fSh>.5?4.:(vUv.y-fv*8.)*13.6,n=fHn(vUv*vec2(2.3,1.9));texelColor.rgb*=mix(1.,(.8+.32*n)*mix(.74,1.,smoothstep(-.5,4.,hb)),w);}'+
+ 'texelColor.rgb*=fAo;texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;')
+ .replace('#include <emissivemap_fragment>','#ifdef USE_EMISSIVEMAP\nvec4 emissiveColor=texture2D(emissiveMap,fUv);emissiveColor.rgb=emissiveMapTexelToLinear(emissiveColor).rgb;totalEmissiveRadiance*=emissiveColor.rgb*(1.-fRv*.8);\n#endif')
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,fGl);')
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(fRv>.5)normal=fRn;')};m.customProgramCacheKey=()=>'facv'}
 // ================= GRAFICA AVANZATA: HDR, bloom, color grading, FXAA, raggi del sole =================
 let HQ=0;const MSTD=[];
 const LAMS=[];function LAM(o){o=o||{};let m;if(HQ){m=new T.MeshStandardMaterial(Object.assign({roughness:.86,metalness:0},o));MSTD.push(m);pbrMaps(m)}else m=new T.MeshLambertMaterial(o);LAMS.push(m);return m}
@@ -1572,7 +1596,7 @@ function buildCity(){
   sm2=LAM({map:TX.shop,emissiveMap:TX.shopE,emissive:new T.Color(1,1,1),vertexColors:true}),
   rm=LAM({map:TX.roof,vertexColors:true}),
   gm=LAM({map:TX.glass,emissiveMap:TX.glassE,emissive:new T.Color(1,1,1),vertexColors:true});
- for(const[m,p,e]of[[gm,{metalness:.4,roughness:.16},1.4],[fm,{roughness:.82},.6],[sm2,{roughness:.7},.7]]){m.userData.pbr=p;m.userData.ei=e;if(HQ)Object.assign(m,p)}facVar(fm);
+ for(const[m,p,e]of[[gm,{metalness:.4,roughness:.16},1.4],[fm,{roughness:.82},.6],[sm2,{roughness:.7},.7]]){m.userData.pbr=p;m.userData.ei=e;if(HQ)Object.assign(m,p)}facVar(fm);facVar(sm2,1);
  MAT.win=[fm,sm2,gm];MAT.chunks=[];
  for(const B of CHUNKS.values()){const m=B.mesh([fm,sm2,rm,gm]);if(m){m.userData.cx=B.cx;m.userData.cz=B.cz;MAT.chunks.push(m)}}
  buildGround();buildProps();buildStops();buildBackground();mergeStatic()}
