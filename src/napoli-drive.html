@@ -2341,7 +2341,7 @@ function vstep(v,dt,thr,st,hb){
  const V=v.V;let fx=Math.sin(v.h),fz=Math.cos(v.h);let vf=v.vx*fx+v.vz*fz,vr=-v.vx*fz+v.vz*fx;
  if(v.dead){thr=0;st=0;hb=1}
  /*Ciro G2 (guida facile e derapate): pl = veicolo guidato dal giocatore. Solo per lui: sterzo proporzionale al limite di curva, derapata col freno a mano (v.dft), aiuto alla stabilità, freno progressivo (v.bp), retromarcia dopo .3 s da fermo (v.rvT), scivolata sui muri radenti. Traffico, polizia e IA: tutto come prima*/
- const pl=STEER.g2!==0&&v===P.veh&&!P.pas&&!v.dead;if(!pl){if(v.dft)v.dft=0}else if(thr>=0){v.bp=0;v.rvT=0}
+ const pl=STEER.g2!==0&&(v===P.veh&&!P.pas||v.cpa&&v.state==='cop')&&!v.dead;/*Ciro G3: anche le volanti (v.cpa, da copBrain)*/if(!pl){if(v.dft)v.dft=0}else if(thr>=0){v.bp=0;v.rvT=0}
  /*Ciro: bagnato (MTO.wet) = frenata -18%, presa laterale -13%, pattina di più in partenza. Burnout (solo giocatore): gas + freno a mano sotto 8 m/s = ruote che pattinano sul posto, al rilascio spinta breve*/
  const pm=v.pm||1,pd=1-pm,/*Nunzia: peso dei passeggeri (motorino in tre): pm 1 / .88 / .78*/wt=MTO.wet,wb=1-.18*wt,bo0=v.bo||0,boOn=v===P.veh&&hb&&!v.dead&&thr>(wt>.5?.22:.35)&&Math.abs(vf)<8&&engProf(v.t).v>0;
  if(boOn)v.bo=Math.min(1,bo0+dt*(3+2*wt));else{if(bo0>.35&&!hb&&thr>.2&&v===P.veh){vf+=(V.two?3:4.5)*bo0*(1-.4*wt);v.bo=0}else v.bo=Math.max(0,bo0-dt*4)}
@@ -2383,7 +2383,7 @@ function dmgZone(v,lx,lz,imp){if(!v||!(imp>3))return;const l=Math.hypot(lx,lz);i
  if(z>0)d[0]=Math.min(1,d[0]+a*z*z);else d[1]=Math.min(1,d[1]+a*z*z);if(x>0)d[2]=Math.min(1,d[2]+a*x*x);else d[3]=Math.min(1,d[3]+a*x*x);
  if(d[0]>.45&&z>.35)v.hlb=(v.hlb|0)|(d[0]>.8?3:x>.2?1:x<-.2?2:d[2]>=d[3]?1:2);v.dmax=1-.14*d[0]-.04*Math.max(d[2],d[3]);v.dpull=(d[3]-d[2])*.07*(.4+.6*d[0])}
 function dmgW(v,dx,dz,imp){const c=Math.cos(v.h),s=Math.sin(v.h);dmgZone(v,dx*c-dz*s,dx*s+dz*c,imp)}/*direzione dell'urto in coordinate del mondo*/
-function vehFix(v){if(!v)return;v.dz=null;v.hlb=0;v.dmax=1;v.dpull=0;if(!v.dead)v.hp=v.V.hp}
+function vehFix(v){if(!v)return;v.dz=null;v.hlb=0;v.dmax=1;v.dpull=0;v.flat=0;if(!v.dead)v.hp=v.V.hp}
 function dmgVeh(v,d){if(v.dead)return;v.hp-=d;if(v.hp<=0){v.hp=0;v.dead=.01;v.dz=(v.dz||[0,0,0,0]).map(x=>Math.max(x,.55));v.hlb=3;v.col.multiplyScalar(.25);VR[v.t].body.setColorAt(v.slot,v.col);VR[v.t].body.instanceColor.needsUpdate=true;
  burst(v.x,v.y+1,v.z,40,1,.6,.15,7,1.2,.9);AU.boom(v.x,v.z);if(v===P.veh){shake(1);dmgPlayer(25);ejectPlayer(v,'Il veicolo è distrutto!')}
  if(v.t==='pol'){crimeEvent(1,'pol');G.stats.copcars=(G.stats.copcars||0)+1}
@@ -2897,7 +2897,7 @@ function playerDrive(dt){const v=P.veh;let thr=IN.jy,st=SW.on?IN.sw:IN.jx;if(Mat
  if(!SW.on){if(Math.abs(st)<.06)st=0;else st=Math.sign(st)*Math.pow(cl((Math.abs(st)-.06)/.82,0,1),1.3)}/*Ciro G2: zona morta e curva solo per joystick e stick; il volante (IN.sw) arriva gia' con la sua curva*/
  if(IN.mgrab)st=cl(st+IN.mgrab,-1,1);
  if(v.dpull&&thr>0)st=cl(st+v.dpull,-1,1);if(v.dmax<1&&thr>0&&vehFwd(v)>v.V.max*v.dmax)thr=0;/*Totonno G5: auto ammaccata davanti tira da un lato e perde un po' di punta*/
- if(G.rat>0){thr*=1-.06*G.rat}v.gb=G.goodDrive&&G.drunk>0?1.15:1;
+ if(G.rat>0){thr*=1-.06*G.rat}v.gb=(G.goodDrive&&G.drunk>0?1.15:1)*(v.flat?.6:1);if(v.flat){st=cl(st+Math.sin(G.t*11)*.06,-1,1);if(thr>0&&vehFwd(v)>v.V.max*.55)thr=0}/*Ciro G3: gomme bucate dai chiodi = meno presa, spunto e velocita', sterzo che balla*/
  if(G.sleep>0){thr=G.sleep>2.2?.55:0;st=0}
  if(G.drunk>0&&!G.goodDrive){const k=G.drunk;st=cl(st+Math.sin(G.t*1.3)*.32*k+Math.sin(G.t*3.7)*.12*k,-1,1);if(thr>0)thr*=1-.25*k*(.5+.5*Math.sin(G.t*.9))}
  thr=fuelThr(v,thr);vstep(v,dt,thr,st,IN.aux?1:0);fuelUse(v,thr,dt);if(P.veh!==v)return;blkStep(v,dt,st);if(v.dft&&SET.vib!==0&&(v.vbT=(v.vbT||0)-dt)<=0){v.vbT=.35;gpRumble(110,.12,.3);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}/*Ciro G2: vibrazione leggera in derapata*/ // caduto/sbalzato dentro vstep (ejectPlayer): non ricopiare la moto sul giocatore
@@ -3292,7 +3292,7 @@ function setStars(n){n=cl(Math.round(n),0,5);const was=W.stars;W.stars=n;if(n>wa
 function crimeEvent(minL,kind){if(G.state!=='play')return;if(kind==='tre'){triFine();return}borMaybe(.06,'reato');const seen=W.stars>0||copSees(P.x,P.z,90);if(!seen){witness(P.x,P.z,minL);return}
  let n=Math.max(W.stars,minL);if((kind==='cop'||kind==='pol')&&W.stars>=minL)n=W.stars+1;if(kind==='pol')n=Math.max(n,3);setStars(n);W.lx=P.x;W.lz=P.z;W.unseen=0}
 function witness(x,z,level){if(W.stars>=level||W.call)return;if(CH.some(c=>c.on&&c.role==='civ'&&c.state!=='down'&&hyp(c.x-x,c.z-z)<28))W.call={t:sr(3,5),level}}
-function spawnCop(){const CN=nodesNear(P.x,P.z,100,260);if(!CN.length)return;for(let k=0;k<20;k++){const n=pick(CN),d=hyp(n.x-P.x,n.z-P.z);if(onScreen(n.x,1,n.z))continue;
+function spawnCop(){const CN=nodesNear(P.x,P.z,100,260);if(!CN.length)return;for(let k=0;k<20;k++){const n=pick(CN),d=hyp(n.x-P.x,n.z-P.z);if(onScreen(n.x,1,n.z))continue;if(CB.on&&k<12&&P.veh&&vehSpeed(P.veh)>8&&(n.x-P.x)*P.veh.vx+(n.z-P.z)*P.veh.vz<0)continue;/*Ciro G3*/
   const v=addVeh('pol',n.x,n.z,Math.atan2(P.x-n.x,P.z-n.z),'cop',0x1f4f9c);if(!v)return;v.drv='cop';const C2={v,offs:[],mode:'chase',path:[],pathT:0,stunT:0,shootT:rnd(1,2),stuck:0,rev:0};
   for(let q=0;q<2;q++){const c=freeCop();if(c){c.on=1;c.state='incar';c.hp=60;c.car=v;C2.offs.push(c)}}COPS.push(C2);return}}
 function deployCops(C2,all){for(const c of C2.offs){if(c.state!=='incar')continue;const s=C2.offs.indexOf(c)?-1:1;c.x=C2.v.x+Math.cos(C2.v.h)*s*1.9;c.z=C2.v.z-Math.sin(C2.v.h)*s*1.9;c.y=groundY(c.x,c.z);c.state='chase';c.fireT=rnd(.6,1.4);c.h=C2.v.h}C2.deployed=1}
@@ -3303,6 +3303,7 @@ function copDrive(C2,dt){const v=C2.v;
  if(v.dead){if(!C2.deployed)deployCops(C2,true);vstep(v,dt,0,0,1);return}
  if(C2.leave){if(!v.ai){const n=nearNode(v.x,v.z);const m=NODE[pick(n.nb)];v.ai={a:n.id,b:m.id,lo:laneOff(n,m),cruise:12,wait:0}}aiDrive(v,dt);return}
  if(C2.stunT>0){C2.stunT-=dt;vstep(v,dt,0,0,1);return}
+ if(CB.on){copBrain(C2,dt);return}/*Ciro G3*/
  const dP=hyp(P.x-v.x,P.z-v.z),see=W.stars>0&&dP<80&&los(v.x,v.z,P.x,P.z);let tx,tz;
  if(see){const pv=P.veh;tx=P.x+(pv?pv.vx*.5:0);tz=P.z+(pv?pv.vz*.5:0);C2.path.length=0;C2.sp=null}
  else{if(!C2.sp||hyp(C2.sp.x-v.x,C2.sp.z-v.z)<14)C2.sp=searchPoint();C2.pathT-=dt;
@@ -3316,6 +3317,92 @@ function copDrive(C2,dt){const v=C2.v;
  if(C2.rev>0){C2.rev-=dt;thr=-1;st=-st}else if(thr>.5&&Math.abs(vf)<1.2){C2.stuck+=dt;if(C2.stuck>1.4){C2.stuck=0;C2.rev=1.1}}else C2.stuck=0;
  vstep(v,dt,thr,st,0);
  if(W.stars>=3&&see&&dP<28&&!C2.deployed){C2.shootT-=dt;if(C2.shootT<=0){C2.shootT=rnd(1.2,1.9);copShoot(v.x,v.z,1.6,.32)}}}
+// ---------- Ciro G3: cervello delle volanti. Ruoli (incalza, affianca, taglia davanti), inseguimento predittivo sul grafo stradale, sguardo avanti, PIT, chiusura, posti di blocco con chiodi, ricerca, radio ----------
+// CB.on=0 = IA di prima (prove prima/dopo); CB.fis=0 = volanti senza la fisica di guida del giocatore. RB = posto di blocco (uno alla volta). CBR = varianti (rng2, mai srnd).
+const CB={on:1,fis:1,hb:0,roleT:0,pitT:0,radioT:0,said:{},seen:1},RB={t:7,on:0,cars:[],sp:null,m:null},CBR=rng2(4747);
+function copWhere(x,z){const n=zoneAt(x,z);return n?(/^(Via|Corso|Riviera|Piazza|Viale|Spaccanapoli|Lungomare|Rettifilo)/.test(n)?'’ncopp’ a '+n:'a '+n):'ccà vicino'}
+function copRadio(t,force){if(!force&&G.t<CB.radioT)return;CB.radioT=G.t+5;notify('Radio: '+t)}
+function copTeam(dt,vis){const pv=P.veh;
+ if(vis){W.lvx=pv?pv.vx:0;W.lvz=pv?pv.vz:0;if(!CB.seen){CB.seen=1;if(COPS.length)copRadio('Eccolo! Sta '+copWhere(P.x,P.z)+'!')}}
+ else if(CB.seen&&W.unseen>1.2){CB.seen=0;copRadio('L’avimmo perso! Cercate attuorno '+copWhere(W.lx,W.lz).replace(/^’ncopp’ a |^a /,'a ')+'.',1)}
+ if(W.stars>=3&&(CB.ls||0)<3)RB.t=Math.min(RB.t,7);CB.ls=W.stars;
+ CB.roleT-=dt;if(CB.roleT<=0){CB.roleT=.7;copRoles();if(RB.on&&RB.cars.every(q=>q.v.dead||q.v.gone||q.mode!=='block'))rbEnd()}
+ if(W.stars>=3&&pv&&!RB.on){RB.t-=dt;if(RB.t<=0)RB.t=copRoadblock()?CBR(26,38):4}
+ const s=RB.sp;if(s&&pv&&!pv.flat){const dx=pv.x-s.x,dz=pv.z-s.z,lo=dx*s.ux+dz*s.uz,la=dx*s.uz-dz*s.ux;if(Math.abs(lo)<1.4&&Math.abs(la)<s.len/2+.5){pv.flat=1;notify('Gomme bucate! Va comme ’na carretta: corri d’ ’o meccanico.');AU.crash(.3);shake(.3)}}
+ if(pv&&pv.pitT>0){pv.pitT-=dt;pv.h=wrapA(pv.h+pv.pitW*dt);pv.w=pv.pitW*.6}}
+function copRoles(){const pv=P.veh,ps=pv?vehSpeed(pv):0,hx=ps>2?pv.vx/ps:Math.sin(P.h),hz=ps>2?pv.vz/ps:Math.cos(P.h),dd=q=>hyp(q.v.x-P.x,q.v.z-P.z);
+ const L=COPS.filter(q=>!q.leave&&!q.v.dead&&q.mode!=='block');L.sort((a,b)=>dd(a)-dd(b));for(const q of L)q.role='press';if(!pv||W.stars<2||L.length<2)return;
+ let ci=-1,cb=-30;if(L.length>=3)for(let i=1;i<L.length;i++){const lo=(L[i].v.x-P.x)*hx+(L[i].v.z-P.z)*hz;if(lo>cb&&dd(L[i])<170){cb=lo;ci=i}}
+ let f=null;for(let i=1;i<L.length;i++){const q=L[i];if(i===ci){q.role='cut';q.cutD=110;continue}
+  if(dd(q)>170)continue;if(!f||f.n<2){q.role='flank';const lat=(q.v.x-P.x)*hz-(q.v.z-P.z)*hx;q.side=f?-f.q.side:lat>=0?1:-1;f=f?{n:2,q}:{n:1,q}}else{q.role='cut';q.cutD=190}}
+ if(f&&!CB.said.fl){CB.said.fl=1;copRadio('Pattuglia '+(L.indexOf(f.q)+1)+', affiancalo e fallo girà!')}}
+function aheadNode(d0){const pv=P.veh,ps=pv?vehSpeed(pv):0;if(ps<3)return null;const hx=pv.vx/ps,hz=pv.vz/ps;let n=nearNode(P.x+hx*12,P.z+hz*12),prev=null,k=0;
+ while(n&&k++<24&&hyp(n.x-P.x,n.z-P.z)<d0){let b=null,bd=.2;for(const id of n.nb){const m=NODE[id];if(!m||m===prev)continue;const dx=m.x-n.x,dz=m.z-n.z,dd=(dx*hx+dz*hz)/(hyp(dx,dz)||1);if(dd>bd){bd=dd;b=m}}if(!b)break;prev=n;n=b}
+ return n&&hyp(n.x-P.x,n.z-P.z)>40?n:null}
+function copPath(C2,gx,gz,dt){const v=C2.v,vf=Math.max(0,vehFwd(v));C2.pathT-=dt;/*percorso A* sul grafo, seguito "a inseguimento puro" lungo il centro della strada (niente angoli tagliati nei palazzi)*/
+ if(C2.pathT<=0){C2.pathT=1.3+Math.random()*.6;const p=astar(nearNodeVis(v.x,v.z),nearNode(gx,gz));C2.path=p;C2.pa={x:v.x,z:v.z};if(p.length>1&&(v.x-p[0].x)*(p[1].x-p[0].x)+(v.z-p[0].z)*(p[1].z-p[0].z)>0)C2.pa=p.shift()}
+ const p=C2.path;let A=C2.pa||{x:v.x,z:v.z};while(p.length&&(hyp(p[0].x-v.x,p[0].z-v.z)<4||(v.x-p[0].x)*(p[0].x-A.x)+(v.z-p[0].z)*(p[0].z-A.z)>0)){A=C2.pa=p.shift()}
+ if(!p.length)return null;const x0=A.x,z0=A.z,dx=p[0].x-x0,dz=p[0].z-z0,sl=hyp(dx,dz)||1,t=cl(((v.x-x0)*dx+(v.z-z0)*dz)/(sl*sl),0,1);
+ let x=x0+dx*t,z=z0+dz*t,ux=dx/sl,uz=dz/sl,seg=sl*(1-t),r=7+vf*.3,i=0;while(r>seg&&i<p.length-1){r-=seg;x=p[i].x;z=p[i].z;const ex=p[i+1].x-x,ez=p[i+1].z-z,el=hyp(ex,ez)||1;ux=ex/el;uz=ez/el;seg=el;i++}r=Math.min(r,seg);
+ const d=hyp(p[0].x-v.x,p[0].z-v.z);let cs=99;if(p.length>1){const b=p[1],tn=Math.abs(wrapA(Math.atan2(b.x-p[0].x,b.z-p[0].z)-Math.atan2(dx,dz)));const c=tn>1.2?13:tn>.7?18:tn>.35?26:99;if(c<vf&&d<(vf*vf-c*c)/32+8)cs=c}
+ return{x:x+ux*r,z:z+uz*r,cs,d:hyp(x+ux*r-v.x,z+uz*r-v.z)}}
+function nearNodeVis(x,z){const k0=Math.round(x/60),k1=Math.round(z/60),L=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const N=NH[(k0+a)+','+(k1+b)];if(N)for(const n of N)if(n.main)L.push([hyp(n.x-x,n.z-z),n])}
+ L.sort((a,b)=>a[0]-b[0]);for(let i=0;i<L.length&&i<5;i++)if(los(x,z,L[i][1].x,L[i][1].z))return L[i][1];return nearNode(x,z)}/*il nodo piu' vicino che si vede: il primo tratto del percorso non passa nei palazzi*/
+function copHit(x,z){const c=hcell(x,z);if(c<0)return true;const L=HOB[c];if(L)for(let q=0;q<L.length;q++){const b=OB[L[q]];if(b.h>.4&&x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1&&inBox(b,x,z,-1))return true}
+ const L2=HOC[c];if(L2)for(let q=0;q<L2.length;q++){const o=OC[L2[q]];if(o.alive&&hyp(x-o.x,z-o.z)<o.r+1)return true}return!onLand(x,z)}/*sonda delle volanti: muri anche bassi, lampioni, alberi e acqua (solidAt vede solo i muri alti)*/
+function copLook(C2,diff){const v=C2.v,vf=Math.max(0,vehFwd(v)),la=5+vf*.5,fr=(a,L)=>{for(let s=L*.4;s<=L+.01;s+=L*.3)if(copHit(v.x+Math.sin(a)*s,v.z+Math.cos(a)*s))return s;return 99};
+ const c=fr(v.h,la),l=fr(v.h+.42,la*.8),r=fr(v.h-.42,la*.8);let b=0;
+ if(c<99){const left=diff>0?l>=r||l===99:l===99&&r<99;b=left?-.6:.6}else if(l<99&&r===99)b=.4;else if(r<99&&l===99)b=-.4;
+ const fx=Math.sin(v.h),fz=Math.cos(v.h);let ob=99,ol=0;for(const o of VN){if(o===v||o===P.veh||o.gone)continue;const dx=o.x-v.x,dz=o.z-v.z;if(Math.abs(dx)>30||Math.abs(dz)>30)continue;const f=dx*fx+dz*fz;if(f<2||f>9+vf*.6)continue;const lt=dx*fz-dz*fx;if(Math.abs(lt)<2.6&&f<ob){ob=f;ol=lt}}
+ if(ob<99&&c===99)b=ol>0?.7:-.7;C2.lb=b;C2.lc=c;C2.lo=ob}
+function copBrain(C2,dt){const v=C2.v,V=v.V,pv=P.veh,ps=pv?vehSpeed(pv):0,pvx=pv?pv.vx:0,pvz=pv?pv.vz:0,dP=hyp(P.x-v.x,P.z-v.z),vf=vehFwd(v);v.cpa=CB.fis;
+ if(C2.mode==='block'){copBlockCar(C2,dt,dP);return}
+ C2.seeT=(C2.seeT||0)-dt;if(C2.seeT<=0){C2.seeT=.2+Math.random()*.1;C2.see=W.stars>0&&dP<110&&los(v.x,v.z,P.x,P.z)}
+ const see=C2.see,know=W.unseen<2.5,hx=ps>2?pvx/ps:Math.sin(P.h),hz=ps>2?pvz/ps:Math.cos(P.h),lon=(v.x-P.x)*hx+(v.z-P.z)*hz,lat=(v.x-P.x)*hz-(v.z-P.z)*hx;
+ let tx,tz,ts=V.max,direct=0,hb=0;C2.pitCD=(C2.pitCD||0)-dt;if(C2.pit>0)C2.pit-=dt;
+ if(know){C2.mode='chase';const r=C2.role||'press',ti=cl(dP/Math.max(16,vf+4),0,2.4),u0=W.unseen>.05?Math.min(W.unseen,2):-1;let ax=(u0<0?P.x:W.lx+(W.lvx||0)*u0)+pvx*ti,az=(u0<0?P.z:W.lz+(W.lvz||0)*u0)+pvz*ti;/*se nessuno lo vede: ultima posizione nota + velocita', non la posizione vera*/
+  if(pv&&ps<5&&dP<35){/*chiusura: uno davanti, uno dietro, uno di lato*/const o=r==='cut'?[6.6,0]:r==='flank'?[0,3.7*(C2.side||1)]:[-6.4,0];ax=P.x+hx*o[0]+hz*o[1];az=P.z+hz*o[0]-hx*o[1];const ds=hyp(ax-v.x,az-v.z);ts=ds<2.5?0:2+ds*.9;direct=dP<25;if(!CB.said.box&&W.stars>=2){CB.said.box=1;copRadio('Chiudetelo! Nun ’o facite scappà!')}}
+  else if(r==='flank'&&pv){const s=C2.side||1;
+   if(C2.pit>0){ax=P.x-hx*1.4;az=P.z-hz*1.4;ts=ps+4;direct=1}
+   else{ax=P.x+pvx*ti*.7+hz*3.3*s;az=P.z+pvz*ti*.7-hx*3.3*s;if(dP<18){ts=cl(ps+cl((-1.2-lon)*1.6,-7,8),0,V.max);direct=see}
+    if(W.stars>=2&&!pv.V.two&&ps>9&&ps<36&&Math.abs(lon+1.2)<2.4&&lat*s>1.8&&lat*s<5.2&&Math.abs(vf-ps)<7&&C2.pitCD<=0&&G.t>CB.pitT){C2.pit=1;C2.pitCD=4}}}
+  else if(r==='cut'&&pv&&ps>3){if(lon>4&&dP<45){ax=P.x+hx*lon*.85;az=P.z+hz*lon*.85;ts=lon>14?14:3;direct=see}
+   else{C2.cutT=(C2.cutT||0)-dt;if(C2.cutT<=0){C2.cutT=2;const n=aheadNode(C2.cutD||110);C2.cut=n?{x:n.x,z:n.z}:null}if(C2.cut){ax=C2.cut.x;az=C2.cut.z;if(hyp(ax-v.x,az-v.z)<12)ts=4}}}
+  else if(pv&&dP<22)ts=cl(ps+(W.stars>=2?5:(dP-9)*.8),0,V.max);else if(!pv)ts=Math.min(ts,Math.max(3,(dP-7)*1.1));/*a piedi: arriva e frena, non lo investe*/
+  if(see&&dP<55&&r!=='cut')direct=1;tx=ax;tz=az}
+ else{/*ricerca: prima dove probabilmente e' andato, poi punti a caso nel cerchio del radar*/if(C2.mode!=='search'){C2.mode='search';C2.sp={x:W.lx+(W.lvx||0)*2.5,z:W.lz+(W.lvz||0)*2.5};C2.pathT=0}
+  if(hyp(C2.sp.x-v.x,C2.sp.z-v.z)<14){C2.sp=searchPoint();C2.pathT=0}tx=C2.sp.x;tz=C2.sp.z;ts=hyp(tx-v.x,tz-v.z)>120?32:20}/*lontane dalla zona: ci corrono; dentro: cercano piano*/
+ if(!direct){const q=copPath(C2,tx,tz,dt);if(q&&!(hyp(tx-v.x,tz-v.z)<q.d)){tx=q.x;tz=q.z;ts=Math.min(ts,q.cs)}}
+ const diff=wrapA(Math.atan2(tx-v.x,tz-v.z)-v.h);let st=cl(-diff*2.6,-1,1);{const ad=Math.abs(diff);if(ad>.3)ts=Math.min(ts,Math.max(9,46-(ad-.3)*32))}/*muso lontano dal bersaglio: rallenta per girare*/
+ C2.lkT=(C2.lkT||0)-dt;if(C2.lkT<=0){C2.lkT=.1;copLook(C2,diff)}st=cl(st+(C2.lb||0),-1,1);if(C2.lc<99)ts=Math.min(ts,C2.lc<6?C2.lc*.8:Math.max(9,C2.lc*1.8));if(C2.lo<5&&!(C2.pit>0)&&C2.lb===0)ts=Math.min(ts,Math.max(8,vf-3));
+ if(CB.fis&&CB.hb&&Math.abs(diff)>1&&vf>14&&!(C2.lc<14)){C2.hbT=(C2.hbT||0)+dt;if(C2.hbT<.4)hb=1}else C2.hbT=0;/*freno a mano nei tornanti: derapata controllata (fisica G2)*/
+ let thr=vf<ts-1?1:vf>ts+1.5?-cl((vf-ts)/6,.3,1):.25;if(ts<=0&&vf<1)thr=0;
+ if(C2.rev>0){C2.rev-=dt;thr=-1;st=-st;hb=0}else if(thr>.5&&Math.abs(vf)<1.2||C2.lc<3&&vf<2&&thr>0){C2.stuck+=dt;if(C2.stuck>(C2.lc<3?.6:1.2)){C2.stuck=0;C2.rev=1;C2.pathT=0}}else C2.stuck=0;
+ if(see&&dP<10&&(!pv||ps<4)){thr=vf>1?-1:0;if(!C2.deployed)deployCops(C2)}
+ vstep(v,dt,thr,st,hb);
+ if(know&&dP>170&&!onScreen(v.x,1,v.z)){const f=vehFwd(v);if(f>6&&f<V.max*1.08){v.vx+=Math.sin(v.h)*3*dt;v.vz+=Math.cos(v.h)*3*dt}}/*gomma elastica leggera: solo lontane e fuori vista*/
+ if(C2.pit>0&&pv&&dP<V.r+pv.V.r+.6)copPit(C2,lat);
+ if(W.stars>=3&&see&&dP<28&&!C2.deployed){C2.shootT-=dt;if(C2.shootT<=0){C2.shootT=rnd(1.2,1.9);copShoot(v.x,v.z,1.6,.32)}}}
+function copPit(C2,lat){const pv=P.veh,s=lat>=0?1:-1,ps=Math.max(1,vehSpeed(pv)),hx=pv.vx/ps,hz=pv.vz/ps;C2.pit=0;C2.pitCD=11;CB.pitT=G.t+7;W.pits=(W.pits||0)+1;
+ pv.pitT=.42;pv.pitW=s*2.7;pv.vx=pv.vx*.82-hz*s*2.2;pv.vz=pv.vz*.82+hx*s*2.2;shake(.5);AU.crash(.45);
+ copRadio(pick(['Gira comme ’nu strummolo!','Manovra PIT riuscita!','Botta ’e fianco: abballa ’a tarantella!']),1)}
+function copBlockCar(C2,dt,dP){const v=C2.v,pv=P.veh,ps=pv?vehSpeed(pv):0,lon=pv&&ps>2?((v.x-P.x)*pv.vx+(v.z-P.z)*pv.vz)/ps:1;vstep(v,dt,0,0,1);C2.bT=(C2.bT||0)+dt;
+ C2.seeT=(C2.seeT||0)-dt;if(C2.seeT<=0){C2.seeT=.3;C2.see=dP<90&&los(v.x,v.z,P.x,P.z)}
+ if(dP<12&&ps<4&&!C2.deployed)deployCops(C2);
+ if(W.stars>=3&&C2.see&&dP<30&&!C2.deployed){C2.shootT-=dt;if(C2.shootT<=0){C2.shootT=rnd(1.1,1.8);copShoot(v.x,v.z,1.6,.3)}}
+ if(lon<-25&&dP>30||C2.bT>45||dP>300){C2.mode='chase';C2.role='press';C2.pathT=0;if(RB.cars.every(q=>q.mode!=='block'))rbEnd()}}
+function copRoadblock(){const pv=P.veh,ps=pv?vehSpeed(pv):0,R=VR.pol;if(ps<9||!R||R.n-R.used<2)return 0;const hx=pv.vx/ps,hz=pv.vz/ps;let n=nearNode(P.x+hx*12,P.z+hz*12),prev=null,k=0,q=null;
+ while(n&&k++<30){let b=null,bd=.35;for(const id of n.nb){const m=NODE[id];if(!m||m===prev)continue;const dx=m.x-n.x,dz=m.z-n.z,dd=(dx*hx+dz*hz)/(hyp(dx,dz)||1);if(dd>bd){bd=dd;b=m}}if(!b)break;prev=n;n=b;
+  const d=hyp(n.x-P.x,n.z-P.z);if(d<120)continue;if(d>280)break;const ex=n.x-prev.x,ez=n.z-prev.z,el=hyp(ex,ez);if(el<24)continue;
+  const ux=ex/el,uz=ez/el,cx=n.x-ux*Math.min(14,el*.4),cz=n.z-uz*Math.min(14,el*.4);if(onScreen(cx,1,cz)||solidAt(cx,cz))continue;q={cx,cz,ux,uz,w:Math.max(8,edgeW(prev,n))};break}
+ if(!q)return 0;const{cx,cz,ux,uz,w}=q,nc=w>15&&R.n-R.used>=3&&CBR(0,1)<.6?3:2,off=nc===3?[-.3,0,.3]:[-.22,.22];RB.cars=[];
+ for(let i=0;i<nc;i++){const x=cx+uz*off[i]*w,z=cz-ux*off[i]*w;if(solidAt(x,z))continue;const v=addVeh('pol',x,z,Math.atan2(uz,-ux)+CBR(-.35,.35)+(i%2?PI:0),'cop',0x1f4f9c);if(!v)break;v.drv='cop';
+  const C2={v,offs:[],mode:'block',role:'block',path:[],pathT:0,stunT:0,shootT:rnd(1,2),stuck:0,rev:0};const c=freeCop();if(c){c.on=1;c.state='incar';c.hp=60;c.car=v;C2.offs.push(c)}COPS.push(C2);RB.cars.push(C2)}
+ if(!RB.cars.length)return 0;RB.on=1;const wh=copWhere(cx,cz);
+ if(W.stars>=4&&CBR(0,1)<.75){const sx=cx-ux*16,sz=cz-uz*16;if(!solidAt(sx,sz)){RB.sp={x:sx,z:sz,ux,uz,len:Math.max(6,w*.85)};rbMesh();copRadio('Posto ’e blocco '+wh+', e chiuove ’nterra!',1);return 1}}
+ copRadio('Posto ’e blocco '+wh+'. Chillo nun passa!',1);return 1}
+function rbMesh(){if(!RB.m){RB.m=new T.Mesh(new T.BoxGeometry(1,.12,.9),lam(0xd4a020));scene.add(RB.m)}const s=RB.sp;RB.m.scale.x=s.len;RB.m.position.set(s.x,groundY(s.x,s.z)+.06,s.z);RB.m.rotation.y=Math.atan2(s.ux,s.uz);RB.m.visible=true}
+function rbEnd(all){RB.on=0;RB.cars=[];RB.sp=null;if(RB.m)RB.m.visible=false;RB.t=CBR(26,38);if(all){CB.ls=0;CB.said={};CB.seen=1;CB.pitT=0;RB.t=7}}
 function copShoot(x,z,y,acc){const pv=P.veh,ps=pv?vehSpeed(pv):P.ch.spd;let a=acc-(ps>8?.14:0)-(pv?.06:0);
  const tx=P.x,tz=P.z;if(Math.random()<a){dmgPlayer(pv?5:7.5);tracer(x,y,z,tx+rnd(-.2,.2),1.2,tz+rnd(-.2,.2))}else{const ex=tx+rnd(-3,3),ez=tz+rnd(-3,3);tracer(x,y,z,ex,rnd(.3,2.5),ez);burst(ex,.6,ez,2,1,.8,.5,1.5,.2,.2)}
  AU.shot('pistola',x,z);fx(2,x,y,z,0,0,0,.05,1.6,1,.8,.4)}
@@ -3326,16 +3413,17 @@ function copFoot(c,dt){
  if(see&&d<26&&d>2.2){c.spd=0;c.h=Math.atan2(P.x-c.x,P.z-c.z);c.aim=.4;c.fireT-=dt;if(c.fireT<=0){c.fireT=rnd(.8,1.5);copShoot(c.x,c.z,1.45,.4)}}
  else{const tx=see||d<3?P.x:W.lx,tz=see||d<3?P.z:W.lz,dx=tx-c.x,dz=tz-c.z,l=hyp(dx,dz);if(l>1.5){c.h=Math.atan2(dx,dz);c.spd=4.8;move(c,dx/l,dz/l,c.spd,dt)}else c.spd=0}
  if(d>160){c.on=0;c.state='off'}}
-function copsRetreat(){for(const C2 of COPS){C2.leave=1;C2.stunT=0}for(const c of CH)if(c.role==='cop'&&c.on&&c.state!=='incar'&&c.state!=='down')c.state='leave';W.bust=0;W.unseen=0;W.cool=0;AU.siren(0)}
+function copsRetreat(){rbEnd(1);for(const C2 of COPS){C2.leave=1;C2.stunT=0}for(const c of CH)if(c.role==='cop'&&c.on&&c.state!=='incar'&&c.state!=='down')c.state='leave';W.bust=0;W.unseen=0;W.cool=0;AU.siren(0)}
 function wantedUpdate(dt){triCheck(dt);
  if(W.call){W.call.t-=dt;if(W.call.t<=0){if(W.stars<W.call.level){setStars(W.call.level);notify('Qualcuno ha chiamato la polizia!')}W.call=null}}
  for(let i=COPS.length-1;i>=0;i--){const C2=COPS[i],v=C2.v,d=hyp(v.x-P.x,v.z-P.z);
   if(v.gone||(C2.leave||v.dead)&&d>180&&!onScreen(v.x,1,v.z)||d>420){if(!v.gone)delVeh(v);for(const c of C2.offs)if(c.state==='incar'){c.on=0;c.state='off'}COPS.splice(i,1)}}
  if(W.stars<=0){W.flash=0;HELI.on=0;return}
  const vis=copSees(P.x,P.z,60+W.stars*12);
+ if(CB.on)copTeam(dt,vis);/*Ciro G3*/
  if(vis){W.lx=P.x;W.lz=P.z;W.unseen=0;W.cool=0;W.flash=0}
  else{W.unseen+=dt;W.flash=W.unseen>1.2?1:0;if(W.unseen>1.2){const out=hyp(P.x-W.lx,P.z-W.lz)>searchR();W.cool+=out?dt:dt*.3;if(W.cool>coolNeed()){G.stats.esc++;setStars(0);notify('Li hai seminati!');AU.chime();return}}}
- const active=COPS.filter(q=>!q.leave&&!q.v.dead).length;W.spawnT-=dt;if(active<Math.min(5,W.stars)&&W.spawnT<=0){spawnCop();W.spawnT=3.5}
+ const active=COPS.filter(q=>!q.leave&&!q.v.dead&&q.mode!=='block').length;W.spawnT-=dt;if(active<Math.min(5,W.stars)&&W.spawnT<=0){spawnCop();W.spawnT=3.5}
  HELI.on=W.stars>=4?1:0;
  const near=COPS.some(q=>!q.v.dead&&!q.leave&&q.stunT<=0&&hyp(q.v.x-P.x,q.v.z-P.z)<(P.veh?5.4:3.8))||CH.some(c=>c.role==='cop'&&c.on&&(c.state==='chase')&&hyp(c.x-P.x,c.z-P.z)<2.1);
  const still=P.veh?vehSpeed(P.veh)<1.6:P.ch.spd<3.5;
@@ -3364,7 +3452,7 @@ function wasted(){if(G.koT)return;G.koT=1;G.stats.ko++;const lost=Math.round(G.m
  bigMsg('K.O.','Ti risvegli poco distante, senza un euro in tasca'+(lost?': hai perso €'+fmt(lost)+' in contanti, ma ’a banca è salva.':'.'));G.hp=100;G.armor=0;respawn(koSpot(P.x,P.z));hudMoney();if(MIC.st==='captured')micEscape(true);if(CI.cur)ciFail('K.O.: la missione è saltata.');orderFail(null,1);setTimeout(()=>{G.koT=0},1500);save(1)}
 // Ciro: punto di risveglio a caso tra 10 e 20 m, mai in un muro né in strada (footSafe + roadHit); se non c'è, il punto sicuro più vicino
 function koSpot(x,z){for(let i=0;i<30;i++){const a=Math.random()*PI*2,r=rnd(10,20),s=footSafe({x:x+Math.sin(a)*r,z:z+Math.cos(a)*r}),d=hyp(s.x-x,s.z-z);if(d>=10&&d<=20&&!solidAt(s.x,s.z)&&onLand(s.x,s.z)&&!roadHit(s.x,s.z))return{x:s.x,z:s.z,h:Math.random()*6.28}}const s=footSafe({x,z});return!solidAt(s.x,s.z)&&onLand(s.x,s.z)?{x:s.x,z:s.z,h:0}:POI.hosp}
-function clearCops(){for(const C2 of COPS){delVeh(C2.v);for(const c of C2.offs){c.on=0;c.state='off'}}COPS.length=0;for(const c of CH)if(c.role==='cop'){c.on=0;c.state='off'}HELI.on=0;W.call=null}
+function clearCops(){rbEnd(1);for(const C2 of COPS){delVeh(C2.v);for(const c of C2.offs){c.on=0;c.state='off'}}COPS.length=0;for(const c of CH)if(c.role==='cop'){c.on=0;c.state='off'}HELI.on=0;W.call=null}
 function respawn(p){if(P.veh){const v=P.veh;P.veh=null;v.state='free';v.drv=null}const c=P.ch;c.x=p.x;c.z=p.z;c.h=p.h||0;c.y=groundY(c.x,c.z);c.state='foot';c.on=1;
  const v=addVeh(pick(['panda','moto','c500']),p.x+5,p.z+.5,PI/2,'free');if(v){v.parked=1}$('bCar').textContent='Entra';$('vehName').textContent='';CAM.yaw=c.h;hudAll()}
 // ================= MICHELE ORABONA =================
@@ -6304,7 +6392,7 @@ function boot(){
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();G.paused=1;notify('Grafica interrotta: ricarica la pagina')});
  wireInput();wireMenu();menuInfo();initCloud();
  progress(100,'PRONTO');requestAnimationFrame(frame);setTimeout(bigMapBuild,1200);if(BN.want)setTimeout(bnIntro,400);
- window.ND={riderEject,FALLS,BIKED,dmgZone,dmgW,vehFix,VDMU,FX,instCull,TREES,aimRay,aimOk,AIMP,vehGun,findTarget,aimHud,BLK,blkSet,STAZ,PUMP,pumpStart,pumpStop,pumpStep,pumpAt,pumpCan,stazNear,stazHint,ctxUpdate,CTX,pauseGame,fuelWarn,SW,swSync,ft:{push:ftPush,calc:ftStats,FQ,calcRaw:ftCalc},bench:{BN,BS,start:bnStart,intro:bnIntro},crouchTap,jumpGo,GST,GAITK,thrIn,engRpm,engProf,spdRpm,SKM,decalUpdate,BLOB:()=>BLOB,tireN:()=>TFN,LOGHI,VT,DEAL,MTO,RAIN,LT,rain:mtoSet,mtoSave,OC,ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,CF:()=>({b:CRB}),CRS:()=>CRS,dressCiv,crimeEvent,triDec,TRC,paxAdd,paxFree,paxSeat,triPax,dressKid,triCheck,triFine,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,FUEL,fuelPct,fuelSet,fuelLv,fuelLoad,fuelInit,fuelUse,fuelThr,carSpawnAt,spdUpd,SPD,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,QV,PF,VMAT:()=>VMAT,LAMS,TXL,MSTD,shGuard,SHF,ppWeather,ppGuard,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
+ window.ND={CB,RB,copBrain,copRoadblock,clearCops,CH,riderEject,FALLS,BIKED,dmgZone,dmgW,vehFix,VDMU,FX,instCull,TREES,aimRay,aimOk,AIMP,vehGun,findTarget,aimHud,BLK,blkSet,STAZ,PUMP,pumpStart,pumpStop,pumpStep,pumpAt,pumpCan,stazNear,stazHint,ctxUpdate,CTX,pauseGame,fuelWarn,SW,swSync,ft:{push:ftPush,calc:ftStats,FQ,calcRaw:ftCalc},bench:{BN,BS,start:bnStart,intro:bnIntro},crouchTap,jumpGo,GST,GAITK,thrIn,engRpm,engProf,spdRpm,SKM,decalUpdate,BLOB:()=>BLOB,tireN:()=>TFN,LOGHI,VT,DEAL,MTO,RAIN,LT,rain:mtoSet,mtoSave,OC,ZEBRA,calcPress,calcKeys,calcEval,CALC,offOpen,offApply,nosGo,NOS,OFP,OFN,pvApply,pvEnd,clothOpen,panel,PV,gvApp,camUpdate,juice,hitMark,punchHit,punchBtn,FRZ,fren,frMul,CASH,cashDrop,SMK,smokeCons,consAdd,consNorm,trunkAt,trunkOpen,trunkLoot,TRK,DR,driveJuice,drBank,JU,gpL1,WHL,highPP,qkHud,rng2,reward,WPN,WP,AIM,PRJ,WFX,FIRES,wBoom,wThrow,wUpdate,chalStart,chalUpdate,chalEnd,CHL,CHD,wheelOpen,wheelClose,buy,canUse,CLOTH,FASCE,HAIRS,BEARDS,HCOL,wear,outfitApply,rlPay,rlSettle,rlPlace,rlUndo,rlGo,CAS,casUI,BOR,BORF,BORR,borMaybe,borSpawn,borReply,borUpdate,borSync,koSpot,interpOn,interpOff,charRender,waUse:a=>{WAI.use=a||null},NOMI,conNomi,SET,ORI,oriCheck,fbLive,betSettle,betOk,betWinAdd,betWS,hudStack,hudObj,bubble,news,hudDist,objBig,RBG,radarBg,cutUpdate,drunkUpdate,agUpdate,fightUpdate,CR:()=>CR,CF:()=>({b:CRB}),CRS:()=>CRS,dressCiv,crimeEvent,triDec,TRC,paxAdd,paxFree,paxSeat,triPax,dressKid,triCheck,triFine,FIGHTS,G,P,W,MIC,VEH,CH,COPS,LOOPS,POI,NODES,GRAPHN,OB,LAMPS,IN,REQ,AG,FG,BAR,ZSPEC,DISTRICTS,ARTS,zoneAt,groundY,onLand,solidAt,astar,nearNode,reqAsk,reqYes,reqNo,fightStart,cutStart,agScript,scuScript,openBar,closeBar,drinkBuy,micAtBar,micAtCovo,micPlace,setWpt,gpsTarget,GPS,EDGES:()=>EDGES,radarDraw,sim,render,startGame,setStars,micHelp,micCapture,micDeed,newOrder,enterVeh,exitVeh,nearestVeh,spawnCop,playerFire,busted,wasted,deposit,goATM,buy,openShop,closeShop,cycleWP,serialize,footSafe,safeSpot,roadSweep,WB,BM,laneOff,PARKED_N:()=>PARKED.length,roadHit,loadData,saveGet,saveDel,save,later,backBtn,STEER,vstep,WAC,WA,WAS,waList,waMsgs,waReply,waActs,waRead,waUnread,waSend,waTick,waNorm,CI,CIM,ciOrganize,ciFail,ciNorm,ciNext,ciReady,ciUpdate,ciCtx,vapeVoce,ordProduct,PRD,AU,hornGate,voxGate,vrecId,VREC,PUSH,pushTalk,pushBuy,SBR,voxClean,MRL,CRIST,applyLight,population,frame:()=>frameN,addVeh,FUEL,fuelPct,fuelSet,fuelLv,fuelLoad,fuelInit,fuelUse,fuelThr,carSpawnAt,spdUpd,SPD,CAM,PP,SUP,supBuy,dealDlg,gangSpawn,GANG,AMB,ambCall,charDie,STOPS,SCU,scuTalk,phoneOpen,phoneClose,bigMapOpen,bigMapClose,shopOpen,serraOpen,micSmoke,RADIO,radioCycle,fbUpdate,odds,betAdd,betPlace,panelClose,dlgClose,hitChar,applyHit,BLOODS,sisOpen,sisClose,barberOpen,outfitApply,hitTalk,HIT,INTU,depOpen,farmOpen,ratTake,vomit,drinkBuy,BAR,propAnswer,premUpdate,PREMC,misCheck,HQ:()=>HQ,QV,PF,VMAT:()=>VMAT,LAMS,TXL,MSTD,shGuard,SHF,ppWeather,ppGuard,IGU,IGM,IGR,IGX,igTick,igSave,igLoad,igFree,knockLamp,LAMPM:()=>LAMPM,delVeh,VR:()=>VR,scene,ren,cam,T,MAT,stats:ndStats,drawFrame,autoQ,applyQuality,QL,QI:()=>QI,txInfo:()=>({ok:TXL.ok,no:TXL.no,files:Object.keys(TXI),env:scene.environment?ENV.ph&&scene.environment===ENV.ph?'cielo.jpg':ENV.rt&&scene.environment===ENV.rt.texture?'cielo del gioco':'base':null,asph:TX.asph.image.width,sts:STS.value,asphN:!!(MAT.asphP&&MAT.asphP.normalMap),facN:!!TX.fac.ovl})}}
 bootAsync().catch(e=>{console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))})
 })()}catch(e){console.error(e);fatal('Errore durante il caricamento del gioco: '+(e&&e.message||e))}
 })();
