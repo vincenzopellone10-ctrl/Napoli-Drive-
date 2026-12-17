@@ -288,3 +288,10 @@ Ragazzo sui 22 anni, magro (`ws .95`, `hs 1.0`), pelle olivastra, capelli corti 
 5. **Dove gli si danno gli ordini**: (a) WhatsApp (amici, con pulsanti già pronti; consigliato); (b) Telegram (lavoro, coi fornitori); (c) un'app nuova "Ciruzz".
 6. **Se il giocatore è lontano**: (a) servizio fuori campo con conto alla rovescia e arrivo vero solo negli ultimi 250 m (consigliato); (b) Ciruzz sempre simulato per tutta la strada (più vero, più CPU, più rischi).
 7. **Quantità massima a viaggio**: (a) 300 pezzi come i carichi senza auto (consigliato); (b) di più con un'auto di Ciruzz (dopo).
+
+## Decisioni del capo (17/12/2026)
+- Frenata: via di mezzo (circa 16 m/s², diversa per mezzo); la prova `ciro-guida` resta valida.
+- Preset di guida di partenza: **Facile** (Normale = G2 e Manuale restano scegliibili nelle Impostazioni).
+- Ciruzz: si sblocca dopo 2 consegne; costa €15 a viaggio in città e €30 fuori.
+- Ordini a Ciruzz: da **Telegram** (come i fornitori), con avviso rapido "Sì" che non mette in pausa mentre si guida.
+- Ancora aperte: giocatore lontano (servizio fuori campo oltre 250 m, consigliato) e quantità per viaggio (massimo 300 pezzi, consigliato).
