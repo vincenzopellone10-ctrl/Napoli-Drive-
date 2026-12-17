@@ -2335,31 +2335,38 @@ function knockLamp(i,dirH){const l=LAMPS[i];if(!l||!l.alive)return;l.alive=0;con
  poolOff(i);LAMPM.pole.setMatrixAt(i,o.matrix);const j=LAMPM.slot[i];for(const k of l.cand?['cand']:['arm','head'])LAMPM[k].setMatrixAt(j,ZERO);for(const k of['pole','arm','head','cand'])LAMPM[k].instanceMatrix.needsUpdate=true;
  burst(l.x,5,l.z,14,1,.85,.5,4,.5,.6);AU.crash(.2,l.x,l.z)}
 // Ciro 30/11, richiesta del capo: "gira leggermente di più". STEER.k moltiplica lo sterzo (V.steer, conta sotto i ~6 m/s) e il limite di curva in velocità (ymax) del veicolo del giocatore, tutti i tipi. Il traffico resta com'è.
-const STEER={k:1.1};
+const STEER={k:1.1,g2:1};/*Ciro G2: g2=0 rimette la guida di prima per il giocatore (solo per prove e confronti prima/dopo)*/
 function vstep(v,dt,thr,st,hb){
  const V=v.V;let fx=Math.sin(v.h),fz=Math.cos(v.h);let vf=v.vx*fx+v.vz*fz,vr=-v.vx*fz+v.vz*fx;
  if(v.dead){thr=0;st=0;hb=1}
+ /*Ciro G2 (guida facile e derapate): pl = veicolo guidato dal giocatore. Solo per lui: sterzo proporzionale al limite di curva, derapata col freno a mano (v.dft), aiuto alla stabilità, freno progressivo (v.bp), retromarcia dopo .3 s da fermo (v.rvT), scivolata sui muri radenti. Traffico, polizia e IA: tutto come prima*/
+ const pl=STEER.g2!==0&&v===P.veh&&!P.pas&&!v.dead;if(!pl){if(v.dft)v.dft=0}else if(thr>=0){v.bp=0;v.rvT=0}
  /*Ciro: bagnato (MTO.wet) = frenata -18%, presa laterale -13%, pattina di più in partenza. Burnout (solo giocatore): gas + freno a mano sotto 8 m/s = ruote che pattinano sul posto, al rilascio spinta breve*/
  const pm=v.pm||1,pd=1-pm,/*Nunzia: peso dei passeggeri (motorino in tre): pm 1 / .88 / .78*/wt=MTO.wet,wb=1-.18*wt,bo0=v.bo||0,boOn=v===P.veh&&hb&&!v.dead&&thr>(wt>.5?.22:.35)&&Math.abs(vf)<8&&engProf(v.t).v>0;
  if(boOn)v.bo=Math.min(1,bo0+dt*(3+2*wt));else{if(bo0>.35&&!hb&&thr>.2&&v===P.veh){vf+=(V.two?3:4.5)*bo0*(1-.4*wt);v.bo=0}else v.bo=Math.max(0,bo0-dt*4)}
  v.wsp=v===P.veh&&wt>.3&&thr>.8&&!hb&&vf>-1&&vf<6?wt*.6*(1-Math.max(0,vf)/6):0;
  if(thr>0&&!boOn){if(vf<-.6)vf+=24*thr*dt;else vf+=V.acc*(v.gb||1)*pm*thr*dt*cl(1.15-vf/(V.max*(1-.36*pd)),0,1)*(1-.35*v.wsp)}
- else if(boOn){}else if(thr<0){if(vf>.6)vf-=26*wb*(1-.82*pd)*-thr*dt;else{vf-=V.acc*.55*-thr*dt;if(vf<-9)vf=-9}}
+ else if(boOn){}else if(thr<0){const bk=pl?(v.bp=Math.min(-thr,Math.max(.4*-thr,(v.bp||0)+dt*6))):-thr;if(vf>.6){vf-=26*wb*(1-.82*pd)*bk*dt;if(pl)v.rvT=0}else if(pl&&vf>-.5&&(v.rvT=(v.rvT||0)+dt)<.3){vf-=Math.sign(vf)*Math.min(Math.abs(vf),9*dt)}else{vf-=V.acc*.55*-thr*dt;if(vf<-9)vf=-9}}
  else{const r=Math.min(Math.abs(vf),2.4*dt);vf-=Math.sign(vf)*r}
  if(hb){const r=Math.min(Math.abs(vf),(v.dead?14:boOn?11:7*wb*(1-.82*pd))*dt);vf-=Math.sign(vf)*r}
  vf-=vf*.035*dt;v.brk=!v.dead&&(thr<0&&vf>.3||hb&&Math.abs(vf)>.5)?.25:Math.max(0,(v.brk||0)-dt);/*Totonno: luci di stop (lightsRender), restano accese .25 s*/
- vr*=Math.exp(-(hb&&!v.dead?1.5*(1-.2*wt):V.grip*(v.gb||1)*(1-.32*pd)*(1-.13*wt))*dt);
+ let be=0;if(pl){be=vf>1?Math.atan2(-vr,vf):0;const s0=Math.abs(vf);/*be = angolo di deriva (rad). Entra in derapata: freno a mano + sterzo sopra 9 m/s; si tiene con gas e sterzo; esce se l'angolo cala, se si molla il gas o sotto 5 m/s; uscita pulita dopo .5 s = spinta (slingshot)*/
+  if(hb&&s0>9&&vf>0&&Math.abs(st)>.15){if(!v.dft){v.dft=1;v.dfT=0}}else if(v.dft&&(s0<5||vf<=0||!hb&&(thr<.2||Math.abs(be)<.09))){if(v.dfT>.5&&thr>.2&&vf>0&&!hb)vf+=Math.min(3.2,1.2+v.dfT*1.1)*(V.two?.6:v.t==='bus'?.35:1);v.dft=0}
+  if(v.dft)v.dfT+=dt}
+ {const vr0=vr;let g=hb&&!v.dead?1.5*(1-.2*wt):V.grip*(v.gb||1)*(1-.32*pd)*(1-.13*wt);if(pl){const gs=V.grip/8.6*(V.two?1.4:1);if(v.dft)g=hb?g*gs:2*gs*(1-.13*wt);else if(!hb&&Math.abs(be)>.15)g*=1.5}
+  vr*=Math.exp(-g*dt);if(pl&&vf>0&&vf<V.max&&!hb)vf+=(Math.abs(vr0)-Math.abs(vr))*(v.dft?.55:.3)}/*parte della scivolata laterale persa torna in avanti: in derapata col gas non si inchioda*/
  const sp=Math.abs(vf),sk=v===P.veh?STEER.k:1,sf=v===P.veh?1-.25*cl((sp-14)/Math.max(8,V.max*.6),0,1):1;let tw=-st*V.steer*(1-.23*pd)*sk*sf*cl(sp/6,0,1)*Math.sign(vf||1)*(hb?1.35:1);
- const ymax=V.grip*(1-.13*wt)*(V.two?1.95:1.8)*sk/Math.max(sp,3.5)*(hb?1.7:1);if(sp>3.5)tw=cl(tw,-ymax,ymax);if(v.bo>.05)tw+=-st*(V.two?1.3:2.1)*v.bo;
- v.w+=(tw-v.w)*(1-Math.exp(-(st?8.5:12)*dt));v.h=wrapA(v.h+v.w*dt);
+ const ymax=V.grip*(1-.13*wt)*(V.two?1.95:1.8)*sk/Math.max(sp,3.5)*(hb?1.7:1);if(pl){const hd=hb||v.dft,wl=V.steer*(1-.23*pd)*sk*(1-.45*cl((sp-12)/Math.max(8,V.max*.6),0,1))*cl(sp/6,0,1)*(hd?1.35:1),ym=sp>3.5?ymax*(v.dft&&!hb?1.5:1):1e9;tw=-Math.sign(vf||1)*ym*Math.tanh(st*wl/ym)+be*(v.dft?(hb?.6:2.2):sp>4?4:0)}else if(sp>3.5)tw=cl(tw,-ymax,ymax);if(v.bo>.05)tw+=-st*(V.two?1.3:2.1)*v.bo;
+ {const rr=pl?(v.t==='bus'?5:v.t==='van'||v.t==='amb'?7:V.two?11:10)*(st?1:1.4):st?8.5:12;v.w+=(tw-v.w)*(1-Math.exp(-rr*dt))}if(pl&&v.dft&&Math.abs(be)>.9&&be*v.w<0)v.w*=Math.max(0,1-(Math.abs(be)-.9)*5);v.h=wrapA(v.h+v.w*dt);
+ if(pl&&v.dft&&vf>0){const kk=V.two?(hb?.5:.75):v.t==='bus'?(hb?.55:.75):hb?.15:.45;vr+=vf*v.w*dt*(1-kk)}/*in derapata il muso gira piu' della traiettoria: nasce la scivolata*/
  fx=Math.sin(v.h);fz=Math.cos(v.h);v.vx=fx*vf-fz*vr;v.vz=fz*vf+fx*vr;
  v.x+=v.vx*dt;v.z+=v.vz*dt;
  const spd=hyp(v.vx,v.vz),hit=collide(v,V.r,lampHit(v,spd));
- if(hit){const imp=-(v.vx*hit.nx+v.vz*hit.nz);if(imp>0){v.vx+=hit.nx*imp*1.16;v.vz+=hit.nz*imp*1.16;v.vx*=.955;v.vz*=.955;
+ if(hit){const imp=-(v.vx*hit.nx+v.vz*hit.nz);if(imp>0){const gz=pl&&vf>3&&imp<spd*.5,bn=gz?1.02:1.16,fr=gz?.99:.955;v.vx+=hit.nx*imp*bn;v.vz+=hit.nz*imp*bn;v.vx*=fr;v.vz*=fr;if(gz){const da=wrapA(Math.atan2(v.vx,v.vz)-v.h);if(Math.abs(da)<.9){v.h=wrapA(v.h+da*.4);v.w*=.6}}/*Ciro G2: urto radente (sotto ~30 gradi) del giocatore: niente rimbalzo, il muso si allinea al muro e si scivola via*/
   if(imp>2.5)sparks(v.x-hit.nx*V.r,v.y+.5,v.z-hit.nz*V.r,hit.nx,hit.nz,imp,fx*vf,fz*vf);
   if(imp>5){dmgVeh(v,(imp-5)*3*(V.two?1.5:1));if(v===P.veh){shake(Math.min(.8,imp*.05));AU.crash(Math.min(1,imp/22))}if(V.two&&imp>11&&v===P.veh){ejectPlayer(v,'Sei caduto dal motorino!')}}}}
  v.y+=(groundY(v.x,v.z)-v.y)*Math.min(1,dt*14);
- {const sl=Math.max(Math.abs(vr)-2.5,hb&&sp>8?sp*.3:0,thr<0&&vf>6?3:0,v.bo>.3?4:0);if(sl>1.5&&!v.dead&&(v===P.veh||Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<70))tireFx(v,sl,dt);else if(v.skT>0)v.skT=0}
+ {const sl=Math.max(Math.abs(vr)-2.5,hb&&sp>8?sp*.3:0,thr<0&&vf>6?3:0,v.bo>.3?4:0,pl&&v.dft?3:0);/*Ciro G2: in derapata segni e fumo leggero per tutta la scivolata*/if(sl>1.5&&!v.dead&&(v===P.veh||Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<70))tireFx(v,sl,dt);else if(v.skT>0)v.skT=0}
  if(MTO.wet>.2&&sp>5&&!v.dead&&(v===P.veh||QI>0&&Math.abs(v.x-P.x)+Math.abs(v.z-P.z)<50))wetFx(v,sp,dt);/*Ciro: schizzi sull'asfalto bagnato*/
  v.st+=(st*.55-v.st)*Math.min(1,dt*10);v.spin+=vf*dt/.33+((v.bo||0)+(v.wsp||0))*dt*45;
  if(V.two)v.lean+=(cl(-v.w*vf*.05*(1+2.27*pd),-.6-.68*pd,.6+.68*pd)-v.lean)*Math.min(1,dt*(8-12*pd));else{const wf=v.t==='bus'?.45:v.t==='van'||v.t==='amb'?.65:v.t==='suv'||v.t==='ape'?.8:1,d2=Math.min(dt,.05),af=cl((vf-(v.pvf||0))/Math.max(dt,1e-3),-30,30);v.pvf=vf;
@@ -2846,12 +2853,12 @@ function blkStep(v,dt,st){if(!BLK.s)return;if(BLK.v!==v){blkSet(0);return}const 
 function playerDrive(dt){const v=P.veh;let thr=IN.jy,st=SW.on?IN.sw:IN.jx;if(Math.abs(thr)<.1)thr=0;else thr=thr>0?cl((thr-.1)*1.75,0,1):cl((thr+.1)*1.45,-1,0);
  {const pg=v.V.two&&!SW.on?0:cl(IN.thr||0,0,1);if(pg>0&&IN.jy>=-.1)thr=Math.max(thr,pg);if(SW.on&&IN.brk>0)thr=-cl(IN.brk,0,1);if(IN.gpb>0)thr=-IN.gpb;else if(IN.gpt>0)thr=IN.gpt}/* Ciro: grilletti del controller su tutti i mezzi: L2 frena e da fermo fa retromarcia, R2 accelera; se premuti vincono sullo stick *//* Carmela: col volante il pedale Freno/Retro (IN.brk) frena e da fermo fa retromarcia, come il joystick indietro *//* Ciro: pedale (IN.thr) solo in auto; joystick indietro vince (freno e retromarcia), il joystick sterza sempre */
  {const c=P.ch;c.crT=0;c.crouch=0;c.crE=0;c.jy=0;c.vy=0;c.land=0;c.jc=0;c.vs=0}
- if(Math.abs(st)<.06)st=0;else st=Math.sign(st)*Math.pow(cl((Math.abs(st)-.06)/.82,0,1),1.3);
+ if(!SW.on){if(Math.abs(st)<.06)st=0;else st=Math.sign(st)*Math.pow(cl((Math.abs(st)-.06)/.82,0,1),1.3)}/*Ciro G2: zona morta e curva solo per joystick e stick; il volante (IN.sw) arriva gia' con la sua curva*/
  if(IN.mgrab)st=cl(st+IN.mgrab,-1,1);
  if(G.rat>0){thr*=1-.06*G.rat}v.gb=G.goodDrive&&G.drunk>0?1.15:1;
  if(G.sleep>0){thr=G.sleep>2.2?.55:0;st=0}
  if(G.drunk>0&&!G.goodDrive){const k=G.drunk;st=cl(st+Math.sin(G.t*1.3)*.32*k+Math.sin(G.t*3.7)*.12*k,-1,1);if(thr>0)thr*=1-.25*k*(.5+.5*Math.sin(G.t*.9))}
- thr=fuelThr(v,thr);vstep(v,dt,thr,st,IN.aux?1:0);fuelUse(v,thr,dt);if(P.veh!==v)return;blkStep(v,dt,st); // caduto/sbalzato dentro vstep (ejectPlayer): non ricopiare la moto sul giocatore
+ thr=fuelThr(v,thr);vstep(v,dt,thr,st,IN.aux?1:0);fuelUse(v,thr,dt);if(P.veh!==v)return;blkStep(v,dt,st);if(v.dft&&SET.vib!==0&&(v.vbT=(v.vbT||0)-dt)<=0){v.vbT=.35;gpRumble(110,.12,.3);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}/*Ciro G2: vibrazione leggera in derapata*/ // caduto/sbalzato dentro vstep (ejectPlayer): non ricopiare la moto sul giocatore
  if(v.V.two){P.ch.x=v.x;P.ch.z=v.z;P.ch.y=v.y+(v.V.sy==null?.2:v.V.sy);P.ch.h=v.h;P.ch.lean=v.lean;P.ch.bk=v.V.pose==='b'?v.spin*.35:null;P.ch.sd=v.V.pose==='m'}else{P.ch.x=v.x;P.ch.z=v.z}
  const sp=vehSpeed(v);
  for(const c of CH){if(!c.on||c.role==='player'||c.state==='incar'||c.state==='seat'||c.state==='off')continue;const dx=c.x-v.x,dz=c.z-v.z;if(Math.abs(dx)>4||Math.abs(dz)>4)continue;const d=hyp(dx,dz),R=v.V.r+.3;
@@ -3565,12 +3572,12 @@ function camUpdate(dt){
  if(G.cut){cutCam(dt);return}
  if(G.state!=='play'){menuCam(dt);return}
  const v=P.veh;CAM.dragT-=dt;
- if(v){const vf=vehFwd(v),sp=vehSpeed(v),th=sp>4&&vf>0?Math.atan2(v.vx,v.vz):v.h;if(CAM.dragT<=0&&!aimOk())CAM.yaw+=wrapA(th-CAM.yaw)*(1-Math.exp(-(sp>2?3.2:1.4)*dt))}
+ if(v){const vf=vehFwd(v),sp=vehSpeed(v),th=sp>4&&vf>0?Math.atan2(v.vx,v.vz)+cl(v.w*.12,-.2,.2)*cl(sp/12,0,1):v.h;CAM.dz=(CAM.dz||0)+((P.pas?0:Math.min(1.3,sp*.032)+(v.dft?.7:0))-(CAM.dz||0))*(1-Math.exp(-2*dt));if(CAM.dragT<=0&&!aimOk())CAM.yaw+=wrapA(th-CAM.yaw)*(1-Math.exp(-(sp>2?3.2:1.4)*dt))}
  /* Ciro: ak = quanto si sta mirando (0-1), morbido; a 0 la telecamera è identica a prima */
  const ak=CAM.ak+=((aimOk()?1:0)-CAM.ak)*(1-Math.exp(-9*dt));
  if(!v&&ak<=.1&&CAM.dragT<=0&&P.ch.spd>.5)CAM.yaw+=wrapA(P.ch.h-CAM.yaw)*(1-Math.exp(-.9*dt));
  CAM.yaw=wrapA(CAM.yaw);
- const pas=v&&P.pas,dist=v?(pas?6.2:v.V.two?5.4:v.t==='van'?10.5:8):4.4-2.3*ak,hgt=(v?(pas?2:v.V.two?1.9:2.5):1.25-.3*ak)+CAM.pitch*dist; /* Ciro: da passeggero la telecamera sta più vicina e sul lato destro */
+ const pas=v&&P.pas,dist=v?(pas?6.2:v.V.two?5.4:v.t==='van'?10.5:8)+(CAM.dz||0):4.4-2.3*ak,/*Ciro G2: CAM.dz = telecamera di guida che si allarga in velocita' e in derapata*/hgt=(v?(pas?2:v.V.two?1.9:2.5):1.25-.3*ak)+CAM.pitch*dist; /* Ciro: da passeggero la telecamera sta più vicina e sul lato destro */
  let fx=Math.sin(CAM.yaw),fz=Math.cos(CAM.yaw),rx=-fz,rz=fx,tx=P.x+(v?(pas?rx*.9:0):rx*(.55+.35*ak)),tz=P.z+(v?(pas?rz*.9:0):rz*(.55+.35*ak)),ty=v?v.y+1.25:P.ch.y+1.55;
  let cx=tx-fx*dist,cz=tz-fz*dist,cy=ty+hgt,lx=tx+fx*(v?4:1.6+6*ak),ly=ty+.2-cl((cam.aspect-1.2)/.9,0,1)*.2*dist,lz=tz+fz*(v?4:1.6+6*ak);
  /* Ciro (mira 360): mirando, la telecamera va sul raggio della mira (perno - dir*d) e guarda lungo di esso: il centro dello schermo e' dove va il colpo; a ak=0 tutto come prima */
@@ -3586,7 +3593,7 @@ function camUpdate(dt){
  cam.position.set(CAM.px+rnd(-s,s)*.3,CAM.py+rnd(-s,s)*.3,CAM.pz+rnd(-s,s)*.3);
  cam.lookAt(lx,ly,lz);
  const dk=G.drunk;if(dk>0){cam.rotateZ(Math.sin(G.t*.8)*.075*dk+Math.sin(G.t*2.1)*.02*dk);cam.rotateX(Math.sin(G.t*.6)*.03*dk)}
- const f=62-12*ak+(v?Math.min(17,vehSpeed(v)*.36):0)+(dk>0?Math.sin(G.t*1.1)*6*dk+4*dk:0);if(Math.abs(f-CAM.fov)>.05||cam.fov!==CAM.fov){CAM.fov+=(f-CAM.fov)*(1-Math.exp(-3*dt));cam.fov=CAM.fov;cam.updateProjectionMatrix();updPtScale()}}
+ const f=62-12*ak+(v?Math.min(17,vehSpeed(v)*.36)+(NOS.on?6:0)+(v.dft?2.5:0):0)+(dk>0?Math.sin(G.t*1.1)*6*dk+4*dk:0);if(Math.abs(f-CAM.fov)>.05||cam.fov!==CAM.fov){CAM.fov+=(f-CAM.fov)*(1-Math.exp(-3*dt));cam.fov=CAM.fov;cam.updateProjectionMatrix();updPtScale()}}
 function menuCam(dt){CAM.menuT+=dt;const t=CAM.menuT*.04;cam.position.set(-300+Math.sin(t)*190,52+Math.sin(t*1.3)*10,590+Math.cos(t*.7)*40);cam.lookAt(-190+Math.sin(t)*110,14,250);CAM.init=0;
  if(cam.fov!==58){cam.fov=58;cam.updateProjectionMatrix();updPtScale()}}
 const SHD={d:new T.Vector3(0,1,0),r:new T.Vector3(),u:new T.Vector3(),t:new T.Vector3()};
@@ -3806,7 +3813,7 @@ const AU={ctx:null,m:null,
    else{e.take.g.gain.setTargetAtTime((.004+thr*.014)*pr.v,t,.1);e.take.f.frequency.setTargetAtTime(500+R.rpm*.25,t,.1)}
    if(pr.pop){if(thr<.15&&(this.pt||0)>.5&&sp>6)this.popT=.9;if(thr>.3)this.popT=0;if(this.popT>0){this.popT-=dt;if(Math.random()<dt*16*pr.pop)this.nz(rnd(.025,.07),rnd(350,1300),.9,rnd(.05,.13)*pr.pop,Math.random()<.3?'lowpass':'bandpass')}}e.road.g.gain.setTargetAtTime(Math.min(.05,sp*.0018),t,.15);e.road.f.frequency.setTargetAtTime(300+sp*25,t,.2);
    // frenata e slittamento: scivolata laterale (componente del moto perpendicolare al muso) o frenata decisa; fruscio filtrato piu' stridio che sale con la velocita'
-   const lat=Math.abs(v.vx*Math.cos(v.h)-v.vz*Math.sin(v.h)),brk=sp>6&&IN.jy*vf<-.2?Math.min(1,sp/25):0,bo=v.bo||0,wt=MTO.wet,sl=this.skid=cl(Math.max((lat-2.5)/7,brk*.55,bo,(v.wsp||0)*.8),0,1);
+   const lat=Math.abs(v.vx*Math.cos(v.h)-v.vz*Math.sin(v.h)),brk=sp>6&&(IN.jy*vf<-.2||(v.bp||0)>.5&&vf>0)?Math.min(1,sp/25):0,bo=v.bo||0,wt=MTO.wet,sl=this.skid=cl(Math.max((lat-2.5)/7,brk*.55,bo,(v.wsp||0)*.8),0,1);
    /*Ciro: stridio con piccole oscillazioni casuali (la gomma "salta"); nel burnout piu' basso e rauco, sul bagnato piu' fruscio e meno fischio*/
    e.sk.g.gain.setTargetAtTime(sl*.09*(1+wt*.3),t,.05);e.sk.f.frequency.setTargetAtTime(1600+sp*45+lat*80-bo*500+wt*600,t,.1);e.sqg.gain.setTargetAtTime(sl>.35?(sl-.35)*.05*(1-.7*wt):0,t,.06);e.sq.frequency.setTargetAtTime(780+sp*18+sl*120-bo*140+(Math.random()-.5)*170*sl,t,.03);
    if((v.t==='sport'||v.t==='msport')&&thr<.15&&(this.pt||0)>.5&&sp>8&&Math.random()<.6)this.nz(.06,900,.9,.12);this.pt=thr}

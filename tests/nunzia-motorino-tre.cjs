@@ -11,7 +11,7 @@ const kit=require('./kit.cjs'),fs=require('fs'),path=require('path'),{execSync}=
  // ---- 0. confronto con BASE: seme fisso e fisica a mezzo vuoto ----
  const probe=async f=>{const k=await kit.open({file:f,q:0,log:false,seed:4242});const r=await k.eval(()=>({mr:[Math.random(),Math.random(),Math.random()],parked:ND.PARKED_N(),veh:ND.VEH.length,pos:ND.VEH.slice(0,40).map(v=>Math.round(v.x*10)+','+Math.round(v.z*10)+v.t).join(';')}));
   await k.start('story');await k.go('plebiscito');
-  r.fis=await k.eval(()=>{const c=ND.P.ch,v=ND.addVeh('moto',c.x+3,c.z+3,.4,'free',0x2e86de);v.parked=1;ND.enterVeh(v);ND.IN.jy=1;ND.IN.jx=0;const o=[];for(let i=0;i<240;i++){if(i===150)ND.IN.jx=.5;ND.sim(1/60);if(i%40===39)o.push([v.x,v.z,v.vx,v.vz,v.h,v.lean].map(x=>Math.round(x*1e6)/1e6).join(','))}ND.IN.jy=0;ND.IN.jx=0;ND.exitVeh(true);return o.join('|')});
+  r.fis=await k.eval(()=>{if(ND.STEER)ND.STEER.g2=0;/*Ciro G2: confronto con la fisica di prima (la guida G2 del giocatore cambia apposta)*/const c=ND.P.ch,v=ND.addVeh('moto',c.x+3,c.z+3,.4,'free',0x2e86de);v.parked=1;ND.enterVeh(v);ND.IN.jy=1;ND.IN.jx=0;const o=[];for(let i=0;i<240;i++){if(i===150)ND.IN.jx=.5;ND.sim(1/60);if(i%40===39)o.push([v.x,v.z,v.vx,v.vz,v.h,v.lean].map(x=>Math.round(x*1e6)/1e6).join(','))}ND.IN.jy=0;ND.IN.jx=0;ND.exitVeh(true);return o.join('|')});
   await k.close();return r};
  let base=null,baseErr='';try{const tmp=path.join(require('os').tmpdir(),'nd-base-'+process.pid+'.html');fs.writeFileSync(tmp,execSync('git show '+BASE+':'+rel,{cwd:kit.ROOT,maxBuffer:64<<20}));base=await probe(tmp);fs.unlinkSync(tmp)}catch(e){baseErr=String(e.message||e).split('\n')[0]}
  const mine=await probe(file);
