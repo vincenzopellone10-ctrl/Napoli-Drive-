@@ -730,3 +730,106 @@ def r(a,b):
 2026-12-17 22:09:14 presa totonno (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/totonno/voce.md >> rapporti/r)
 2026-12-17 22:09:14 rilascio totonno (presa 22:09, 0 min 0 s; esegui, esito 0)
 2026-12-17 22:09:36 presa sessione
+2026-12-17 22:09:52 rilascio sessione (presa 22:09, 0 min 16 s)
+2026-12-17 22:10:02 presa carmela
+2026-12-17 22:11:05 rilascio carmela (presa 22:10, 1 min 3 s)
+2026-12-17 22:13:22 presa ciro (esegui: test ! -e tests/ciro-guida-misure.cjs && test ! -e docs/gameplay/guida-ciruzz-fase-a.md && cp /tmp/claude-0/-home-user-N)
+2026-12-17 22:13:22 rilascio ciro (presa 22:13, 0 min 0 s; esegui, esito 0)
+2026-12-17 22:17:55 presa nunzia
+2026-12-17 22:17:55 rilascio nunzia (presa 22:17, 0 min 0 s)
+2026-12-17 22:20:31 presa peppe
+2026-12-17 22:23:40 rilascio peppe (presa 22:20, 3 min 10 s)
+2026-12-17 22:24:41 presa nunzia
+2026-12-17 22:24:41 rilascio nunzia (presa 22:24, 0 min 0 s)
+2026-12-17 22:25:15 presa nunzia
+2026-12-17 22:25:15 rilascio nunzia (presa 22:25, 0 min 0 s)
+2026-12-17 22:25:27 presa rafele (esegui: cp /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/rafele/0005-modelli-veicoli.md)
+2026-12-17 22:25:27 rilascio rafele (presa 22:25, 0 min 0 s; esegui, esito 0)
+2026-12-17 22:25:46 presa nunzia
+2026-12-17 22:25:46 rilascio nunzia (presa 22:25, 0 min 0 s)
+2026-12-17 22:26:27 presa ciro
+2026-12-17 22:27:44 rilascio ciro (presa 22:26, 1 min 17 s)
+2026-12-17 22:27:57 presa nunzia
+2026-12-17 22:27:57 rilascio nunzia (presa 22:27, 0 min 0 s)
+2026-12-17 22:28:22 presa carmela
+2026-12-17 22:45:19 rilascio carmela (presa 22:28, 16 min 57 s) ATTENZIONE: oltre 10 minuti (regola B1)
+2026-12-17 22:45:29 presa salvatore (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/reg-salvatore.md >> rapporti/)
+2026-12-17 22:45:29 rilascio salvatore (presa 22:45, 0 min 0 s; esegui, esito 0)
+2026-12-17 22:46:17 presa ciro
+2026-12-17 22:46:28 rilascio ciro (presa 22:46, 0 min 11 s)
+2026-12-17 22:46:33 presa nunzia
+2026-12-17 22:46:33 rilascio nunzia (presa 22:46, 0 min 1 s)
+2026-12-17 22:48:35 presa nunzia
+2026-12-17 22:48:35 rilascio nunzia (presa 22:48, 0 min 0 s)
+2026-12-17 22:49:57 presa totonno (esegui: python3 /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/totonno/patch.py src/napo)
+2026-12-17 22:50:09 rilascio totonno (presa 22:49, 0 min 12 s; esegui, esito 0)
+2026-12-17 22:50:19 presa peppe
+2026-12-17 23:00:12 rilascio peppe (presa 22:50, 9 min 53 s)
+2026-12-17 23:00:16 presa salvatore (esegui: python3 /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/sal3/patch.py)
+2026-12-17 23:00:16 rilascio salvatore (presa 23:00, 0 min 0 s; esegui, esito 0)
+2026-12-17 23:00:18 presa ciro
+2026-12-17 23:00:30 rilascio ciro (presa 23:00, 0 min 12 s)
+2026-12-17 23:02:24 presa nunzia
+2026-12-17 23:02:41 rilascio nunzia (presa 23:02, 0 min 17 s)
+2026-12-17 23:04:24 presa nunzia
+2026-12-17 23:04:24 rilascio nunzia (presa 23:04, 0 min 0 s)
+2026-12-17 23:06:51 presa peppe
+2026-12-17 23:06:51 rilascio peppe (presa 23:06, 0 min 0 s)
+2026-12-17 23:07:39 presa ciro
+2026-12-17 23:07:39 rilascio ciro (presa 23:07, 0 min 0 s)
+2026-12-17 23:14:43 presa salvatore (esegui: bash /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/reg.sh)
+2026-12-17 23:14:44 rilascio salvatore (presa 23:14, 0 min 1 s; esegui, esito 0)
+2026-12-17 23:18:00 presa ciro
+2026-12-17 23:28:25 rilascio ciro (presa 23:18, 10 min 25 s) ATTENZIONE: oltre 10 minuti (regola B1)
+2026-12-17 23:28:28 presa ciro
+2026-12-17 23:30:49 rilascio ciro (presa 23:28, 2 min 21 s)
+2026-12-17 23:31:26 presa totonno (esegui: cp /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/totonno/mondo-audit-e-prototip)
+2026-12-17 23:31:26 rilascio totonno (presa 23:31, 0 min 0 s; esegui, esito 0)
+2026-12-17 23:32:50 presa ciro
+2026-12-17 23:37:17 rilascio ciro (presa 23:32, 4 min 27 s)
+2026-12-17 23:45:39 presa nunzia
+2026-12-18 00:00:19 rilascio nunzia (presa 23:45, 14 min 40 s) ATTENZIONE: oltre 10 minuti (regola B1)
+2026-12-18 00:00:22 presa carmela (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/ed.cjs && node -e 'const h=r)
+2026-12-18 00:00:28 rilascio carmela (presa 00:00, 0 min 6 s; esegui, esito 0)
+2026-12-18 00:00:58 presa carmela (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/ed2.cjs && npm run build 2>&)
+2026-12-18 00:01:04 rilascio carmela (presa 00:00, 0 min 6 s; esegui, esito 0)
+2026-12-18 00:03:53 presa peppe
+2026-12-18 00:18:20 rilascio peppe (presa 00:03, 14 min 27 s) ATTENZIONE: oltre 10 minuti (regola B1)
+2026-12-18 00:18:44 presa ciro (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/ciro/patch-vrng.js src/napol)
+2026-12-18 00:18:54 rilascio ciro (presa 00:18, 0 min 10 s; esegui, esito 0)
+2026-12-18 00:18:57 presa ciro (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/ciro/patch-sisal.js src/napo)
+2026-12-18 00:19:07 rilascio ciro (presa 00:18, 0 min 10 s; esegui, esito 0)
+2026-12-18 00:22:17 presa rafele
+2026-12-18 00:26:28 rilascio rafele (presa 00:22, 4 min 11 s)
+2026-12-18 00:31:24 presa ciro (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/ciro/voce.md >> rapporti/regi)
+2026-12-18 00:31:24 rilascio ciro (presa 00:31, 0 min 0 s; esegui, esito 0)
+2026-12-18 00:33:38 presa rafele
+2026-12-18 00:38:31 rilascio rafele (presa 00:33, 4 min 53 s)
+2026-12-18 00:44:59 presa rafele
+2026-12-18 00:45:12 rilascio rafele (presa 00:44, 0 min 13 s)
+2026-12-18 00:46:45 presa salvatore (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/apply.cjs src/napoli-drive.h)
+2026-12-18 00:46:52 rilascio salvatore (presa 00:46, 0 min 7 s; esegui, esito 0)
+2026-12-18 00:52:11 presa salvatore (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/repl.cjs src/napoli-drive.ht)
+2026-12-18 00:52:18 rilascio salvatore (presa 00:52, 0 min 7 s; esegui, esito 0)
+2026-12-18 00:58:40 presa salvatore (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/repl.cjs src/napoli-drive.ht)
+2026-12-18 00:58:48 rilascio salvatore (presa 00:58, 0 min 8 s; esegui, esito 0)
+2026-12-18 01:04:36 presa ciro
+2026-12-18 01:04:47 rilascio ciro (presa 01:04, 0 min 11 s)
+2026-12-18 01:07:12 presa ciro
+2026-12-18 01:07:12 rilascio ciro (presa 01:07, 0 min 0 s)
+2026-12-18 01:09:10 presa salvatore (esegui: node /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/repl.cjs src/napoli-drive.ht)
+2026-12-18 01:09:17 rilascio salvatore (presa 01:09, 0 min 7 s; esegui, esito 0)
+2026-12-18 01:18:43 presa ciro
+2026-12-18 01:18:43 rilascio ciro (presa 01:18, 0 min 0 s)
+2026-12-18 01:25:07 presa salvatore (esegui: cat /tmp/claude-0/-home-user-Napoli-Drive-/942f74cc-604b-510e-8b77-60daf252b4be/scratchpad/reg.md >> rapporti/registro-l)
+2026-12-18 01:25:07 rilascio salvatore (presa 01:25, 0 min 0 s; esegui, esito 0)
+2026-12-18 01:36:08 presa totonno
+2026-12-18 01:36:30 rilascio totonno (presa 01:36, 0 min 22 s)
+2026-12-18 01:45:43 presa totonno
+2026-12-18 01:45:43 rilascio totonno (presa 01:45, 0 min 0 s)
+2026-12-18 01:51:03 presa totonno
+2026-12-18 01:51:03 rilascio totonno (presa 01:51, 0 min 0 s)
+2026-12-18 02:03:53 presa totonno
+2026-12-18 02:03:59 rilascio totonno (presa 02:03, 0 min 6 s)
+2026-12-18 02:11:25 presa totonno
+2026-12-18 02:11:25 rilascio totonno (presa 02:11, 0 min 0 s)
