@@ -6023,13 +6023,16 @@ function gvPaint(a,b,T2){const g=a.getContext('2d');g.fillStyle='#fff4d6';g.fill
 function gvReveal(b,T2){if(T2.done)return;T2.done=1;b.getContext('2d').clearRect(0,0,480,270);if(T2.m){const v=T2.g.p*T2.m;G.money+=v;sisWin('gv',T2.g.p,T2.m,v,{g:T2.g.n,sym:T2.cells.find(s=>T2.cells.filter(q=>q===s).length===3)});AU.fanfare();notify(T2.m>=20?'GRANDE VINCITA! +€'+fmt(v):'Hai vinto €'+fmt(v)+'!')}else notify(pick(['Niente… ritenta, sarai più fortunato.','Manco nu limone. Ritenta!']));$('sisM').textContent='Contanti €'+fmt(G.money);hudMoney();if(PH.app==='gv')setTimeout(()=>{if(PH.app==='gv'&&$('phone').classList.contains('on'))phoneDraw()},900)}
 // ================= VIRTUALI DEL SISAL CASINÒ (Ciro): Serie A virtuale a ciclo continuo, quote col margine del banco, schedina singola e multipla =================
 // Un turno ogni 3 minuti veri: 105 s di scommesse + 75 s di diretta (90' accelerati). Il tempo va avanti col gioco (sim) e, a gioco fermo, solo con l'app aperta (virtLoopOn).
-// Quote: Poisson sulla forza (virtLam), margine 12% (risultato esatto 25%). Risultati estratti con Math.random al fischio d'inizio (mai srnd). Regola della casa: virtRig.
+// Quote: Poisson sulla forza (virtLam), margine 12% (risultato esatto 25%). Risultati estratti al fischio d'inizio con vRnd, il generatore proprio delle virtuali (mai srnd, mai Math.random). Regola della casa: virtRig.
 const VBET=105,VLIVE=75,VMRG=1.12,VMRGCS=1.25,VMIN=1,VMAX=200,VMAXW=20000,VSTK=[1,2,5,10,20,50,100,200],VNR=38,VTM=SA.map(t=>t[0]);
 const VMK={'1':'1','X':'X','2':'2','1X':'1X','12':'12','X2':'X2','U':'Under 2,5','O':'Over 2,5','GG':'Goal','NG':'No Goal'},VCS=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++)VCS.push(i+'-'+j);
 const VCOL={Napoli:'#2b8fe0',Inter:'#0b3a8c',Milan:'#c8102e',Juventus:'#ececec',Atalanta:'#1d3f94',Roma:'#8e1f2f',Lazio:'#8cc8ee',Bologna:'#a3162b',Fiorentina:'#5b2a86',Como:'#1c5aa8',Torino:'#7b1e1e',Udinese:'#2a2a2a',Genoa:'#b01e2e',Sassuolo:'#0d8a3a',Cagliari:'#a3162b',Parma:'#f2d200',Lecce:'#f2c200','Hellas Verona':'#f2d200',Cremonese:'#b5171d',Pisa:'#1a1a1a'};
 const VNAP=['’O stadio virtuale è na bolgia!','Comme a Maradona, ma fatto ’e pixel!','Ué, ce sta ’o Napoli!','Mammà, appiccia ’a televisione!'],VOTH=['Palla in rete.','Che botta!','Il portiere guarda e basta.','Rete!'];
 const VS={slip:[],st:5,tab:'pal',open:-1,fm:-1,msg:'',iv:0,lt:0,key:'',upd:null,rd:null};let VFX={},VOC={};
-function virtNew(){return{s:ri(1000,99999),g:0,ph:'bet',t:VBET,cur:null,last:null,tab:{},tk:[],n:0,w:0,l:0,champ:null}}
+// Ciro 18/12: generatore separato (mulberry32, seminato con l'ora all'avvio). Prima virtNew e virtGen usavano Math.random: una chiamata in più a ogni
+// startGame spostava tutta la sequenza casuale del gioco e cambiava le scelte dei passanti (prova nunzia-salite rossa col seme fisso dal commit 66c3f6b).
+let VRN=(Date.now()^0x5bd1e995)>>>0;const vRnd=()=>{let t=VRN=(VRN+0x6D2B79F5)>>>0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296},vRi=(a,b)=>Math.floor(a+vRnd()*(b-a+1)),vPk=a=>a[Math.floor(vRnd()*a.length)];
+function virtNew(){return{s:vRi(1000,99999),g:0,ph:'bet',t:VBET,cur:null,last:null,tab:{},tk:[],n:0,w:0,l:0,champ:null}}
 function virtFix(g,s){s=s==null?G.vf.s:s;const sea=Math.floor(g/VNR),k=s+':'+sea;let F=VFX[k];if(!F){if(Object.keys(VFX).length>3)VFX={};F=VFX[k]=rrFix(VTM,s+sea*7919)}return F[g%VNR]}
 const virtBetG=()=>G.vf.ph==='bet'?G.vf.g:G.vf.g+1,virtCd=()=>G.vf.ph==='bet'?G.vf.t:G.vf.t+VBET,vMkL=mk=>mk.slice(0,3)==='cs:'?'Esatto '+mk.slice(3):VMK[mk]||mk,vCol=t=>VCOL[t]||'#777';
 const vMS=s=>{const x=Math.max(0,Math.ceil(s));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')},vMm=V=>cl(1-V.t/VLIVE,0,1)*95,vMinL=V=>{const m=vMm(V);return m<=90?Math.max(1,Math.floor(m))+'’':'90+'+Math.min(5,Math.ceil(m-90))+'’'};
@@ -6040,12 +6043,12 @@ function virtOdds(h,a){const k=h+'|'+a;if(VOC[k])return VOC[k];const[lh,la]=virt
  const q=(p,M,mx)=>cl(Math.floor(100/(Math.max(p,1e-6)*M))/100,1.01,mx||50),O={'1':q(p1,VMRG),'X':q(px,VMRG),'2':q(p2,VMRG),'1X':q(p1+px,VMRG),'12':q(p1+p2,VMRG),'X2':q(px+p2,VMRG),'U':q(un,VMRG),'O':q(1-un,VMRG),'GG':q(gg,VMRG),'NG':q(1-gg,VMRG)};
  for(const c in cs)O['cs:'+c]=q(cs[c],VMRGCS,300);return VOC[k]=O}
 function virtWin(mk,r){const h=r[0],a=r[1];if(mk.slice(0,3)==='cs:')return mk===('cs:'+h+'-'+a);return!!{'1':h>a,'X':h===a,'2':h<a,'1X':h>=a,'12':h!==a,'X2':h<=a,'U':h+a<3,'O':h+a>2,'GG':h>0&&a>0,'NG':!(h>0&&a>0)}[mk]}
-function vPois(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L&&k<12);return k-1}
+function vPois(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=vRnd()}while(p>L&&k<12);return k-1}
 // regola della casa (decisione del capo): Napoli–Juventus, in casa o fuori, la vince sempre il Napoli. Si riestrae il risultato (gol e minuti restano naturali)
 function virtRig(h,a,gh,ga){return h==='Napoli'&&a==='Juventus'&&gh<=ga||h==='Juventus'&&a==='Napoli'&&ga<=gh}
-const vMin=()=>Math.random()<.07?90+ri(1,4):ri(1,90);
+const vMin=()=>vRnd()<.07?90+vRi(1,4):vRi(1,90);
 function virtGen(h,a){const[lh,la]=virtLam(h,a);let gh=0,ga=0,n=0;do{gh=vPois(lh);ga=vPois(la);n++}while(virtRig(h,a,gh,ga)&&n<80);if(virtRig(h,a,gh,ga)){if(h==='Napoli')gh=ga+1;else ga=gh+1}
- const e=[];for(let i=0;i<gh;i++)e.push([vMin(),0,0]);for(let i=0;i<ga;i++)e.push([vMin(),0,1]);const ny=vPois(3.4);for(let i=0;i<ny;i++)e.push([vMin(),1,Math.random()<.5?0:1]);if(Math.random()<.07)e.push([ri(25,90),2,Math.random()<.5?0:1]);
+ const e=[];for(let i=0;i<gh;i++)e.push([vMin(),0,0]);for(let i=0;i<ga;i++)e.push([vMin(),0,1]);const ny=vPois(3.4);for(let i=0;i<ny;i++)e.push([vMin(),1,vRnd()<.5?0:1]);if(vRnd()<.07)e.push([vRi(25,90),2,vRnd()<.5?0:1]);
  e.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);return{h,a,r:[gh,ga],e}}
 function virtTick(dt){const V=G.vf;if(!V||!(dt>0))return;V.t-=Math.min(dt,3600);let k=0;while(V.t<=0&&k++<100){if(V.ph==='bet'){virtKick();V.ph='live';V.t+=VLIVE}else{virtEnd();V.ph='bet';V.t+=VBET}}if(V.t<=0)V.t=V.ph==='bet'?VBET:VLIVE}
 function virtKick(){const V=G.vf;if(!V.cur||V.cur.g!==V.g)V.cur={g:V.g,m:virtFix(V.g).map(p=>virtGen(p[0],p[1]))};const n=VS.slip.length;VS.slip=VS.slip.filter(s=>s.g!==V.g);if(n&&!VS.slip.length)VS.msg='La giornata è partita: schedina non giocata svuotata.'}
@@ -6057,7 +6060,7 @@ function virtEnd(){const V=G.vf;if(!V.cur||V.cur.g!==V.g)virtKick();const C=V.cu
 function virtSettle(T,M,quiet){const V=G.vf;let ok=1;for(const s of T.sel){const m=M&&M[s.i];if(!m){ok=0;continue}s.r=m.r.slice();if(!virtWin(s.mk,m.r))ok=0}
  if(ok){T.s=1;T.pay=Math.min(VMAXW,Math.round(T.st*T.o*100)/100);G.money+=T.pay;V.w++;const one=T.sel.length===1,d={t:one?T.sel[0].h+' – '+T.sel[0].a:'Multipla da '+T.sel.length,m:one?vMkL(T.sel[0].mk)+' ('+T.sel[0].r.join('-')+')':T.sel.length+' esiti indovinati'};
   if(quiet){G.betN=(G.betN|0)+1;betWinAdd({k:'vsa',w:'sis',n:G.betN,gh:G.gh,st:T.st,o:T.o,win:T.pay,s:1,d})}else{sisWin('vsa',T.st,T.o,T.pay,d);hudMoney();if(G.state==='play'){notify('Schedina virtuale VINTA! +€'+fmt(T.pay));try{AU.fanfare()}catch(e){}}}}
- else{T.s=2;V.l++;if(!quiet&&G.state==='play')notify('Schedina virtuale persa. '+pick(['’O VAR virtuale ce l’ha cu te.','Pure ’o pallone è finto, ma ’e sorde no.','Ritenta: tra tre minuti se ricomincia.']))}}
+ else{T.s=2;V.l++;if(!quiet&&G.state==='play')notify('Schedina virtuale persa. '+vPk(['’O VAR virtuale ce l’ha cu te.','Pure ’o pallone è finto, ma ’e sorde no.','Ritenta: tra tre minuti se ricomincia.']))}}
 function virtNorm(d){const V=virtNew();VFX={};if(!d||typeof d!=='object'||Array.isArray(d))return V;const N=v=>isFinite(v)&&v>=0?Math.floor(+v):0;
  if(isFinite(d.s)&&d.s>0)V.s=d.s|0;V.g=N(d.g);V.ph=d.ph==='live'?'live':'bet';V.t=cl(isFinite(d.t)?+d.t:VBET,0.1,V.ph==='live'?VLIVE:VBET);V.n=N(d.n);V.w=N(d.w);V.l=N(d.l);
  V.tab=d.tab&&typeof d.tab==='object'&&!Array.isArray(d.tab)?d.tab:{};V.champ=d.champ&&d.champ.n?d.champ:null;V.last=d.last&&Array.isArray(d.last.m)?d.last:null;
