@@ -272,6 +272,13 @@ body.gp #ctl #joyZone{opacity:.35}
 @keyframes wain{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}@keyframes wady{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
 .waAct{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:0 8px;background:#0b141a}.waAct:not(:empty){padding:4px 8px}.waAct button{flex:1 1 auto}
 .waIn{flex:none;display:flex;gap:8px;padding:6px 8px;background:#12261f;align-items:center}.waIn input{flex:1;min-width:0;height:44px;font-size:16px;font-family:inherit;border:0;border-radius:22px;padding:0 16px;background:#202c33;color:#fff;outline:0;touch-action:manipulation}
+/* Carmela 17/12: tastiera su iOS. Con visualViewport il telefono si adatta all'area sopra la tastiera (classe .kb + posizione inline) */
+#phone.kb{align-items:stretch;justify-content:stretch;background:#0d0f14;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);box-sizing:border-box;overflow:hidden}
+#phone.kb .ph,#phone.kb.on .ph{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;border-width:0;box-shadow:none;animation:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:#0d0f14}
+#phone.kb .phTop,#phone.kb .phBot{display:none}
+#phone.kb .waAct{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:5px}#phone.kb .waAct button{flex:none;white-space:nowrap;min-height:44px}
+#phone.kb .waIn{padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px)*0)}
+@media (max-height:500px){#phone.kb .waHd2{padding:0 8px}#phone.kb .waHd2 button{min-height:40px;font-size:26px}#phone.kb .waHd2 .waAv{width:32px;height:32px;font-size:18px}#phone.kb .waAct:not(:empty){padding:2px 8px}#phone.kb .waAct button{min-height:38px;padding-top:0;padding-bottom:0}#phone.kb .waIn{padding:3px 8px}#phone.kb .waIn input,#phone.kb .waSend{height:44px}}
 .waSend{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#25d366;color:#04210f;font-size:20px;padding:0;touch-action:manipulation}
 @media (max-height:500px){.waRow{min-height:56px;padding:4px 14px}.waHd2 button{min-height:44px}.waM{font-size:14px}}
 #phS.igS{display:flex;flex-direction:column;padding:0;overflow:hidden}.igHd{margin:2px 0 0!important;padding:0 8px;font-style:italic;font-family:Georgia,serif}
@@ -5754,7 +5761,10 @@ function waA(){if(WAI.use)return WAI.use;const N=window.ND;if(N&&typeof N.waList
 function waTy(a){return typeof a.typing==='function'?a.typing():a.typing}
 function waN(){try{return waA().unread()|0}catch(e){return 0}}
 function waHook(fn){WAX.cb=fn;const a=waA();if(a!==WAX.api)a.cb=fn;const N=window.ND;if(N&&N.WA)N.WA.cb=fn;try{if(typeof WA==='object'&&WA)WA.cb=fn}catch(e){}}
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const p=$('phone');if(p)p.style.setProperty('--vvh',Math.round(visualViewport.height)-8+'px');const b=document.querySelector('.waB');if(b)setTimeout(()=>{b.scrollTop=b.scrollHeight},60)});
+(function(){const v=window.visualViewport;if(!v)return;let raf=0,was=0;const go=()=>{raf=0;const p=$('phone');if(!p)return;p.style.setProperty('--vvh',Math.round(v.height)-8+'px');const kb=p.classList.contains('on')&&v.scale<1.05&&innerHeight-v.height-v.offsetTop>90&&!!(document.activeElement&&p.contains(document.activeElement)&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName));
+ if(kb){p.classList.add('kb');const s=p.style;s.top=Math.round(v.offsetTop)+'px';s.left=Math.round(v.offsetLeft)+'px';s.width=Math.round(v.width)+'px';s.height=Math.round(v.height)+'px';s.right='auto';s.bottom='auto';if(scrollY||scrollX)scrollTo(0,0)}
+ else if(p.classList.contains('kb')){p.classList.remove('kb');for(const k of['top','left','width','height','right','bottom'])p.style.removeProperty(k)}
+ if(kb||was){const b=document.querySelector('.waB');if(b){b.scrollTop=b.scrollHeight;setTimeout(()=>{b.scrollTop=b.scrollHeight},120)}}was=kb};const q=()=>{if(!raf)raf=requestAnimationFrame(go)};v.addEventListener('resize',q);v.addEventListener('scroll',q);addEventListener('scroll',()=>{if(document.getElementById('phone')?.classList.contains('kb'))q()},{passive:true});document.addEventListener('focusin',()=>setTimeout(q,50));document.addEventListener('focusout',()=>setTimeout(q,120))})();
 document.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#phone button,#phone .tgRow'))phSnd(2)});
 function waApp(S,head,home){S.className='waS';const a=waA(),id=PH.sub;let L=[];try{L=a.list()||[]}catch(e){}
  if(!id){head(NOMI.whatsapp,home);S.firstChild.classList.add('waHd');const C=el('div','waC');S.appendChild(C);if(!L.length)C.appendChild(el('p','phNote','Nessuna chat per ora. Fai qualche consegna: la gente si fa viva.'));
