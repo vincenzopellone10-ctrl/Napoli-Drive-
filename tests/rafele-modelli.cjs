@@ -1,5 +1,5 @@
 /* Prova dei modelli 3D dei veicoli in formato NDM1 (Rafele, decisione 0005 passo 1). Una sola finestra, la pagina si ricarica per ogni modo:
- *  1. "vuoto" (assets/veicoli/modelli.js com'è, oggi senza modelli) e "nessuno" (window.NDMOD assente): città, veicoli, chiamate e triangoli UGUALI;
+ *  1. "vuoto" (window.NDMOD = {}: nessun modello; dal 18/12 modelli.js ha la Panda 2012, Totonno) e "nessuno" (window.NDMOD assente): città, veicoli, chiamate e triangoli UGUALI;
  *  2. "prova": la scocca di prova (tests/dati/ndm-prova.json, da assets-src/veicoli/_prova.py) al posto della Panda, SOLO in questa prova:
  *     livello 0 vicino, livello 1 a media distanza, livello 2 lontano; ruote del modello che girano e sterzano; luci del modello; danni e vernice;
  *  3. "rotto": modello guasto -> resta la Panda procedurale, nessun errore, motivo in ND.NDME;
@@ -11,9 +11,9 @@ const ROOT=kit.ROOT,PROVA=JSON.parse(fs.readFileSync(path.join(__dirname,'dati/n
 (async()=>{const q=+(process.argv[2]||1);
  const k=await kit.open({q,seed:4242,log:!process.env.ND_IMPRONTA});
  // modo scelto dall'indirizzo (?ndm=…) prima che parta il gioco: nessuno = NDMOD assente, prova = + scocca di prova, rotto = + modello guasto
- await k.page.addInitScript(P=>{const m=new URLSearchParams(location.search).get('ndm');if(!m||m==='vuoto')return;let v;
+ await k.page.addInitScript(P=>{const m=new URLSearchParams(location.search).get('ndm');if(!m)return;let v;
   const rotto={panda:{L0:'Tk RNMQ==',L1:P.panda.L1.slice(0,400),R0:P.panda.R0}};
-  Object.defineProperty(window,'NDMOD',{configurable:true,set(x){v=x},get(){return m==='nessuno'?undefined:Object.assign({},v||{},m==='prova'?P:rotto)}})},PROVA);
+  Object.defineProperty(window,'NDMOD',{configurable:true,set(x){v=x},get(){return m==='nessuno'?undefined:m==='vuoto'?{}:Object.assign({},v||{},m==='prova'?P:rotto)}})},PROVA);
  const base=k.page.url().split('?')[0],modo=async m=>{await k.page.goto(base+'?ndm='+m);await k.page.waitForFunction(()=>window.ND&&window.ND.G,null,{timeout:90000});
   await k.page.evaluate(()=>{window.__splOn=1;const s=document.getElementById('spl');if(s)s.remove()});if(k.seedN!=null)await k.seed(k.seedN);await k.start('story');await k.sim(4);await k.go('toledo');await k.sim(2);await k.render(2)};
  // impronta: chiamate e triangoli di 6 fotogrammi, oggetti e vertici della scena, veicoli (tipo e posizione), mesh dei veicoli

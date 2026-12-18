@@ -27,14 +27,14 @@ const kit=require('./kit.cjs');
     ND.render(1/60);// vehRender + pipeline completa (compila tutto come nel gioco)
     const bad=L.filter(v=>!isFinite(v.pitch)||!isFinite(v.lean)).map(v=>v.t);
     // solo le carrozzerie, sfondo trasparente
-    const bodies=new Set();for(const k in VR)if(VR[k]&&VR[k].body)bodies.add(VR[k].body);
+    const bodies=new Set();for(const k in VR)if(VR[k]&&VR[k].body)for(const p of['body','l0','far'])if(VR[k][p])bodies.add(VR[k][p]);/*Totonno 0005: la carrozzeria di un tipo col modello 3D è nel livello 0 (vicino), 1 o 2 (lontano)*/
     const W=ren.domElement.width,H=ren.domElement.height,rt=new T.WebGLRenderTarget(W,H);
     const vis=[];scene.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine||o.isSprite){vis.push([o,o.visible]);if(!bodies.has(o))o.visible=false}});
     const bg=scene.background,fog=scene.fog,cc=ren.getClearColor(new T.Color()),ca=ren.getClearAlpha(),lm=cam.layers.mask;scene.background=null;cam.layers.mask=-1;
     // una carrozzeria per volta (un'altra davanti non la può coprire né sostituire)
     const out=[],px=new Uint8Array(W*H*4);ren.setClearColor(0,0);
     for(const v of L){const p=new T.Vector3(v.x,v.y+(v.V.two?.7:.8),v.z).project(cam);if(p.z>1||Math.abs(p.x)>.95||Math.abs(p.y)>.95){out.push({t:v.t,fuori:1});continue}
-     for(const b of bodies)b.visible=b===VR[v.t].body&&b.count>0;ren.setRenderTarget(rt);ren.clear();ren.render(scene,cam);ren.readRenderTargetPixels(rt,0,0,W,H,px);ren.setRenderTarget(null);
+     {const R=VR[v.t];for(const b of bodies)b.visible=(b===R.body||b===R.l0||b===R.far)&&b.count>0}ren.setRenderTarget(rt);ren.clear();ren.render(scene,cam);ren.readRenderTargetPixels(rt,0,0,W,H,px);ren.setRenderTarget(null);
      // sagoma: rettangolo a schermo degli 8 spigoli del veicolo (largo V.W, lungo V.L, alto 1,6 m)
      let x0=W,x1=0,y0=H,y1=0;const c=Math.cos(v.h),sn=Math.sin(v.h);for(const a of[-.5,.5])for(const b of[-.5,.5])for(const hh of[0,1.6]){const lx=a*v.V.W,lz=b*v.V.L,q=new T.Vector3(v.x+lx*c+lz*sn,v.y+hh,v.z-lx*sn+lz*c).project(cam);
       x0=Math.min(x0,(q.x+1)/2*W);x1=Math.max(x1,(q.x+1)/2*W);y0=Math.min(y0,(q.y+1)/2*H);y1=Math.max(y1,(q.y+1)/2*H)}

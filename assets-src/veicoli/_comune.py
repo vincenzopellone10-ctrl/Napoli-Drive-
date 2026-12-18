@@ -39,11 +39,12 @@ MAT = {
     'bianco': 'w_bianco',
     'interni': 'I_interni',        # sedili, pannelli
     'interni_scuri': 'J_interni_scuri',  # cruscotto, volante
+    'tessuto': 'H_tessuto',        # sedili in tessuto grigio (Totonno, Panda 2012)
 }
 CLASSI = sorted(set(v[0] for v in MAT.values()))
 _ANTEPRIMA = {'p': (.8, .8, .8), 'g': (.05, .07, .09), 't': (.1, .1, .1), 'k': (.02, .02, .02), 'u': (.03, .03, .03), 'c': (.9, .9, .9),
               'm': (.6, .6, .62), 'B': (.5, .5, .5), 'W': (.7, .7, .7), 'D': (.3, .3, .3), 'R': (.6, .05, .05), 'f': (.85, .85, .9),
-              'r': (.5, .02, .02), 'y': (1, .6, .1), 'w': (.9, .9, .9), 'I': (.2, .05, .05), 'J': (.05, .05, .05)}
+              'r': (.5, .02, .02), 'y': (1, .6, .1), 'w': (.9, .9, .9), 'I': (.2, .05, .05), 'J': (.05, .05, .05), 'H': (.1, .1, .105)}
 
 # ---- livelli e tetti di triangoli (audit di Totonno 5.2, Alta; la supercar ha il livello 0 piu' ricco della flotta).
 # Ruote: R0 sopra i 400 dell'audit perche' ha spalla, battistrada e disco; solo <= 8 auto vicine la usano (8 x 4 x 1000 = 32k triangoli).
