@@ -157,3 +157,6 @@ Foto: `scratchpad/rafele/proto/foto/proto-panda.png`. Superfici lisce e smussate
 ## Cosa serve dal capo
 - **Approvare** questa catena: Blender da script solo per chi crea i modelli, e circa +0,9 MB su `index.html` per il primo gruppo.
 - Nessun acquisto e nessun account: tutto è gratuito e con licenza aperta.
+
+---
+Approvata dal capo il 17/12 ("La scelta migliore che può essere eseguita da voi"); passo 1 eseguito il 18/12.

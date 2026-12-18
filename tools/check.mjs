@@ -26,10 +26,14 @@ try{
  // 1b) passo 1 della 0001: il sorgente diviso in fette e rimesso insieme deve tornare identico al byte
  const fp=spawnSync(process.execPath,[join(ROOT,'tools/fette.cjs'),'prova'],{encoding:'utf8'});
  segna('fette: divisione senza perdite (passo 1 della 0001)',fp.status===0,fp.status===0?'':((fp.stdout||'')+(fp.stderr||'')).trim().split('\n').slice(-2).join(' | '));
+ // 1c) modelli 3D dei veicoli (decisione 0005): assets/veicoli/modelli.js allineato ai sorgenti e valido, senza Blender
+ const mv=spawnSync(process.execPath,[join(ROOT,'tools/modelli.mjs'),'--verifica'],{encoding:'utf8'});
+ segna('modelli dei veicoli (tools/modelli.mjs --verifica)',mv.status===0,mv.status===0?'':((mv.stdout||'')+(mv.stderr||'')).trim().split('\n').slice(-3).join(' | '));
  // 2) build di prova in una copia leggera (regola F3) e confronto al byte con index.html (regola B4)
  const t=Date.now(),cp=join(tmp,'build');mkdirSync(cp);
  cpSync(join(ROOT,'src'),join(cp,'src'),{recursive:true});
  for(const f of ['build.mjs','package.json'])cpSync(join(ROOT,f),join(cp,f));
+ cpSync(join(ROOT,'assets/veicoli'),join(cp,'assets/veicoli'),{recursive:true});
  symlinkSync(join(ROOT,'node_modules'),join(cp,'node_modules'));
  const b=spawnSync(process.execPath,['build.mjs'],{cwd:cp,encoding:'utf8'});
  if(b.status!==0)segna('build',false,(b.stderr||b.stdout).trim().split('\n').slice(-3).join(' | '));

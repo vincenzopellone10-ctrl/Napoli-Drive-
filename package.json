@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node tests/fumo.cjs && node tests/fumo.cjs index",
-    "check": "node tools/check.mjs"
+    "check": "node tools/check.mjs",
+    "modelli": "node tools/modelli.mjs"
   },
   "devDependencies": {
     "@fontsource/anton": "5.3.1",
