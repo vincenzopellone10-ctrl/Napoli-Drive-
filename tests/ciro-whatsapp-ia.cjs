@@ -19,7 +19,8 @@ const M=[
  ['michele','ridammi i soldi','soldi','rabbia'],['cristian','mi presti 50 euro?','soldi','soldi'],
  ['datony','hai fatto la consegna?','miss','miss'],['intu','c è un carico pronto?','miss','ci'],
  ['michele','la polizia mi sta cercando','pol','pol'],['cristian','ci sono le guardie a giugliano?','pol','polW',2],
- ['datony','boh','','ril'],['michele','asdfgh','','ril']];
+ ['datony','boh','','ril'],['michele','asdfgh','','ril'],
+ ['datony','🙅 Stasera nun bevo','no','ko'],['cristian','stasera non vengo','no','ko'],['datony','Ma chi sì tu','chi','chi']]; // Ciro 18/12: rifiuti (prima diventavano un invito) e la frase del capo
 (async()=>{const k=await kit.open({file:process.argv[2]||'src',q:0,w:390,h:844,seed:777});await k.start('story');await k.go('toledo');await k.sim(2);
 const R=await k.eval(M=>{const G=ND.G,es=x=>x.replace(/[.*+?^$()|[\]\\]/g,'\\$&'),inG=(id,g,t)=>ND.WAS[id].g[g].some(x=>new RegExp('^'+es(x).replace(/\\?\{\w+\\?\}/g,'.+')+'$').test(t)),out=[];
  for(const[id,t,i,g,st]of M){const K=ND.waK(id);K.q=null;K.p=null;ND.W.stars=st|0;const r=ND.waReply(id,t,1).split('\n'),I=ND.waIntent(t).i||'';
@@ -59,4 +60,12 @@ k.check('salvataggio: memoria uguale dopo il ricaricamento; salvataggi vecchi e 
 const T0=await k.eval(()=>{for(const id in ND.G.wa.k)ND.G.wa.k[id].p=null;ND.G.wa.m.datony=[];const n=ND.waMsgs('datony').length;ND.waReply('datony','uè bella');return{n,ty:ND.WA.typing}});
 await k.page.waitForTimeout(1500);const T1=await k.eval(()=>({n:ND.waMsgs('datony').length,ty:ND.WA.typing}));await k.page.waitForTimeout(3500);const T2=await k.eval(()=>({n:ND.waMsgs('datony').length,ty:ND.WA.typing}));
 k.check('"sta scrivendo…" e saluto in due messaggi, uno dopo l\'altro',T0.ty==='datony'&&T1.n<=T0.n+2&&T2.n===T0.n+3&&T2.ty===null,JSON.stringify([T0,T1,T2]));
+// Ciro 18/12 (bug del capo): scrivi mentre il contatto sta ancora scrivendo -> le sue risposte di prima arrivano prima della tua domanda, il messaggio "di carattere" dopo il saluto si scarta:
+// l'ultima cosa che dice è la risposta alla domanda nuova (prima arrivava "Ogge nun bevo…" dopo "Ma chi sì tu")
+const es=x=>x.replace(/[.*+?^$()|[\]\\]/g,'\\$&'),inGrp=async(id,g,t)=>k.eval(([id,g,t,es])=>{const f=new Function('x','return '+es)();return ND.WAS[id].g[g].some(x=>new RegExp('^'+f(x).replace(/\\?\{\w+\\?\}/g,'.+')+'$').test(t))},[id,g,t,es.toString()]);
+const SEQ=[['Ciao','Ma chi sì tu'],['Stasera Maj Nott?','🙅 Stasera nun bevo','Ma chi sì tu']],SR=[];
+for(const seq of SEQ){await k.eval(()=>{ND.G.wa.m.datony=[];for(const id in ND.G.wa.k){ND.G.wa.k[id].q=null;ND.G.wa.k[id].p=null}});for(const t of seq){await k.eval(t=>ND.waReply('datony',t),t);await k.page.waitForTimeout(900)}await k.page.waitForTimeout(6000);
+ const L=await k.eval(()=>ND.waMsgs('datony').map(m=>({f:m.f,t:m.t})));const iq=L.map(m=>m.f?m.t:null).lastIndexOf(seq[seq.length-1]),after=L.slice(iq+1);SR.push({seq:seq.join(' + '),L:L.map(m=>(m.f?'TU: ':'DT: ')+m.t),after:after.length,chi:after.length===1&&await inGrp('datony','chi',after[0].t),ord:L.filter(m=>m.f).length===seq.length&&L[0].f===1&&L[1].f===0})}
+console.log('SEQUENZE:\n'+SR.map(x=>'  '+x.seq+'\n    '+x.L.join('\n    ')).join('\n'));
+k.check('domanda mentre il contatto scrive: le risposte vecchie arrivano prima, dopo "Ma chi sì tu" c\'è UNA sola risposta ed è del gruppo "chi"',SR.every(x=>x.chi&&x.ord),JSON.stringify(SR.map(x=>[x.after,x.chi,x.ord])));
 k.check('nessun errore',!k.errors().length,JSON.stringify(k.errors()).slice(0,300));await k.close()})();
