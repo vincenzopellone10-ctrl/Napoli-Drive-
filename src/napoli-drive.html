@@ -3139,7 +3139,7 @@ function charRender(){const cx=cam.position.x,cz=cam.position.z,t=G.t,lcl=QL[QI]
   let kL=.08+sL*kk+(1-sL)*stk*(1-wL*wL),kR=.08+sR*kk+(1-sR)*stk*(1-wR*wR);if(idle){tL=tR=0;kL=kR=.08}
   if(isP&&gA>0){/* Nunzia: l'angolo dell'anca e' scelto perche' la caviglia avanzi in modo lineare (x = -PGK(sin t + sin(t+k))): in appoggio il piede resta fermo a terra anche col ginocchio piegato */const ko=Math.min(1,gs/.5)*.5,aL=Math.min(.98,Math.max(-.98,pS*wL/(2*PGK*Math.cos(kL/2)))),aR=Math.min(.98,Math.max(-.98,pS*wR/(2*PGK*Math.cos(kR/2))));tL=Math.asin(aL)-kL*ko*(1-sL);tR=Math.asin(aR)-kR*ko*(1-sR)}
   let bob=0;if(!idle&&gA>0){const hL=PGK*Math.cos(tL)+PGK*Math.cos(tL+kL),hR=PGK*Math.cos(tR)+PGK*Math.cos(tR+kR);const aL2=1-Math.abs(wL),aR2=1-Math.abs(wR);bob=(sL<=0&&sR<=0?(hL*aL2+hR*aR2)/Math.max(.01,aL2+aR2):sL<=0?hL:sR<=0?hR:Math.max(hL,hR)+.06*rw*Math.sin(PI*Math.min(1,Math.max(0,((ph%PI+PI)%PI-fi)/(PI-2*fi)))))-PGL}
-  let lx=0,lz=c.lean||0;if(!down)lx=.15*sm(2,6.5,gs)+.03*Math.min(1,gs/1.3)+(c.gl||0)*Math.min(1,gs/1.2);if(down)lx=c.fl?c.fl.rx:-PI/2;else if(c.nod)lx+=c.nod;
+  let lx=0,lz=(c.lean||0)+(c.frz||0);if(!down)lx=.15*sm(2,6.5,gs)+.03*Math.min(1,gs/1.3)+(c.gl||0)*Math.min(1,gs/1.2);if(down)lx=c.fl?c.fl.rx:-PI/2;else if(c.nod)lx+=c.nod;
   const crE=idle?0:c.crE||0;if(crE)lx+=.38*crE;/* Ciro: accovacciata e atterraggio (busto chino, bacino giu' .34*hs) */
   eRc.set(lx,c.h,lz);qRc.setFromEuler(eRc);vPc.set(c.x,c.y+(down?.12:0)+(c.fh||0)+(c.jy||0)+bob-.34*hs*crE-(floor?.78*hs:c.pose==='chair'?.42*hs:0),c.z);if(!down&&lx){const zq=.88*hs*Math.sin(lx);vPc.x-=zq*Math.sin(c.h);vPc.z-=zq*Math.cos(c.h);vPc.y+=.88*hs*(1-Math.cos(lx))}const sv=seat&&!c.pose?c.ride||(c.role==='player'?P.veh:null):null,rp=sv&&sv.V.rp||null;if(rp){vPc.x-=rp[2]*Math.sin(c.h);vPc.z-=rp[2]*Math.cos(c.h);if(c.ride)vPc.y+=sv.V.sy-.2}/*Nunzia: posa e posto in sella propri del veicolo (VT.rp)*/if(sv&&(c.sz||c.sy)){vPc.x+=c.sz*Math.sin(c.h);vPc.z+=c.sz*Math.cos(c.h);vPc.y+=c.sy}/*Nunzia: posto in tre (pp 1 dietro, 2 bimbo in piedi)*/vSc.set(hs,hs,hs);mE.compose(vPc,qRc,vSc);
   if(!down&&!seat&&c.spd<.2&&!c.dance){mF.makeScale(1,1+Math.sin(t*1.6+i)*.006,1);mE.multiply(mF)}
@@ -3349,7 +3349,7 @@ function riderEject(v,imp,vx,vz,byP){const pl=v===P.veh;if(!v.V.two||v.dn||v.gon
  if(pl){ejectPlayer(v,'Sei caduto dal motorino!',vx,vz,imp);return true}
  const r=v.rider;if(!(r&&r.on&&r.ride===v))return false;const L=[r];if(v.pax)for(const c of v.pax)if(c.on&&c.ride===v)L.push(c);
  v.rider=null;v.pax=null;v.pm=1;v.state='free';v.moved=1;v.drv=null;riderFall(v,imp,vx,vz,L,byP);bikeDown(v);return true}
-function fallEnd(c){const f=c.fl;c.fl=null;c.fh=0;c.wide=0;c.lean=0;if(c.role==='player'){c.t=.7;return}
+function fallEnd(c){const f=c.fl;c.fl=null;c.fh=0;c.wide=0;c.lean=0;c.frz=0;if(c.role==='player'){c.t=.7;return}
  if(f.st){if(!c.dead)c.t=rnd(15,25);return}
  c.state='walk';c.t=0;c.cd=0;reattach(c);if(Math.random()<.5)c.flee=5;else{c.arg=3.5;c.argW=P;c.talk=3.5}if(hyp(c.x-P.x,c.z-P.z)<40)say2(c,pick(f.ln||LRID))}
 function fallStep(c,dt){const f=c.fl;f.t+=dt;
@@ -3360,8 +3360,8 @@ function fallStep(c,dt){const f=c.fl;f.t+=dt;
   f.rz=f.sd*Math.min(.5,sp*.08)*Math.sin(f.t*6);f.dt-=dt;if(sp>1.5&&f.dt<=0){f.dt=.1;burst(c.x,.15,c.z,2,.55,.5,.45,.8,.35,.5)}if(sp<.35||f.t>3){f.ph=2;f.t=0;f.vx=f.vz=0;f.rz=0}}
  else{f.rz=0;if(f.st||f.t>=f.rest)fallEnd(c)}}
 function fallAll(dt){
- for(let i=FALLS.length-1;i>=0;i--){const c=FALLS[i];if(!c.fl||!c.on||c.state!=='down'){if(c.fl){c.fl=null;c.fh=0;c.wide=0;c.lean=0}FALLS.splice(i,1);continue}
-  fallStep(c,dt);if(c.fl){c.lean=c.fl.rz;c.y=groundY(c.x,c.z);c.spd=0}else FALLS.splice(i,1)}
+ for(let i=FALLS.length-1;i>=0;i--){const c=FALLS[i];if(!c.fl||!c.on||c.state!=='down'){if(c.fl){c.fl=null;c.fh=0;c.wide=0;c.lean=0;c.frz=0}FALLS.splice(i,1);continue}
+  fallStep(c,dt);if(c.fl){c.frz=c.fl.rz;c.y=groundY(c.x,c.z);c.spd=0}else FALLS.splice(i,1)}
  for(let i=BIKED.length-1;i>=0;i--){const v=BIKED[i];if(v.gone||P.veh===v||VEH.indexOf(v)<0){v.dn=0;BIKED.splice(i,1);continue}
   v.lean=(v.lean||0);v.lean+=(v.dn*1.38-v.lean)*(1-Math.exp(-9*dt));const s=hyp(v.vx,v.vz);
   if(s>.2){const k=Math.exp(-1.5*dt);v.vx*=k;v.vz*=k;v.skT2=(v.skT2||0)-dt;if(v.skT2<=0&&s>2){v.skT2=.07;sparks(v.x,v.y+.12,v.z,-v.vx/s,-v.vz/s,Math.min(14,s*1.2),v.vx*.3,v.vz*.3)}}else{v.vx=v.vz=0}}}
