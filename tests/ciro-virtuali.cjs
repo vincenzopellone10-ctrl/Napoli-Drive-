@@ -29,15 +29,16 @@ const B=await k.eval(()=>{const G=ND.G,V=G.vf,o={};while(V.ph!=='bet')ND.virtTic
  const s3=ND.VS.slip.map(s=>s.o),qm=Math.round(s3[0]*s3[1]*s3[2]*100)/100;o.qm=[qm,ND.virtQ(ND.VS.slip)];const M=ND.virtPlace(13);o.m2=G.money;
  ND.virtPick(4,'1');ND.virtPick(5,'NG');const L=ND.virtPlace(20);o.m3=G.money;
  ND.virtTick(V.t+0.001);o.ph=V.ph;const C=V.cur.m;C[0].r=[2,1];C[1].r=[2,2];C[2].r=[1,3];C[3].r=[2,1];C[4].r=[0,0];C[5].r=[1,0];
- const w0=G.betWS?G.betWS.n:0;ND.virtTick(ND.VLIVE+0.001);o.s=[T.s,M.s,L.s];o.pay=[T.pay,M.pay];o.exp=[Math.round(7*q1*100)/100,Math.round(13*qm*100)/100];o.m4=G.money;o.win=(G.betWS?G.betWS.n:0)-w0;
- o.expM=Math.round((1000-7-13-20+o.exp[0]+o.exp[1])*100)/100;for(let i=0;i<6;i++)ND.virtTick(180);o.m5=G.money;o.wl=[V.w,V.l];return o});
+ const w0=G.betWS?G.betWS.n:0,bk0=G.bank;ND.virtTick(ND.VLIVE+0.001);o.s=[T.s,M.s,L.s];o.pay=[T.pay,M.pay];o.exp=[Math.round(7*q1*100)/100,Math.round(13*qm*100)/100];o.m4=G.money;o.win=(G.betWS?G.betWS.n:0)-w0;
+ o.expM=1000-7-13-20;o.db=Math.round((G.bank-bk0)*100)/100;o.expB=Math.round((o.exp[0]+o.exp[1])*100)/100;for(let i=0;i<6;i++)ND.virtTick(180);o.m5=G.money;o.db5=Math.round((G.bank-bk0)*100)/100;o.wl=[V.w,V.l];return o});
 k.check('puntate fuori dai limiti o senza contanti rifiutate',B.rej.join()==='false,false,false'&&B.mRej===1000,JSON.stringify(B.rej));
 k.check('singola: €7 scalati una volta, schedina svuotata, secondo tocco a vuoto',B.m1===993&&B.slip===0&&B.T&&!B.again&&B.m1b===993,JSON.stringify(B));
 k.check('un esito per partita (toccare di nuovo lo stesso lo toglie, un altro lo sostituisce)',B.toggle===2&&B.toggle2===3,B.toggle+' '+B.toggle2);
 k.check('multipla: quota = prodotto delle quote arrotondato al centesimo',B.qm[0]===B.qm[1],JSON.stringify(B.qm));
 k.check('singola e multipla vinte, multipla con un errore persa',B.s.join()==='1,1,2'&&B.ph==='live',JSON.stringify(B.s));
 k.check('vincite pagate al centesimo (puntata x quota) e finite in Vincenti',B.pay[0]===B.exp[0]&&B.pay[1]===B.exp[1]&&B.win===2,JSON.stringify([B.pay,B.exp,B.win]));
-k.check('contanti giusti al centesimo e nessun pagamento doppio nei turni dopo',Math.round(B.m4*100)===Math.round(B.expM*100)&&B.m5===B.m4,JSON.stringify([B.m4,B.expM,B.m5]));
+// capo 19/12: le vincite dell'app vanno sul conto. Prima si controllava contanti = 1000 - puntate + vincite; ora contanti = 1000 - puntate e banca = + vincite, al centesimo
+k.check('contanti e conto giusti al centesimo (vincite sul conto) e nessun pagamento doppio nei turni dopo',Math.round(B.m4*100)===Math.round(B.expM*100)&&B.db===B.expB&&B.m5===B.m4&&B.db5===B.db,JSON.stringify([B.m4,B.expM,B.db,B.expB,B.m5,B.db5]));
 // 4. Napoli–Juventus e varietà, 50 turni
 const N=await k.eval(()=>{const V=ND.G.vf,o={nj:0,njOk:0,res:{},h:0,d:0,a:0,n:0,goals:0,gen:0,genOk:0};for(let r=0;r<50;r++){while(V.ph!=='live')ND.virtTick(1);
   for(const m of V.cur.m){const nj=m.h==='Napoli'&&m.a==='Juventus'||m.h==='Juventus'&&m.a==='Napoli';if(nj){o.nj++;const n=m.h==='Napoli'?m.r[0]-m.r[1]:m.r[1]-m.r[0];if(n>0)o.njOk++}
@@ -50,19 +51,19 @@ k.check('50 turni: Napoli–Juventus giocata e vinta SEMPRE dal Napoli',N.nj>=2&
 k.check('1000 estrazioni Napoli–Juventus (casa e fuori): sempre Napoli',N.gen===1000&&N.genOk===1000,N.genOk+'/'+N.gen);
 k.check('altri risultati vari: 1, X e 2, almeno 12 punteggi diversi, 2-3,5 gol a partita',N.res>=12&&N.h/N.n>.3&&N.h/N.n<.65&&N.d/N.n>.12&&N.a/N.n>.12&&N.gpm>2&&N.gpm<3.5&&!N.bad,JSON.stringify(N));
 // 5. salvataggio: schedina aperta né persa né doppia (in scommesse e a metà diretta); salvataggi vecchi
-const S=await k.eval(()=>{const G=ND.G,o={};let V=G.vf;while(V.ph!=='bet')ND.virtTick(1);G.money=500;ND.VS.slip=[];ND.virtPick(0,'1');ND.virtPick(1,'X');const T=ND.virtPlace(10);o.m0=G.money;const n0=V.tk.length;
- const d1=JSON.parse(JSON.stringify(ND.serialize()));ND.startGame(d1,'story');V=G.vf;o.m1=G.money;o.open=V.tk.filter(t=>!t.s&&t.n===T.n).length;o.len=V.tk.length===n0;
+const S=await k.eval(()=>{const G=ND.G,o={};let V=G.vf;while(V.ph!=='bet')ND.virtTick(1);G.money=500;ND.VS.slip=[];ND.virtPick(0,'1');ND.virtPick(1,'X');const T=ND.virtPlace(10);o.m0=G.money+G.bank;const n0=V.tk.length;
+ const d1=JSON.parse(JSON.stringify(ND.serialize()));ND.startGame(d1,'story');V=G.vf;o.m1=G.money+G.bank;o.open=V.tk.filter(t=>!t.s&&t.n===T.n).length;o.len=V.tk.length===n0;
  ND.virtTick(V.t+0.001);const R=JSON.stringify(V.cur.m.map(m=>m.r));const d2=JSON.parse(JSON.stringify(ND.serialize()));ND.virtTick(20);ND.startGame(d2,'story');V=G.vf;o.live=V.ph==='live'&&JSON.stringify(V.cur.m.map(m=>m.r))===R;
- const t2=V.tk.find(t=>t.n===T.n),ok=V.cur.m[0].r[0]>V.cur.m[0].r[1]&&V.cur.m[1].r[0]===V.cur.m[1].r[1];ND.virtTick(V.t+0.001);o.s=t2.s;o.ok=ok;o.m2=G.money;o.exp=Math.round((o.m0+(ok?Math.round(10*T.o*100)/100:0))*100)/100;
- const d3=JSON.parse(JSON.stringify(ND.serialize()));ND.startGame(d3,'story');ND.virtTick(400);o.m3=G.money;o.once=G.vf.tk.filter(t=>t.n===T.n).length;
+ const t2=V.tk.find(t=>t.n===T.n),ok=V.cur.m[0].r[0]>V.cur.m[0].r[1]&&V.cur.m[1].r[0]===V.cur.m[1].r[1];ND.virtTick(V.t+0.001);o.s=t2.s;o.ok=ok;o.m2=G.money+G.bank;o.exp=Math.round((o.m0+(ok?Math.round(10*T.o*100)/100:0))*100)/100;
+ const d3=JSON.parse(JSON.stringify(ND.serialize()));ND.startGame(d3,'story');ND.virtTick(400);o.m3=G.money+G.bank;o.once=G.vf.tk.filter(t=>t.n===T.n).length;
  const d4=JSON.parse(JSON.stringify(ND.serialize()));delete d4.vf;ND.startGame(d4,'story');o.old=!!G.vf&&G.vf.ph==='bet'&&G.vf.tk.length===0;
- const d5=JSON.parse(JSON.stringify(ND.serialize()));d5.money=100;d5.vf={s:5,g:40,ph:'bet',t:50,tk:[{n:1,g:30,sel:[{i:0,mk:'1',o:2}],st:25,o:2,pot:50,s:0}],tab:{}};ND.startGame(d5,'story');o.orf=[G.money,G.vf.tk[0].s];
+ const d5=JSON.parse(JSON.stringify(ND.serialize()));d5.money=100;d5.bank=0;d5.vf={s:5,g:40,ph:'bet',t:50,tk:[{n:1,g:30,sel:[{i:0,mk:'1',o:2}],st:25,o:2,pot:50,s:0}],tab:{}};ND.startGame(d5,'story');o.orf=[G.money,G.bank,G.vf.tk[0].s];
  const d6=JSON.parse(JSON.stringify(ND.serialize()));d6.vf='rotto';ND.startGame(d6,'story');o.rotto=!!G.vf&&G.vf.g===0;return o});
 k.check('salvato con schedina aperta: dopo il caricamento c\'è una volta sola e i soldi non cambiano',S.m1===S.m0&&S.open===1&&S.len,JSON.stringify(S));
 k.check('salvato a metà diretta: stessi risultati dopo il caricamento',S.live,JSON.stringify(S));
 k.check('schedina chiusa una volta sola, pagata giusta, niente doppio pagamento dopo un altro caricamento',S.s===(S.ok?1:2)&&Math.round(S.m2*100)===Math.round(S.exp*100)&&S.m3===S.m2&&S.once===1,JSON.stringify(S));
 k.check('salvataggio vecchio senza virtuali e salvataggio rovinato: si riparte puliti',S.old&&S.rotto,JSON.stringify(S));
-k.check('schedina aperta di una giornata sparita: rimborsata (€25)',S.orf[0]===125&&S.orf[1]===3,JSON.stringify(S.orf));
+k.check('schedina aperta di una giornata sparita: rimborsata (€25 sul conto, contanti intatti)',S.orf[0]===100&&S.orf[1]===25&&S.orf[2]===3,JSON.stringify(S.orf));
 // 6. interfaccia e foto
 const sh=async n=>{if(process.env.FOTO_DIR)await p.screenshot({path:process.env.FOTO_DIR+'/ciro-virtuali-'+n+'.png'})};
 await k.eval(()=>{document.querySelectorAll('.ju').forEach(e=>e.classList.remove('on'));const G=ND.G;G.money=850;ND.VS.slip=[];ND.VS.tab='pal';ND.VS.msg='';ND.CAS.tab='rou';G.paused=0;ND.phoneOpen('cas')});await p.waitForTimeout(150);

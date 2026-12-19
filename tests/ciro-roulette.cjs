@@ -5,7 +5,7 @@ const kit=require('./kit.cjs');
 const R=await k.eval(()=>{const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]),C=ND.CAS,G=ND.G,o={ten:0,tenM:0,cnt:new Array(37).fill(0),ten2:0,red:0,n:0};G.state='play';G.cut=null;
  const spin=bets=>{C.b={};C.u=[];C.spin=0;C.sess=0;for(const[kk,c]of bets){C.chip=c;ND.rlPlace(kk)}ND.rlGo(null,1);return C.n};
  for(let i=0;i<100;i++){G.money=1000;if(spin([['n10',5]])===10)o.ten++}
- G.money=1000;const m0=G.money;spin([['n10',10],['n10',5]]);o.tenM=[C.n,G.money-m0];
+ G.money=1000;const m0=G.money+G.bank;spin([['n10',10],['n10',5]]);o.tenM=[C.n,G.money+G.bank-m0];/*capo 19/12: la vincita va sul conto, si conta contanti + banca*/
  for(let i=0;i<3700;i++){G.money=1000;const n=spin(i%2?[['n10',5],['R',5]]:[['n10',5],['n7',5]]);o.cnt[n]++;if(n===10)o.ten2++;o.n++}
  for(let i=0;i<1000;i++){G.money=1000;if(RED.has(spin([['R',5]])))o.red++}
  o.max=Math.max(...o.cnt);o.min=Math.min(...o.cnt);
