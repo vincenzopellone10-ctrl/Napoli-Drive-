@@ -32,6 +32,6 @@ k.check('animazione 3-5 s (browser senza GPU: margine)',fin&&dt>2.8&&dt<6.5,dt.t
 await p.waitForTimeout(150);
 if(process.env.FOTO_DIR){await p.screenshot({path:process.env.FOTO_DIR+'/roulette-fine.png'});await k.eval(()=>ND.phoneOpen());await p.waitForTimeout(400);await p.screenshot({path:process.env.FOTO_DIR+'/telefono-home.png'})}
 const ic=await k.eval(()=>{ND.phoneOpen();const a=[...document.querySelectorAll('.app')];return{n:a.length,svg:a.filter(x=>x.querySelector('svg')).length,names:a.map(x=>x.textContent)}});
-k.check('14 app (con Uber, commit 47941c0), tutte con icona SVG',ic.n===14&&ic.svg===14,JSON.stringify(ic));
+k.check('15 app (con Uber e Vaje), tutte con icona SVG',ic.n===15&&ic.svg===15,JSON.stringify(ic));
 k.check('nome in NOMI',await k.eval(()=>ND.NOMI.sisalCasino==='Sisal Casinò'));
 k.check('nessun errore',!k.errors().length,JSON.stringify(k.errors()).slice(0,300));await k.close()})();
