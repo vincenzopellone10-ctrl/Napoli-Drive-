@@ -49,7 +49,7 @@ k.check('NOS: parte, spinta in più, dura 3,2 s, ricarica 12 s, poi riparte',N.o
 await k.eval(()=>{ND.exitVeh&&ND.exitVeh()});
 // ---- app del telefono
 const A=await k.eval(()=>{ND.G.paused=0;ND.G.money=100;ND.phoneOpen();const a=[...document.querySelectorAll('.app')].map(x=>x.textContent);return{n:a.length,svg:document.querySelectorAll('.app svg').length,a}});
-k.check('13 app con icona SVG (calcolatrice e gratta e vinci)',A.n===13&&A.svg===13&&A.a.some(t=>/Calcolatrice/.test(t))&&A.a.some(t=>/Gratta/i.test(t)),JSON.stringify(A.a));
+k.check('14 app con icona SVG (calcolatrice, gratta e vinci, Uber)',A.n===14&&A.svg===14&&A.a.some(t=>/Calcolatrice/.test(t))&&A.a.some(t=>/Gratta/i.test(t)),JSON.stringify(A.a));
 await k.eval(()=>{ND.phoneOpen('calc')});await p.waitForTimeout(300);await k.eval(()=>{document.querySelectorAll('.cK button').forEach(b=>{if(['7','×','6','='].includes(b.textContent))b.click()})});await shot('calcolatrice');
 const gv=await k.eval(()=>{ND.phoneOpen('gv');const m=ND.G.money;[...document.querySelectorAll('#phS button')].find(b=>/Compra/.test(b.textContent)).click();const paid=m-ND.G.money;const cv=document.querySelectorAll('.gvBox canvas').length;[...document.querySelectorAll('#phS button')].find(b=>/Scopri/.test(b.textContent)).click();return{paid,cv,done:!!ND.G&&true}});
 k.check('gratta e vinci dal telefono: costa, ha la scheda, si scopre',gv.paid>0&&gv.cv===2,JSON.stringify(gv));await p.waitForTimeout(1200);await shot('gratta-telefono');
