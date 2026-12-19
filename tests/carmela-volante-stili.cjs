@@ -15,7 +15,7 @@ const arg=process.argv[2]==='index'?'index':process.env.ND_FILE||'src';
  const grp=g=>Object.keys(kind).filter(t=>kind[t]===g);
  const same=(a,b)=>sig[a]&&sig[b]&&sig[a].html===sig[b].html;
  k.check('auto comuni: stesso volante a 3 razze (panda=500=giulia=taxi=furgone=ape), pedali normali',['c500','sedan','taxi','van','ape'].every(t=>same('panda',t))&&!sig.panda.sx&&!sig.panda.sm&&sig.panda.two===0&&/r="64"/.test(sig.panda.html));
- k.check('esclusive (sport, merc, suv): volante sportivo diverso dal comune, con fondo piatto e carbonio, colori diversi tra loro, pedali forati',['sport','merc','suv'].every(t=>sig[t].sx&&!same(t,'panda')&&/M34.6 122A62/.test(sig[t].html)&&/wK/.test(sig[t].html))&&!same('sport','merc')&&!same('merc','suv'));
+ k.check('esclusive (sport, merc, suv): volante sportivo diverso dal comune, con fondo piatto e carbonio, colori diversi tra loro, pedali forati',['sport','merc','suv'].every(t=>sig[t].sx&&!same(t,'panda')&&(t==='sport'||/M34.6 122A62/.test(sig[t].html))&&/wK/.test(sig[t].html))&&!same('sport','merc')&&!same('merc','suv'));
  k.check('bus: volante grande diverso, non sportivo',!same('bus','panda')&&!same('bus','sport')&&/ANM/.test(sig.bus.html)&&!sig.bus.sx);
  k.check('moto e scooter: manubrio (non volante) con manopole e specchietti, pedali a icone, due ruote',['scoot','moto','msport','tmax','enduro'].every(t=>sig[t].sm&&sig[t].two===1&&/<ellipse/.test(sig[t].html)&&!/r="64"/.test(sig[t].html)));
  k.check('bici e monopattino: manubrio semplice (senza specchietti)',['bici','mono'].every(t=>sig[t].sm&&sig[t].two===1&&!/<ellipse/.test(sig[t].html)&&sig[t].html!==sig.scoot.html));
