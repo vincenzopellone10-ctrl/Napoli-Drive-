@@ -31,7 +31,7 @@ const kit=require('./kit.cjs');
    const ax=[[b.c,b.s],[-b.s,b.c],[-b.c,-b.s],[b.s,-b.c]][sd],ext=sd%2?b.hz:b.hx,a=Math.atan2(ax[0],ax[1]),sx=b.cx-ax[0]*(ext+22),sz=b.cz-ax[1]*(ext+22);
    if(!ND.onLand(sx,sz)||dist(sx,sz)<3)continue;if(P.veh)ND.exitVeh(true);
    for(const v of ND.VEH)if(Math.hypot(v.x-sx,v.z-sz)<60)v.x+=5000;
-   const v=ND.addVeh('panda',sx,sz,a,'free');ND.enterVeh(v);v.x=sx;v.z=sz;v.h=a;v.hp=30;v.vx=Math.sin(a)*30;v.vz=Math.cos(a)*30;P.x=sx;P.z=sz;ND.CAM.init=0;
+   const v=ND.addVeh('panda',sx,sz,a,'free');ND.enterVeh(v);v.x=sx;v.z=sz;v.h=a;v.hp=1;ND.G.hp=100;/*Ciro 19/12: con la regola del 10% (un urto non porta mai sotto il 10%) e le auto piu' robuste, l'auto parte quasi distrutta per rompersi al primo contatto come prima (prima hp=30 contro 75 di danno); vita piena a ogni prova: ora la morte ha una fase di 2,6 s in cui non si sale in auto, e la prova guarda la telecamera dopo lo schianto, non la rinascita*/v.vx=Math.sin(a)*30;v.vz=Math.cos(a)*30;P.x=sx;P.z=sz;ND.CAM.init=0;
    let ej=false;for(let i=0;i<240;i++){ND.IN.jy=1;ND.IN.jx=0;ND.sim(1/60);if(!P.veh){ej=true;break}}ND.IN.jy=0;if(!ej)continue;
    for(let i=0;i<40;i++){ND.sim(1/60);ND.camUpdate(1/60)}
    const cp=ND.cam.position,d=dist(cp.x,cp.z,cp.y);out.b.n++;if(d<out.b.min)out.b.min=d;if(d<.35){out.b.bad++;if(out.b.ex.length<3)out.b.ex.push(+d.toFixed(2))}}

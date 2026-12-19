@@ -1,4 +1,4 @@
-/* Ciro: motorini col pilota, fischi vari, K.O. (contanti 0, banca salva, risveglio 10-20 m), Borrelli e reel. Uso: node tests/ciro-borrelli.cjs [index] */
+/* Ciro: motorini col pilota, fischi vari, K.O. (contanti 0, banca salva, risveglio 4-8 m, dal 19/12), Borrelli e reel. Uso: node tests/ciro-borrelli.cjs [index] */
 'use strict';
 const kit=require('./kit.cjs');
 (async()=>{
@@ -13,8 +13,8 @@ const kit=require('./kit.cjs');
  k.check('fischi: almeno 5 varianti',f.n>=5,f.n);k.check('fischi: mai uguale di fila',f.rep===0,f.rep);
  // 3) K.O.
  const ko=await k.eval(()=>{ND.G.money=345;ND.G.bank=1000;const x=ND.P.x,z=ND.P.z;let bad=0,dmin=1e9,dmax=0;for(let i=0;i<40;i++){const s=ND.koSpot(x,z),d=Math.hypot(s.x-x,s.z-z);if(ND.solidAt(s.x,s.z)||ND.roadHit(s.x,s.z))bad++;dmin=Math.min(dmin,d);dmax=Math.max(dmax,d)}
-  ND.wasted();return{bad,dmin,dmax,money:ND.G.money,bank:ND.G.bank,d:Math.hypot(ND.P.ch.x-x,ND.P.ch.z-z)}});
- k.log('KO: '+JSON.stringify(ko));k.check('K.O.: contanti 0, banca resta',ko.money===0&&ko.bank===1000);k.check('K.O.: punti validi',ko.bad===0,ko.bad);k.check('K.O.: distanza 10-20 m',ko.dmin>=9.9&&ko.dmax<=20.1&&ko.d>=9.9&&ko.d<=20.1,ko.dmin+'/'+ko.dmax+'/'+ko.d);
+  ND.wasted();for(let i=0;i<240&&ND.DEATH.on;i++)ND.sim(1/60);/*Ciro 19/12: la rinascita arriva dopo la fase di morte (2,6 s)*/return{bad,dmin,dmax,money:ND.G.money,bank:ND.G.bank,d:Math.hypot(ND.P.ch.x-x,ND.P.ch.z-z)}});
+ k.log('KO: '+JSON.stringify(ko));k.check('K.O.: contanti 0, banca resta',ko.money===0&&ko.bank===1000);k.check('K.O.: punti validi',ko.bad===0,ko.bad);k.check('K.O.: distanza 4-20 m (4-8 m se c\'e\' un marciapiede libero: lo controlla tests/ciro-distruzione-ko.cjs; qui il punto di prova e\' in mezzo alla strada)',ko.dmin>=3.4&&ko.dmax<=20.1&&ko.d>=3.4&&ko.d<=20.1,ko.dmin+'/'+ko.dmax+'/'+ko.d);
  // 4) Borrelli
  await k.go('toledo');
  const b=await k.eval(async()=>{ND.G.state==='play';ND.BOR.cd=0;const ok=ND.borSpawn('marciapiede');const c=ND.BOR.c;let ev=0;for(let i=0;i<1800&&ND.BOR.st!=='film';i++)ND.sim(1/60);const film=ND.BOR.st==='film';

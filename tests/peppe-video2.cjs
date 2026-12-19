@@ -25,7 +25,7 @@ const kit=require('./kit.cjs');
  k.check('nebbia: camera dentro il cono dei fari, il velo del cono resta piccolo (< 0,015)',R<.015,'aumento di luminanza '+R.toFixed(4));
  const o=await k.eval(()=>{const c=ND.P.ch;if(ND.P.veh)ND.exitVeh(true);c.x=-2;c.z=-332;c.y=ND.groundY(-2,-332);for(let i=0;i<120;i++)ND.sim(1/60);let r=null;
   for(let t=0;t<8&&!r;t++){if(ND.P.veh)ND.exitVeh(true);c.x=-2;c.z=-332;c.y=ND.groundY(-2,-332);const v=ND.addVeh('moto',c.x+2,c.z,t*.9,'free');if(!v)continue;ND.enterVeh(v);v.hp=1;ND.G.hp=5;ND.G.armor=0;
-   for(let i=0;i<600;i++){ND.IN.jy=1;ND.sim(1/60);if(!ND.P.veh){r={ko:ND.G.stats.ko,lean:c.lean||0,st:c.state};break}}}ND.IN.jy=0;return r});
+   for(let i=0;i<600;i++){ND.IN.jy=1;ND.sim(1/60);if(!ND.P.veh){for(let j=0;j<400&&(ND.DEATH.on||ND.P.ch.fl);j++)ND.sim(1/60);/*Ciro 19/12: si aspetta la fine della fase di morte (corpo a terra 2,6 s) prima di guardare il risveglio*/r={ko:ND.G.stats.ko,lean:c.lean||0,st:c.state};break}}}ND.IN.jy=0;return r});
  k.check('K.O. in moto: appena risvegliato lean = 0',o&&o.ko>=1&&Math.abs(o.lean)<1e-9,JSON.stringify(o));
  await k.close();
 })().catch(e=>{console.error(e);process.exit(1)});
