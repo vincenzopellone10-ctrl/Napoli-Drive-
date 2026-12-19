@@ -47,7 +47,7 @@ const kit=require('./kit.cjs');
  k.check('pool fisso (224 particelle, 4 proiettili, stessi oggetti)',ex.pool[0]===224&&ex.pool[1]===224&&ex.pool[2]===4&&ex.pool[3]===4&&ex.same);
  // 4) sfide lampo e ND.reward
  const ch=await k.eval(()=>{const G=ND.G,out={};let m0=G.money,e0=G.stats.earn;out.rw=ND.reward(25,'prova');out.money=G.money-m0;out.earn=G.stats.earn-e0;
-  m0=G.money;ND.chalStart('hit');const box=document.getElementById('chalBox');out.box=box&&box.style.display==='block';for(let i=0;i<5;i++)ND.chalUpdate&&0,ND.CHL.c&&ND.CHL.c.k==='hit'&&(window.__h=1);
+  m0=G.money;ND.chalStart('hit');const box=document.getElementById('chalBox');out.box=!!box&&getComputedStyle(box).display!=='none';for(let i=0;i<5;i++)ND.chalUpdate&&0,ND.CHL.c&&ND.CHL.c.k==='hit'&&(window.__h=1);
   for(let i=0;i<5;i++){const c=ND.CHL.c;if(c)c.n++;}ND.chalUpdate(1/60);out.hit=G.money-m0;out.off=!ND.CHL.c;
   m0=G.money;ND.chalStart('drift');ND.CHL.c.t=.01;ND.chalUpdate(1/60);out.driftFail=G.money-m0;
   ND.W.stars=2;m0=G.money;ND.chalStart('cops');const eur=ND.CHL.c.eur;ND.W.stars=0;ND.chalUpdate(1/60);out.cops=[eur,G.money-m0];
