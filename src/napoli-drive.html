@@ -4357,7 +4357,10 @@ const AU={ctx:null,m:null,
  ign(v){const pr=engProf(v.t);this.ig=0;if(!pr.ck)return;this.ig=pr.ck;this.igT=0;this.igB=0;this.nz(pr.ck,v.V.two?1500:1100,4,.05)},
  vol(){if(this.m)this.m.gain.value=SET.audio?.55:0},
  // Ciro: dopo una telefonata o un'uscita dall'app il contesto resta 'suspended' (Android) o 'interrupted' (iOS): si fa ripartire alla ripresa e al primo tocco
- wake(){const c=this.ctx;if(c){try{if(c.state!=='running'&&c.state!=='closed'){const p=c.resume();if(p&&p.catch)p.catch(()=>{})}}catch(e){}this.vol()}
+ // Peppe: rientro da Safari su iPhone: contesto 'closed' o 'running' ma con l'orologio fermo (WebKit) = si ricrea pulito (radio e clacson legati al vecchio nodo si azzerano); al primo tocco poi riparte
+ rebuild(){const o=this.ctx;this.ctx=null;this.m=null;this.eng=this.sir=this.amb2=this.am=this.cr=this.noise=null;if(typeof RADIO!=='undefined')RADIO.o=null;if(typeof HORN!=='undefined')HORN.on=0;try{if(o&&o.state!=='closed'){const p=o.close();if(p&&p.catch)p.catch(()=>{})}}catch(e){}this.init();this.vol()},
+ chk(){const c=this.ctx;if(!c||document.hidden)return;clearTimeout(this.ckT);const t=c.currentTime;this.ckT=setTimeout(()=>{const d=AU.ctx;if(!d||document.hidden||d!==c)return;if(d.state==='closed'||(d.state==='running'&&d.currentTime===t))AU.rebuild()},700)},
+ wake(){const c=this.ctx;if(c){if(c.state==='closed')this.rebuild();else try{if(c.state!=='running'){const p=c.resume();if(p&&p.catch)p.catch(()=>{})}}catch(e){}this.vol();this.chk()}
   if(VOX.ok)try{if(speechSynthesis.paused)speechSynthesis.resume();if(VOX.hidT&&(speechSynthesis.speaking||speechSynthesis.pending)){speechSynthesis.cancel();VOX.q=0}}catch(e){}VOX.hidT=0},
  sleep(){const c=this.ctx;VOX.hidT=1;vrecStop();if(c&&c.state==='running')try{c.suspend()}catch(e){}if(VOX.ok)try{speechSynthesis.cancel();VOX.q=0}catch(e){}},
  att(x,z){if(x==null)return 1;return cl(1-hyp(x-P.x,z-P.z)/150,0,1)},
