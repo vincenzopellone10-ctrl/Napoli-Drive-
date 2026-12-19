@@ -4,7 +4,7 @@
  * (esplosione-*.png, morte-*.png, accisi-*.png, rinascita-*.png). Uso: node tests/nunzia-esplosione-morte.cjs [index] */
 'use strict';
 const kit=require('./kit.cjs');
-(async()=>{const k=await kit.open({file:process.argv[2]==='index'?'index':process.argv[2]||'src',q:1,log:false,seed:1234});
+(async()=>{const k=await kit.open({file:process.argv[2]==='index'?'index':process.argv[2]||'src',q:1,log:process.env.ND_LOG==='1',seed:1234});
  await k.start('story');await k.sim(2);await k.go('plebiscito');await k.sim(1);
  const F=async n=>k.eval(n=>{for(let i=0;i<n;i++){ND.sim(1/60);ND.render(1/60)}},n);
  await k.eval(()=>{const c=ND.P.ch,v=ND.addVeh('panda',c.x+3,c.z+3,0,'free',0xb03030);v.parked=1;ND.enterVeh(v);window.__v=v;ND.CAM.init=0;ND.G.hp=100});
