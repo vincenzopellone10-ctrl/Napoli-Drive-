@@ -1,5 +1,5 @@
 /* Prova dei modelli 3D dei veicoli in formato NDM1 (Rafele, decisione 0005 passo 1). Una sola finestra, la pagina si ricarica per ogni modo:
- *  1. "vuoto" (window.NDMOD = {}: nessun modello; dal 18/12 modelli.js ha la Panda 2012, Totonno) e "nessuno" (window.NDMOD assente): città, veicoli, chiamate e triangoli UGUALI;
+ *  1. "vuoto" (window.NDMOD = {}: nessun modello; dal 18/12 c'è la Panda 2012 di Totonno, dal 19/12 in assets/veicoli/panda.ndm: la prova del file è tests/rafele-ndm2.cjs) e "nessuno" (window.NDMOD assente): città, veicoli, chiamate e triangoli UGUALI;
  *  2. "prova": la scocca di prova (tests/dati/ndm-prova.json, da assets-src/veicoli/_prova.py) al posto della Panda, SOLO in questa prova:
  *     livello 0 vicino, livello 1 a media distanza, livello 2 lontano; ruote del modello che girano e sterzano; luci del modello; danni e vernice;
  *  3. "rotto": modello guasto -> resta la Panda procedurale, nessun errore, motivo in ND.NDME;
@@ -84,9 +84,9 @@ const ROOT=kit.ROOT,PROVA=JSON.parse(fs.readFileSync(path.join(__dirname,'dati/n
  if((process.env.ND_FILE||'src')==='src'){const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'nd-modelli-'));
   try{fs.cpSync(path.join(ROOT,'src'),path.join(tmp,'src'),{recursive:true});for(const f of['build.mjs','package.json'])fs.cpSync(path.join(ROOT,f),path.join(tmp,f));fs.symlinkSync(path.join(ROOT,'node_modules'),path.join(tmp,'node_modules'));
    fs.mkdirSync(path.join(tmp,'assets/veicoli'),{recursive:true});const b=n=>spawnSync(process.execPath,['build.mjs'],{cwd:tmp,encoding:'utf8'}),sz=()=>fs.statSync(path.join(tmp,'index.html')).size;
-   fs.cpSync(path.join(ROOT,'assets/veicoli/modelli.js'),path.join(tmp,'assets/veicoli/modelli.js'));let x=b();k.check('build con modelli.js di oggi',x.status===0,(x.stderr||'').trim().split('\n').pop());const s0=sz();
+   fs.cpSync(path.join(ROOT,'assets/veicoli'),path.join(tmp,'assets/veicoli'),{recursive:true});/*NDM2: l'elenco e i file .ndm*/let x=b();k.check('build con modelli.js di oggi',x.status===0,(x.stderr||'').trim().split('\n').pop());const s0=sz();
    fs.writeFileSync(path.join(tmp,'assets/veicoli/modelli.js'),'window.NDMOD='+JSON.stringify(PROVA)+';\n');x=b();k.check('build con il modello di prova',x.status===0,(x.stderr||'').trim().split('\n').pop());const s1=sz();
-   const h=fs.readFileSync(path.join(tmp,'index.html'),'utf8');k.check('index.html: modello dentro il file, nessun <script src> verso modelli.js',h.includes(PROVA.panda.L0.slice(0,40))&&!/modelli\.js/.test(h));
+   const h=fs.readFileSync(path.join(tmp,'index.html'),'utf8');k.check('index.html: modello dentro il file, nessun <script src> verso modelli.js',h.includes(PROVA.panda.L0.slice(0,40))&&!/<script[^>]*src="[^"]*modelli\.js/.test(h)/*NDM2: il gioco nomina modelli.js per trovare la cartella dei file, conta solo che non ci sia un <script src>*/);
    k.log('index.html: oggi',(s0/1024).toFixed(0),'KB; con il modello di prova (L0',PROVA.panda.L0.length>>10,'KB, L1, L2, R0, R1 in base64)',(s1/1024).toFixed(0),'KB: +'+((s1-s0)/1024).toFixed(0),'KB')}
   finally{fs.rmSync(tmp,{recursive:true,force:true})}}
  await k.close()})();

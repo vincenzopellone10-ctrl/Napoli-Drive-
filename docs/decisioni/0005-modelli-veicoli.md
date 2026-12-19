@@ -160,3 +160,88 @@ Foto: `scratchpad/rafele/proto/foto/proto-panda.png`. Superfici lisce e smussate
 
 ---
 Approvata dal capo il 17/12 ("La scelta migliore che può essere eseguita da voi"); passo 1 eseguito il 18/12.
+
+---
+
+## Passo NDM2 (19/12, Rafele): formato più compatto, ossa, modelli fuori da `index.html`
+- Stato del passo: **fatto e provato**, non ancora nel commit. Cambia come arrivano i modelli (file a parte invece che dentro `index.html`): **serve il sì del capo** prima del commit.
+- Perché adesso: `index.html` pesava 2,18 MB contro un tetto di 2,5 MB, e ogni modello come la Panda aggiungeva circa 170 KB. Con il secondo o il terzo modello il tetto saltava. Servono anche le ossa per i personaggi (audit di Nunzia, strada "ibrida").
+
+### Il formato NDM2 (descrizione completa in testa a `tools/modelli.mjs`)
+- **Un pezzo** (L0, L1, L2, R0, R1) ha un'intestazione di 72 byte: numero di vertici e indici, quali parti contiene, 16 lettere di classe, riquadro delle posizioni e riquadro delle UV.
+- **Parti:**
+  - posizioni a 16 bit nel riquadro, **stessa precisione di NDM1** (0,06 mm su 4 m);
+  - indici a 16 bit (a 32 bit solo sopra 65 535 vertici);
+  - normali a 8 bit (come NDM1);
+  - classi VCL (solo i veicoli);
+  - UV a 16 bit nel loro riquadro (nuovo);
+  - **ossa** (nuovo): fino a 4 ossa per vertice, indici a 8 bit e pesi a 8 bit che fanno sempre 255; poi lo scheletro (nomi, padre, posa di riposo locale: posizione, rotazione, scala). Fino a 255 ossa.
+- **Più compatto senza perdere niente:** posizioni, indici e UV si scrivono come differenza dal valore precedente, con i byte divisi per piani. Da soli non pesano meno, ma il gzip li stringe molto di più.
+- **Il pacchetto `.ndm`:** un file per tipo, gzip di: `NDMP`, un piccolo JSON (impronta, punti delle luci, dove sta ogni pezzo) e i pezzi uno dopo l'altro. Il gioco lo apre con `DecompressionStream` (Safari 16.4 e successivi, Chrome): **nessuna libreria in più**.
+- **NDM1 si legge ancora** (modelli in base64 dentro l'elenco, usati dalle prove). `tests/dati/ndm-prova.json` resta NDM1 apposta e non si rigenera più.
+
+### Pesi (misurati)
+| | Prima (NDM1 dentro `index.html`) | Dopo (NDM2 in file a parte) |
+|---|---|---|
+| Panda 2012 (5 pezzi) | 173 923 B in base64 dentro `index.html` | `assets/veicoli/panda.ndm` **54 106 B** (−69%) |
+| `index.html` (stesso sorgente) | 2 180 363 B | **2 010 779 B** (−166 KB) |
+| `index.html` con gzip | 852 KB | 768 KB |
+| Elenco `modelli.js` | 174 KB | 0,4 KB |
+- La Panda riconvertita è **identica al vertice**: posizioni, normali, classi, indici e luci uguali a NDM1 (confronto pezzo per pezzo). Stessa impronta del sorgente (`f1472c616c2f6a8b`).
+- Nel gioco: stesse chiamate (1476 / 1716), stessi triangoli, oggetti e vertici, stessi veicoli e stesso `Math.random`. La foto della scena 3D è **identica al pixel** su Media; su Alta cambiano solo le scritte dell'interfaccia (animazioni a tempo), non la scena.
+- Con 8 auto come la Panda: circa 0,45 MB di file `.ndm`, e `index.html` non cresce.
+
+### Come si caricano i modelli
+1. `assets/veicoli/modelli.js` è ora **solo l'elenco**: `window.NDMOD={panda:{h:'…',f:'panda.ndm'}}`. Va dentro `index.html` al build, come prima.
+2. Appena parte lo script, `ndmFetch` chiede i file con `fetch`:
+   - da `src/` nella cartella di `modelli.js` (`../assets/veicoli/`);
+   - da `index.html` in `assets/veicoli/`, accanto a lui: su githack è lo **stesso commit**, nel pacchetto per gli store è la **stessa cartella** (nessuna rete).
+3. Se il file arriva prima che si costruiscano i veicoli (il caso normale: la città impiega secondi), `buildVehicleRender` lo usa subito. Se arriva dopo, `ndmUse` lo mette al volo: la Panda procedurale diventa il modello dal fotogramma dopo.
+4. Se il file manca o è rotto, resta la Panda procedurale e il motivo va in `ND.NDME`. Il gioco non si ferma.
+5. Una sola strada per mettere il modello (`ndmUse`), sia all'avvio sia all'arrivo tardi: niente doppioni.
+6. **Prove:** Chromium da `file://` non permette `fetch`. Per questo il kit lo apre con `--allow-file-access-from-files` e aspetta `ND.ndmWait()===0`, cioè che i file siano arrivati o falliti. Così le prove sono ripetibili.
+
+### Regola del seme fisso (obbligatoria)
+- I pezzi dei modelli (geometrie, `InstancedMesh`, materiali) nascono **sempre dentro `noRnd(…, NDMR)`**, con un generatore dei modelli (`NDMR`). Il motivo: gli uuid di Three.js consumano `Math.random`, come ha scoperto Totonno.
+- `noRnd` ha ora un secondo argomento facoltativo, il generatore. Senza argomento usa `URND` come prima.
+- Il caricamento asincrono **non sposta** né `Math.random` della partita né `URND` delle texture, comunque e in qualunque momento arrivi il file.
+- `vehGeo` si fa sempre, anche col modello, fuori da `noRnd`, come prima.
+- **Provato:** con file normale, file tardi, file mancante e modello dentro l'elenco, `Math.random` e veicoli sono identici.
+- Effetto una tantum: prima la Panda consumava `URND` all'avvio, ora no. Quello che nasce dopo con `URND` (per esempio le gocce di `buildRain`) torna come prima della Panda.
+
+### Ossa e folla a istanze (per Nunzia, strada ibrida)
+- Il formato porta già tutto quello che serve: pesi, indici delle ossa, scheletro con le pose di riposo e UV.
+- Il gioco crea `skinIndex` (byte) e `skinWeight` (float, perché `boneTransform` e il raycast di r128 non capiscono i byte normalizzati) e mette lo scheletro in `geometry.userData.ossa`.
+- **Provato:** una `SkinnedMesh` r128 costruita dallo scheletro si piega e si disegna.
+- **Folla a istanze (non ancora fatto, si può col formato):**
+  - una `DataTexture` RGBA float con 4 pixel per osso (una matrice) e una riga per istanza;
+  - un attributo di istanza con la riga;
+  - nel vertex shader (patch con `onBeforeCompile` su `LAM`) le 4 matrici lette con `texture2D` e mescolate coi pesi, prima di `instanceMatrix`.
+  - Con 16 ossa e 64 passanti: texture 64×64 float (64 KB), un caricamento per fotogramma, **1 chiamata per pezzo di corpo** invece di circa 15.
+  - Le ombre richiedono la stessa patch su `customDepthMaterial`.
+  - Le matrici delle ossa le calcola `charRender` come oggi (`chain`).
+  - Da misurare sull'iPhone: lettura di texture float nel vertex shader (WebGL2 sì, `OES_texture_float` su iOS sì).
+- **Sorgenti dei personaggi:** `assets-src/personaggi/`. Per ora c'è solo `_prova.py`, un tubo con 3 ossa usato dalla prova. Il convertitore legge le ossa da GLB (`JOINTS_0`/`WEIGHTS_0`/`skins`) e **rifiuta** gli scheletri non esportati in posa di riposo (la posa di riposo deve essere quella del legame).
+- **Quando arriverà il primo personaggio vero**, `tools/modelli.mjs` avrà bisogno di:
+  - una cartella `assets/personaggi/` con il suo elenco;
+  - nomi dei pezzi per il corpo;
+  - controlli delle misure per i personaggi.
+  
+  È un lavoro piccolo, da fare con Nunzia.
+
+### File toccati
+- `tools/modelli.mjs`: scrive NDM2 e `.ndm`; `--verifica` controlla elenco, file, impronte, file in più e la prova con le ossa; `--prova` produce `tests/dati/ndm2-prova.json`.
+- `build.mjs`: errore se un file dell'elenco manca.
+- `tools/check.mjs`: nuova voce "index.html sotto 2,5 MB".
+- `tests/kit.cjs` (di Peppe, 2 righe): opzione del browser e attesa dei modelli.
+- `src/napoli-drive.html`:
+  - `noRnd` con generatore;
+  - nella zona VEICOLI: `ndmGeo`/`ndm2Geo`/`ndmDz`/`ndmPack`/`ndmDir`/`ndmFile`/`ndmFetch`/`ndmLoad`/`ndmUse`;
+  - `mk` è diventata `vMk`/`vInst` fuori da `buildVehicleRender`, senza cambiare cosa fa;
+  - nuovi nomi in `window.ND`: `ndmLoad`, `ndmUse`, `NDMW`, `ndmWait`.
+
+### Rischi
+- **Pacchetto per gli store:** la cartella `assets/` (non solo `index.html`) deve entrare in `www/`. Da scrivere nella build del pacchetto (0002).
+- **Githack:** il file arriva dallo stesso commit. Se un giorno githack non lo servisse, si vedrebbe la Panda procedurale, non un errore. Da provare una volta dal telefono del capo con il link nuovo.
+- **Arrivo tardi su Alta:** i vetri del livello 0 usano un materiale nuovo e il primo disegno può avere un piccolo scatto per compilare il programma. Succede solo se il file arriva dopo l'avvio.
+- **Browser vecchi** senza `DecompressionStream` (Safari < 16.4): resta il procedurale, con il motivo in `ND.NDME`.

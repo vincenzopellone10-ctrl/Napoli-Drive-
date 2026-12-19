@@ -65,7 +65,7 @@ async function open(o={}){
  if(!fs.existsSync(THREE_JS))throw new Error('Manca '+THREE_JS+': lancia npm install');
  const T0=Date.now(),log=(...a)=>{if(o.log)console.log('['+((Date.now()-T0)/1000).toFixed(1)+'s]',...a)};
  const {chromium}=loadPW();
- const browser=await chromium.launch(o.gl?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}:{});
+ const FA='--allow-file-access-from-files'/*Rafele NDM2: i modelli assets/veicoli/<tipo>.ndm arrivano con fetch anche da file:// (come da githack e dal pacchetto)*/,browser=await chromium.launch(o.gl?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist',FA]}:{args:[FA]});
  let dev=null;if(o.device){dev=loadPW().devices[o.device];if(!dev)throw new Error('telefono sconosciuto: '+o.device)}
  const page=await browser.newPage(dev?Object.assign({},dev):{viewport:{width:o.w,height:o.h},deviceScaleFactor:1});
  const errs=[],checks=[];
@@ -83,7 +83,7 @@ async function open(o={}){
    const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(t=>cb(window.__kitT!=null?window.__kitT:t));window.__kitT=0}
   if(init)(0,eval)('('+init+')()')},[set,o.init?o.init.toString():null,o.seed]);
  await page.goto('file://'+file);
- await page.waitForFunction(()=>window.ND&&window.ND.G,null,{timeout:90000});
+ await page.waitForFunction(()=>window.ND&&window.ND.G&&!(ND.ndmWait&&ND.ndmWait()),null,{timeout:90000});/*Rafele NDM2: aspetta anche i file dei modelli (arrivano o falliscono): prove ripetibili*/
  // toglie l'intro
  // draw:false (default) lascia window.__splOn=1: il ciclo del gioco non disegna da solo (molto più veloce in SwiftShader),
  // si disegna solo con k.render(n). draw:true = gioco normale che disegna ogni fotogramma.
