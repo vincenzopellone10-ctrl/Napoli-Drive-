@@ -11,9 +11,9 @@
 const kit=require(process.env.ND_KIT||'./kit.cjs');
 const OFF=()=>{window.__ndNoPasc=1};
 const A=-.05,CS=Math.cos(A),SN=Math.sin(A),ZL=(x,z)=>{const dx=x-2300,dz=z+4130;return[dx*CS+dz*SN,-dx*SN+dz*CS]};
-const NEW=['Strada Provinciale per Caivano','Svincolo ASI Pascarola','Viale dell’Industria','Strada per Marcianise','Bretella dell’Asse'];
+const NEW=['Strada Provinciale per Caivano','Svincolo ASI Pascarola','Viale dell’Industria','Strada per Marcianise','Bretella dell’Asse','Strada del Magazzino','Via del Magazzino'];
 // esclusione: riquadro della zona (con margine) e un corridoio di 50 m intorno alle strade nuove (i loro lampioni e alberi sono nuovi)
-const hashOf=(EX)=>{const A=-.05,c=Math.cos(A),s=Math.sin(A),ex=(x,z)=>{const dx=x-2300,dz=z+4130,l=[dx*c+dz*s,-dx*s+dz*c];if(l[0]>-130&&l[0]<770&&l[1]>-130&&l[1]<610)return true;
+const hashOf=(EX)=>{const A=-.05,c=Math.cos(A),s=Math.sin(A),ex=(x,z)=>{const dx=x-2300,dz=z+4130,l=[dx*c+dz*s,-dx*s+dz*c];if(l[0]>-480&&l[0]<770&&l[1]>-130&&l[1]<610)return true;
   for(const P of EX)for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],ddx=b[0]-a[0],ddz=b[1]-a[1],L2=ddx*ddx+ddz*ddz;let t=((x-a[0])*ddx+(z-a[1])*ddz)/L2;t=t<0?0:t>1?1:t;if(Math.hypot(x-a[0]-ddx*t,z-a[1]-ddz*t)<55)return true}return false};
  let h=0,n={OB:0,LAMPS:0,TREES:0,PARKED:0,NODES:0,EDGES:0};const mix=v=>{h=(Math.imul(h,31)+Math.round(v*100))|0};const{OB,LAMPS,TREES,VEH,NODES}=ND;
  for(const o of OB){if(ex(o.cx,o.cz)||o.h===0&&o.hx===0)continue;n.OB++;mix(o.cx);mix(o.cz);mix(o.hx);mix(o.hz);mix(o.h)}for(const l of LAMPS){if(ex(l.x,l.z))continue;n.LAMPS++;mix(l.x);mix(l.z)}for(const t of TREES){if(ex(t.x,t.z))continue;n.TREES++;mix(t.x);mix(t.z)}
@@ -51,7 +51,7 @@ const hashOf=(EX)=>{const A=-.05,c=Math.cos(A),s=Math.sin(A),ex=(x,z)=>{const dx
  const on=R.acceso,off=R.spento,g=R.g;
  t('1. quartiere con nome: '+g.dist,g.dist==='Zona Industriale Pascarola');
  t('1. strade nuove con nome nell\'elenco arterie',g.arts.every(x=>x[1]),g.arts.map(x=>x[0]+':'+x[1]).join(', '));
- t('1. zoneAt dentro la zona e allo svincolo',g.zone[0]==='Zona Industriale Pascarola'&&g.zone[1]==='Zona Industriale Pascarola'&&/Svincolo ASI Pascarola/.test(g.zone[2])&&g.zs,JSON.stringify(g.zone));
+ t('1. zoneAt dentro la zona e allo svincolo',g.zone[0]==='Zona Industriale Pascarola'&&/Pascarola|Borbone/.test(g.zone[1])&&/Svincolo ASI Pascarola/.test(g.zone[2])&&g.zs,JSON.stringify(g.zone));
  t('2. grafo: 16 incroci interni, raggiungibile da Casoria, Aversa, Frignano e Napoli (astar)',g.nodes===16&&g.path.casoria>0&&g.path.aversa>0&&g.path.frignano>0&&g.path.toledo>0&&g.path.zona>0,JSON.stringify(g.path)+' nodi '+g.nodes);
  if(SRC){
   t('3. OB, LAMPS, TREES, PARKED, nodi e archi FUORI dalla zona: impronta identica',on.h===off.h&&JSON.stringify(on.n)===JSON.stringify(off.n),JSON.stringify(off.n)+' hash '+off.h+'/'+on.h);}

@@ -57,3 +57,7 @@ Da aggiungere con le zone successive: nomi delle piazze e chiese di Caivano e Ma
 
 ## Stima: estendere il realismo di Fuorigrotta a tutta la città (decisione del capo 18/12, NON iniziato)
 Vedi il rapporto di consegna di Pascarola (costo in triangoli e draw call, quartieri difficili, ordine consigliato).
+
+## Caffè Borbone a Pascarola (Salvatore, 19/12/2026)
+Stabilimento nel lotto A e magazzino nel lotto E, ai due lati del Viale dell'Industria. Tutte le misure stanno nella tabella `PZBORB` (in `pascarola()`, prima di `LOTS`): per correggere posizioni e misure basta cambiare x, z (centro nel lotto, m), W, D, H, `hex`, `band`, `docks`, `sign`. Il nome è `NOMI.borbone`; l'insegna è testo disegnato (corona stilizzata + scritta, colori bordeaux e oro: IPOTESI), non il logo vero.
+FATTI: il marchio ha sede e stabilimento nella zona ASI di Caivano/Pascarola. IPOTESI: lotto esatto, forma e misure dei capannoni, colori, numero di baie, silos, parcheggi (tutto da controllare con foto o mappa).
